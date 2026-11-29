@@ -160,6 +160,12 @@ jobs:
             if (-not (Test-Path "$($stage.FullName)\server\config.default.json")) { throw "server\config.default.json missing from the release" }
             if (-not (Test-Path "$($stage.FullName)\docs\scoring_spec.md")) { throw "docs\scoring_spec.md missing from the release" }
             if (Test-Path "$($stage.FullName)\web\ref\lineups\scoring_spec.md") { throw "scoring_spec.md should live in docs\, not web\ref\lineups\" }
+            if (Test-Path "$($stage.FullName)\web\ref\lineups\tools") { throw "web\ref\lineups\tools should not be in the release" }
+            foreach ($dev in @('reference_scorer.py', 'validate.py', 'validation.md', 'validation_results.json')) {
+              if (Test-Path "$($stage.FullName)\web\ref\lineups\$dev") { throw "web\ref\lineups\$dev should not be in the release" }
+            }
+            if (-not (Test-Path "$($stage.FullName)\web\ref\lineups\weights.json")) { throw "web\ref\lineups\weights.json missing from the release" }
+            if (-not (Test-Path "$($stage.FullName)\web\ref\lineups\situations.json")) { throw "web\ref\lineups\situations.json missing from the release" }
             $bat = Get-Content "$($stage.FullName)\start-site.bat" -Raw
             if ($bat -match '\.venv' -or $bat -match 'server\.py') { throw "start-site.bat still has a developer fallback" }
             $bytecode = Get-ChildItem "$($stage.FullName)\web" -Recurse -Force | Where-Object { $_.Name -eq '__pycache__' -or $_.Extension -eq '.pyc' }

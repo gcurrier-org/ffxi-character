@@ -19,7 +19,10 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 1. Create the folder `FFXI-Character\site\` **next to** your `Windower4` folder (for example `D:\Games\FFXI-Character\site\` when Windower is at `D:\Games\Windower4\`).
 2. Extract this zip into that `site\` folder.
 3. Copy `addon\characterinfo\` into `Windower4\addons\`, then type `//lua load characterinfo` in game.
-   The addon writes `characters.json` and a `<Name>-data\` folder into `FFXI-Character\`.
+   The addon writes `characters.json` and a `<Name>-data\` folder into `FFXI-Character\`. That
+   `characters.json` is the character list: each entry names a character and points at that character's
+   `<Name>-data\` folder. See `docs/USAGE.md` for how to edit it. A setup example of the same file
+   lives at the root of the source repository.
 4. Double-click `site\start-site.bat` (or `ffxi-character-site.exe`). A black window opens and your browser
    shows the site. Close the black window to stop it.
 

@@ -16,8 +16,8 @@ Spec: `characterinfo/spec/website.md` v0.4. Site version 0.6.0.
 
 ```
 FFXI-Character\
-  characters.json            written by the addon
-  <Name>-data\               written by the addon (one folder per character)
+  characters.json            character list (this checkout: a setup example at the repo root; edit it for your own character(s))
+  <Name>-data\               that character's data folder, sitting next to characters.json
     manifest.json, status.json, ..., bags\*.json
     notes\                   your uploaded notes (created on first upload)
   site\

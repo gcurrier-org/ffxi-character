@@ -1,6 +1,6 @@
 # Trust lineup generator: scoring spec
 
-This document lives at `docs/scoring_spec.md`. The JSON files and Python helpers it describes stay in `web/ref/lineups/`.
+This document lives at `docs/scoring_spec.md`. The JSON the site reads stays in `web/ref/lineups/` and is shipped in the release zip. The Python builders and validation helpers listed below stay in the source repository and are not in the zip.
 
 Retail FFXI only. This file and `scoring_weights.json` describe how the Lineups tab ranks trust parties. The weights are design choices, not game data. Game facts (trust abilities, content rules, synergies) come from the JSON files, and each fact there cites FFXIclopedia, BG-Wiki or the Square Enix forums.
 
@@ -14,9 +14,9 @@ Retail FFXI only. This file and `scoring_weights.json` describe how the Lineups 
 | `job_profiles.json` | All 22 jobs at Lv99: `covers` (full/partial), `gaps`, `mp_user`, ability tags and sources. |
 | `synergy_pairs.json` | Documented trust-trust pairs, trust + tag pairs, and trust + player-job reactions. Each has a basis (`sourced` or `community_practice`) and a URL. |
 | `scoring_weights.json` | The weights below, the exclusive-buff list and the search settings. |
-| `reference_scorer.py` | Reference implementation (Python 3, standard library only). Run `python3 reference_scorer.py RDM ambuscade_normal [--exclude "Name,Name"] [--json]`. |
-| `validate.py`, `validation_results.json`, `validation.md` | Validation cases and their results. |
-| `tools/` | The builders that regenerate the JSON from cached wiki API responses. |
+| `reference_scorer.py` | Source repository only (not in the release zip). Reference implementation (Python 3, standard library only). Run `python3 reference_scorer.py RDM ambuscade_normal [--exclude "Name,Name"] [--json]`. |
+| `validate.py`, `validation_results.json`, `validation.md` | Source repository only (not in the release zip). Validation cases and their results. |
+| `tools/` | Source repository only (not in the release zip). The builders that regenerate the JSON from cached wiki API responses. |
 
 ## Hard constraints (filter, never traded off)
 

@@ -21,7 +21,9 @@ in the repository. This page is the install guide that ships in the release zip.
 
 ```
 <output_root>\                     default ..\FFXI-Character relative to the Windower folder
-  characters.json                  index of all characters (other characters' entries are kept)
+  characters.json                  index of all characters (other characters' entries are kept).
+                                   Each entry names a character and points at its <Name>-data folder.
+                                   A setup example of this file is at the root of the source repository.
   <Name>-data\
     manifest.json                  one entry per existing file
     status.json  profile_stats.json  skills.json  equipment.json  merits.json  job_points.json  currencies.json

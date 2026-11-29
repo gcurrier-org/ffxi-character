@@ -8,7 +8,9 @@ The zip's root is the contents of the site folder. Extract it into
     python packaging/make_release.py --dist dist/ffxi-character-site --legal build/legal --out release
 
 What the zip contains, besides the exe and _internal/:
-- site pages, including all of web/ref (weights.json and the lineup tools included)
+- site pages, including web/ref (weights.json and the lineup JSON the site reads). The lineup
+  builder and validation files under web/ref/lineups/ (tools/, reference_scorer.py, validate.py,
+  validation.md, validation_results.json) stay in the repo and are not shipped
 - server/config.default.json only (never server.py, requirements.txt, or server/config.json,
   so an upgrade does not overwrite a user's config)
 - packaging/start-site.release.bat, copied as start-site.bat; it only runs the exe
@@ -18,8 +20,8 @@ What the zip contains, besides the exe and _internal/:
   data/settings.xml and ci_name_overrides.lua
 - examples/characters.json, examples/Testchar-data/ and an example note, from the synthetic fixtures
 
-Kept out of the zip: site/tools/, server/server.py, server/requirements.txt, .venv, __pycache__,
-*.pyc, *.log, *.part, and the test suite.
+Kept out of the zip: site/tools/, the lineup builder/validation files named above, server/server.py,
+server/requirements.txt, .venv, __pycache__, *.pyc, *.log, *.part, and the test suite.
 The personal-info scan runs only on the finished zip (see scrub_check.py).
 """
 import argparse
@@ -50,11 +52,24 @@ SITE_FILES = ["server/config.default.json"]
 SITE_DIRS = ["web"]
 RELEASE_BAT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "start-site.release.bat")
 # tests/ and site/tools/ must not slip in. __pycache__ and *.pyc are still refused.
+# Lineup builders/validation stay in the repo; strip_lineup_dev removes them after web/ is copied.
+LINEUP_DEV = [
+    "web/ref/lineups/tools",
+    "web/ref/lineups/reference_scorer.py",
+    "web/ref/lineups/validate.py",
+    "web/ref/lineups/validation.md",
+    "web/ref/lineups/validation_results.json",
+]
 FORBIDDEN = [
     ".venv", ".venv/*", "*/.venv", "*/.venv/*",
     "__pycache__", "__pycache__/*", "*/__pycache__", "*/__pycache__/*",
     "*.pyc", "*.log", "*.log.*", "*.part",
     "tests", "tests/*",
+    "web/ref/lineups/tools", "web/ref/lineups/tools/*",
+    "web/ref/lineups/reference_scorer.py",
+    "web/ref/lineups/validate.py",
+    "web/ref/lineups/validation.md",
+    "web/ref/lineups/validation_results.json",
 ]
 SKIP_NAMES = {"__pycache__", ".DS_Store", "Thumbs.db", ".venv"}
 
@@ -67,6 +82,15 @@ def site_version():
 def forbidden(rel):
     rel = rel.replace(os.sep, "/")
     return any(fnmatch.fnmatch(rel.lower(), pat.lower()) for pat in FORBIDDEN)
+
+
+def strip_lineup_dev(stage):
+    for rel in LINEUP_DEV:
+        p = os.path.join(stage, *rel.split("/"))
+        if os.path.isdir(p):
+            shutil.rmtree(p)
+        elif os.path.isfile(p):
+            os.remove(p)
 
 
 def copy_tree(src, dst):
@@ -146,6 +170,7 @@ def main():
         shutil.copy2(os.path.join(SITE, rel), d)
     for rel in SITE_DIRS:
         copy_tree(os.path.join(SITE, rel), os.path.join(stage, rel))
+    strip_lineup_dev(stage)
     copy_tree(ADDON, os.path.join(stage, "addon", "characterinfo"))
     copy_tree(FIXTURES, os.path.join(stage, "examples"))
 

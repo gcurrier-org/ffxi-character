@@ -7,14 +7,14 @@
   Windower4\
     addons\characterinfo\            the addon (copied from addon\characterinfo\ in this zip)
   FFXI-Character\                    the addon's default output folder (sibling of Windower4)
-    characters.json                  written by the addon
+    characters.json                  written by the addon; also a setup example (see USAGE.md)
     <Name>-data\                     written by the addon, one folder per character
       notes\                         your notes
     site\                            extract the release zip here
       ffxi-character-site.exe        the local server (no Python needed)
       _internal\                     runtime files the exe needs - keep next to the exe
       start-site.bat                 starts the exe (this copy only runs the exe)
-      web\                           pages, scripts, and all of web\ref (including weights.json)
+      web\                           pages, scripts, and web\ref (including weights.json; lineup builders are not in the zip)
       server\config.default.json     default settings (used while server\config.json does not exist)
       server\config.json             your settings, if you create them (not in the zip)
       logs\                          empty in the zip; the site creates site-requests.log on first start

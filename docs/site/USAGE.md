@@ -4,13 +4,22 @@ Start: `start-site.bat` (or `ffxi-character-site.exe`). The browser opens once t
 Stop: close the black window or press Ctrl+C in it. Only one copy can run per port. A second start says
 "Port 8765 is already in use" and exits. In that case, just open `http://127.0.0.1:8765/`.
 
-## Example character
+## Character list
 
-`examples\` holds a fictional character, Testchar: `examples\characters.json`, `examples\Testchar-data\`, and
-`examples\Testchar-data\notes\welcome.md`. Nothing in that folder is from a real player.
+The site reads `characters.json` from `dataRoot` (by default the folder that contains `site\`, which is where the
+addon writes). Each entry registers one character and points at that character's `<Name>-data\` folder sitting next
+to the file. Set `name` and `key` to the character's name, and set `dataDir` to the folder name (for example
+`Yourchar-data`). Add one object per character. The addon updates this file when you run `//ci update` or
+`//ci reindex` in game; you can also edit it by hand.
 
-The running site reads `characters.json` from `dataRoot` (by default the folder that contains `site\`, which is
-where the addon writes). To look at Testchar instead:
+The `characters.json` at the root of the source repository is a setup example of that file. The checked-in example
+registers Scratcht and points at her `Scratcht-data\` folder. Copy or edit that example for your own character(s).
+
+## Example character (in the zip)
+
+`examples\` in the release zip holds a fictional character, Testchar: `examples\characters.json`,
+`examples\Testchar-data\`, and `examples\Testchar-data\notes\welcome.md`. Nothing in that folder is from a real
+player. To look at Testchar instead of your own list:
 
 ```
 ffxi-character-site.exe --data-root "%~dp0examples" --no-browser

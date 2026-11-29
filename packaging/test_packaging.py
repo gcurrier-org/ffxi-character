@@ -29,7 +29,6 @@ class TestForbidden(unittest.TestCase):
             "tools/build_ref.py",
             "addon/characterinfo/data/settings.xml",
             "web/ref/lineups/weights.json",
-            "web/ref/lineups/tools/build_jobs.py",
             "web/ref/travel/nodes.json",
             "logs",
             "logs/.gitkeep",
@@ -53,6 +52,12 @@ class TestForbidden(unittest.TestCase):
             "notes/a.part",
             "tests/test_server.py",
             "tests",
+            "web/ref/lineups/tools",
+            "web/ref/lineups/tools/build_jobs.py",
+            "web/ref/lineups/reference_scorer.py",
+            "web/ref/lineups/validate.py",
+            "web/ref/lineups/validation.md",
+            "web/ref/lineups/validation_results.json",
         ]
         for rel in blocked:
             self.assertTrue(make_release.forbidden(rel), rel)
@@ -134,8 +139,7 @@ class TestAssemble(unittest.TestCase):
                 "examples/Testchar-data/status.json",
                 "examples/Testchar-data/notes/welcome.md",
                 "web/ref/lineups/weights.json",
-                "web/ref/lineups/tools/build_jobs.py",
-                "web/ref/lineups/reference_scorer.py",
+                "web/ref/lineups/situations.json",
                 "addon/characterinfo/data/settings.xml",
                 "addon/characterinfo/ci_name_overrides.lua",
                 "addon/characterinfo/ci_names.lua",
@@ -158,6 +162,11 @@ class TestAssemble(unittest.TestCase):
             self.assertNotIn("tools/make_trust_notes.py", names)
             self.assertFalse(any(n == "tools" or n.startswith("tools/") for n in names))
             self.assertNotIn("web/ref/lineups/scoring_spec.md", names)
+            self.assertNotIn("web/ref/lineups/reference_scorer.py", names)
+            self.assertNotIn("web/ref/lineups/validate.py", names)
+            self.assertNotIn("web/ref/lineups/validation.md", names)
+            self.assertNotIn("web/ref/lineups/validation_results.json", names)
+            self.assertFalse(any(n == "web/ref/lineups/tools" or n.startswith("web/ref/lineups/tools/") for n in names))
             with zipfile.ZipFile(os.path.join(out, zips[0])) as z:
                 bat = z.read("start-site.bat").decode("utf-8", "replace")
             self.assertIn("ffxi-character-site.exe", bat)
