@@ -114,9 +114,9 @@ def start_server():
     root = os.path.join(tmp, "FFXI-Character")
     os.makedirs(os.path.join(root, "site"))
     shutil.copytree(os.path.join(SITE, "web"), os.path.join(root, "site", "web"))
-    src_root = os.path.dirname(SITE)
+    src_root = os.path.join(HERE, "fixtures", "data")   # fictional Testchar (the release examples/ data)
     shutil.copy(os.path.join(src_root, "characters.json"), root)
-    shutil.copytree(os.path.join(src_root, "Scratcht-data"), os.path.join(root, "Scratcht-data"),
+    shutil.copytree(os.path.join(src_root, "Testchar-data"), os.path.join(root, "Testchar-data"),
                     ignore=shutil.ignore_patterns("notes"))
     cfg_path = os.path.join(root, "site", "server-config.json")
     with open(cfg_path, "w") as f:
@@ -128,7 +128,7 @@ def start_server():
     th.start()
     if not srv.wait_ready(timeout=8):
         raise RuntimeError("notes tree e2e server did not start")
-    return srv, tmp, os.path.join(root, "Scratcht-data", "notes")
+    return srv, tmp, os.path.join(root, "Testchar-data", "notes")
 
 
 def main():
@@ -139,7 +139,7 @@ def main():
             b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
             ctx = b.new_context(viewport={"width": 1024, "height": 800})
             pg = ctx.new_page()
-            pg.goto(base + "/notes.html?c=scratcht", wait_until="networkidle")
+            pg.goto(base + "/notes.html?c=testchar", wait_until="networkidle")
             check("notes tree: page loads", pg.locator("#note-new-folder").count() == 1)
             check("notes tree: no All tab", pg.locator("[role=tab]", has_text="All").count() == 0)
             check("notes tree: about one screen at 1024x800",
@@ -164,6 +164,13 @@ def main():
                 f.write(PNG)
             pg.set_input_files("#note-file", [img])
             pg.wait_for_selector("button[data-name='east.png']", timeout=8000)
+            # A second file keeps Maps non-empty, so checking only east.png later deletes just that file
+            # (checking every file of a folder selects the folder itself).
+            west = os.path.join(tmp, "west.png")
+            with open(west, "wb") as f:
+                f.write(PNG)
+            pg.set_input_files("#note-file", [west])
+            pg.wait_for_selector("button[data-name='west.png']", timeout=8000)
             check("notes tree: image uploaded into the selected folder",
                   "Added Maps/east.png" in pg.inner_text("[role=status]") or pg.locator("button.name[data-path='Maps/east.png']").count() == 1,
                   pg.inner_text("[role=status]"))

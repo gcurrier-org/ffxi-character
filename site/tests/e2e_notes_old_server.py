@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 """Folder upload / mkdir against a copy of the pre-folder server (lineups-era, 22:29).
-The new Notes JS must tell the user to restart start-site.bat, not claim the page address is wrong."""
+The new Notes JS must show the server's real reason, not claim the page address is wrong."""
 import importlib.util, json, os, shutil, sys, tempfile, threading
 from playwright.sync_api import sync_playwright
 
@@ -28,9 +28,9 @@ def start_server():
     root = os.path.join(tmp, "FFXI-Character")
     os.makedirs(os.path.join(root, "site"))
     shutil.copytree(os.path.join(SITE, "web"), os.path.join(root, "site", "web"))
-    src_root = os.path.dirname(SITE)
+    src_root = os.path.join(HERE, "fixtures", "data")   # fictional Testchar (the release examples/ data)
     shutil.copy(os.path.join(src_root, "characters.json"), root)
-    shutil.copytree(os.path.join(src_root, "Scratcht-data"), os.path.join(root, "Scratcht-data"),
+    shutil.copytree(os.path.join(src_root, "Testchar-data"), os.path.join(root, "Testchar-data"),
                     ignore=shutil.ignore_patterns("notes"))
     cfg_path = os.path.join(root, "site", "server-config.json")
     with open(cfg_path, "w") as f:
@@ -57,7 +57,7 @@ def main():
             "X-FFXI-Site": "1",
             "Content-Length": "0",
         }
-        conn.request("PUT", "/api/notes/scratcht/maps?mkdir=1", body=body, headers=headers)
+        conn.request("PUT", "/api/notes/testchar/maps?mkdir=1", body=body, headers=headers)
         r = conn.getresponse()
         raw = r.read()
         conn.close()
@@ -66,7 +66,7 @@ def main():
               f"{r.status} {raw}")
 
         conn = http.client.HTTPConnection("127.0.0.1", srv.port, timeout=10)
-        conn.request("PUT", "/api/notes/scratcht/maps/east.md", body=b"x", headers={
+        conn.request("PUT", "/api/notes/testchar/maps/east.md", body=b"x", headers={
             "Host": f"127.0.0.1:{srv.port}",
             "Origin": f"http://127.0.0.1:{srv.port}",
             "X-FFXI-Site": "1",
@@ -83,14 +83,16 @@ def main():
             b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
             ctx = b.new_context(viewport={"width": 1280, "height": 800})
             pg = ctx.new_page()
-            pg.goto(base + "/notes.html?c=scratcht", wait_until="networkidle")
+            pg.goto(base + "/notes.html?c=testchar", wait_until="networkidle")
             pg.click("#note-new-folder")
             pg.fill("#note-new-folder-name", "maps")
             pg.click("#note-new-folder-create")
             pg.wait_for_selector(".msg.err", timeout=8000)
             text = pg.inner_text("[role=status]")
-            check("old server UI: mkdir shows the restart start-site.bat message",
-                  "restart start-site.bat" in text, text)
+            # site-errors.js says "out of date" only when the response proves it (version header, or 404/405 from
+            # the old stdlib server); a 415 is shown verbatim (same rule as site-errors.test.mjs).
+            check("old server UI: mkdir shows the server's own reason (415 file type not allowed)",
+                  "maps: not added: 415 file type not allowed" in text, text)
             check("old server UI: does not claim the page address is wrong when it matches",
                   "isn't this site's address" not in text, text)
             pg.close()

@@ -3,7 +3,7 @@
 import { el, initPage, callout, SITE_VERSION } from "../ui.js";
 import { fmtBytes, fmtTime } from "../lib/format.js";
 import { siteAddress, writeRefuseText } from "../lib/site-errors.js";
-import { applyCheck, applyCheckAll, checkState, selectAllState, minimalDeleteSet, folderCounts, confirmDeleteText } from "../lib/notes-check.js";
+import { applyCheck, applyCheckAll, checkState, selectAllState, minimalDeleteSet, folderCounts, confirmDeleteText, wordCount } from "../lib/notes-check.js";
 
 // Mirrors server rules (website.md §1 Notes API). The server re-checks everything.
 export const ALLOWED = [".md", ".txt", ".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp"];

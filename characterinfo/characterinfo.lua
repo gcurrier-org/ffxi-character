@@ -647,8 +647,12 @@ end
 -- The result lines are blocked from the chat log only inside our own capture window. Missing lines stay null.
 -- No reply at all inside the window = the only failure (profile_stats.combatCheck = no_reply).
 local CP_MSG = {[733] = true, [731] = true, [712] = true, [713] = true, [714] = true, [715] = true}
-local CP_WAIT, CP_GRACE, CP_AUTO_GAP, CP_RETRIES = 6, 1, 10, 3
-local cp = {open = false, token = 0, got = nil, trigger = nil, last_auto = 0, auto_token = 0}
+-- Automatic sends: an empty result (e.g. the game answers "You must close the currently open window to use that
+-- command." while the job-change menu is still open) or a blocked moment is retried quietly every CP_RETRY_GAP seconds
+-- until CP_AUTO_SPAN seconds after the trigger; a new trigger restarts that wait. no_reply is flagged only when the span
+-- ends after at least one send and no result line ever arrived. No Windower menu-open check is used (none documented).
+local CP_WAIT, CP_GRACE, CP_RETRY_GAP, CP_AUTO_SPAN = 6, 1, 5, 60
+local cp = {open = false, token = 0, got = nil, trigger = nil, on_empty = nil, auto_token = 0}
 local zoning = false                       -- set on zone-out (0x00B), cleared on the zone change event
 local function cp_blocked_reason()
   if not active then return 'login delay not over' end
@@ -666,6 +670,14 @@ local function cp_finish(tok)
   local got = cp.got or {}
   crumb('checkparam window closed lines=' .. tostring(got.n or 0))
   if not ch then return end
+  if (got.n or 0) == 0 and cp.on_empty then       -- automatic send: not a failure yet, the auto loop retries
+    local f = cp.on_empty; cp.on_empty = nil
+    f(); return
+  end
+  cp.on_empty = nil
+  if (got.n or 0) == 0 and got.refused then       -- manual send refused by the game (open menu): not a capture failure
+    chat('checkparam not taken: a game menu is open - close it, then //ci cp again', 160); return
+  end
   if (got.n or 0) == 0 then
     ch.state.checkparam_fail = {t = os.time(), trigger = cp.trigger}
     if cp.trigger == 'manual' then chat('checkparam: no reply from the game (nothing saved)', 123) end
@@ -678,6 +690,7 @@ local function cp_finish(tok)
     local okg, gear = pcall(B.gear_ids, {items = function(a, b) if b == nil then return windower.ffxi.get_items(a) end return windower.ffxi.get_items(a, b) end})
     if okg and type(gear) == 'table' then rec.gear = gear end
     ch.state.checkparam = rec; ch.state.checkparam_fail = nil
+    cp.auto_token = cp.auto_token + 1          -- a good snapshot ends any pending automatic retries
     if cp.trigger == 'manual' then
       local function v(x) return x == nil and '-' or tostring(x) end
       chat(string.format('checkparam saved: IL %s  Acc %s / Att %s  Sub %s / %s  Ranged %s / %s  Eva %s / Def %s', v(rec.itemLevel),
@@ -687,31 +700,45 @@ local function cp_finish(tok)
   mark({'profile_stats'})
   schedule_flush(0, cp.trigger == 'manual' and 'manual' or 'packet')
 end
-local function checkparam_send(trigger)
+local function checkparam_send(trigger, on_empty)
   local why = cp_blocked_reason()
   if why then crumb('checkparam ' .. trigger .. ' skipped: ' .. why); return false, why end
   if cp.open then return false, 'already waiting for a result' end
   cp.token = cp.token + 1
   local tok = cp.token
-  cp.open, cp.got, cp.trigger = true, {n = 0}, trigger
+  cp.open, cp.got, cp.trigger, cp.on_empty = true, {n = 0}, trigger, on_empty
   crumb('checkparam send (' .. trigger .. ')')
   windower.send_command('input /checkparam <me>')
   later(CP_WAIT, function() cp_finish(tok) end)
   return true
 end
--- automatic snapshot (after the login delay, after a job change): debounced, retried a few times while blocked
+-- automatic snapshot (after the login delay, after a job change): debounced; retried quietly (see CP_RETRY_GAP)
 local function checkparam_auto(trigger, delay)
   if not settings.auto_checkparam then return end
   cp.auto_token = cp.auto_token + 1
   local tok = cp.auto_token
-  local tries = 0
-  local function attempt()
+  local deadline = os.time() + (delay or 0) + CP_AUTO_SPAN
+  local sent = false
+  local function give_up()
+    crumb('checkparam ' .. trigger .. ' retries used up (sent=' .. tostring(sent) .. ')')
+    if sent and ch then
+      ch.state.checkparam_fail = {t = os.time(), trigger = trigger}
+      mark({'profile_stats'}); schedule_flush(0, 'packet')
+    end
+  end
+  local attempt
+  local function again()
     if tok ~= cp.auto_token then return end
-    tries = tries + 1
-    if os.time() - cp.last_auto < CP_AUTO_GAP then later(CP_AUTO_GAP, attempt); return end
-    local ok, why = checkparam_send(trigger)
-    if ok then cp.last_auto = os.time()
-    elseif tries < CP_RETRIES and why ~= 'not logged in' then later(CP_AUTO_GAP, attempt) end
+    if os.time() + CP_RETRY_GAP > deadline then give_up() else later(CP_RETRY_GAP, attempt) end
+  end
+  attempt = function()
+    if tok ~= cp.auto_token then return end
+    if cp.open then again(); return end
+    local ok, why = checkparam_send(trigger, function() sent = true; crumb('checkparam ' .. trigger .. ' empty result, retry'); again() end)
+    if not ok then
+      if why == 'not logged in' then return end
+      again()
+    end
   end
   later(delay or 0, attempt)
 end
@@ -950,7 +977,14 @@ windower.register_event('incoming chunk', function(id, original)
   elseif id == 0x00B then zoning = true end
 end)
 windower.register_event('incoming text', function(original)
-  if cp.open and settings.debug then crumb('text in checkparam window: ' .. tostring(original):sub(1, 120)) end
+  if not cp.open then return end
+  if settings.debug then crumb('text in checkparam window: ' .. tostring(original):sub(1, 120)) end
+  -- refused because a menu is open (English client text). Automatic send: hide the line, the auto loop retries quietly.
+  -- Manual send: the line stays visible and the result says so. Other languages fall back to the empty-result path.
+  if tostring(original):find('close the currently open window', 1, true) then
+    if cp.got then cp.got.refused = true end
+    if cp.on_empty then return true end
+  end
 end)
 
 ---------------------------------------------------------------- lifecycle events

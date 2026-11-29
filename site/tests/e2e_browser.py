@@ -42,7 +42,7 @@ def main():
         pg.goto(BASE + "/stats.html?c=scratcht", wait_until="networkidle")
         txt = pg.inner_text("main")
         check("stats: STR shown total 246", "246" in txt)
-        check("stats: accuracy not available", "Accuracy: not available" in txt)
+        check("stats: no checkparam snapshot yet", "No snapshot yet" in txt and "Magic accuracy: Varies by magic category" in txt, txt[:400])
         pg.click("[role=tab][data-tab='currencies']")
         check("stats: Tabs label", pg.locator("td", has_text="Tabs").count() >= 1)
         check("stats: no 'Valor Points' label", pg.locator("td", has_text="Valor Points").count() == 0)
