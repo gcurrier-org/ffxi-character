@@ -1,0 +1,110 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "travel_manifest",
+ "generatedAt": "2026-11-28T22:29:57+01:00",
+ "generator": {
+  "tool": "tools/build_catalogs.py",
+  "version": "0.1"
+ },
+ "note": "Travel-only manifest for web/ref/index.json (owned by build_ref.py). Merge these rows there.",
+ "datasets": [
+  {
+   "file": "nodes.json",
+   "dataset": "travel_nodes",
+   "records": 297,
+   "sha256": "397012f9ebcb7c2b246d7a3d4ce7e0eb3bfe51a880e4f3b815052a8f25ff5b6f",
+   "generatedAt": "2026-11-28T22:29:57+01:00"
+  },
+  {
+   "file": "edges_walk.json",
+   "dataset": "travel_walk",
+   "records": 379,
+   "sha256": "389e8650e2985a9793f27c04f1634601fca1293d7a8b4d7441c0ff6d56d925db",
+   "generatedAt": "2026-11-28T22:29:57+01:00"
+  },
+  {
+   "file": "networks.json",
+   "dataset": "travel_networks",
+   "records": 6,
+   "sha256": "e542aa2a043c791ec7664993c74680ddc49f5333c3dd14cc2d3f42b7b35e3a6d",
+   "generatedAt": "2026-11-28T22:29:57+01:00"
+  },
+  {
+   "file": "catalog_hp.json",
+   "dataset": "travel_catalog_hp",
+   "records": 121,
+   "sha256": "02840bfde2ec3ccdc570c785061843f431064bda766b9e1dc603889a4bf3c0d9",
+   "generatedAt": "2026-11-28T22:29:57+01:00"
+  },
+  {
+   "file": "catalog_sg.json",
+   "dataset": "travel_catalog_sg",
+   "records": 98,
+   "sha256": "a091e98d22850cf5195fc72e91b53fff1a0bf7b0078b8b883c0f082599f15a24",
+   "generatedAt": "2026-11-28T22:29:57+01:00"
+  },
+  {
+   "file": "catalog_wp.json",
+   "dataset": "travel_catalog_wp",
+   "records": 50,
+   "sha256": "62764c2e8a24fdff7d0e347c09652c1e6bbc0b1ff07c7b02c8a12003db3dfad0",
+   "generatedAt": "2026-11-28T22:29:57+01:00"
+  },
+  {
+   "file": "catalog_maw.json",
+   "dataset": "travel_catalog_maw",
+   "records": 19,
+   "sha256": "92aedacbb11e06c15b3cfede15ef7558bd7a3019312f0acfb1cc3f4e0006dfb1",
+   "generatedAt": "2026-11-28T22:29:57+01:00"
+  },
+  {
+   "file": "edges_transport.json",
+   "dataset": "travel_transport",
+   "records": 60,
+   "sha256": "6f85f4378eee834ed016a09f65eba6659b4a7a601017459be03df1ae8d78edbc",
+   "generatedAt": "2026-11-28T22:29:57+01:00"
+  },
+  {
+   "file": "edges_cast.json",
+   "dataset": "travel_cast",
+   "records": 34,
+   "sha256": "66157ab3cb9bee99fe8aea72d8d22b58d190af966102192922b13c35dde23112",
+   "generatedAt": "2026-11-28T22:29:57+01:00"
+  },
+  {
+   "file": "edges_item.json",
+   "dataset": "travel_item",
+   "records": 30,
+   "sha256": "c2d836843ea3ad01316d58f27737f873fb7b09292e55d9c843a505b42c108e01",
+   "generatedAt": "2026-11-28T22:29:57+01:00"
+  },
+  {
+   "file": "edges_unity.json",
+   "dataset": "travel_unity",
+   "records": 49,
+   "sha256": "28235e18e625d8282aea9d5671d8073fca2fc58aa8cc98e1c774486b45ec2adb",
+   "generatedAt": "2026-11-28T22:29:57+01:00"
+  },
+  {
+   "file": "edges_outpost.json",
+   "dataset": "travel_outpost",
+   "records": 17,
+   "sha256": "034195d9bacd4381a68a4c967264d3b4dae86c91b5ea2e1a99789caa603f8d6a",
+   "generatedAt": "2026-11-28T22:29:57+01:00"
+  },
+  {
+   "file": "rules.json",
+   "dataset": "travel_rules",
+   "records": 25,
+   "sha256": "faf8dc40ea8cb06d720d54d57010f08f7f539b06b852f2c16d6f6f0266867b30",
+   "generatedAt": "2026-11-28T22:29:57+01:00"
+  },
+  {
+   "file": "enums.json",
+   "dataset": "travel_enums",
+   "records": 6,
+   "sha256": "ae6bc6be99a51c34c0cc0ba05879b3644da18c22f679285f96d9ac247d6c955f",
+   "generatedAt": "2026-11-28T22:29:57+01:00"
+  }
+ ]
+}

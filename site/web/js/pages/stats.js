@@ -1,0 +1,144 @@
+import { el, initPage, card, srcLine, callout, badge, na, statusBadge } from "../ui.js";
+import { loadRef } from "../lib/data.js";
+import { fmtNum, fmtTime, age } from "../lib/format.js";
+import { attributeRows, notAvailableRows, RESISTS, skillsByCategory, currencyGroups, enchantmentBadge } from "../lib/joins.js";
+import { dataTable } from "../table.js";
+import { makeTabs, mountTabs } from "../tabs.js";
+
+const pretty = (k) => k.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+
+initPage("stats", async ({ main, data, char }) => {
+  const [status, profile, skills, equipment, merits, jp, currencies] = await Promise.all(
+    ["status", "profile_stats", "skills", "equipment", "merits", "job_points", "currencies"].map((k) => data.section(k)));
+  let enums = null;
+  try { enums = await loadRef("enums"); } catch (e) { main.append(callout("warn", "Reference data missing.", "Run tools/build_ref.py (developer step). Names fall back to the addon's own.")); }
+  const missing = (sec, what) => el("p", { class: "empty", text: sec.error === "missing" ? `${what} has not been captured yet.` : `${what} could not be read (${sec.error}). Reload in a moment.` });
+  const fileStatus = (sec) => (sec.entry?.status && sec.entry.status !== "ok" ? statusBadge(sec.entry.status) : null);
+
+  const T = {}; // tab bodies
+  const overview = (T.overview = el("div"));
+  // ---- header card
+  const s = status.data;
+  if (s) {
+    const job = (j) => (j ? `${j.abbr} ${j.level ?? "?"}` : "—");
+    overview.append(el("div", { class: "metrics compact" },
+      metric(`${job(s.mainJob)} / ${job(s.subJob)}`, "Jobs", s.mainJob?.name ? `${s.mainJob.name} / ${s.subJob?.name || "no support job"}` : ""),
+      metric(`${fmtNum(s.vitals?.hp)} / ${fmtNum(s.vitals?.maxHp)}`, "HP", `MP ${fmtNum(s.vitals?.mp)} / ${fmtNum(s.vitals?.maxMp)} · TP ${fmtNum(s.vitals?.tp)}`),
+      metric(s.itemLevel ?? "—", "Item level", `Superior ${s.superiorLevel ?? "—"} · Master ${s.masterLevel ?? "not available"}`),
+      metric(s.nation ? s.nation.name : "—", "Nation", s.nationRank != null ? `Rank ${s.nationRank}` : "rank unknown")));
+    const kv = el("dl", { class: "kv" },
+      el("dt", { text: "Current zone" }), el("dd", {}, s.zone ? `${s.zone.name}` : na("zone unknown")),
+      el("dt", { text: "Vitals captured" }), el("dd", { text: s.vitals?.capturedAt ? `${fmtTime(s.vitals.capturedAt)} (${age(s.vitals.capturedAt)})` : "—" }));
+    const body = [kv];
+    if (Array.isArray(s.jobLevels)) {
+      const det = el("details", {}, el("summary", { text: "All job levels" }),
+        dataTable([{ key: "abbr", label: "Job" }, { key: "level", label: "Level", num: true }], s.jobLevels));
+      body.push(det);
+    } else body.push(el("p", { class: "small", text: "All-job level table not captured yet (only main and support job are known)." }));
+    overview.append(card("Status", srcLine(s.vitals?.source || "windower-api", status.entry?.updatedAt), ...body));
+  } else overview.append(card("Status", null, missing(status, "Status")));
+
+  // ---- attributes + combat
+  const p = profile.data;
+  const grid = el("div", { class: "grid cols-2" });
+  if (p) {
+    const rows = attributeRows(p);
+    const t = el("table", { class: "data" },
+      el("thead", {}, el("tr", {}, ["Attribute", "Base", "Added", "Shown total"].map((h, i) => el("th", { class: i ? "num" : null, text: h })))),
+      el("tbody", {}, rows.map((r) => el("tr", {}, el("td", { text: r.label }), el("td", { class: "num", text: fmtNum(r.base) }),
+        el("td", { class: "num", text: r.added === null ? "—" : "+" + fmtNum(r.added) }), el("td", { class: "num" }, el("span", { class: "attr-total", text: fmtNum(r.total) }))))));
+    grid.append(card("Attributes", el("span", {}, fileStatus(profile), " ", srcLine(`${p.source} ${p.packet || ""}`.trim(), p.capturedAt || profile.entry?.updatedAt, p.capturedAt ? null : "packet capture time not recorded")),
+      t, el("p", { class: "small", text: "Added = bonus from gear and effects as reported by the game. Shown total = base + added, a display sum only." })));
+    const combat = el("dl", { class: "kv" },
+      el("dt", { text: "Attack" }), el("dd", {}, p.attack != null ? el("span", { class: "big", text: fmtNum(p.attack) }) : na("not yet captured")),
+      el("dt", { text: "Defense" }), el("dd", {}, p.defense != null ? el("span", { class: "big", text: fmtNum(p.defense) }) : na("not yet captured")));
+    const res = el("dl", { class: "kv" }, RESISTS.flatMap((k) => [el("dt", { text: pretty(k) }), el("dd", {}, p.resistances?.[k] != null ? fmtNum(p.resistances[k]) : na("not yet captured"))]));
+    const nap = el("ul", { class: "traits" }, notAvailableRows(p).map((r) => el("li", {}, `${r.label}: `, na("not available"))));
+    grid.append(card("Combat", srcLine(`${p.source} ${p.packet || ""}`.trim(), p.capturedAt || profile.entry?.updatedAt), combat,
+      el("h3", { text: "Resistances" }), res,
+      el("h3", { text: "Not available" }), nap,
+      el("p", { class: "small", text: "The game does not send these in the profile packet; this site never estimates them." })));
+  } else grid.append(card("Attributes", null, missing(profile, "Profile stats")));
+  overview.append(grid);
+
+  // ---- skills
+  const skillsBody = (T.skills = el("div"));
+  if (skills.data) {
+    const g = el("div", { class: "grid cols-3" });
+    for (const grp of skillsByCategory(skills.data, enums)) {
+      g.append(card(grp.category, null, dataTable([{ key: "name", label: "Skill" }, { key: "level", label: "Level", num: true }], grp.list)));
+    }
+    skillsBody.append(el("p", {}, srcLine(skills.data.source, skills.entry?.updatedAt)), g);
+  } else skillsBody.append(missing(skills, "Skills"));
+
+  // ---- equipment
+  const equipBody = (T.equipment = el("div"));
+  if (equipment.data) {
+    const slots = (equipment.data.slots || []).slice().sort((a, b) => a.slotId - b.slotId);
+    const slotName = (sl) => enums?.records?.slots?.[String(sl.slotId)]?.en || sl.slot;
+    equipBody.append(el("p", {}, srcLine(equipment.data.source, equipment.entry?.updatedAt)),
+      el("div", { class: "equip-grid" }, slots.map((sl) => {
+        const it = sl.item;
+        const b = it ? enchantmentBadge(it.enchantment) : null;
+        return el("div", { class: "equip" }, el("div", { class: "slot", text: slotName(sl) }),
+          it ? [el("div", { class: "item", text: it.name || `Unknown item id ${it.id}` }), el("div", { class: "where", text: `${it.bag?.name || "?"} · slot ${it.bagSlot ?? "?"}` }),
+            b ? badge(b.text, b.usable ? "ok" : "warn") : null] : el("div", { class: "where", text: "empty" }));
+      })));
+  } else equipBody.append(missing(equipment, "Equipment"));
+
+  // ---- merits + job points
+  const mj = (T.merits = el("div", { class: "grid cols-2" }));
+
+  if (merits.data) {
+    const m = merits.data;
+    const inv = Object.entries(m.invested || {}).map(([k, v]) => ({ key: k, name: pretty(k), rank: v }));
+    mj.append(card("Merit points", srcLine(m.source, merits.entry?.updatedAt),
+      el("dl", { class: "kv" }, el("dt", { text: "Unspent" }), el("dd", { text: `${fmtNum(m.unspent)} of ${fmtNum(m.max)} max` }),
+        el("dt", { text: "Limit points" }), el("dd", { text: fmtNum(m.limitPoints) })),
+      el("h3", { text: "Invested" }), dataTable([{ key: "name", label: "Merit" }, { key: "rank", label: "Rank", num: true }], inv, { initialSort: { key: "name", dir: 1 } })));
+  } else mj.append(card("Merit points", null, missing(merits, "Merits")));
+  if (jp.data) {
+    const rows = (jp.data.jobs || []).map((j) => ({ ...j }));
+    const main_ = status.data?.mainJob?.id;
+    const cur = rows.find((j) => j.id === main_);
+    mj.append(card("Job points", srcLine(jp.data.source, jp.entry?.updatedAt),
+      dataTable([{ key: "abbr", label: "Job" }, { key: "spent", label: "Spent", num: true }, { key: "unspent", label: "Unspent", num: true }, { key: "capacityPoints", label: "Capacity pts", num: true, render: (r) => fmtNum(r.capacityPoints) }],
+        rows, { rowClass: (r) => (r.spent || r.unspent ? null : "dim") }),
+      cur ? el("details", {}, el("summary", { text: `${cur.abbr} job point categories` }),
+        dataTable([{ key: "name", label: "Category" }, { key: "v", label: "Points", num: true }], Object.entries(cur.categories || {}).map(([k, v]) => ({ name: pretty(k), v })))) : null));
+  } else mj.append(card("Job points", null, missing(jp, "Job points")));
+
+  // ---- currencies
+  const curBody = (T.currencies = el("div"));
+  if (currencies.data) {
+    if (currencies.entry?.status === "stale") curBody.append(callout("warn", "Currency figures are stale.", `Last received ${fmtTime(currencies.entry.updatedAt)} (${age(currencies.entry.updatedAt)}). Open the Currencies menu in game to refresh them.`));
+    const groups = currencyGroups(currencies.data);
+    const search = el("input", { type: "search", placeholder: "Filter currencies…", "aria-label": "Filter currencies" });
+    const zero = el("input", { type: "checkbox", id: "show-zero" });
+    curBody.append(el("div", { class: "toolbar" }, search, el("label", { for: "show-zero" }, zero, "Show zero balances")));
+    const g = el("div", { class: "grid cols-3" });
+    const tables = [];
+    const visible = (list) => (zero.checked ? list : list.filter((r) => r.value !== 0));
+    for (const grp of groups) {
+      const t = dataTable([{ key: "display", label: "Currency" }, { key: "value", label: "Amount", num: true, sort: (r) => r.value, render: (r) => (typeof r.shown === "number" ? fmtNum(r.shown) : na(r.shown)) }], visible(grp.list), { empty: "All zero (tick Show zero balances)." });
+      t._all = grp.list;
+      tables.push(t);
+      g.append(card(grp.label, grp.capturedAt ? el("span", { class: "src", text: `received ${age(grp.capturedAt)}` }) : el("span", { class: "src", text: "windower-api" }), t));
+    }
+    search.addEventListener("input", () => tables.forEach((t) => t.setFilter(search.value)));
+    zero.addEventListener("change", () => tables.forEach((t) => t.setRows(visible(t._all))));
+    curBody.append(g);
+  } else curBody.append(missing(currencies, "Currencies"));
+
+  mountTabs(main, makeTabs({ page: "stats", charKey: char.key, label: "Stats sections", tabs: [
+    { key: "overview", label: "Attributes & combat", build: () => T.overview },
+    { key: "skills", label: "Skills", build: () => T.skills },
+    { key: "equipment", label: "Equipment", build: () => T.equipment },
+    { key: "merits", label: "Merits & JP", build: () => T.merits },
+    { key: "currencies", label: "Currencies", build: () => T.currencies },
+  ] }));
+});
+
+function metric(val, label, detail) {
+  return el("div", { class: "metric" }, el("div", { class: "metric-val", text: String(val) }), el("div", { class: "metric-label", text: label }), el("div", { class: "metric-detail", text: detail || "" }));
+}

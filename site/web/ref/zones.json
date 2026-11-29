@@ -1,0 +1,1790 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "zones",
+ "generatedAt": "2026-11-28T21:29:26+01:00",
+ "generator": {
+  "tool": "tools/build_ref.py",
+  "version": "0.3"
+ },
+ "precedence": [
+  "ffxiclopedia",
+  "ffxiclopedia-via-search",
+  "bg-wiki"
+ ],
+ "sources": [
+  {
+   "id": "res-zones",
+   "kind": "windower-res",
+   "ref": "Windower4/res/zones.lua",
+   "fileSha256": "013de642ac66e0a5ea0d73aa241e3b6cbc632af4c184a6d0ee6a6b10563d73b3",
+   "retrievedAt": "2026-01-01"
+  }
+ ],
+ "keyField": "id",
+ "records": [
+  {
+   "id": 0,
+   "en": "unknown",
+   "search": "unknown",
+   "can_mount": false
+  },
+  {
+   "id": 1,
+   "en": "Phanauet Channel",
+   "search": "PhanauetCh",
+   "can_mount": false
+  },
+  {
+   "id": 2,
+   "en": "Carpenters' Landing",
+   "search": "CpntLanding",
+   "can_mount": true
+  },
+  {
+   "id": 3,
+   "en": "Manaclipper",
+   "search": "Manaclipper",
+   "can_mount": false
+  },
+  {
+   "id": 4,
+   "en": "Bibiki Bay",
+   "search": "BibikiBay",
+   "can_mount": true
+  },
+  {
+   "id": 5,
+   "en": "Uleguerand Range",
+   "search": "Uleguerand",
+   "can_mount": true
+  },
+  {
+   "id": 6,
+   "en": "Bearclaw Pinnacle",
+   "search": "BearclawPn",
+   "can_mount": false
+  },
+  {
+   "id": 7,
+   "en": "Attohwa Chasm",
+   "search": "AttohwaCsm",
+   "can_mount": true
+  },
+  {
+   "id": 8,
+   "en": "Boneyard Gully",
+   "search": "BoneyardGl",
+   "can_mount": false
+  },
+  {
+   "id": 9,
+   "en": "Pso'Xja",
+   "search": "PsoXja",
+   "can_mount": false
+  },
+  {
+   "id": 10,
+   "en": "The Shrouded Maw",
+   "search": "ShroudMaw",
+   "can_mount": false
+  },
+  {
+   "id": 11,
+   "en": "Oldton Movalpolos",
+   "search": "OldMoval",
+   "can_mount": false
+  },
+  {
+   "id": 12,
+   "en": "Newton Movalpolos",
+   "search": "NewMoval",
+   "can_mount": false
+  },
+  {
+   "id": 13,
+   "en": "Mine Shaft #2716",
+   "search": "Mine2716",
+   "can_mount": false
+  },
+  {
+   "id": 14,
+   "en": "Hall of Transference",
+   "search": "HallOfTrns",
+   "can_mount": false
+  },
+  {
+   "id": 15,
+   "en": "Abyssea - Konschtat",
+   "search": "AbysKonscht",
+   "can_mount": false
+  },
+  {
+   "id": 16,
+   "en": "Promyvion - Holla",
+   "search": "PromvHolla",
+   "can_mount": false
+  },
+  {
+   "id": 17,
+   "en": "Spire of Holla",
+   "search": "SpireHolla",
+   "can_mount": false
+  },
+  {
+   "id": 18,
+   "en": "Promyvion - Dem",
+   "search": "PromvDem",
+   "can_mount": false
+  },
+  {
+   "id": 19,
+   "en": "Spire of Dem",
+   "search": "SpireDem",
+   "can_mount": false
+  },
+  {
+   "id": 20,
+   "en": "Promyvion - Mea",
+   "search": "PromvMea",
+   "can_mount": false
+  },
+  {
+   "id": 21,
+   "en": "Spire of Mea",
+   "search": "SpireMea",
+   "can_mount": false
+  },
+  {
+   "id": 22,
+   "en": "Promyvion - Vahzl",
+   "search": "PromvVahzl",
+   "can_mount": false
+  },
+  {
+   "id": 23,
+   "en": "Spire of Vahzl",
+   "search": "SpireVahzl",
+   "can_mount": false
+  },
+  {
+   "id": 24,
+   "en": "Lufaise Meadows",
+   "search": "LufaiseMds",
+   "can_mount": true
+  },
+  {
+   "id": 25,
+   "en": "Misareaux Coast",
+   "search": "Misareaux",
+   "can_mount": true
+  },
+  {
+   "id": 26,
+   "en": "Tavnazian Safehold",
+   "search": "TavSafehld",
+   "can_mount": false
+  },
+  {
+   "id": 27,
+   "en": "Phomiuna Aqueducts",
+   "search": "PhomiunaAq",
+   "can_mount": false
+  },
+  {
+   "id": 28,
+   "en": "Sacrarium",
+   "search": "Sacrarium",
+   "can_mount": false
+  },
+  {
+   "id": 29,
+   "en": "Riverne - Site #B01",
+   "search": "RiverneB01",
+   "can_mount": false
+  },
+  {
+   "id": 30,
+   "en": "Riverne - Site #A01",
+   "search": "RiverneA01",
+   "can_mount": false
+  },
+  {
+   "id": 31,
+   "en": "Monarch Linn",
+   "search": "MonarchLinn",
+   "can_mount": false
+  },
+  {
+   "id": 32,
+   "en": "Sealion's Den",
+   "search": "SealionDen",
+   "can_mount": false
+  },
+  {
+   "id": 33,
+   "en": "Al'Taieu",
+   "search": "AlTaieu",
+   "can_mount": false
+  },
+  {
+   "id": 34,
+   "en": "Grand Palace of Hu'Xzoi",
+   "search": "HuXzoi",
+   "can_mount": false
+  },
+  {
+   "id": 35,
+   "en": "The Garden of Ru'Hmet",
+   "search": "RuHmet",
+   "can_mount": false
+  },
+  {
+   "id": 36,
+   "en": "Empyreal Paradox",
+   "search": "EmParadox",
+   "can_mount": false
+  },
+  {
+   "id": 37,
+   "en": "Temenos",
+   "search": "Temenos",
+   "can_mount": false
+  },
+  {
+   "id": 38,
+   "en": "Apollyon",
+   "search": "Apollyon",
+   "can_mount": false
+  },
+  {
+   "id": 39,
+   "en": "Dynamis - Valkurm",
+   "search": "DynamisVal",
+   "can_mount": false
+  },
+  {
+   "id": 40,
+   "en": "Dynamis - Buburimu",
+   "search": "DynamisBub",
+   "can_mount": false
+  },
+  {
+   "id": 41,
+   "en": "Dynamis - Qufim",
+   "search": "DynamisQuf",
+   "can_mount": false
+  },
+  {
+   "id": 42,
+   "en": "Dynamis - Tavnazia",
+   "search": "DynamisTav",
+   "can_mount": false
+  },
+  {
+   "id": 43,
+   "en": "Diorama Abdhaljs-Ghelsba",
+   "search": "DioramaGhel",
+   "can_mount": false
+  },
+  {
+   "id": 44,
+   "en": "Abdhaljs Isle-Purgonorgo",
+   "search": "AbdhalPurgo",
+   "can_mount": false
+  },
+  {
+   "id": 45,
+   "en": "Abyssea - Tahrongi",
+   "search": "AbysTahrongi",
+   "can_mount": false
+  },
+  {
+   "id": 46,
+   "en": "Open sea route to Al Zahbi",
+   "search": "OpenseaZah",
+   "can_mount": false
+  },
+  {
+   "id": 47,
+   "en": "Open sea route to Mhaura",
+   "search": "OpenseaMha",
+   "can_mount": false
+  },
+  {
+   "id": 48,
+   "en": "Al Zahbi",
+   "search": "AlZahbi",
+   "can_mount": false
+  },
+  {
+   "id": 50,
+   "en": "Aht Urhgan Whitegate",
+   "search": "Whitegate",
+   "can_mount": false
+  },
+  {
+   "id": 51,
+   "en": "Wajaom Woodlands",
+   "search": "Wajaom",
+   "can_mount": true
+  },
+  {
+   "id": 52,
+   "en": "Bhaflau Thickets",
+   "search": "BhafThicket",
+   "can_mount": true
+  },
+  {
+   "id": 53,
+   "en": "Nashmau",
+   "search": "Nashmau",
+   "can_mount": false
+  },
+  {
+   "id": 54,
+   "en": "Arrapago Reef",
+   "search": "ArrpgoReef",
+   "can_mount": false
+  },
+  {
+   "id": 55,
+   "en": "Ilrusi Atoll",
+   "search": "Ilrusi",
+   "can_mount": false
+  },
+  {
+   "id": 56,
+   "en": "Periqia",
+   "search": "Periqia",
+   "can_mount": false
+  },
+  {
+   "id": 57,
+   "en": "Talacca Cove",
+   "search": "Talacca",
+   "can_mount": false
+  },
+  {
+   "id": 58,
+   "en": "Silver Sea route to Nashmau",
+   "search": "SilvSeaNas",
+   "can_mount": false
+  },
+  {
+   "id": 59,
+   "en": "Silver Sea route to Al Zahbi",
+   "search": "SilvSeaZah",
+   "can_mount": false
+  },
+  {
+   "id": 60,
+   "en": "The Ashu Talif",
+   "search": "AshuTalif",
+   "can_mount": false
+  },
+  {
+   "id": 61,
+   "en": "Mount Zhayolm",
+   "search": "MtZhayolm",
+   "can_mount": true
+  },
+  {
+   "id": 62,
+   "en": "Halvung",
+   "search": "Halvung",
+   "can_mount": false
+  },
+  {
+   "id": 63,
+   "en": "Lebros Cavern",
+   "search": "Lebros",
+   "can_mount": false
+  },
+  {
+   "id": 64,
+   "en": "Navukgo Execution Chamber",
+   "search": "Navukgo",
+   "can_mount": false
+  },
+  {
+   "id": 65,
+   "en": "Mamook",
+   "search": "Mamook",
+   "can_mount": false
+  },
+  {
+   "id": 66,
+   "en": "Mamool Ja Training Grounds",
+   "search": "MamoolTrGr",
+   "can_mount": false
+  },
+  {
+   "id": 67,
+   "en": "Jade Sepulcher",
+   "search": "JadeSepul",
+   "can_mount": false
+  },
+  {
+   "id": 68,
+   "en": "Aydeewa Subterrane",
+   "search": "Aydeewa",
+   "can_mount": false
+  },
+  {
+   "id": 69,
+   "en": "Leujaoam Sanctum",
+   "search": "Leujaoam",
+   "can_mount": false
+  },
+  {
+   "id": 70,
+   "en": "Chocobo Circuit",
+   "search": "ChocoCirc",
+   "can_mount": false
+  },
+  {
+   "id": 71,
+   "en": "The Colosseum",
+   "search": "Colosseum",
+   "can_mount": false
+  },
+  {
+   "id": 72,
+   "en": "Alzadaal Undersea Ruins",
+   "search": "AlzaUndrsea",
+   "can_mount": false
+  },
+  {
+   "id": 73,
+   "en": "Zhayolm Remnants",
+   "search": "ZhaylmRem",
+   "can_mount": false
+  },
+  {
+   "id": 74,
+   "en": "Arrapago Remnants",
+   "search": "ArrpgoRem",
+   "can_mount": false
+  },
+  {
+   "id": 75,
+   "en": "Bhaflau Remnants",
+   "search": "BhaflauRem",
+   "can_mount": false
+  },
+  {
+   "id": 76,
+   "en": "Silver Sea Remnants",
+   "search": "SilvSeaRem",
+   "can_mount": false
+  },
+  {
+   "id": 77,
+   "en": "Nyzul Isle",
+   "search": "Nyzul",
+   "can_mount": false
+  },
+  {
+   "id": 78,
+   "en": "Hazhalm Testing Grounds",
+   "search": "Hazhalm",
+   "can_mount": false
+  },
+  {
+   "id": 79,
+   "en": "Caedarva Mire",
+   "search": "Caedarva",
+   "can_mount": true
+  },
+  {
+   "id": 80,
+   "en": "Southern San d'Oria [S]",
+   "search": "SSandOria_S",
+   "can_mount": false
+  },
+  {
+   "id": 81,
+   "en": "East Ronfaure [S]",
+   "search": "ERonfaure_S",
+   "can_mount": true
+  },
+  {
+   "id": 82,
+   "en": "Jugner Forest [S]",
+   "search": "Jugner_S",
+   "can_mount": true
+  },
+  {
+   "id": 83,
+   "en": "Vunkerl Inlet [S]",
+   "search": "Vunkerl_S",
+   "can_mount": true
+  },
+  {
+   "id": 84,
+   "en": "Batallia Downs [S]",
+   "search": "Batallia_S",
+   "can_mount": true
+  },
+  {
+   "id": 85,
+   "en": "La Vaule [S]",
+   "search": "LaVaule_S",
+   "can_mount": false
+  },
+  {
+   "id": 86,
+   "en": "Everbloom Hollow",
+   "search": "Everbloom",
+   "can_mount": false
+  },
+  {
+   "id": 87,
+   "en": "Bastok Markets [S]",
+   "search": "BasMarket_S",
+   "can_mount": false
+  },
+  {
+   "id": 88,
+   "en": "North Gustaberg [S]",
+   "search": "NGustabrg_S",
+   "can_mount": true
+  },
+  {
+   "id": 89,
+   "en": "Grauberg [S]",
+   "search": "Grauberg_S",
+   "can_mount": true
+  },
+  {
+   "id": 90,
+   "en": "Pashhow Marshlands [S]",
+   "search": "Pashhow_S",
+   "can_mount": true
+  },
+  {
+   "id": 91,
+   "en": "Rolanberry Fields [S]",
+   "search": "RolFields_S",
+   "can_mount": true
+  },
+  {
+   "id": 92,
+   "en": "Beadeaux [S]",
+   "search": "Beadeaux_S",
+   "can_mount": false
+  },
+  {
+   "id": 93,
+   "en": "Ruhotz Silvermines",
+   "search": "Ruhotz",
+   "can_mount": false
+  },
+  {
+   "id": 94,
+   "en": "Windurst Waters [S]",
+   "search": "WinWaters_S",
+   "can_mount": false
+  },
+  {
+   "id": 95,
+   "en": "West Sarutabaruta [S]",
+   "search": "WSaruta_S",
+   "can_mount": true
+  },
+  {
+   "id": 96,
+   "en": "Fort Karugo-Narugo [S]",
+   "search": "FortK-N_S",
+   "can_mount": true
+  },
+  {
+   "id": 97,
+   "en": "Meriphataud Mountains [S]",
+   "search": "MeriMount_S",
+   "can_mount": true
+  },
+  {
+   "id": 98,
+   "en": "Sauromugue Champaign [S]",
+   "search": "SaurChamp_S",
+   "can_mount": true
+  },
+  {
+   "id": 99,
+   "en": "Castle Oztroja [S]",
+   "search": "Oztroja_S",
+   "can_mount": false
+  },
+  {
+   "id": 100,
+   "en": "West Ronfaure",
+   "search": "WRonfaure",
+   "can_mount": true
+  },
+  {
+   "id": 101,
+   "en": "East Ronfaure",
+   "search": "ERonfaure",
+   "can_mount": true
+  },
+  {
+   "id": 102,
+   "en": "La Theine Plateau",
+   "search": "LaTheine",
+   "can_mount": true
+  },
+  {
+   "id": 103,
+   "en": "Valkurm Dunes",
+   "search": "Valkurm",
+   "can_mount": true
+  },
+  {
+   "id": 104,
+   "en": "Jugner Forest",
+   "search": "Jugner",
+   "can_mount": true
+  },
+  {
+   "id": 105,
+   "en": "Batallia Downs",
+   "search": "Batallia",
+   "can_mount": true
+  },
+  {
+   "id": 106,
+   "en": "North Gustaberg",
+   "search": "NGustaberg",
+   "can_mount": true
+  },
+  {
+   "id": 107,
+   "en": "South Gustaberg",
+   "search": "SGustaberg",
+   "can_mount": true
+  },
+  {
+   "id": 108,
+   "en": "Konschtat Highlands",
+   "search": "Konschtat",
+   "can_mount": true
+  },
+  {
+   "id": 109,
+   "en": "Pashhow Marshlands",
+   "search": "Pashhow",
+   "can_mount": true
+  },
+  {
+   "id": 110,
+   "en": "Rolanberry Fields",
+   "search": "Rolanberry",
+   "can_mount": true
+  },
+  {
+   "id": 111,
+   "en": "Beaucedine Glacier",
+   "search": "Beaucedine",
+   "can_mount": true
+  },
+  {
+   "id": 112,
+   "en": "Xarcabard",
+   "search": "Xarcabard",
+   "can_mount": true
+  },
+  {
+   "id": 113,
+   "en": "Cape Teriggan",
+   "search": "Teriggan",
+   "can_mount": true
+  },
+  {
+   "id": 114,
+   "en": "Eastern Altepa Desert",
+   "search": "EastAltepa",
+   "can_mount": true
+  },
+  {
+   "id": 115,
+   "en": "West Sarutabaruta",
+   "search": "WSartabarta",
+   "can_mount": true
+  },
+  {
+   "id": 116,
+   "en": "East Sarutabaruta",
+   "search": "ESartabarta",
+   "can_mount": true
+  },
+  {
+   "id": 117,
+   "en": "Tahrongi Canyon",
+   "search": "Tahrongi",
+   "can_mount": true
+  },
+  {
+   "id": 118,
+   "en": "Buburimu Peninsula",
+   "search": "Buburimu",
+   "can_mount": true
+  },
+  {
+   "id": 119,
+   "en": "Meriphataud Mountains",
+   "search": "Meriphataud",
+   "can_mount": true
+  },
+  {
+   "id": 120,
+   "en": "Sauromugue Champaign",
+   "search": "Sauromugue",
+   "can_mount": true
+  },
+  {
+   "id": 121,
+   "en": "The Sanctuary of Zi'Tah",
+   "search": "ZiTah",
+   "can_mount": true
+  },
+  {
+   "id": 122,
+   "en": "Ro'Maeve",
+   "search": "RoMaeve",
+   "can_mount": false
+  },
+  {
+   "id": 123,
+   "en": "Yuhtunga Jungle",
+   "search": "YuhtunJng",
+   "can_mount": true
+  },
+  {
+   "id": 124,
+   "en": "Yhoator Jungle",
+   "search": "YhoatorJng",
+   "can_mount": true
+  },
+  {
+   "id": 125,
+   "en": "Western Altepa Desert",
+   "search": "WestAltepa",
+   "can_mount": true
+  },
+  {
+   "id": 126,
+   "en": "Qufim Island",
+   "search": "Qufim",
+   "can_mount": true
+  },
+  {
+   "id": 127,
+   "en": "Behemoth's Dominion",
+   "search": "BehemotDom",
+   "can_mount": true
+  },
+  {
+   "id": 128,
+   "en": "Valley of Sorrows",
+   "search": "SorrowVall",
+   "can_mount": true
+  },
+  {
+   "id": 129,
+   "en": "Ghoyu's Reverie",
+   "search": "GhoyusRev",
+   "can_mount": false
+  },
+  {
+   "id": 130,
+   "en": "Ru'Aun Gardens",
+   "search": "RuAunGard",
+   "can_mount": false
+  },
+  {
+   "id": 131,
+   "en": "Mordion Gaol",
+   "search": "Mordion",
+   "can_mount": false
+  },
+  {
+   "id": 132,
+   "en": "Abyssea - La Theine",
+   "search": "AbysLaThein",
+   "can_mount": false
+  },
+  {
+   "id": 133,
+   "en": "Outer Ra'Kaznar [U2]",
+   "search": "OutRaKaz_U2",
+   "can_mount": false
+  },
+  {
+   "id": 134,
+   "en": "Dynamis - Beaucedine",
+   "search": "DynamisBcd",
+   "can_mount": false
+  },
+  {
+   "id": 135,
+   "en": "Dynamis - Xarcabard",
+   "search": "DynamisXar",
+   "can_mount": false
+  },
+  {
+   "id": 136,
+   "en": "Beaucedine Glacier [S]",
+   "search": "BeaGlacier_S",
+   "can_mount": true
+  },
+  {
+   "id": 137,
+   "en": "Xarcabard [S]",
+   "search": "Xarcabard_S",
+   "can_mount": true
+  },
+  {
+   "id": 138,
+   "en": "Castle Zvahl Baileys [S]",
+   "search": "ZvBaileys_S",
+   "can_mount": false
+  },
+  {
+   "id": 139,
+   "en": "Horlais Peak",
+   "search": "HorlaisPk",
+   "can_mount": false
+  },
+  {
+   "id": 140,
+   "en": "Ghelsba Outpost",
+   "search": "GhelsbaOp",
+   "can_mount": false
+  },
+  {
+   "id": 141,
+   "en": "Fort Ghelsba",
+   "search": "FtGhelsba",
+   "can_mount": false
+  },
+  {
+   "id": 142,
+   "en": "Yughott Grotto",
+   "search": "Yughott",
+   "can_mount": false
+  },
+  {
+   "id": 143,
+   "en": "Palborough Mines",
+   "search": "Palborough",
+   "can_mount": false
+  },
+  {
+   "id": 144,
+   "en": "Waughroon Shrine",
+   "search": "Waughroon",
+   "can_mount": false
+  },
+  {
+   "id": 145,
+   "en": "Giddeus",
+   "search": "Giddeus",
+   "can_mount": false
+  },
+  {
+   "id": 146,
+   "en": "Balga's Dais",
+   "search": "BalgasDais",
+   "can_mount": false
+  },
+  {
+   "id": 147,
+   "en": "Beadeaux",
+   "search": "Beadeaux",
+   "can_mount": false
+  },
+  {
+   "id": 148,
+   "en": "Qulun Dome",
+   "search": "QulunDome",
+   "can_mount": false
+  },
+  {
+   "id": 149,
+   "en": "Davoi",
+   "search": "Davoi",
+   "can_mount": false
+  },
+  {
+   "id": 150,
+   "en": "Monastic Cavern",
+   "search": "MonastiCav",
+   "can_mount": false
+  },
+  {
+   "id": 151,
+   "en": "Castle Oztroja",
+   "search": "Oztroja",
+   "can_mount": false
+  },
+  {
+   "id": 152,
+   "en": "Altar Room",
+   "search": "AltarRoom",
+   "can_mount": false
+  },
+  {
+   "id": 153,
+   "en": "The Boyahda Tree",
+   "search": "Boyahda",
+   "can_mount": false
+  },
+  {
+   "id": 154,
+   "en": "Dragon's Aery",
+   "search": "DragonAery",
+   "can_mount": false
+  },
+  {
+   "id": 155,
+   "en": "Castle Zvahl Keep [S]",
+   "search": "ZvKeep_S",
+   "can_mount": false
+  },
+  {
+   "id": 156,
+   "en": "Throne Room [S]",
+   "search": "ThroneRm_S",
+   "can_mount": false
+  },
+  {
+   "id": 157,
+   "en": "Middle Delkfutt's Tower",
+   "search": "MidDelkfut",
+   "can_mount": false
+  },
+  {
+   "id": 158,
+   "en": "Upper Delkfutt's Tower",
+   "search": "UpDelkfut",
+   "can_mount": false
+  },
+  {
+   "id": 159,
+   "en": "Temple of Uggalepih",
+   "search": "Uggalepih",
+   "can_mount": false
+  },
+  {
+   "id": 160,
+   "en": "Den of Rancor",
+   "search": "RancorDen",
+   "can_mount": false
+  },
+  {
+   "id": 161,
+   "en": "Castle Zvahl Baileys",
+   "search": "ZvahlBails",
+   "can_mount": false
+  },
+  {
+   "id": 162,
+   "en": "Castle Zvahl Keep",
+   "search": "ZvahlKeep",
+   "can_mount": false
+  },
+  {
+   "id": 163,
+   "en": "Sacrificial Chamber",
+   "search": "SacriChamb",
+   "can_mount": false
+  },
+  {
+   "id": 164,
+   "en": "Garlaige Citadel [S]",
+   "search": "Garlaige_S",
+   "can_mount": false
+  },
+  {
+   "id": 165,
+   "en": "Throne Room",
+   "search": "ThroneRoom",
+   "can_mount": false
+  },
+  {
+   "id": 166,
+   "en": "Ranguemont Pass",
+   "search": "Ranguemont",
+   "can_mount": false
+  },
+  {
+   "id": 167,
+   "en": "Bostaunieux Oubliette",
+   "search": "Bostaunieu",
+   "can_mount": false
+  },
+  {
+   "id": 168,
+   "en": "Chamber of Oracles",
+   "search": "OracleChmb",
+   "can_mount": false
+  },
+  {
+   "id": 169,
+   "en": "Toraimarai Canal",
+   "search": "Toraimarai",
+   "can_mount": false
+  },
+  {
+   "id": 170,
+   "en": "Full Moon Fountain",
+   "search": "FullMoonFn",
+   "can_mount": false
+  },
+  {
+   "id": 171,
+   "en": "Crawlers' Nest [S]",
+   "search": "CrawlNest_S",
+   "can_mount": false
+  },
+  {
+   "id": 172,
+   "en": "Zeruhn Mines",
+   "search": "Zeruhn",
+   "can_mount": false
+  },
+  {
+   "id": 173,
+   "en": "Korroloka Tunnel",
+   "search": "Korroloka",
+   "can_mount": false
+  },
+  {
+   "id": 174,
+   "en": "Kuftal Tunnel",
+   "search": "Kuftal",
+   "can_mount": false
+  },
+  {
+   "id": 175,
+   "en": "The Eldieme Necropolis [S]",
+   "search": "Eldieme_S",
+   "can_mount": false
+  },
+  {
+   "id": 176,
+   "en": "Sea Serpent Grotto",
+   "search": "SeaGrotto",
+   "can_mount": false
+  },
+  {
+   "id": 177,
+   "en": "Ve'Lugannon Palace",
+   "search": "VeLugannon",
+   "can_mount": false
+  },
+  {
+   "id": 178,
+   "en": "The Shrine of Ru'Avitau",
+   "search": "RuAvitau",
+   "can_mount": false
+  },
+  {
+   "id": 179,
+   "en": "Stellar Fulcrum",
+   "search": "StlrFulcrm",
+   "can_mount": false
+  },
+  {
+   "id": 180,
+   "en": "La'Loff Amphitheater",
+   "search": "LaLoff",
+   "can_mount": false
+  },
+  {
+   "id": 181,
+   "en": "The Celestial Nexus",
+   "search": "CelesNexus",
+   "can_mount": false
+  },
+  {
+   "id": 182,
+   "en": "Walk of Echoes",
+   "search": "WalkEchoes",
+   "can_mount": false
+  },
+  {
+   "id": 183,
+   "en": "Maquette Abdhaljs-LegionA",
+   "search": "LegionA",
+   "can_mount": false
+  },
+  {
+   "id": 184,
+   "en": "Lower Delkfutt's Tower",
+   "search": "LowDelkfut",
+   "can_mount": false
+  },
+  {
+   "id": 185,
+   "en": "Dynamis - San d'Oria",
+   "search": "DynamisSan",
+   "can_mount": false
+  },
+  {
+   "id": 186,
+   "en": "Dynamis - Bastok",
+   "search": "DynamisBas",
+   "can_mount": false
+  },
+  {
+   "id": 187,
+   "en": "Dynamis - Windurst",
+   "search": "DynamisWin",
+   "can_mount": false
+  },
+  {
+   "id": 188,
+   "en": "Dynamis - Jeuno",
+   "search": "DynamisJeu",
+   "can_mount": false
+  },
+  {
+   "id": 189,
+   "en": "Outer Ra'Kaznar [U3]",
+   "search": "OutRaKaz_U3",
+   "can_mount": false
+  },
+  {
+   "id": 190,
+   "en": "King Ranperre's Tomb",
+   "search": "RanpsTomb",
+   "can_mount": false
+  },
+  {
+   "id": 191,
+   "en": "Dangruf Wadi",
+   "search": "Dangruf",
+   "can_mount": false
+  },
+  {
+   "id": 192,
+   "en": "Inner Horutoto Ruins",
+   "search": "InHorutoto",
+   "can_mount": false
+  },
+  {
+   "id": 193,
+   "en": "Ordelle's Caves",
+   "search": "Ordelles",
+   "can_mount": false
+  },
+  {
+   "id": 194,
+   "en": "Outer Horutoto Ruins",
+   "search": "OutHorutot",
+   "can_mount": false
+  },
+  {
+   "id": 195,
+   "en": "The Eldieme Necropolis",
+   "search": "Eldieme",
+   "can_mount": false
+  },
+  {
+   "id": 196,
+   "en": "Gusgen Mines",
+   "search": "Gusgen",
+   "can_mount": false
+  },
+  {
+   "id": 197,
+   "en": "Crawlers' Nest",
+   "search": "CrawlNest",
+   "can_mount": false
+  },
+  {
+   "id": 198,
+   "en": "Maze of Shakhrami",
+   "search": "Shakhrami",
+   "can_mount": false
+  },
+  {
+   "id": 200,
+   "en": "Garlaige Citadel",
+   "search": "Garlaige",
+   "can_mount": false
+  },
+  {
+   "id": 201,
+   "en": "Cloister of Gales",
+   "search": "ClstGales",
+   "can_mount": false
+  },
+  {
+   "id": 202,
+   "en": "Cloister of Storms",
+   "search": "ClstStorms",
+   "can_mount": false
+  },
+  {
+   "id": 203,
+   "en": "Cloister of Frost",
+   "search": "ClstFrost",
+   "can_mount": false
+  },
+  {
+   "id": 204,
+   "en": "Fei'Yin",
+   "search": "FeiYin",
+   "can_mount": false
+  },
+  {
+   "id": 205,
+   "en": "Ifrit's Cauldron",
+   "search": "IfritCldrn",
+   "can_mount": false
+  },
+  {
+   "id": 206,
+   "en": "Qu'Bia Arena",
+   "search": "QuBiaArena",
+   "can_mount": false
+  },
+  {
+   "id": 207,
+   "en": "Cloister of Flames",
+   "search": "ClstFlames",
+   "can_mount": false
+  },
+  {
+   "id": 208,
+   "en": "Quicksand Caves",
+   "search": "Quicksands",
+   "can_mount": false
+  },
+  {
+   "id": 209,
+   "en": "Cloister of Tremors",
+   "search": "ClstTremor",
+   "can_mount": false
+  },
+  {
+   "id": 211,
+   "en": "Cloister of Tides",
+   "search": "ClstTides",
+   "can_mount": false
+  },
+  {
+   "id": 212,
+   "en": "Gustav Tunnel",
+   "search": "Gustav",
+   "can_mount": false
+  },
+  {
+   "id": 213,
+   "en": "Labyrinth of Onzozo",
+   "search": "Onzozo",
+   "can_mount": false
+  },
+  {
+   "id": 215,
+   "en": "Abyssea - Attohwa",
+   "search": "AbysAttohwa",
+   "can_mount": false
+  },
+  {
+   "id": 216,
+   "en": "Abyssea - Misareaux",
+   "search": "AbysMisar",
+   "can_mount": false
+  },
+  {
+   "id": 217,
+   "en": "Abyssea - Vunkerl",
+   "search": "AbysVunkerl",
+   "can_mount": false
+  },
+  {
+   "id": 218,
+   "en": "Abyssea - Altepa",
+   "search": "AbysAltepa",
+   "can_mount": false
+  },
+  {
+   "id": 220,
+   "en": "Ship bound for Selbina",
+   "search": "ShipToSelb",
+   "can_mount": false
+  },
+  {
+   "id": 221,
+   "en": "Ship bound for Mhaura",
+   "search": "ShipToMhau",
+   "can_mount": false
+  },
+  {
+   "id": 222,
+   "en": "Provenance",
+   "search": "Provenance",
+   "can_mount": false
+  },
+  {
+   "id": 223,
+   "en": "San d'Oria-Jeuno Airship",
+   "search": "Airship",
+   "can_mount": false
+  },
+  {
+   "id": 224,
+   "en": "Bastok-Jeuno Airship",
+   "search": "Airship",
+   "can_mount": false
+  },
+  {
+   "id": 225,
+   "en": "Windurst-Jeuno Airship",
+   "search": "Airship",
+   "can_mount": false
+  },
+  {
+   "id": 226,
+   "en": "Kazham-Jeuno Airship",
+   "search": "Airship",
+   "can_mount": false
+  },
+  {
+   "id": 227,
+   "en": "Ship bound for Selbina",
+   "search": "ShipToSelb",
+   "can_mount": false
+  },
+  {
+   "id": 228,
+   "en": "Ship bound for Mhaura",
+   "search": "ShipToMhau",
+   "can_mount": false
+  },
+  {
+   "id": 229,
+   "en": "Throne Room [V]",
+   "search": "ThroneRm_V",
+   "can_mount": false
+  },
+  {
+   "id": 230,
+   "en": "Southern San d'Oria",
+   "search": "SSandOria",
+   "can_mount": false
+  },
+  {
+   "id": 231,
+   "en": "Northern San d'Oria",
+   "search": "NSandOria",
+   "can_mount": false
+  },
+  {
+   "id": 232,
+   "en": "Port San d'Oria",
+   "search": "PSandOria",
+   "can_mount": false
+  },
+  {
+   "id": 233,
+   "en": "Chateau d'Oraguille",
+   "search": "ChatdOrag",
+   "can_mount": false
+  },
+  {
+   "id": 234,
+   "en": "Bastok Mines",
+   "search": "BastokMine",
+   "can_mount": false
+  },
+  {
+   "id": 235,
+   "en": "Bastok Markets",
+   "search": "BastokMark",
+   "can_mount": false
+  },
+  {
+   "id": 236,
+   "en": "Port Bastok",
+   "search": "PortBastok",
+   "can_mount": false
+  },
+  {
+   "id": 237,
+   "en": "Metalworks",
+   "search": "Metalworks",
+   "can_mount": false
+  },
+  {
+   "id": 238,
+   "en": "Windurst Waters",
+   "search": "WindWaters",
+   "can_mount": false
+  },
+  {
+   "id": 239,
+   "en": "Windurst Walls",
+   "search": "WindWalls",
+   "can_mount": false
+  },
+  {
+   "id": 240,
+   "en": "Port Windurst",
+   "search": "PortWind",
+   "can_mount": false
+  },
+  {
+   "id": 241,
+   "en": "Windurst Woods",
+   "search": "WindWoods",
+   "can_mount": false
+  },
+  {
+   "id": 242,
+   "en": "Heavens Tower",
+   "search": "HeavenTowr",
+   "can_mount": false
+  },
+  {
+   "id": 243,
+   "en": "Ru'Lude Gardens",
+   "search": "RuLudeGard",
+   "can_mount": false
+  },
+  {
+   "id": 244,
+   "en": "Upper Jeuno",
+   "search": "UpJeuno",
+   "can_mount": false
+  },
+  {
+   "id": 245,
+   "en": "Lower Jeuno",
+   "search": "LowJeuno",
+   "can_mount": false
+  },
+  {
+   "id": 246,
+   "en": "Port Jeuno",
+   "search": "PortJeuno",
+   "can_mount": false
+  },
+  {
+   "id": 247,
+   "en": "Rabao",
+   "search": "Rabao",
+   "can_mount": false
+  },
+  {
+   "id": 248,
+   "en": "Selbina",
+   "search": "Selbina",
+   "can_mount": false
+  },
+  {
+   "id": 249,
+   "en": "Mhaura",
+   "search": "Mhaura",
+   "can_mount": false
+  },
+  {
+   "id": 250,
+   "en": "Kazham",
+   "search": "Kazham",
+   "can_mount": false
+  },
+  {
+   "id": 251,
+   "en": "Hall of the Gods",
+   "search": "HallOfGods",
+   "can_mount": false
+  },
+  {
+   "id": 252,
+   "en": "Norg",
+   "search": "Norg",
+   "can_mount": false
+  },
+  {
+   "id": 253,
+   "en": "Abyssea - Uleguerand",
+   "search": "AbysUleg",
+   "can_mount": false
+  },
+  {
+   "id": 254,
+   "en": "Abyssea - Grauberg",
+   "search": "AbysGraub",
+   "can_mount": false
+  },
+  {
+   "id": 255,
+   "en": "Abyssea - Empyreal Paradox",
+   "search": "AbysParadox",
+   "can_mount": false
+  },
+  {
+   "id": 256,
+   "en": "Western Adoulin",
+   "search": "WestAdoulin",
+   "can_mount": false
+  },
+  {
+   "id": 257,
+   "en": "Eastern Adoulin",
+   "search": "EastAdoulin",
+   "can_mount": false
+  },
+  {
+   "id": 258,
+   "en": "Rala Waterways",
+   "search": "Rala",
+   "can_mount": false
+  },
+  {
+   "id": 259,
+   "en": "Rala Waterways [U]",
+   "search": "Rala_U",
+   "can_mount": false
+  },
+  {
+   "id": 260,
+   "en": "Yahse Hunting Grounds",
+   "search": "Yahse",
+   "can_mount": false
+  },
+  {
+   "id": 261,
+   "en": "Ceizak Battlegrounds",
+   "search": "Ceizak",
+   "can_mount": false
+  },
+  {
+   "id": 262,
+   "en": "Foret de Hennetiel",
+   "search": "Hennetiel",
+   "can_mount": false
+  },
+  {
+   "id": 263,
+   "en": "Yorcia Weald",
+   "search": "Yorcia",
+   "can_mount": false
+  },
+  {
+   "id": 264,
+   "en": "Yorcia Weald [U]",
+   "search": "Yorcia_U",
+   "can_mount": false
+  },
+  {
+   "id": 265,
+   "en": "Morimar Basalt Fields",
+   "search": "Morimar",
+   "can_mount": false
+  },
+  {
+   "id": 266,
+   "en": "Marjami Ravine",
+   "search": "Marjami",
+   "can_mount": false
+  },
+  {
+   "id": 267,
+   "en": "Kamihr Drifts",
+   "search": "Kamihr",
+   "can_mount": false
+  },
+  {
+   "id": 268,
+   "en": "Sih Gates",
+   "search": "SihGates",
+   "can_mount": false
+  },
+  {
+   "id": 269,
+   "en": "Moh Gates",
+   "search": "MohGates",
+   "can_mount": false
+  },
+  {
+   "id": 270,
+   "en": "Cirdas Caverns",
+   "search": "Cirdas",
+   "can_mount": false
+  },
+  {
+   "id": 271,
+   "en": "Cirdas Caverns [U]",
+   "search": "Cirdas_U",
+   "can_mount": false
+  },
+  {
+   "id": 272,
+   "en": "Dho Gates",
+   "search": "DhoGates",
+   "can_mount": false
+  },
+  {
+   "id": 273,
+   "en": "Woh Gates",
+   "search": "WohGates",
+   "can_mount": false
+  },
+  {
+   "id": 274,
+   "en": "Outer Ra'Kaznar",
+   "search": "OutRaKaz",
+   "can_mount": false
+  },
+  {
+   "id": 275,
+   "en": "Outer Ra'Kaznar [U1]",
+   "search": "OutRaKaz_U1",
+   "can_mount": false
+  },
+  {
+   "id": 276,
+   "en": "Ra'Kaznar Inner Court",
+   "search": "InRaKaz",
+   "can_mount": false
+  },
+  {
+   "id": 277,
+   "en": "Ra'Kaznar Turris",
+   "search": "RaKazTurris",
+   "can_mount": false
+  },
+  {
+   "id": 278,
+   "en": "Gwora - Corridor",
+   "search": "GworaCorr",
+   "can_mount": false
+  },
+  {
+   "id": 279,
+   "en": "Walk of Echoes [P2]",
+   "search": "WlkEchoes_P2",
+   "can_mount": false
+  },
+  {
+   "id": 280,
+   "en": "Mog Garden",
+   "search": "MogGarden",
+   "can_mount": false
+  },
+  {
+   "id": 281,
+   "en": "Leafallia",
+   "search": "Leafallia",
+   "can_mount": false
+  },
+  {
+   "id": 282,
+   "en": "Mount Kamihr",
+   "search": "MtKamihr",
+   "can_mount": false
+  },
+  {
+   "id": 283,
+   "en": "Silver Knife",
+   "search": "SilverKnife",
+   "can_mount": false
+  },
+  {
+   "id": 284,
+   "en": "Celennia Memorial Library",
+   "search": "Celennia",
+   "can_mount": false
+  },
+  {
+   "id": 285,
+   "en": "Feretory",
+   "search": "Feretory",
+   "can_mount": false
+  },
+  {
+   "id": 287,
+   "en": "Maquette Abdhaljs-LegionB",
+   "search": "LegionB",
+   "can_mount": false
+  },
+  {
+   "id": 288,
+   "en": "Escha - Zi'Tah",
+   "search": "EschaZiTah",
+   "can_mount": false
+  },
+  {
+   "id": 289,
+   "en": "Escha - Ru'Aun",
+   "search": "EschaRuAun",
+   "can_mount": false
+  },
+  {
+   "id": 290,
+   "en": "Desuetia - Empyreal Paradox",
+   "search": "DesParadox",
+   "can_mount": false
+  },
+  {
+   "id": 291,
+   "en": "Reisenjima",
+   "search": "Reisenjima",
+   "can_mount": false
+  },
+  {
+   "id": 292,
+   "en": "Reisenjima Henge",
+   "search": "ReisenHenge",
+   "can_mount": false
+  },
+  {
+   "id": 293,
+   "en": "Reisenjima Sanctorium",
+   "search": "ReisenSanc",
+   "can_mount": false
+  },
+  {
+   "id": 294,
+   "en": "Dynamis - San d'Oria [D]",
+   "search": "DynamisSan_D",
+   "can_mount": false
+  },
+  {
+   "id": 295,
+   "en": "Dynamis - Bastok [D]",
+   "search": "DynamisBas_D",
+   "can_mount": false
+  },
+  {
+   "id": 296,
+   "en": "Dynamis - Windurst [D]",
+   "search": "DynamisWin_D",
+   "can_mount": false
+  },
+  {
+   "id": 297,
+   "en": "Dynamis - Jeuno [D]",
+   "search": "DynamisJeu_D",
+   "can_mount": false
+  },
+  {
+   "id": 298,
+   "en": "Walk of Echoes [P1]",
+   "search": "WlkEchoes_P1",
+   "can_mount": false
+  },
+  {
+   "id": 299,
+   "en": "Gwora - Throne Room",
+   "search": "GworaThrone",
+   "can_mount": false
+  }
+ ]
+}

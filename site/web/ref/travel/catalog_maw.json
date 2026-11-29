@@ -1,0 +1,519 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "travel_catalog_maw",
+ "generatedAt": "2026-11-28T22:29:57+01:00",
+ "generator": {
+  "tool": "tools/build_catalogs.py",
+  "version": "0.1"
+ },
+ "precedence": [
+  "ffxiclopedia",
+  "ffxiclopedia-via-search",
+  "square-enix-forums",
+  "bg-wiki"
+ ],
+ "sources": [
+  {
+   "id": "fc:Abyssea - Altepa",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Abyssea_-_Altepa",
+   "retrievedAt": "2026-11-28T15:00:30+01:00",
+   "snapshotSha256": "106c06781f7aeacc28e68bb8cf673b3deb8b76727f2255bbdc007cf10ffdcbdc"
+  },
+  {
+   "id": "fc:Abyssea - Attohwa",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Abyssea_-_Attohwa",
+   "retrievedAt": "2026-11-28T15:00:25+01:00",
+   "snapshotSha256": "d4fdbd09018fee8d6b8b6ba95446f4291b8d7ff855d238cf2235cb6e8a58e5a7"
+  },
+  {
+   "id": "fc:Abyssea - Empyreal Paradox",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Abyssea_-_Empyreal_Paradox",
+   "retrievedAt": "2026-11-28T15:01:04+01:00",
+   "snapshotSha256": "0422ff05031a839b116c0f6642a21ac4a02abeb8b9c0ed079a989c224946096f"
+  },
+  {
+   "id": "fc:Abyssea - Konschtat",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Abyssea_-_Konschtat",
+   "retrievedAt": "2026-11-28T14:57:06+01:00",
+   "snapshotSha256": "7746194c1aeedccb7293db33858f1e31c56938fc060a8975a05f63529e3f01e0"
+  },
+  {
+   "id": "fc:Abyssea - La Theine",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Abyssea_-_La_Theine",
+   "retrievedAt": "2026-11-28T14:59:05+01:00",
+   "snapshotSha256": "a708ce09a19771a4d49ceff602f785e2943085b94e4c0c1273d18bb310e6caee"
+  },
+  {
+   "id": "fc:Abyssea - Misareaux",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Abyssea_-_Misareaux",
+   "retrievedAt": "2026-11-28T15:00:27+01:00",
+   "snapshotSha256": "ee2c45a3cee329a85ea2357412ddbda2ee122c24a6ff0025f49b368f08f8f8c1"
+  },
+  {
+   "id": "fc:Abyssea - Tahrongi",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Abyssea_-_Tahrongi",
+   "retrievedAt": "2026-11-28T14:57:36+01:00",
+   "snapshotSha256": "2f9e87b32806c4bd9d03049caae2cf94120df2b2116eef9b4d87fb7eecd4f359"
+  },
+  {
+   "id": "fc:Abyssea - Uleguerand",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Abyssea_-_Uleguerand",
+   "retrievedAt": "2026-11-28T15:01:01+01:00",
+   "snapshotSha256": "fcfa1b346f2f0b4d32afd73881b8af321f7d38755ba212574ac1c61c03f7e2c9"
+  },
+  {
+   "id": "fc:Abyssea - Vunkerl",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Abyssea_-_Vunkerl",
+   "retrievedAt": "2026-11-28T15:00:28+01:00",
+   "snapshotSha256": "857f43293b77a2e22cbc6c4ff59674583c08abcb2ff99a2073616eb8b5a1f43e"
+  },
+  {
+   "id": "fc:Batallia Downs",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Batallia_Downs",
+   "retrievedAt": "2026-11-28T14:58:36+01:00",
+   "snapshotSha256": "ce529b63e10139141fbec34f64d8af107b91f927d6b618b0e799f69bb8dcb8e9"
+  },
+  {
+   "id": "fc:Batallia Downs (S)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Batallia_Downs_(S)",
+   "retrievedAt": "2026-11-28T14:58:15+01:00",
+   "snapshotSha256": "c754e9c38a343ce0ee10d311122ce2ef1a86d8770c553ef751aceedd249a3967"
+  },
+  {
+   "id": "fc:Buburimu Peninsula",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Buburimu_Peninsula",
+   "retrievedAt": "2026-11-28T14:58:49+01:00",
+   "snapshotSha256": "ddab18da0228f004e0d26753502b2e241da446ce6cb016e96d89eadbf9609158"
+  },
+  {
+   "id": "fc:Cavernous Maw",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Cavernous_Maw",
+   "retrievedAt": "2026-11-28T15:02:57+01:00",
+   "snapshotSha256": "896411b7842a57caf23cecef845fbcd4fb9c8ed4070431d0974a80c0f3c06c46"
+  },
+  {
+   "id": "fc:East Ronfaure (S)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/East_Ronfaure_(S)",
+   "retrievedAt": "2026-11-28T14:58:12+01:00",
+   "snapshotSha256": "1045f186cf58cfe48c0b2f964d23f0251784b4286754d2c2ae438b3bd0cb1df7"
+  },
+  {
+   "id": "fc:Jugner Forest",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Jugner_Forest",
+   "retrievedAt": "2026-11-28T14:58:35+01:00",
+   "snapshotSha256": "38e2f5509a681b3794c5084839ba8e79e2bc72f0e8775ff8e80f3c550e78720c"
+  },
+  {
+   "id": "fc:Jugner Forest (S)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Jugner_Forest_(S)",
+   "retrievedAt": "2026-11-28T14:58:13+01:00",
+   "snapshotSha256": "2c6052286c015234294cb98fba8af9f143913db13cb7485860401b4c496669a8"
+  },
+  {
+   "id": "fc:Konschtat Highlands",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Konschtat_Highlands",
+   "retrievedAt": "2026-11-28T14:58:39+01:00",
+   "snapshotSha256": "c3d8fd9658dd03d9b2d774d4b8ce95e45c47742949b4901e0569164b9d31ed5e"
+  },
+  {
+   "id": "fc:La Theine Plateau",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/La_Theine_Plateau",
+   "retrievedAt": "2026-11-28T14:58:33+01:00",
+   "snapshotSha256": "2eb6df188d091c4d665fdda9eb0e404b4960c8cc1183d6eb839d66931c5077b3"
+  },
+  {
+   "id": "fc:Meriphataud Mountains",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Meriphataud_Mountains",
+   "retrievedAt": "2026-11-28T14:58:50+01:00",
+   "snapshotSha256": "173b9605232547277da1da4275168188f2b1cff74cd52de3787479bbcdf6844c"
+  },
+  {
+   "id": "fc:Meriphataud Mountains (S)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Meriphataud_Mountains_(S)",
+   "retrievedAt": "2026-11-28T14:58:28+01:00",
+   "snapshotSha256": "2a7bc90402580ea3f748a276ab09d402f9e33fd2ea8a4e7d4c29921293ae9a49"
+  },
+  {
+   "id": "fc:North Gustaberg",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/North_Gustaberg",
+   "retrievedAt": "2026-11-28T14:58:37+01:00",
+   "snapshotSha256": "ef86a9261cd9b28a055a37612619559832a608a6e5663f697ff8af76cb89dbb0"
+  },
+  {
+   "id": "fc:North Gustaberg (S)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/North_Gustaberg_(S)",
+   "retrievedAt": "2026-11-28T14:58:19+01:00",
+   "snapshotSha256": "85e84d35946d14a4a19fa55101f6b940169c6a0cc8a1b5574a0df9859a5c1c55"
+  },
+  {
+   "id": "fc:Pashhow Marshlands",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Pashhow_Marshlands",
+   "retrievedAt": "2026-11-28T14:58:40+01:00",
+   "snapshotSha256": "27bd95ac36d9ceefcd59197c1cd19f30c522616360bd0c99eb0b2bc8569d0919"
+  },
+  {
+   "id": "fc:Pashhow Marshlands (S)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Pashhow_Marshlands_(S)",
+   "retrievedAt": "2026-11-28T14:58:21+01:00",
+   "snapshotSha256": "1c515cf56c6d4b400bde77c2b51041d66168f3de3976a86ae35b67da82382bba"
+  },
+  {
+   "id": "fc:Rolanberry Fields",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Rolanberry_Fields",
+   "retrievedAt": "2026-11-28T14:58:41+01:00",
+   "snapshotSha256": "350298b6b589a5345b9ce660228d69d7d1ef4880013c3f82234c04d70190e033"
+  },
+  {
+   "id": "fc:Rolanberry Fields (S)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Rolanberry_Fields_(S)",
+   "retrievedAt": "2026-11-28T14:58:22+01:00",
+   "snapshotSha256": "949d2b4d5de1ff5b2e1b369db6aa73b5c95c3e4e0ccc392eabecf13aac963164"
+  },
+  {
+   "id": "fc:Sauromugue Champaign",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Sauromugue_Champaign",
+   "retrievedAt": "2026-11-28T14:58:51+01:00",
+   "snapshotSha256": "52774a86f157e45793a9d72e04f853eac95057a855cb34b5d58025ed8a2aeac9"
+  },
+  {
+   "id": "fc:Sauromugue Champaign (S)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Sauromugue_Champaign_(S)",
+   "retrievedAt": "2026-11-28T14:58:29+01:00",
+   "snapshotSha256": "23e5ed5cd6bfb758568df25e888f44dab6cc3ced3299b1e4a43f3ac05ec3a56c"
+  },
+  {
+   "id": "fc:South Gustaberg",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/South_Gustaberg",
+   "retrievedAt": "2026-11-28T14:58:38+01:00",
+   "snapshotSha256": "9dfc518c10c1e30f607b7393b172fa9e29bc5f9cf5d4c05d95946ab63c51d2bf"
+  },
+  {
+   "id": "fc:Tahrongi Canyon",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Tahrongi_Canyon",
+   "retrievedAt": "2026-11-28T14:58:48+01:00",
+   "snapshotSha256": "5a805dab9c6f46dec46d29a25addca7023d88b7b3a21a963180606c96c2c1fdd"
+  },
+  {
+   "id": "fc:Valkurm Dunes",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Valkurm_Dunes",
+   "retrievedAt": "2026-11-28T14:58:34+01:00",
+   "snapshotSha256": "d2624fafdc631009e921c06ea22dc5af67e0cabf19e5c4d9666790732bf1e6ee"
+  },
+  {
+   "id": "fc:West Sarutabaruta",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/West_Sarutabaruta",
+   "retrievedAt": "2026-11-28T14:58:45+01:00",
+   "snapshotSha256": "98e8e92127d86138f0f6e1cca9f964667151deae853d547775ad2163cb7b9d25"
+  },
+  {
+   "id": "fc:West Sarutabaruta (S)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/West_Sarutabaruta_(S)",
+   "retrievedAt": "2026-11-28T14:58:26+01:00",
+   "snapshotSha256": "94957675235dc290543ff134b914400742688887eb6134cc197d165b239204ce"
+  },
+  {
+   "id": "fc:Xarcabard",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Xarcabard",
+   "retrievedAt": "2026-11-28T14:58:43+01:00",
+   "snapshotSha256": "3716a6b4bb070f5fd7fcfe0e5affa557933657569a31af38b045e7f7feb23b0b"
+  }
+ ],
+ "keyField": "id",
+ "records": [
+  {
+   "id": "maw:101",
+   "kind": "past",
+   "presentZoneId": 101,
+   "pastZoneId": 81,
+   "pastGrid": "H-5",
+   "src": [
+    "fc:East Ronfaure (S)",
+    "fc:Cavernous Maw"
+   ],
+   "tags": [],
+   "unconfirmed": [
+    "presentGrid"
+   ]
+  },
+  {
+   "id": "maw:104",
+   "kind": "past",
+   "presentZoneId": 104,
+   "pastZoneId": 82,
+   "presentGrid": "H-11",
+   "pastGrid": "H-11",
+   "src": [
+    "fc:Jugner Forest (S)",
+    "fc:Jugner Forest",
+    "fc:Cavernous Maw"
+   ],
+   "tags": [
+    "never:jugner_s_maw"
+   ],
+   "note": "Hard never-route."
+  },
+  {
+   "id": "maw:105",
+   "kind": "past",
+   "presentZoneId": 105,
+   "pastZoneId": 84,
+   "presentGrid": "H-5",
+   "pastGrid": "H-5",
+   "src": [
+    "fc:Batallia Downs (S)",
+    "fc:Batallia Downs",
+    "fc:Cavernous Maw"
+   ],
+   "tags": []
+  },
+  {
+   "id": "maw:106",
+   "kind": "past",
+   "presentZoneId": 106,
+   "pastZoneId": 88,
+   "presentGrid": "K-7",
+   "pastGrid": "K-7",
+   "src": [
+    "fc:North Gustaberg (S)",
+    "fc:North Gustaberg",
+    "fc:Cavernous Maw"
+   ],
+   "tags": []
+  },
+  {
+   "id": "maw:109",
+   "kind": "past",
+   "presentZoneId": 109,
+   "pastZoneId": 90,
+   "presentGrid": "K-8",
+   "pastGrid": "K-8",
+   "src": [
+    "fc:Pashhow Marshlands (S)",
+    "fc:Pashhow Marshlands",
+    "fc:Cavernous Maw"
+   ],
+   "tags": []
+  },
+  {
+   "id": "maw:110",
+   "kind": "past",
+   "presentZoneId": 110,
+   "pastZoneId": 91,
+   "presentGrid": "H-6",
+   "pastGrid": "H-6",
+   "src": [
+    "fc:Rolanberry Fields (S)",
+    "fc:Rolanberry Fields",
+    "fc:Cavernous Maw"
+   ],
+   "tags": []
+  },
+  {
+   "id": "maw:115",
+   "kind": "past",
+   "presentZoneId": 115,
+   "pastZoneId": 95,
+   "presentGrid": "H-9",
+   "pastGrid": "H-9",
+   "src": [
+    "fc:West Sarutabaruta (S)",
+    "fc:West Sarutabaruta",
+    "fc:Cavernous Maw"
+   ],
+   "tags": []
+  },
+  {
+   "id": "maw:119",
+   "kind": "past",
+   "presentZoneId": 119,
+   "pastZoneId": 97,
+   "presentGrid": "K-6",
+   "pastGrid": "K-6",
+   "src": [
+    "fc:Meriphataud Mountains (S)",
+    "fc:Meriphataud Mountains",
+    "fc:Cavernous Maw"
+   ],
+   "tags": []
+  },
+  {
+   "id": "maw:120",
+   "kind": "past",
+   "presentZoneId": 120,
+   "pastZoneId": 98,
+   "presentGrid": "K-9",
+   "pastGrid": "G-11",
+   "src": [
+    "fc:Sauromugue Champaign (S)",
+    "fc:Sauromugue Champaign",
+    "fc:Cavernous Maw"
+   ],
+   "tags": [],
+   "note": "Zone page past grid K-9; Cavernous Maw page G-11 (used).",
+   "pastNode": "98:maw-ledge"
+  },
+  {
+   "id": "maw:abyssea:132",
+   "kind": "abyssea",
+   "presentZoneId": 102,
+   "abysseaZoneId": 132,
+   "presentGrid": "E-4",
+   "src": [
+    "fc:La Theine Plateau",
+    "fc:Abyssea - La Theine",
+    "fc:Cavernous Maw"
+   ],
+   "tags": []
+  },
+  {
+   "id": "maw:abyssea:15",
+   "kind": "abyssea",
+   "presentZoneId": 108,
+   "abysseaZoneId": 15,
+   "presentGrid": "I-12",
+   "src": [
+    "fc:Abyssea - Konschtat",
+    "fc:Konschtat Highlands",
+    "fc:Cavernous Maw"
+   ],
+   "tags": []
+  },
+  {
+   "id": "maw:abyssea:215",
+   "kind": "abyssea",
+   "presentZoneId": 118,
+   "abysseaZoneId": 215,
+   "presentGrid": "F-7",
+   "src": [
+    "fc:Buburimu Peninsula",
+    "fc:Abyssea - Attohwa",
+    "fc:Cavernous Maw"
+   ],
+   "tags": []
+  },
+  {
+   "id": "maw:abyssea:216",
+   "kind": "abyssea",
+   "presentZoneId": 103,
+   "abysseaZoneId": 216,
+   "presentGrid": "I-9",
+   "src": [
+    "fc:Valkurm Dunes",
+    "fc:Abyssea - Misareaux",
+    "fc:Cavernous Maw"
+   ],
+   "tags": []
+  },
+  {
+   "id": "maw:abyssea:217",
+   "kind": "abyssea",
+   "presentZoneId": 104,
+   "abysseaZoneId": 217,
+   "presentGrid": "J-8",
+   "src": [
+    "fc:Jugner Forest",
+    "fc:Abyssea - Vunkerl",
+    "fc:Cavernous Maw"
+   ],
+   "tags": []
+  },
+  {
+   "id": "maw:abyssea:218",
+   "kind": "abyssea",
+   "presentZoneId": 107,
+   "abysseaZoneId": 218,
+   "presentGrid": "J-10",
+   "src": [
+    "fc:South Gustaberg",
+    "fc:Abyssea - Altepa",
+    "fc:Cavernous Maw"
+   ],
+   "tags": []
+  },
+  {
+   "id": "maw:abyssea:253",
+   "kind": "abyssea",
+   "presentZoneId": 112,
+   "abysseaZoneId": 253,
+   "presentGrid": "H-8",
+   "src": [
+    "fc:Xarcabard",
+    "fc:Abyssea - Uleguerand",
+    "fc:Cavernous Maw"
+   ],
+   "tags": []
+  },
+  {
+   "id": "maw:abyssea:254",
+   "kind": "abyssea",
+   "presentZoneId": 106,
+   "abysseaZoneId": 254,
+   "presentGrid": "G-6",
+   "src": [
+    "fc:North Gustaberg",
+    "fc:Cavernous Maw"
+   ],
+   "tags": []
+  },
+  {
+   "id": "maw:abyssea:255",
+   "kind": "abyssea",
+   "presentZoneId": 126,
+   "abysseaZoneId": 255,
+   "src": [
+    "fc:Abyssea - Empyreal Paradox"
+   ],
+   "tags": [],
+   "unconfirmed": [
+    "presentGrid"
+   ]
+  },
+  {
+   "id": "maw:abyssea:45",
+   "kind": "abyssea",
+   "presentZoneId": 117,
+   "abysseaZoneId": 45,
+   "presentGrid": "H-12",
+   "src": [
+    "fc:Abyssea - Tahrongi",
+    "fc:Tahrongi Canyon",
+    "fc:Cavernous Maw"
+   ],
+   "tags": []
+  }
+ ]
+}

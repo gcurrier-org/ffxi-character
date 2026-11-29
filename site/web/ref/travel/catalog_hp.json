@@ -1,0 +1,1939 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "travel_catalog_hp",
+ "generatedAt": "2026-11-28T22:29:57+01:00",
+ "generator": {
+  "tool": "tools/build_catalogs.py",
+  "version": "0.1"
+ },
+ "precedence": [
+  "ffxiclopedia",
+  "ffxiclopedia-via-search",
+  "square-enix-forums",
+  "bg-wiki"
+ ],
+ "sources": [
+  {
+   "id": "bgw:Home_Point",
+   "kind": "bg-wiki",
+   "url": "https://www.bg-wiki.com/ffxi/Home_Point",
+   "retrievedAt": "2026-11-28T15:03:48+01:00",
+   "snapshotSha256": "b55f651d60e382d5664525422993c9c5a4cf2f9df936928a030dd1595e48b404"
+  },
+  {
+   "id": "catalog-hp",
+   "kind": "navrouter",
+   "ref": "/workspace/ffxi/characterinfo/spec/catalog/hp.json",
+   "fileSha256": "1bad0814586cd28e5928c75642ebc73dfa738929e5e34161f600f64dfe6f8b54",
+   "retrievedAt": "2026-11-28",
+   "note": "canonical Route Navigator catalog (seeded from navrouter hp_index/sg_index, verified against emulator tables; see travel.md §3.1/3.2)"
+  },
+  {
+   "id": "fc:Home Point",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Home_Point",
+   "retrievedAt": "2026-11-28T15:02:55+01:00",
+   "snapshotSha256": "c9a375972a8b11f07c989865b09b285f3204d31a4551f3caff9be718b84b4efc"
+  }
+ ],
+ "keyField": "id",
+ "records": [
+  {
+   "id": "hp:0",
+   "index": 0,
+   "zoneId": 230,
+   "label": "Southern San d'Oria #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-10",
+   "region": "San d'Oria",
+   "fareGroup": "city",
+   "cityKey": 230,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:1",
+   "index": 1,
+   "zoneId": 230,
+   "label": "Southern San d'Oria #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "J-9",
+   "region": "San d'Oria",
+   "fareGroup": "city",
+   "cityKey": 230,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:2",
+   "index": 2,
+   "zoneId": 230,
+   "label": "Southern San d'Oria #3",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "M-5",
+   "region": "San d'Oria",
+   "fareGroup": "city",
+   "cityKey": 230,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:3",
+   "index": 3,
+   "zoneId": 231,
+   "label": "Northern San d'Oria #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "E-8",
+   "region": "San d'Oria",
+   "fareGroup": "city",
+   "cityKey": 231,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:4",
+   "index": 4,
+   "zoneId": 231,
+   "label": "Northern San d'Oria #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "J-7",
+   "region": "San d'Oria",
+   "fareGroup": "city",
+   "cityKey": 231,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:5",
+   "index": 5,
+   "zoneId": 231,
+   "label": "Northern San d'Oria #3",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "K-9",
+   "region": "San d'Oria",
+   "fareGroup": "city",
+   "cityKey": 231,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:6",
+   "index": 6,
+   "zoneId": 232,
+   "label": "Port San d'Oria #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-9",
+   "region": "San d'Oria",
+   "fareGroup": "city",
+   "cityKey": 232,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:7",
+   "index": 7,
+   "zoneId": 232,
+   "label": "Port San d'Oria #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "J-9",
+   "region": "San d'Oria",
+   "fareGroup": "city",
+   "cityKey": 232,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:8",
+   "index": 8,
+   "zoneId": 232,
+   "label": "Port San d'Oria #3",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-10",
+   "region": "San d'Oria",
+   "fareGroup": "city",
+   "cityKey": 232,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:9",
+   "index": 9,
+   "zoneId": 234,
+   "label": "Bastok Mines #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "I-8",
+   "region": "Bastok",
+   "fareGroup": "city",
+   "cityKey": 234,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:10",
+   "index": 10,
+   "zoneId": 234,
+   "label": "Bastok Mines #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "K-8",
+   "region": "Bastok",
+   "fareGroup": "city",
+   "cityKey": 234,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:11",
+   "index": 11,
+   "zoneId": 235,
+   "label": "Bastok Markets #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "F-9",
+   "region": "Bastok",
+   "fareGroup": "city",
+   "cityKey": 235,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:12",
+   "index": 12,
+   "zoneId": 235,
+   "label": "Bastok Markets #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "E-7",
+   "region": "Bastok",
+   "fareGroup": "city",
+   "cityKey": 235,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:13",
+   "index": 13,
+   "zoneId": 235,
+   "label": "Bastok Markets #3",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "I-6",
+   "region": "Bastok",
+   "fareGroup": "city",
+   "cityKey": 235,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:14",
+   "index": 14,
+   "zoneId": 236,
+   "label": "Port Bastok #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "J-7",
+   "region": "Bastok",
+   "fareGroup": "city",
+   "cityKey": 236,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:15",
+   "index": 15,
+   "zoneId": 236,
+   "label": "Port Bastok #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "J-13",
+   "region": "Bastok",
+   "fareGroup": "city",
+   "cityKey": 236,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:16",
+   "index": 16,
+   "zoneId": 237,
+   "label": "Metalworks #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "I-8",
+   "region": "Bastok",
+   "fareGroup": "city",
+   "cityKey": 237,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:17",
+   "index": 17,
+   "zoneId": 238,
+   "label": "Windurst Waters #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-7",
+   "region": "Windurst",
+   "fareGroup": "city",
+   "cityKey": 238,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:18",
+   "index": 18,
+   "zoneId": 238,
+   "label": "Windurst Waters #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "K-11",
+   "region": "Windurst",
+   "fareGroup": "city",
+   "cityKey": 238,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:19",
+   "index": 19,
+   "zoneId": 239,
+   "label": "Windurst Walls #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "F-7",
+   "region": "Windurst",
+   "fareGroup": "city",
+   "cityKey": 239,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:20",
+   "index": 20,
+   "zoneId": 239,
+   "label": "Windurst Walls #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "C-12",
+   "region": "Windurst",
+   "fareGroup": "city",
+   "cityKey": 239,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:21",
+   "index": 21,
+   "zoneId": 239,
+   "label": "Windurst Walls #3",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "I-11",
+   "region": "Windurst",
+   "fareGroup": "city",
+   "cityKey": 239,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:22",
+   "index": 22,
+   "zoneId": 240,
+   "label": "Port Windurst #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "C-7",
+   "region": "Windurst",
+   "fareGroup": "city",
+   "cityKey": 240,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:23",
+   "index": 23,
+   "zoneId": 240,
+   "label": "Port Windurst #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "B-4",
+   "region": "Windurst",
+   "fareGroup": "city",
+   "cityKey": 240,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:24",
+   "index": 24,
+   "zoneId": 240,
+   "label": "Port Windurst #3",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "L-4",
+   "region": "Windurst",
+   "fareGroup": "city",
+   "cityKey": 240,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:25",
+   "index": 25,
+   "zoneId": 241,
+   "label": "Windurst Woods #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-9",
+   "region": "Windurst",
+   "fareGroup": "city",
+   "cityKey": 241,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:26",
+   "index": 26,
+   "zoneId": 241,
+   "label": "Windurst Woods #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "K-10",
+   "region": "Windurst",
+   "fareGroup": "city",
+   "cityKey": 241,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:27",
+   "index": 27,
+   "zoneId": 241,
+   "label": "Windurst Woods #3",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "F-7",
+   "region": "Windurst",
+   "fareGroup": "city",
+   "cityKey": 241,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:28",
+   "index": 28,
+   "zoneId": 241,
+   "label": "Windurst Woods #4",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "J-12",
+   "region": "Windurst",
+   "fareGroup": "city",
+   "cityKey": 241,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:29",
+   "index": 29,
+   "zoneId": 243,
+   "label": "Ru'Lude Gardens #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-8",
+   "region": "Jeuno",
+   "fareGroup": "city",
+   "cityKey": 243,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:30",
+   "index": 30,
+   "zoneId": 243,
+   "label": "Ru'Lude Gardens #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "I-9",
+   "region": "Jeuno",
+   "fareGroup": "city",
+   "cityKey": 243,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:31",
+   "index": 31,
+   "zoneId": 243,
+   "label": "Ru'Lude Gardens #3",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "F-9",
+   "region": "Jeuno",
+   "fareGroup": "city",
+   "cityKey": 243,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:32",
+   "index": 32,
+   "zoneId": 244,
+   "label": "Upper Jeuno #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "F-5",
+   "region": "Jeuno",
+   "fareGroup": "city",
+   "cityKey": 244,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:33",
+   "index": 33,
+   "zoneId": 244,
+   "label": "Upper Jeuno #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "I-11",
+   "region": "Jeuno",
+   "fareGroup": "city",
+   "cityKey": 244,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:34",
+   "index": 34,
+   "zoneId": 244,
+   "label": "Upper Jeuno #3",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-9",
+   "region": "Jeuno",
+   "fareGroup": "city",
+   "cityKey": 244,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:35",
+   "index": 35,
+   "zoneId": 245,
+   "label": "Lower Jeuno #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-11",
+   "region": "Jeuno",
+   "fareGroup": "city",
+   "cityKey": 245,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:36",
+   "index": 36,
+   "zoneId": 245,
+   "label": "Lower Jeuno #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "I-5",
+   "region": "Jeuno",
+   "fareGroup": "city",
+   "cityKey": 245,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:37",
+   "index": 37,
+   "zoneId": 246,
+   "label": "Port Jeuno #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "J-8",
+   "region": "Jeuno",
+   "fareGroup": "city",
+   "cityKey": 246,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:38",
+   "index": 38,
+   "zoneId": 246,
+   "label": "Port Jeuno #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "F-8",
+   "region": "Jeuno",
+   "fareGroup": "city",
+   "cityKey": 246,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:39",
+   "index": 39,
+   "zoneId": 250,
+   "label": "Kazham",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "I-9",
+   "region": "Elshimo Lowlands",
+   "fareGroup": "city",
+   "cityKey": 250,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:40",
+   "index": 40,
+   "zoneId": 249,
+   "label": "Mhaura",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-8",
+   "region": "Kolshushu",
+   "fareGroup": "city",
+   "cityKey": 249,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:41",
+   "index": 41,
+   "zoneId": 252,
+   "label": "Norg #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-9",
+   "region": "Elshimo Lowlands",
+   "fareGroup": "city",
+   "cityKey": 252,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:42",
+   "index": 42,
+   "zoneId": 247,
+   "label": "Rabao #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "F-10",
+   "region": "Kuzotz",
+   "fareGroup": "city",
+   "cityKey": 247,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:43",
+   "index": 43,
+   "zoneId": 248,
+   "label": "Selbina",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "I-8",
+   "region": "Zulkheim",
+   "fareGroup": "city",
+   "cityKey": 248,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:44",
+   "index": 44,
+   "zoneId": 256,
+   "label": "Western Adoulin #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "E-9",
+   "region": "Adoulin Isles",
+   "fareGroup": "city",
+   "cityKey": 256,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:45",
+   "index": 45,
+   "zoneId": 257,
+   "label": "Eastern Adoulin #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-6",
+   "region": "Adoulin Isles",
+   "fareGroup": "city",
+   "cityKey": 257,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:46",
+   "index": 46,
+   "zoneId": 261,
+   "label": "Ceizak Battlegrounds",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-6",
+   "region": "Eastern Ulbuka",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoor) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:47",
+   "index": 47,
+   "zoneId": 262,
+   "label": "Foret de Hennetiel",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "F-10",
+   "region": "Eastern Ulbuka",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoor) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:48",
+   "index": 48,
+   "zoneId": 265,
+   "label": "Morimar Basalt Fields",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "E-5",
+   "region": "Eastern Ulbuka",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoor) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:49",
+   "index": 49,
+   "zoneId": 263,
+   "label": "Yorcia Weald",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "E-9",
+   "region": "Eastern Ulbuka",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoor) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:50",
+   "index": 50,
+   "zoneId": 266,
+   "label": "Marjami Ravine",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-7",
+   "region": "Eastern Ulbuka",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoors) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:51",
+   "index": 51,
+   "zoneId": 267,
+   "label": "Kamihr Drifts",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "I-7",
+   "region": "Eastern Ulbuka",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoor) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:52",
+   "index": 52,
+   "zoneId": 142,
+   "label": "Yughott Grotto",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "J-6",
+   "region": "Ronfaure",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:53",
+   "index": 53,
+   "zoneId": 143,
+   "label": "Palborough Mines",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-10",
+   "region": "Gustaberg",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:54",
+   "index": 54,
+   "zoneId": 145,
+   "label": "Giddeus",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-12",
+   "region": "Sarutabaruta",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:55",
+   "index": 55,
+   "zoneId": 204,
+   "label": "Fei'Yin #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "K-8",
+   "region": "Fauregandi",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:56",
+   "index": 56,
+   "zoneId": 208,
+   "label": "Quicksand Caves #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "D-5",
+   "region": "Kuzotz",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:57",
+   "index": 57,
+   "zoneId": 160,
+   "label": "Den of Rancor #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "E-4",
+   "region": "Elshimo Uplands",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:58",
+   "index": 58,
+   "zoneId": 162,
+   "label": "Castle Zvahl Keep",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-7",
+   "region": "Valdeaunia",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:59",
+   "index": 59,
+   "zoneId": 130,
+   "label": "Ru'Aun Gardens #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-4",
+   "region": "Tu'Lia",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoors) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:60",
+   "index": 60,
+   "zoneId": 130,
+   "label": "Ru'Aun Gardens #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "unconfirmed": [
+    "label"
+   ],
+   "note": "Ru'Aun Gardens #2/#3 label order unconfirmed (emulator swaps them); the index is authoritative.",
+   "grid": "E-7",
+   "region": "Tu'Lia",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoors) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:61",
+   "index": 61,
+   "zoneId": 130,
+   "label": "Ru'Aun Gardens #3",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "unconfirmed": [
+    "label"
+   ],
+   "note": "Ru'Aun Gardens #2/#3 label order unconfirmed (emulator swaps them); the index is authoritative.",
+   "grid": "F-10",
+   "region": "Tu'Lia",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoors) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:62",
+   "index": 62,
+   "zoneId": 130,
+   "label": "Ru'Aun Gardens #4",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "K-7",
+   "region": "Tu'Lia",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoors) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:63",
+   "index": 63,
+   "zoneId": 130,
+   "label": "Ru'Aun Gardens #5",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "J-10",
+   "region": "Tu'Lia",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoors) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:64",
+   "index": 64,
+   "zoneId": 26,
+   "label": "Tavnazian Safehold #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "I-6",
+   "region": "Tavnazia",
+   "fareGroup": "city",
+   "cityKey": 26,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:65",
+   "index": 65,
+   "zoneId": 50,
+   "label": "Aht Urhgan Whitegate #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-9",
+   "region": "Western Aht Urhgan",
+   "fareGroup": "city",
+   "cityKey": 50,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:66",
+   "index": 66,
+   "zoneId": 53,
+   "label": "Nashmau",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-8",
+   "region": "Arrapago Islands",
+   "fareGroup": "city",
+   "cityKey": 53,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:68",
+   "index": 68,
+   "zoneId": 80,
+   "label": "Southern San d'Oria (S)",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-10",
+   "region": "Ronfaure Front",
+   "fareGroup": "city",
+   "cityKey": 80,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:69",
+   "index": 69,
+   "zoneId": 87,
+   "label": "Bastok Markets (S)",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "F-9",
+   "region": "Gustaberg Front",
+   "fareGroup": "city",
+   "cityKey": 87,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:70",
+   "index": 70,
+   "zoneId": 94,
+   "label": "Windurst Waters (S)",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-7",
+   "region": "Sarutabaruta Front",
+   "fareGroup": "city",
+   "cityKey": 94,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:71",
+   "index": 71,
+   "zoneId": 158,
+   "label": "Upper Delkfutt's Tower",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "F-9",
+   "region": "Qufim",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:72",
+   "index": 72,
+   "zoneId": 178,
+   "label": "The Shrine of Ru'Avitau",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-7",
+   "region": "Tu'Lia",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:73",
+   "index": 73,
+   "zoneId": 29,
+   "label": "Riverne - Site #B01",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "E-8",
+   "region": "Tavnazian Archipelago",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:74",
+   "index": 74,
+   "zoneId": 52,
+   "label": "Bhaflau Thickets",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "I-9",
+   "region": "Western Aht Urhgan",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoor) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:75",
+   "index": 75,
+   "zoneId": 79,
+   "label": "Caedarva Mire",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "E-9",
+   "region": "Arrapago Islands",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoor) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:76",
+   "index": 76,
+   "zoneId": 5,
+   "label": "Uleguerand Range #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-7",
+   "region": "Valdeaunia",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoors) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:77",
+   "index": 77,
+   "zoneId": 5,
+   "label": "Uleguerand Range #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "J-9",
+   "region": "Valdeaunia",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoors) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:78",
+   "index": 78,
+   "zoneId": 5,
+   "label": "Uleguerand Range #3",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "K-7",
+   "region": "Valdeaunia",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoors) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:79",
+   "index": 79,
+   "zoneId": 5,
+   "label": "Uleguerand Range #4",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-5",
+   "region": "Valdeaunia",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoors) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:80",
+   "index": 80,
+   "zoneId": 5,
+   "label": "Uleguerand Range #5",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-9",
+   "region": "Valdeaunia",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoors) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:81",
+   "index": 81,
+   "zoneId": 7,
+   "label": "Attohwa Chasm",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-6",
+   "region": "Aragoneu",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outside) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:82",
+   "index": 82,
+   "zoneId": 9,
+   "label": "Pso'Xja",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "region": "Fauregandi",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:83",
+   "index": 83,
+   "zoneId": 12,
+   "label": "Newton Movalpolos",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "M-9",
+   "region": "Movalpolos",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:84",
+   "index": 84,
+   "zoneId": 30,
+   "label": "Riverne - Site #A01",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "I-9",
+   "region": "Tavnazian Archipelago",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:85",
+   "index": 85,
+   "zoneId": 33,
+   "label": "Al'Taieu #1",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-4",
+   "region": "Lumoria",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoors) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:86",
+   "index": 86,
+   "zoneId": 33,
+   "label": "Al'Taieu #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "E-6",
+   "region": "Lumoria",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoors) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:87",
+   "index": 87,
+   "zoneId": 33,
+   "label": "Al'Taieu #3",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "L-6",
+   "region": "Lumoria",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoors) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:88",
+   "index": 88,
+   "zoneId": 34,
+   "label": "Grand Palace of Hu'Xzoi",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-8",
+   "region": "Lumoria",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:89",
+   "index": 89,
+   "zoneId": 35,
+   "label": "The Garden of Ru'Hmet",
+   "src": [
+    "catalog-hp",
+    "bgw:Home_Point"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "Crystal #1 not matched on FFXIclopedia Home Point page.",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:90",
+   "index": 90,
+   "zoneId": 61,
+   "label": "Mount Zhayolm",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "D-8",
+   "region": "Halvung",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoor) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:91",
+   "index": 91,
+   "zoneId": 113,
+   "label": "Cape Teriggan",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "F-5",
+   "region": "Vollbow",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoor) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:92",
+   "index": 92,
+   "zoneId": 153,
+   "label": "The Boyahda Tree",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "J-12",
+   "region": "Li'Telor",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:93",
+   "index": 93,
+   "zoneId": 160,
+   "label": "Den of Rancor #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "I-8",
+   "region": "Elshimo Uplands",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:94",
+   "index": 94,
+   "zoneId": 204,
+   "label": "Fei'Yin #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "I-5",
+   "region": "Fauregandi",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:95",
+   "index": 95,
+   "zoneId": 205,
+   "label": "Ifrit's Cauldron",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-6",
+   "region": "Elshimo Uplands",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:96",
+   "index": 96,
+   "zoneId": 208,
+   "label": "Quicksand Caves #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "C-8",
+   "region": "Kuzotz",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:97",
+   "index": 97,
+   "zoneId": 230,
+   "label": "Southern San d'Oria #4",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "E-8",
+   "region": "San d'Oria",
+   "fareGroup": "city",
+   "cityKey": 230,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:98",
+   "index": 98,
+   "zoneId": 231,
+   "label": "Northern San d'Oria #4",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "F-5",
+   "region": "San d'Oria",
+   "fareGroup": "city",
+   "cityKey": 231,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:99",
+   "index": 99,
+   "zoneId": 234,
+   "label": "Bastok Mines #3",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "K-7",
+   "region": "Bastok",
+   "fareGroup": "city",
+   "cityKey": 234,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:100",
+   "index": 100,
+   "zoneId": 235,
+   "label": "Bastok Markets #4",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "I-8",
+   "region": "Bastok",
+   "fareGroup": "city",
+   "cityKey": 235,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:101",
+   "index": 101,
+   "zoneId": 236,
+   "label": "Port Bastok #3",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "E-6",
+   "region": "Bastok",
+   "fareGroup": "city",
+   "cityKey": 236,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:102",
+   "index": 102,
+   "zoneId": 237,
+   "label": "Metalworks #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "F-8",
+   "region": "Bastok",
+   "fareGroup": "city",
+   "cityKey": 237,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:103",
+   "index": 103,
+   "zoneId": 238,
+   "label": "Windurst Waters #3",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "J-8",
+   "region": "Windurst",
+   "fareGroup": "city",
+   "cityKey": 238,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:104",
+   "index": 104,
+   "zoneId": 252,
+   "label": "Norg #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-7",
+   "region": "Elshimo Lowlands",
+   "fareGroup": "city",
+   "cityKey": 252,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:105",
+   "index": 105,
+   "zoneId": 247,
+   "label": "Rabao #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-6",
+   "region": "Kuzotz",
+   "fareGroup": "city",
+   "cityKey": 247,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:106",
+   "index": 106,
+   "zoneId": 50,
+   "label": "Aht Urhgan Whitegate #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "L-9",
+   "region": "Western Aht Urhgan",
+   "fareGroup": "city",
+   "cityKey": 50,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:107",
+   "index": 107,
+   "zoneId": 50,
+   "label": "Aht Urhgan Whitegate #3",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "F-6",
+   "region": "Western Aht Urhgan",
+   "fareGroup": "city",
+   "cityKey": 50,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:108",
+   "index": 108,
+   "zoneId": 50,
+   "label": "Aht Urhgan Whitegate #4",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "F-10",
+   "region": "Western Aht Urhgan",
+   "fareGroup": "city",
+   "cityKey": 50,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:109",
+   "index": 109,
+   "zoneId": 256,
+   "label": "Western Adoulin #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-12",
+   "region": "Adoulin Isles",
+   "fareGroup": "city",
+   "cityKey": 256,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:110",
+   "index": 110,
+   "zoneId": 257,
+   "label": "Eastern Adoulin #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-10",
+   "region": "Adoulin Isles",
+   "fareGroup": "city",
+   "cityKey": 257,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:111",
+   "index": 111,
+   "zoneId": 137,
+   "label": "Xarcabard (S)",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-9",
+   "region": "Valdeaunia Front",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoor) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:112",
+   "index": 112,
+   "zoneId": 281,
+   "label": "Leafallia",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-8",
+   "region": "Eastern Ulbuka",
+   "fareGroup": "city",
+   "cityKey": 281,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:113",
+   "index": 113,
+   "zoneId": 155,
+   "label": "Castle Zvahl Keep (S)",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-7",
+   "region": "Valdeaunia Front",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:114",
+   "index": 114,
+   "zoneId": 126,
+   "label": "Qufim Island",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-7",
+   "region": "Qufim",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoor) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:115",
+   "index": 115,
+   "zoneId": 169,
+   "label": "Toraimarai Canal",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-8",
+   "region": "Sarutabaruta",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:116",
+   "index": 116,
+   "zoneId": 276,
+   "label": "Ra'Kaznar Inner Court",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "I-8",
+   "region": "Ra'Kaznar",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (dungeon) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:117",
+   "index": 117,
+   "zoneId": 25,
+   "label": "Misareaux Coast",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-5",
+   "region": "Tavnazian Archipelago",
+   "fareGroup": "field",
+   "fareGroupBasis": "FFXIclopedia zone Type (outdoors) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:118",
+   "index": 118,
+   "zoneId": 238,
+   "label": "Windurst Waters #4",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "E-9",
+   "region": "Windurst",
+   "fareGroup": "city",
+   "cityKey": 238,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:119",
+   "index": 119,
+   "zoneId": 241,
+   "label": "Windurst Woods #5",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "G-13",
+   "region": "Windurst",
+   "fareGroup": "city",
+   "cityKey": 241,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:120",
+   "index": 120,
+   "zoneId": 26,
+   "label": "Tavnazian Safehold #2",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "H-8",
+   "region": "Tavnazia",
+   "fareGroup": "city",
+   "cityKey": 26,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  },
+  {
+   "id": "hp:121",
+   "index": 121,
+   "zoneId": 26,
+   "label": "Tavnazian Safehold #3",
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "grid": "J-7",
+   "region": "Tavnazia",
+   "fareGroup": "city",
+   "cityKey": 26,
+   "fareGroupBasis": "FFXIclopedia zone Type (city) mapped to BG-Wiki Home Point fee tiers: town/city vs field/dungeon"
+  }
+ ]
+}

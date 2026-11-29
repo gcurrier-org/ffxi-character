@@ -1,0 +1,31 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "lineup-scoring-weights",
+ "note": "Scoring inputs for the lineup generator. These are design weights, not game data. scoring_spec.md explains each one.",
+ "weights": {
+  "role_fit": 10,
+  "slot_tag_match": 4,
+  "required_slot_missing": -40,
+  "trait_first_provider": 1.0,
+  "trait_extra_provider": 0.25,
+  "gap_full": 4,
+  "gap_partial_job": 1.5,
+  "partial_provider_factor": 0.5,
+  "redundant_exclusive_buff": -3,
+  "extra_tank": -8,
+  "extra_healer_beyond_2": -8,
+  "synergy_base": 3,
+  "synergy_sourced_multiplier": 1.0,
+  "synergy_community_multiplier": 0.4,
+  "job_synergy_base": 2,
+  "refresh_per_mp_user": 1.5,
+  "refresh_mp_user_cap": 4,
+  "sc_pair_bonus": 3,
+  "mb_with_chain_bonus": 2
+ },
+ "exclusive_buff_tags": ["haste_ii", "refresh_ii", "flurry", "phalanx_ii", "song_march", "song_madrigal", "song_minuet", "song_ballad", "roll_chaos", "roll_fighter", "roll_hunter", "roll_evoker", "indi_regen", "indi_precision", "indi_acumen", "aoe_haste_buff"],
+ "mp_user_trust_roles": ["Healer", "Offensive Caster"],
+ "mp_user_trust_jobs": ["WHM", "BLM", "RDM", "SCH", "PLD", "RUN", "GEO", "SMN", "DRK"],
+ "refresh_supply_tags": ["refresh", "refresh_ii", "song_ballad", "roll_evoker"],
+ "search": {"per_slot_candidates": 6, "local_search_passes": 2, "lineups": 3, "min_difference": 2}
+}

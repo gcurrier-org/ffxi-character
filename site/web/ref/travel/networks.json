@@ -1,0 +1,448 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "travel_networks",
+ "generatedAt": "2026-11-28T22:29:57+01:00",
+ "generator": {
+  "tool": "tools/build_catalogs.py",
+  "version": "0.1"
+ },
+ "precedence": [
+  "ffxiclopedia",
+  "ffxiclopedia-via-search",
+  "square-enix-forums",
+  "bg-wiki"
+ ],
+ "sources": [
+  {
+   "id": "bgw:Home_Point",
+   "kind": "bg-wiki",
+   "url": "https://www.bg-wiki.com/ffxi/Home_Point",
+   "retrievedAt": "2026-11-28T15:03:48+01:00",
+   "snapshotSha256": "b55f651d60e382d5664525422993c9c5a4cf2f9df936928a030dd1595e48b404"
+  },
+  {
+   "id": "bgw:Survival_Guide",
+   "kind": "bg-wiki",
+   "url": "https://www.bg-wiki.com/ffxi/Survival_Guide",
+   "retrievedAt": "2026-11-28T15:03:49+01:00",
+   "snapshotSha256": "473aa285caf8df56c9095e9a950e6d30580b0175a7a36182d8a483f838250ec1"
+  },
+  {
+   "id": "catalog-hp",
+   "kind": "navrouter",
+   "ref": "/workspace/ffxi/characterinfo/spec/catalog/hp.json",
+   "fileSha256": "1bad0814586cd28e5928c75642ebc73dfa738929e5e34161f600f64dfe6f8b54",
+   "retrievedAt": "2026-11-28",
+   "note": "canonical Route Navigator catalog (seeded from navrouter hp_index/sg_index, verified against emulator tables; see travel.md §3.1/3.2)"
+  },
+  {
+   "id": "catalog-sg",
+   "kind": "navrouter",
+   "ref": "/workspace/ffxi/characterinfo/spec/catalog/sg.json",
+   "fileSha256": "4c00088aeb8b96ee9236d85c0b3bda276e0c037885ac914642de1bd4a3d61997",
+   "retrievedAt": "2026-11-28",
+   "note": "canonical Route Navigator catalog (seeded from navrouter hp_index/sg_index, verified against emulator tables; see travel.md §3.1/3.2)"
+  },
+  {
+   "id": "fc:Home Point",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Home_Point",
+   "retrievedAt": "2026-11-28T15:02:55+01:00",
+   "snapshotSha256": "c9a375972a8b11f07c989865b09b285f3204d31a4551f3caff9be718b84b4efc"
+  },
+  {
+   "id": "fc:Outpost Teleportation",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Outpost_Teleportation",
+   "retrievedAt": "2026-11-28T15:03:07+01:00",
+   "snapshotSha256": "88af19fb2708725daad923d7b3083d172aa4504fc258091dd23ec5740b4b8c9a"
+  },
+  {
+   "id": "fc:Proto-Waypoint",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Proto-Waypoint",
+   "retrievedAt": "2026-11-28T15:02:59+01:00",
+   "snapshotSha256": "c2480579ed26c116550a4fe0c28cfa27729b96a4059aadab48354e19fc79b378"
+  },
+  {
+   "id": "fc:Survival Guide",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Survival_Guide",
+   "retrievedAt": "2026-11-28T15:02:56+01:00",
+   "snapshotSha256": "3c4f4360ffc631799c7858729aede05fd1ff00d79a722d2d95d8692d8d33c945"
+  },
+  {
+   "id": "fc:Unity Concord",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Unity_Concord",
+   "retrievedAt": "2026-11-28T15:03:06+01:00",
+   "snapshotSha256": "e41f189d31f3ee423e3b6e62efa334cedcaf3e33ed2b97cf0382a1202d2d86f6"
+  },
+  {
+   "id": "fc:Waypoint",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Waypoint",
+   "retrievedAt": "2026-11-28T15:02:58+01:00",
+   "snapshotSha256": "42c63bcb1fac78feaeee2a1e5cf875a4631d751753f86eeca13e8bc6b2fb8ed4"
+  },
+  {
+   "id": "ingame-waypoint-2026-11-28",
+   "kind": "ingame",
+   "ref": "in-game observation (2026-11-28): Waypoint menu 5005 in Western Adoulin; learned bits match LSB offsets (catalog_wp.lsbOffset)",
+   "retrievedAt": "2026-11-28"
+  },
+  {
+   "id": "lsb-waypoint",
+   "kind": "lsb-emulator",
+   "ref": "/workspace/ref/lsb/scripts/globals/waypoint.lua",
+   "fileSha256": "08be62f75e3756def55c9aed6d721d790401f476110f8be8318f61eba675e786",
+   "retrievedAt": "2026-11-27"
+  },
+  {
+   "id": "navrouter-zones",
+   "kind": "navrouter",
+   "ref": "F:\\FFXIPAL\\Windower4\\addons\\navrouter\\zones.lua (box copy /workspace/navrouter/live/zones.lua)",
+   "fileSha256": "28f0d7b7007d6a0ad5bd89907afc9f40a3ee4a100c85fa3818f281ff51c4b22c",
+   "retrievedAt": "2026-10-24"
+  }
+ ],
+ "keyField": "id",
+ "records": [
+  {
+   "id": "hub:hp",
+   "kind": "network",
+   "method": "hp_teleport",
+   "members": "catalog_hp",
+   "memberRequires": [
+    {
+     "type": "home_point_registered",
+     "id": "{member}"
+    }
+   ],
+   "cost": {
+    "byGroup": {
+     "sameCity": {
+      "gil": 0
+     },
+     "city": {
+      "gil": 500
+     },
+     "field": {
+      "gil": 1000
+     }
+    },
+    "discounts": [
+     {
+      "when": [
+       {
+        "type": "key_item",
+        "id": 2884
+       }
+      ],
+      "factor": 0.2
+     }
+    ],
+    "seconds": null
+   },
+   "tags": [],
+   "src": [
+    "catalog-hp",
+    "fc:Home Point",
+    "bgw:Home_Point"
+   ],
+   "unconfirmed": [
+    "cost.seconds"
+   ],
+   "note": "Fares from BG-Wiki Home Point (FFXIclopedia only says \"Sometimes there is a fee\"; Coordinator accepts BG-Wiki). BG-Wiki defines the tiers as town/city vs field/dungeon but does not list which crystal is which; each crystal fareGroup comes from the FFXIclopedia zone Type (City/Town -> city, Outdoor/Dungeon -> field), so it is confirmed as a derivation, not as a per-crystal wiki statement. sameCity uses cityKey (= zone id). Fares may change."
+  },
+  {
+   "id": "hub:sg",
+   "kind": "network",
+   "method": "sg",
+   "members": "catalog_sg",
+   "memberRequires": [
+    {
+     "type": "survival_guide_registered",
+     "id": "{member}"
+    }
+   ],
+   "cost": {
+    "payOptions": [
+     {
+      "gil": 1000
+     },
+     {
+      "currency": {
+       "valor_points": 50
+      }
+     }
+    ],
+    "discounts": [
+     {
+      "when": [
+       {
+        "type": "key_item",
+        "id": 2884
+       }
+      ],
+      "payOptions": [
+       {
+        "gil": 200
+       },
+       {
+        "currency": {
+         "valor_points": 10
+        }
+       }
+      ]
+     },
+     {
+      "when": [
+       {
+        "type": "world_state",
+        "key": "thrifty_transit"
+       }
+      ],
+      "payOptions": [
+       {
+        "gil": 0
+       }
+      ]
+     }
+    ],
+    "seconds": null
+   },
+   "tags": [],
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide",
+    "bgw:Survival_Guide"
+   ],
+   "unconfirmed": [
+    "cost.seconds"
+   ],
+   "note": "FFXIclopedia: 1,000 gil or 50 Tabs, falling to 200 gil / 10 Tabs as Rhapsodies missions progress; KI 2884 discount from BG-Wiki; free under Thrifty Transit (FFXIclopedia). With special currency off the engine uses the gil payOption."
+  },
+  {
+   "id": "hub:wp",
+   "kind": "network",
+   "method": "waypoint",
+   "members": "catalog_wp",
+   "memberRequires": [
+    {
+     "type": "key_item",
+     "id": 2156
+    },
+    {
+     "type": "feature_registered",
+     "kind": "waypoint",
+     "id": "{member}"
+    }
+   ],
+   "cost": {
+    "pairRules": {
+     "currency": "kinetic_units",
+     "matchOrder": "first match wins",
+     "groupField": "catalog_wp.group",
+     "zoneField": "catalog_wp.zoneId",
+     "rules": [
+      {
+       "class": "jeunoAdoulin",
+       "fromGroup": "jeuno",
+       "toGroup": "city",
+       "units": 30
+      },
+      {
+       "class": "jeunoAdoulin",
+       "fromGroup": "city",
+       "toGroup": "jeuno",
+       "units": 30
+      },
+      {
+       "class": "sameAdoulinZone",
+       "fromGroup": "city",
+       "toGroup": "city",
+       "sameZone": true,
+       "units": 1
+      },
+      {
+       "class": "adoulinCities",
+       "fromGroup": "city",
+       "toGroup": "city",
+       "sameZone": false,
+       "units": 3
+      },
+      {
+       "class": "sameFieldArea",
+       "fromGroup": "frontier",
+       "toGroup": "frontier",
+       "sameZone": true,
+       "units": 5
+      },
+      {
+       "class": "adoulinToField",
+       "fromGroup": "city",
+       "toGroup": "frontier",
+       "units": 100
+      },
+      {
+       "class": "fieldToAdoulin",
+       "fromGroup": "frontier",
+       "toGroup": "city",
+       "units": 30
+      },
+      {
+       "class": "toConveyor",
+       "fromGroup": "city",
+       "toGroup": "conveyor",
+       "units": 300
+      }
+     ],
+     "noRuleMeans": "fare unknown: FFXIclopedia gives no figure (Lower Jeuno <-> field, field -> other field area, anything -> conveyor except from Adoulin, conveyor as origin). Show the edge as unconfirmed cost; never default.",
+     "unclear": "The same FFXIclopedia list ends with \"Each teleport costs 150 Kinetic Units to use.\" which contradicts the figures above and is not applied."
+    }
+   },
+   "tags": [
+    "special_currency",
+    "waypoint_currency"
+   ],
+   "src": [
+    "fc:Waypoint",
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28"
+   ],
+   "unconfirmed": [
+    "cost.pairRules.noRuleMeans"
+   ],
+   "note": "Kinetic Unit fares from FFXIclopedia Waypoint. Bivouac waypoints work only while the bivouac is built. feature_registered for wp:* joins travel.json waypoints.registeredOffsets to catalog_wp.lsbOffset, not to the wp:<n> number. Offsets 128-131 (enigmatic devices) are not catalog members, so the 300 KU toConveyor pairRule currently has no catalog target. Lower Jeuno (wp:lower-jeuno) has no lsbOffset and is always active."
+  },
+  {
+   "id": "hub:proto",
+   "kind": "network",
+   "method": "proto_waypoint",
+   "members": [
+    243,
+    248,
+    249,
+    247,
+    252
+   ],
+   "memberRequires": [
+    {
+     "type": "key_item",
+     "id": 2166
+    }
+   ],
+   "cost": {
+    "currency": {
+     "kinetic_units": 30
+    }
+   },
+   "tags": [
+    "special_currency",
+    "waypoint_currency"
+   ],
+   "src": [
+    "fc:Proto-Waypoint"
+   ],
+   "unconfirmed": [
+    "members"
+   ],
+   "note": "Proto-Waypoints: Ru'Lude Gardens G-9, Selbina G-10, Mhaura I-8, Rabao G-8, Norg G-7 (FFXIclopedia). Geomagnetic Fount destinations (100/300 KU, quests) not yet in this dataset."
+  },
+  {
+   "id": "hub:unity",
+   "kind": "network",
+   "method": "unity",
+   "members": "edges_unity",
+   "origins": [
+    {
+     "zoneId": 230,
+     "npc": "Urbiolaine"
+    },
+    {
+     "zoneId": 235,
+     "npc": "Igsli"
+    },
+    {
+     "zoneId": 241,
+     "npc": "Teldro-Kesdrodo / Yonolala"
+    },
+    {
+     "zoneId": 256,
+     "npc": "Nunaarl Bthtrogg"
+    }
+   ],
+   "memberRequires": [
+    {
+     "type": "currency_min",
+     "key": "unity_accolades",
+     "min": 100
+    }
+   ],
+   "cost": {
+    "currency": {
+     "unity_accolades": 100
+    }
+   },
+   "tags": [
+    "special_currency",
+    "unity_accolades"
+   ],
+   "src": [
+    "navrouter-zones",
+    "fc:Unity Concord"
+   ],
+   "unconfirmed": [
+    "cost",
+    "members"
+   ],
+   "note": "Plain Unity Warp fee 100 Accolades is from navrouter/BG-Wiki/emulator; FFXIclopedia gives only Wanted-battle costs (200-4,100), a different service. One-way from the four Unity NPC towns."
+  },
+  {
+   "id": "hub:outpost",
+   "kind": "network",
+   "method": "outpost",
+   "members": "edges_outpost",
+   "origins": [
+    {
+     "nation": "Bastok",
+     "npc": "Conrad",
+     "zoneId": 234,
+     "grid": "K-8"
+    },
+    {
+     "nation": "San d'Oria",
+     "npc": "Jeanvirgaud",
+     "zoneId": 231,
+     "grid": "L-10"
+    },
+    {
+     "nation": "Windurst",
+     "npc": "Rottata",
+     "zoneId": 240,
+     "grid": "L-4"
+    }
+   ],
+   "memberRequires": [
+    {
+     "type": "nation",
+     "id": "{originNation}"
+    }
+   ],
+   "cost": {
+    "see": "edges_outpost records"
+   },
+   "tags": [
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Outpost Teleportation"
+   ],
+   "unconfirmed": [
+    "memberRequires"
+   ],
+   "note": "From your home nation teleporter to an outpost (and back from the outpost vendor unless Beastmen hold the region). Outposts cannot teleport to each other (FFXIclopedia Outpost Warp)."
+  }
+ ]
+}

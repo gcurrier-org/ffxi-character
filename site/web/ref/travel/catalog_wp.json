@@ -1,0 +1,983 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "travel_catalog_wp",
+ "generatedAt": "2026-11-28T22:29:57+01:00",
+ "generator": {
+  "tool": "tools/build_catalogs.py",
+  "version": "0.1"
+ },
+ "precedence": [
+  "ffxiclopedia",
+  "ffxiclopedia-via-search",
+  "square-enix-forums",
+  "bg-wiki"
+ ],
+ "sources": [
+  {
+   "id": "fc:Waypoint",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Waypoint",
+   "retrievedAt": "2026-11-28T15:02:58+01:00",
+   "snapshotSha256": "42c63bcb1fac78feaeee2a1e5cf875a4631d751753f86eeca13e8bc6b2fb8ed4"
+  },
+  {
+   "id": "ingame-waypoint-2026-11-28",
+   "kind": "ingame",
+   "ref": "in-game observation (2026-11-28): Waypoint menu 5005 in Western Adoulin; learned bits match LSB offsets (catalog_wp.lsbOffset)",
+   "retrievedAt": "2026-11-28"
+  },
+  {
+   "id": "lsb-waypoint",
+   "kind": "lsb-emulator",
+   "ref": "/workspace/ref/lsb/scripts/globals/waypoint.lua",
+   "fileSha256": "08be62f75e3756def55c9aed6d721d790401f476110f8be8318f61eba675e786",
+   "retrievedAt": "2026-11-27"
+  },
+  {
+   "id": "navrouter-zones",
+   "kind": "navrouter",
+   "ref": "F:\\FFXIPAL\\Windower4\\addons\\navrouter\\zones.lua (box copy /workspace/navrouter/live/zones.lua)",
+   "fileSha256": "28f0d7b7007d6a0ad5bd89907afc9f40a3ee4a100c85fa3818f281ff51c4b22c",
+   "retrievedAt": "2026-10-24"
+  }
+ ],
+ "keyField": "id",
+ "records": [
+  {
+   "id": "wp:0",
+   "unlockIndex": 0,
+   "lsbOffset": 0,
+   "zoneId": 256,
+   "label": "Western Adoulin: Platea Triumphus",
+   "group": "city",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "H-8"
+  },
+  {
+   "id": "wp:1",
+   "unlockIndex": 1,
+   "lsbOffset": 1,
+   "zoneId": 256,
+   "label": "Western Adoulin: Pioneer's Coalition",
+   "group": "city",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture."
+  },
+  {
+   "id": "wp:2",
+   "unlockIndex": 2,
+   "lsbOffset": 2,
+   "zoneId": 256,
+   "label": "Western Adoulin: Mummer's Coalition",
+   "group": "city",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture."
+  },
+  {
+   "id": "wp:3",
+   "unlockIndex": 3,
+   "lsbOffset": 3,
+   "zoneId": 256,
+   "label": "Western Adoulin: Inventor's Coalition",
+   "group": "city",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "J-9"
+  },
+  {
+   "id": "wp:5",
+   "unlockIndex": 5,
+   "lsbOffset": 5,
+   "zoneId": 256,
+   "label": "Western Adoulin: Rent-a-Room",
+   "group": "city",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "H-11"
+  },
+  {
+   "id": "wp:6",
+   "unlockIndex": 6,
+   "lsbOffset": 6,
+   "zoneId": 256,
+   "label": "Western Adoulin: Big Bridge",
+   "group": "city",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "L-9"
+  },
+  {
+   "id": "wp:7",
+   "unlockIndex": 7,
+   "lsbOffset": 7,
+   "zoneId": 256,
+   "label": "Western Adoulin: Airship Docks",
+   "group": "city",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "H-4"
+  },
+  {
+   "id": "wp:8",
+   "unlockIndex": 8,
+   "lsbOffset": 8,
+   "zoneId": 256,
+   "label": "Western Adoulin: Adoulin Waterfront",
+   "group": "city",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "I-5"
+  },
+  {
+   "id": "wp:9",
+   "unlockIndex": 9,
+   "lsbOffset": 15,
+   "zoneId": 257,
+   "label": "Eastern Adoulin: Peacekeeper's Coalition",
+   "group": "city",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "F-8"
+  },
+  {
+   "id": "wp:10",
+   "unlockIndex": 10,
+   "lsbOffset": 16,
+   "zoneId": 257,
+   "label": "Eastern Adoulin: Scout's Coalition",
+   "group": "city",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture."
+  },
+  {
+   "id": "wp:11",
+   "unlockIndex": 11,
+   "lsbOffset": 17,
+   "zoneId": 257,
+   "label": "Eastern Adoulin: Statue of the Goddess",
+   "group": "city",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "H-8"
+  },
+  {
+   "id": "wp:12",
+   "unlockIndex": 12,
+   "lsbOffset": 18,
+   "zoneId": 257,
+   "label": "Eastern Adoulin: Yahse Wharf",
+   "group": "city",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture."
+  },
+  {
+   "id": "wp:13",
+   "unlockIndex": 13,
+   "lsbOffset": 19,
+   "zoneId": 257,
+   "label": "Eastern Adoulin: Rent-a-Room",
+   "group": "city",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "G-11"
+  },
+  {
+   "id": "wp:15",
+   "unlockIndex": 15,
+   "lsbOffset": 21,
+   "zoneId": 257,
+   "label": "Eastern Adoulin: Sverdhried Hillock",
+   "group": "city",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture."
+  },
+  {
+   "id": "wp:16",
+   "unlockIndex": 16,
+   "lsbOffset": 22,
+   "zoneId": 257,
+   "label": "Eastern Adoulin: Coronal Esplanade",
+   "group": "city",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "I-9"
+  },
+  {
+   "id": "wp:17",
+   "unlockIndex": 17,
+   "lsbOffset": 23,
+   "zoneId": 257,
+   "label": "Eastern Adoulin: Castle Gates",
+   "group": "city",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture."
+  },
+  {
+   "id": "wp:22",
+   "unlockIndex": 22,
+   "lsbOffset": 38,
+   "zoneId": 260,
+   "label": "Yahse Hunting Grounds: Frontier Station",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "K-9"
+  },
+  {
+   "id": "wp:23",
+   "unlockIndex": 23,
+   "lsbOffset": 39,
+   "zoneId": 260,
+   "label": "Yahse Hunting Grounds: Bivouac #1",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "I-8"
+  },
+  {
+   "id": "wp:24",
+   "unlockIndex": 24,
+   "lsbOffset": 40,
+   "zoneId": 260,
+   "label": "Yahse Hunting Grounds: Bivouac #2",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "G-7"
+  },
+  {
+   "id": "wp:25",
+   "unlockIndex": 25,
+   "lsbOffset": 41,
+   "zoneId": 260,
+   "label": "Yahse Hunting Grounds: Bivouac #3",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "H-9"
+  },
+  {
+   "id": "wp:18",
+   "unlockIndex": 18,
+   "lsbOffset": 32,
+   "zoneId": 261,
+   "label": "Ceizak Battlegrounds: Frontier Station",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "K-7"
+  },
+  {
+   "id": "wp:19",
+   "unlockIndex": 19,
+   "lsbOffset": 33,
+   "zoneId": 261,
+   "label": "Ceizak Battlegrounds: Bivouac #1",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "H-9"
+  },
+  {
+   "id": "wp:20",
+   "unlockIndex": 20,
+   "lsbOffset": 34,
+   "zoneId": 261,
+   "label": "Ceizak Battlegrounds: Bivouac #2",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "I-7"
+  },
+  {
+   "id": "wp:21",
+   "unlockIndex": 21,
+   "lsbOffset": 35,
+   "zoneId": 261,
+   "label": "Ceizak Battlegrounds: Bivouac #3",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "F-10"
+  },
+  {
+   "id": "wp:26",
+   "unlockIndex": 26,
+   "lsbOffset": 64,
+   "zoneId": 262,
+   "label": "Foret de Hennetiel: Frontier Station",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "J-6/7"
+  },
+  {
+   "id": "wp:27",
+   "unlockIndex": 27,
+   "lsbOffset": 65,
+   "zoneId": 262,
+   "label": "Foret de Hennetiel: Bivouac #1",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "G-6"
+  },
+  {
+   "id": "wp:28",
+   "unlockIndex": 28,
+   "lsbOffset": 66,
+   "zoneId": 262,
+   "label": "Foret de Hennetiel: Bivouac #2",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "J-10"
+  },
+  {
+   "id": "wp:29",
+   "unlockIndex": 29,
+   "lsbOffset": 67,
+   "zoneId": 262,
+   "label": "Foret de Hennetiel: Bivouac #3",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "H-9"
+  },
+  {
+   "id": "wp:30",
+   "unlockIndex": 30,
+   "lsbOffset": 68,
+   "zoneId": 262,
+   "label": "Foret de Hennetiel: Bivouac #4",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "F-9"
+  },
+  {
+   "id": "wp:31",
+   "unlockIndex": 31,
+   "lsbOffset": 70,
+   "zoneId": 265,
+   "label": "Morimar Basalt Fields: Frontier Station",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "K-10"
+  },
+  {
+   "id": "wp:32",
+   "unlockIndex": 32,
+   "lsbOffset": 71,
+   "zoneId": 265,
+   "label": "Morimar Basalt Fields: Bivouac #1",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "J-8"
+  },
+  {
+   "id": "wp:33",
+   "unlockIndex": 33,
+   "lsbOffset": 72,
+   "zoneId": 265,
+   "label": "Morimar Basalt Fields: Bivouac #2",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "I-6"
+  },
+  {
+   "id": "wp:34",
+   "unlockIndex": 34,
+   "lsbOffset": 73,
+   "zoneId": 265,
+   "label": "Morimar Basalt Fields: Bivouac #3",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "I-10"
+  },
+  {
+   "id": "wp:35",
+   "unlockIndex": 35,
+   "lsbOffset": 74,
+   "zoneId": 265,
+   "label": "Morimar Basalt Fields: Bivouac #4",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "F-8"
+  },
+  {
+   "id": "wp:36",
+   "unlockIndex": 36,
+   "lsbOffset": 75,
+   "zoneId": 265,
+   "label": "Morimar Basalt Fields: Bivouac #5",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "G-6"
+  },
+  {
+   "id": "wp:37",
+   "unlockIndex": 37,
+   "lsbOffset": 96,
+   "zoneId": 263,
+   "label": "Yorcia Weald: Frontier Station",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "J-7"
+  },
+  {
+   "id": "wp:38",
+   "unlockIndex": 38,
+   "lsbOffset": 97,
+   "zoneId": 263,
+   "label": "Yorcia Weald: Bivouac #1",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "H-6"
+  },
+  {
+   "id": "wp:39",
+   "unlockIndex": 39,
+   "lsbOffset": 98,
+   "zoneId": 263,
+   "label": "Yorcia Weald: Bivouac #2",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "I-10"
+  },
+  {
+   "id": "wp:40",
+   "unlockIndex": 40,
+   "lsbOffset": 99,
+   "zoneId": 263,
+   "label": "Yorcia Weald: Bivouac #3",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "F-8"
+  },
+  {
+   "id": "wp:41",
+   "unlockIndex": 41,
+   "lsbOffset": 102,
+   "zoneId": 266,
+   "label": "Marjami Ravine: Frontier Station",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "M-8"
+  },
+  {
+   "id": "wp:42",
+   "unlockIndex": 42,
+   "lsbOffset": 103,
+   "zoneId": 266,
+   "label": "Marjami Ravine: Bivouac #1",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "L-10"
+  },
+  {
+   "id": "wp:43",
+   "unlockIndex": 43,
+   "lsbOffset": 104,
+   "zoneId": 266,
+   "label": "Marjami Ravine: Bivouac #2",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "H-8"
+  },
+  {
+   "id": "wp:44",
+   "unlockIndex": 44,
+   "lsbOffset": 105,
+   "zoneId": 266,
+   "label": "Marjami Ravine: Bivouac #3",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "D-10"
+  },
+  {
+   "id": "wp:45",
+   "unlockIndex": 45,
+   "lsbOffset": 106,
+   "zoneId": 266,
+   "label": "Marjami Ravine: Bivouac #4",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "D-6"
+  },
+  {
+   "id": "wp:46",
+   "unlockIndex": 46,
+   "lsbOffset": 134,
+   "zoneId": 267,
+   "label": "Kamihr Drifts: Frontier Station",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "J-10"
+  },
+  {
+   "id": "wp:47",
+   "unlockIndex": 47,
+   "lsbOffset": 135,
+   "zoneId": 267,
+   "label": "Kamihr Drifts: Bivouac #1",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "H-9"
+  },
+  {
+   "id": "wp:48",
+   "unlockIndex": 48,
+   "lsbOffset": 136,
+   "zoneId": 267,
+   "label": "Kamihr Drifts: Bivouac #2",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "H-10"
+  },
+  {
+   "id": "wp:49",
+   "unlockIndex": 49,
+   "lsbOffset": 137,
+   "zoneId": 267,
+   "label": "Kamihr Drifts: Bivouac #3",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "H-7"
+  },
+  {
+   "id": "wp:50",
+   "unlockIndex": 50,
+   "lsbOffset": 138,
+   "zoneId": 267,
+   "label": "Kamihr Drifts: Bivouac #4",
+   "group": "frontier",
+   "destinationOnly": false,
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28",
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "wp:<n> is a stable catalog id (emulator unlockTablePos). Join travel.json waypoints.registeredOffsets on lsbOffset, not on the wp:<n> number. lsbOffset confirmed as the learned-bit offset by the 2026-11-28 menu 5005 capture.",
+   "grid": "F-6"
+  },
+  {
+   "id": "wp:lower-jeuno",
+   "zoneId": 245,
+   "label": "Lower Jeuno",
+   "group": "jeuno",
+   "destinationOnly": false,
+   "grid": "H-7",
+   "src": [
+    "lsb-waypoint",
+    "navrouter-zones",
+    "fc:Waypoint"
+   ],
+   "unconfirmed": [
+    "grid"
+   ],
+   "note": "Lower Jeuno waypoint has no lsbOffset in the emulator (always active). It is not joined through registeredOffsets. Id wp:lower-jeuno is a stable slug."
+  }
+ ]
+}

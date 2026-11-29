@@ -1,0 +1,3404 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "trusts",
+ "generatedAt": "2026-11-28T21:29:26+01:00",
+ "generator": {
+  "tool": "tools/build_ref.py",
+  "version": "0.3"
+ },
+ "precedence": [
+  "ffxiclopedia",
+  "ffxiclopedia-via-search",
+  "bg-wiki"
+ ],
+ "sources": [
+  {
+   "id": "res-spells",
+   "kind": "windower-res",
+   "ref": "Windower4/res/spells.lua",
+   "fileSha256": "472a8f7ba418aa0bce36eed0ac6993cc9bce776064d65d55051bdea00711d133",
+   "retrievedAt": "2026-11-10"
+  },
+  {
+   "id": "bg-wiki-trusts",
+   "kind": "bg-wiki",
+   "url": "https://www.bg-wiki.com/ffxi/Trusts",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "bb4b5125fc235ad81938d3b828bc97d2391cbeda31c8a758ab404655eff58ad2",
+   "revision": 780107,
+   "via": "MediaWiki API, page BGWiki:Trusts"
+  },
+  {
+   "id": "ffx:Amchuchu",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Amchuchu",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "7e037d93cd7f940a57f53ad9e8cbb5930ec68a3bd1782929efd6836954398b13",
+   "revision": 1781459,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Curilla",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Curilla",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "34ab378a600e1f269781e6f646a54c088ea820b72bc767bfb98bda1f290b1939",
+   "revision": 1781360,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Gessho",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Gessho",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "60ba4532d55817d706c805303d821f725997a0ce2af53fbf482498e761673bcf",
+   "revision": 1781388,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Mnejing",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Mnejing",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "19571b7f19f6b1bc9b7a12233758e4d91fc44c3400f73485a3e7b613df66bac7",
+   "revision": 1781447,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Trion",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Trion",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "642f897d94db7da7bc91c2187392d5b260070a41701ce4c1252f947a77a79561",
+   "revision": 1781361,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Valaineral",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Valaineral",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "54287dfb22bcf9baaf5c7185415c510b2da694acc70fae10320c54b7ce46314f",
+   "revision": 1798580,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Apururu (UC)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Apururu_(UC)",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "1a81a67565d3a7c9f2386adb70c9541a9977655829b834812428d5c55e5df9f0",
+   "revision": 1781407,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Cherukiki",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Cherukiki",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "365c8a2aed9f55c741dce4f43a682be87223993cf1e09c879bdb9699df455622",
+   "revision": 1781390,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Ferreous Coffin",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ferreous_Coffin",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "022587b83ffd8aa6ec2d888cc5c0485442dfd28570c2c3e7297372968d0bb343",
+   "revision": 1795818,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Karaha-Baruha",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Karaha-Baruha",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "a46e5f0d7a27304a3803ca7f4773c65c2af26657343f53a810b81916e523fff2",
+   "revision": 1781428,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Kupipi",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Kupipi",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "6591f80fb3034943485dbcf250d91323208978ae4a2a02759e670662dbea7dfe",
+   "revision": 1796263,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Mihli Aliapoh",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Mihli_Aliapoh",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "030bd5be6a365503db61c539bf74352a2f2681a6fc88badd65dde4f8663245f2",
+   "revision": 1781443,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Arciela II",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Arciela_II",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "a5b1c1644418062f0cf90427b816f66b13a0f3e7f114b3797856e7a6723dbada",
+   "revision": 1781380,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Joachim",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Joachim",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "f19e91884c4032296cb997226e9acec78e30f77861abd8c015effb2466aad5a9",
+   "revision": 1781445,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:King of Hearts",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_King_of_Hearts",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "0bf1276e53c35b3f19c17e3b3fcdbc236a9907660ac1d5f4ebf816a64590a747",
+   "revision": 1781466,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Koru-Moru",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Koru-Moru",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "3aeefd684c1fb7ececc88eaa446af76c64c70940319d9adfe1ce240de61b10b3",
+   "revision": 1781453,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Qultada",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Qultada",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "b2c62f4327fa52fc9d38fc4d5022ac534f10766ea97a7745d6ad7bc17a064c53",
+   "revision": 1781460,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Ulmia",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ulmia",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "9d30ffc849a5b707b498fefb236b6c3ab53feb1632b6ce7a393b7d6356fce501",
+   "revision": 1781384,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Abquhbah",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Abquhbah",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "40e872d2188fe91b62a324c634a50e70f8b1be05f0864d4f2b059046ade35ae1",
+   "revision": 1795239,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Areuhat",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Areuhat",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "0ae5d1c768767862a1cf0223b3f880576f4ef9ac46b7f2249a0d550c68288f8e",
+   "revision": 1781431,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Cid",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Cid",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "0d1045fadc8e18271c6d84337b5419acbb562c1367f97b1852063942d044b5e3",
+   "revision": 1781452,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Excenmille (S)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Excenmille_(S)",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "799f23b62da9bcff2743c5031a5cd9dce2f321b0566c7987d51a84b143d13de7",
+   "revision": 1781368,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Iron Eater",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Iron_Eater",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "4f8395c284cf27e77093ce74a39f9da2b8d9dbce5a142d4ee5fc0c17f7e4eecc",
+   "revision": 1781358,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Klara",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Klara",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "7b2a679fa0c2be84850a2b9a1b82e960038e063512f04e12ba5fb34d97cdd13b",
+   "revision": 1795235,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Naji",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Naji",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "b5bb18d9b144774110082ad4c145ee1389a05f1b30f4a008f6458f13183c81ac",
+   "revision": 1781355,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Rongelouts",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Rongelouts",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "4cb51353cd8c9c72a6da8820a4636e57f8c0cec952cc6727331903dbc3514800",
+   "revision": 1781436,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Volker",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Volker",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "f5d0b75c771ddfd791b4ed28cec1fc421a78d7e0730c0ebe49a4b93f553f86c9",
+   "revision": 1781357,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Lhe Lhangavo",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lhe_Lhangavo",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "2f3cd14b504e090a1af568fda37bc51c158724cca87656daf8a9e1e129b34acc",
+   "revision": 1781432,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Naja Salaheem",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Naja_Salaheem",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "7932a2cd835ddc080b64b0c4bf0049e32d05a0deedc02a2d742fb7e472975047",
+   "revision": 1806498,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Prishe",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Prishe",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "0c0f6660e856ba6273268cbd1a4fd7e10f43b09fe6b47c076e3383c35331af01",
+   "revision": 1781383,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Prishe II",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Prishe_II",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "7e3ea0f7fac9b0750204e8dd346364947921f16626e783e45df3a07c50547120",
+   "revision": 1781374,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Nashmeira II",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Nashmeira_II",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "e842b9b8f5dba775f70af7102723edc61a054d3b6404ea5115894efba388dad8",
+   "revision": 1781375,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Lion",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lion",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "610795fc124cecffc17a41c6573308e76ede30ad18479897531854f5d9b766ed",
+   "revision": 1781418,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Lion II",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lion_II",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "019f5d0816481307af31c3b1be75f68152a909c5b9509c38fd2d79255389b3d3",
+   "revision": 1781371,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Maximilian",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Maximilian",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "5ef19c55e96a83045a153db9d1122c0e549cb26a22bd4cbc658ee70fe5358d55",
+   "revision": 1781462,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Nanaa Mihgo",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Nanaa_Mihgo",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "14c17bc20a8052fcb26d4ca347a70bcb2fb7ea194e26d6f36545da1efaf615b4",
+   "revision": 1793254,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Romaa Mihgo",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Romaa_Mihgo",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "3ab85ac40bf8cc9fd1933a01a667c7da0e6bee4a0e076ce9918820084d400cd7",
+   "revision": 1781475,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Excenmille",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Excenmille",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "b63738251f9fc12d72d89659ea97834f14a28185fddf2c2c85f2d17661d28a59",
+   "revision": 1781359,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Halver",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Halver",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "2432abb5aeb6d2196ca77d3e974f26b0cfda8af48484e027aa1be24c442ff8e3",
+   "revision": 1781370,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Mildaurion",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Mildaurion",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "5bd8f05d87d08fd7befa31935bdfeb874334fd28b02d705886a415174beba463",
+   "revision": 1781435,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Selh'teus",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Selh'teus",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "d7ba9a0f293e863c262055fa1fb915e43240b62fde9e22680674edbf3edbd9df",
+   "revision": 1781379,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Balamor",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Balamor",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "2a88cd8cef1e56863db8feb61ee308da3616c1dec12473f55e56d739c4ce8abd",
+   "revision": 1781378,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Zeid",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Zeid",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "22f0081d1800e4b9682030d155b95c33b13be67143b69077f1cb8c656aa0ad77",
+   "revision": 1781417,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Zeid II",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Zeid_II",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "4ff655d8aab1d24abdf8da926f7727bedaaa09d6788839be7f195048f6f1c3c8",
+   "revision": 1781372,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Lhu Mhakaracca",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lhu_Mhakaracca",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "d3e5c1468638cb6aa6757190267b2c3289bf92bcb34b2a492af68b4c6b7aae1c",
+   "revision": 1781450,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Ayame",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ayame",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "6b1a939f845e528b1033d44bb4f91c1b5299eb96a8cb13af95ca504f4634e241",
+   "revision": 1781356,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Gilgamesh",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Gilgamesh",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "56dcbc434991570be5b4e214deac323dcff5b16dc31df96e27b51bd42f730072",
+   "revision": 1781456,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Iroha",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Iroha",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "5de7b3179d9d9e8c3ae6fa3d87b0fcf0910ba38dc942218f399cbc1d3489b955",
+   "revision": 1781381,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Noillurie",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Noillurie",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "ab210201b90fd79561c6bd23d89b93e038abda65a10f209446e31ce33e77cb09",
+   "revision": 1781449,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Tenzen",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Tenzen",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "2845b3329592bd4baee66331aeddf8fd7d7b74f8eb8965a1543b3bface05aa23",
+   "revision": 1781442,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Shikaree Z",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Shikaree_Z",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "075501543c5ef03b2859084e8ad3cc82a4dae87dbc18b3a42d1ca7cd4a26261f",
+   "revision": 1795234,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Luzaf",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Luzaf",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "5a3c06337c8eecc371ee394b8ecaa612e31fe781c7a1228c82d40623b29f670c",
+   "revision": 1781421,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Nashmeira",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Nashmeira",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "bc9b9aea107d34f13d05995cddc7d4dd76cd2ea976a8051dd41a448f94698dd3",
+   "revision": 1781385,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Lilisette",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lilisette",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "a18b7b23cba8549093344c9f343fb1861e94650827865e4ec491bf79670c64e0",
+   "revision": 1795236,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Lilisette II",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lilisette_II",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "7a8acb696c659eff5a588f0c8c734d0473eb25496c646518b579660932fcaafd",
+   "revision": 1781377,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Mayakov",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Mayakov",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "72a177ab72e31113f6796b846bf55b8131d2c936f749c5b6f207f54f615f723d",
+   "revision": 1781433,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Uka Totlihn",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Uka_Totlihn",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "b831cca7be3d34fb3d4516cad6e1038d0eea1f71e08ba85f27e1225f2f5c80dd",
+   "revision": 1781425,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Rainemard",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Rainemard",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "2a633fdce862fe1919f91225f8b54ee401e887d16628c8578e20906f2e4fe269",
+   "revision": 1781366,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Elivira",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Elivira",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "aa168e6b51089bf0aaed6aa7789c3843d7f9ec760f3c6f7be62d96e1f1920d90",
+   "revision": 1781448,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Makki-Chebukki",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Makki-Chebukki",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "e5f76a55f645236741fd0559e32ae899fa1520a93323c7ebcedef4d42c6e231c",
+   "revision": 1795233,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Margret",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Margret",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "94f476baf191bbe1ac87e8956660bd09a854e11aa6e21d25f300f99cb9c32aff",
+   "revision": 1781457,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Semih Lafihna",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Semih_Lafihna",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "89175d10f9f84dcf1a541f553cee474b3e582ec1d397a40dbe5627c13f6a9698",
+   "revision": 1781369,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Tenzen II",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Tenzen_II",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "93889bab020319dd4d39908df4d4515ab40342f5dce67af3edf721305f5341e7",
+   "revision": 1781373,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Adelheid",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Adelheid",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "d990126e17784778bc60c5ce6ecdbd03b7c1033332a6e26e057a848cc22364e2",
+   "revision": 1807362,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Ajido-Marujido",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ajido-Marujido",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "baead8b76dc38802bf61f9e24b26d93dc3623d60bfe8d45cb8b0f1eca6832b48",
+   "revision": 1798968,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Ingrid",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ingrid",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "50c11933cc388c620b1a5dd0e7f2feed3b6699f32feace85d56feb3212f652f3",
+   "revision": 1781389,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Kayeel-Payeel",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Kayeel-Payeel",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "adca2eb7ee71c3fe22df39dbd22aec419eb5675c130913150d6391c7bbfe6ed3",
+   "revision": 1795515,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Kukki-Chebukki",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Kukki-Chebukki",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "411ff8a05494a8a509e49b8bf6fdae14bed62941f8386fc4a25863c3731a35c0",
+   "revision": 1781455,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Leonoyne",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Leonoyne",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "0b3eecaf3882159d2a9f709a342db2b67e49d04c9bdb49ebc673c6b563236763",
+   "revision": 1781461,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Ovjang",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ovjang",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "4f6534a0bb3e1ab91028eefd09851487c3cd48f8405039687a3d1de090000c7c",
+   "revision": 1784012,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Shantotto",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Shantotto",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "f833e41443b1d142c5b38d99922ef8c70f06f0a5b2d5c9ecae6dc6ffe975ebed",
+   "revision": 1781365,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Shantotto II",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Shantotto_II",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "1a4eb37ee53ae4d910f356db2796c36f4c63ec277678771ad8fe0a5073088c6b",
+   "revision": 1804819,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Ullegore",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ullegore",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "03cd593b906cc7fd943e1c836f4f036f90462dcb37940192f0445cad52fa6eb6",
+   "revision": 1781426,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:D. Shantotto",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_D._Shantotto",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "36b21e9cac52669c272295108bb42f1739734c5743fd8affde5d1f3c6963271e",
+   "revision": 1781423,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Kuyin Hathdenna",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Kuyin_Hathdenna",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "9709260919dbe2107affe44d6f874f0689de733b8a517154604f1804a418bc8c",
+   "revision": 1781427,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Sakura",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Sakura",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "0234c55de4f3ee1300b7c409440078435c9fe9060209497ab382c46972c7652b",
+   "revision": 1807043,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Star Sibyl",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Star_Sibyl",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "80d18b604514fba98c9fb31cdb784a16b636dbb1cb3f5803d03806cd599e1a50",
+   "revision": 1781424,
+   "via": "MediaWiki API action=query&prop=revisions"
+  }
+ ],
+ "keyField": "id",
+ "records": [
+  {
+   "id": 969,
+   "en": "Amchuchu",
+   "role": "Tank",
+   "mainJob": "RUN",
+   "subJob": "WAR",
+   "summary": "Magic-oriented tank. Uses the elemental runes that are strong against the current day (ignores weather); after taking magic damage she switches to the matching Bar-spell and rune. Builds hate with Provoke, Flash and Foil.",
+   "traits": [
+    "Inspiration: 50% Fast Cast during Vallation (party-wide in Valiance)",
+    "Converts 5% of physical damage taken to MP",
+    "Uses One for All against high-tier enemy spells",
+    "Magic-bursts Level 4 Light/Darkness chains with Lunge",
+    "Berserk can be a risk outside the magic-tank role",
+    "Casts enhancing spells on herself only"
+   ],
+   "tags": [
+    "tank",
+    "mb",
+    "magdef"
+   ],
+   "tip": "Magic tank: runes, Bar-spells",
+   "note": "",
+   "src": [
+    "ffx:Amchuchu",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Amchuchu",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Amchuchu",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 902,
+   "en": "Curilla",
+   "role": "Tank",
+   "mainJob": "PLD",
+   "subJob": "PLD",
+   "summary": "Tank who cures players and trusts in yellow HP, but she uses Flash and no Provoke, which leads to poor hate control.",
+   "traits": [
+    "MP+30%, Cure Potency+25%, faster Cure casting",
+    "Guardian: Sentinel enmity loss -95%",
+    "Uses TP randomly, no skillchain attempts"
+   ],
+   "tags": [
+    "tank",
+    "heal"
+   ],
+   "tip": "Tank who self-cures; weak hate control",
+   "note": "",
+   "src": [
+    "ffx:Curilla",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Curilla",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Curilla",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 918,
+   "en": "Gessho",
+   "role": "Tank",
+   "mainJob": "NIN",
+   "subJob": "WAR",
+   "summary": "Shadow tank: Utsusemi Ichi/Ni, full-time Yonin and Provoke, plus Shiko no Mitate (Defense, Stoneskin, Issekigan). Rinpyotosha gives the party +25% Attack for 3 minutes (5 min recast).",
+   "traits": [
+    "Uses only the highest-tier Hojo/Kurayami",
+    "Benefits from capped magical haste (keeps shadows up)",
+    "Holds TP to 1500 to close skillchains",
+    "His weaponskills won't open Light chains, so he suits fights where you avoid Light-based damage",
+    "Shibaraku is AoE"
+   ],
+   "tags": [
+    "tank",
+    "buff",
+    "sc",
+    "aoe",
+    "debuff"
+   ],
+   "tip": "Shadow tank; party Attack +25%",
+   "note": "",
+   "src": [
+    "ffx:Gessho",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Gessho",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Gessho",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 926,
+   "en": "Mnejing",
+   "role": "Tank",
+   "mainJob": "PLD",
+   "subJob": "PLD",
+   "summary": "Automaton tank with a passive -37.5% damage taken. Shield Bash interrupts TP moves, Flashbulb Flash builds considerable enmity, and Disruptor Dispel is highly accurate.",
+   "traits": [
+    "Lower HP than most tanks but takes much less damage",
+    "Barrier Module: higher block chance",
+    "Holds up to 1500 TP to close chains (not always the highest tier)",
+    "Shield Subverter: conal AoE Silence",
+    "Nashmeira gives him +10% defense and enmity (not Nashmeira II)"
+   ],
+   "tags": [
+    "tank",
+    "stun",
+    "debuff",
+    "aoe",
+    "sc"
+   ],
+   "tip": "Damage-reduction tank; Shield Bash stuns",
+   "note": "",
+   "src": [
+    "ffx:Mnejing",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Mnejing",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Mnejing",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 905,
+   "en": "Trion",
+   "role": "Tank",
+   "mainJob": "PLD",
+   "subJob": "WAR",
+   "summary": "Paladin with Provoke, Sentinel, Flash and Cure I-IV. Royal Bash interrupts TP moves; Royal Savior is a stronger Sentinel.",
+   "traits": [
+    "Alternates Sentinel with Royal Savior",
+    "Uses TP randomly, won't try to skillchain",
+    "His two defensive TP moves mean he rarely interrupts your skillchains"
+   ],
+   "tags": [
+    "tank",
+    "heal",
+    "stun"
+   ],
+   "tip": "Provoking tank; Royal Bash interrupts",
+   "note": "",
+   "src": [
+    "ffx:Trion",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Trion",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Trion",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 910,
+   "en": "Valaineral",
+   "role": "Tank",
+   "mainJob": "PLD",
+   "subJob": "WAR",
+   "summary": "Holds enmity with Provoke, Flash and Sentinel, cures up to Cure IV with big potency, and uses Uriel Blade even under 1000 TP to grab groups.",
+   "traits": [
+    "Enmity+, Cure Potency+50%, Damage Taken -8%, HP+10%, MP+20%",
+    "Refresh+ (+3 MP/tick)",
+    "Majesty: AoE cure and Protect; Protect IV-V with Shield Barrier",
+    "Uses weaponskills randomly around 2000 TP, no skillchain attempts",
+    "Undead Killer trait"
+   ],
+   "tags": [
+    "tank",
+    "heal",
+    "aoe",
+    "buff",
+    "undead"
+   ],
+   "tip": "Holds enmity; Majesty gives AoE cure and Protect",
+   "note": "",
+   "src": [
+    "ffx:Valaineral",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Valaineral",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Valaineral",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 955,
+   "en": "Apururu (UC)",
+   "role": "Healer",
+   "mainJob": "WHM",
+   "subJob": "RDM",
+   "summary": "Distance healer with Regain 75: Curaga when 3+ members are yellow or asleep, Haste on the player, herself and melee damage dealers (with the exception of NIN), Stoneskin on herself. Convert/Martyr only at very low MP.",
+   "traits": [
+    "Cure I-VI, Curaga I-V, Protect/Shell(ra) I-V, -na, Erase",
+    "Doesn't melee or cast on enemies",
+    "Keeps about 15 ft from the mob",
+    "Haste: player, herself, and melee damage dealers (with the exception of NIN)",
+    "If access is lost, earn 5,000 Unity Points to get her back"
+   ],
+   "tags": [
+    "heal",
+    "buff"
+   ],
+   "tip": "Curaga healer, Regain 75",
+   "note": "",
+   "src": [
+    "ffx:Apururu (UC)",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Apururu_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Apururu_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 916,
+   "en": "Cherukiki",
+   "role": "Healer",
+   "mainJob": "WHM",
+   "subJob": "BLM",
+   "summary": "Regen-focused healer. Favors Regen (5 HP/tick native) over Cure, Hastes the player, herself and melee damage dealers (with the exception of NIN), and casts Slow, Paralyze and Silence. Doesn't engage.",
+   "traits": [
+    "Cure I-VI, Protect/Shell(ra) I-V, Regen I-IV, Haste",
+    "Enhanced Regen potency",
+    "Haste: player, herself, and melee damage dealers (with the exception of NIN)",
+    "With Kukki- and Makki-Chebukki she helps cast Meteor"
+   ],
+   "tags": [
+    "heal",
+    "buff",
+    "debuff"
+   ],
+   "tip": "Regen healer, Hastes melee",
+   "note": "",
+   "src": [
+    "ffx:Cherukiki",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Cherukiki",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Cherukiki",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 944,
+   "en": "Ferreous Coffin",
+   "role": "Healer",
+   "mainJob": "WHM",
+   "subJob": "WAR",
+   "summary": "Healer who can Raise III a KO'd party member and Hastes everyone regardless of job. Uses Randgrith as soon as he has TP, keeping Evasion Down up and starting Light skillchains.",
+   "traits": [
+    "Cure I-VI, Raise I-III, -na, Haste",
+    "Auto Refresh II; HP-10%, MP+35%",
+    "Raise III only on KO'd party members in casting range",
+    "Cursna only on the highest-enmity player, high success rate",
+    "Relic aftermath: Accuracy+20",
+    "Cannot Raise his summoner (he would be dismissed)"
+   ],
+   "tags": [
+    "heal",
+    "buff",
+    "raise",
+    "sc",
+    "undead"
+   ],
+   "tip": "Raises others, Hastes everyone",
+   "note": "",
+   "src": [
+    "ffx:Ferreous Coffin",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ferreous_Coffin",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Ferreous_Coffin",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 936,
+   "en": "Karaha-Baruha",
+   "role": "Healer",
+   "mainJob": "WHM",
+   "subJob": "SMN",
+   "summary": "Cure I-VI, -na, Haste, and Barelementra after he takes elemental damage. Very high MP but the lowest HP of the healers.",
+   "traits": [
+    "HP-10%, MP+20%",
+    "Closes skillchains with 1000+ TP using Dark-aligned weaponskills",
+    "Saves TP to 3000 for Spirit Taker if MP isn't full",
+    "Star Sibyl gives him +2 MP/tick refresh while engaged and boosts his Dark weaponskills"
+   ],
+   "tags": [
+    "heal",
+    "buff",
+    "sc",
+    "magdef",
+    "fragile"
+   ],
+   "tip": "Healer + Barelementra; low HP",
+   "note": "",
+   "src": [
+    "ffx:Karaha-Baruha",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Karaha-Baruha",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Karaha-Baruha",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 898,
+   "en": "Kupipi",
+   "role": "Healer",
+   "mainJob": "WHM",
+   "subJob": "WHM",
+   "summary": "Dedicated white mage: status removal first, then cures (anyone under 50% or asleep, the tank/target under 75%), then Protect/Shell, with Slow and Paralyze last.",
+   "traits": [
+    "Cure I-VI, Protect/Shell(ra) I-V, -na, Erase",
+    "Stays put after engaging (up to 20 yalms) so you can pull the mob away",
+    "Re-casts single-target Protect/Shell if you are Dispelled",
+    "Enfeebles only with Slow, then Paralyze"
+   ],
+   "tags": [
+    "heal",
+    "debuff"
+   ],
+   "tip": "Healer: -na first, then cures",
+   "note": "",
+   "src": [
+    "ffx:Kupipi",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Kupipi",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Kupipi",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 909,
+   "en": "Mihli Aliapoh",
+   "role": "Healer",
+   "mainJob": "WHM",
+   "subJob": "WHM",
+   "summary": "Healer with Afflatus Solace, extra Cure potency and Healing skill, who also uses melee weaponskills (Scouring Bubbles AoE preferred).",
+   "traits": [
+    "Cure Potency+5%; Healing skill+ (estimated 500)",
+    "Cure I-VI, Protect/Shell(ra) I-V, -na, Slow, Paralyze",
+    "Uses TP randomly, no skillchain attempts"
+   ],
+   "tags": [
+    "heal",
+    "aoe",
+    "debuff"
+   ],
+   "tip": "Healer with -na and Scouring Bubbles (AoE)",
+   "note": "",
+   "src": [
+    "ffx:Mihli Aliapoh",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Mihli_Aliapoh",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Mihli_Aliapoh",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 1017,
+   "en": "Arciela II",
+   "role": "Support",
+   "mainJob": "RDM",
+   "subJob": "BLM",
+   "summary": "Offensive red mage: Haste II / Flurry II / Refresh II chosen by your job, Protect/Shell, Slow II, Paralyze II, Addle, Dispel and tier I-V nukes, with extremely potent Fast Cast. Switches Light (Ascension) and Dark (Descension) mode about every 90 s.",
+   "traits": [
+    "MP+50%, Enhancing duration +25%",
+    "Double-magic-bursts with two tier-5 spells (or tier 5 and 4), can run out of MP",
+    "Naakual's Vengeance restores her HP and MP at low HP (5 min cooldown)",
+    "Weaponskills at 1000 TP",
+    "Haste II: WAR MNK THF PLD DRK BST SAM NIN DRG BLU PUP DNC RUN; Flurry II: RNG COR; Refresh II: WHM BLM RDM PLD SMN GEO RUN SCH or any WHM sub"
+   ],
+   "tags": [
+    "buff",
+    "mb",
+    "debuff"
+   ],
+   "tip": "Buffer by job + burst nuker",
+   "note": "",
+   "src": [
+    "ffx:Arciela II",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Arciela_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Arciela_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 911,
+   "en": "Joachim",
+   "role": "Support",
+   "mainJob": "BRD",
+   "subJob": "WHM",
+   "summary": "Bard who sings March and Madrigal by default, Ballad when his own MP is under 75%, and double Paeon when his HP is under 90%. Casts Cure and -na, never overwrites his own songs.",
+   "traits": [
+    "Victory March 155/1024 magical haste; Blade Madrigal +60 Accuracy",
+    "Cure I-IV, Erase, -na",
+    "Throws instead of meleeing",
+    "Cure takes priority over songs",
+    "If other Bards cover March/Madrigal he plays Minuet or Minne"
+   ],
+   "tags": [
+    "buff",
+    "heal"
+   ],
+   "tip": "March + Madrigal, backup Cure",
+   "note": "",
+   "src": [
+    "ffx:Joachim",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Joachim",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Joachim",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 989,
+   "en": "King of Hearts",
+   "role": "Support",
+   "mainJob": "RDM",
+   "subJob": "WHM",
+   "summary": "Red mage who opens with Dia, casts Haste, Refresh and Phalanx on you regardless of your job, removes status ailments fast, and bursts Firaga off Liquefaction, Fusion or Light skillchains.",
+   "traits": [
+    "HP+25%, MP+80%; permanent Composure",
+    "Cures anyone at 50% HP or less",
+    "Shuffle dispels enemy buffs",
+    "Random 'Level Up' restores some HP/MP",
+    "Casts Haste II and Refresh II on himself and his summoner only; will not Refresh other Alter Egos",
+    "Uses TP randomly, no skillchain attempts"
+   ],
+   "tags": [
+    "buff",
+    "heal",
+    "mb",
+    "debuff"
+   ],
+   "tip": "Haste/Refresh/Phalanx on you, any job",
+   "note": "",
+   "src": [
+    "ffx:King of Hearts",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_King_of_Hearts",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#King_of_Hearts",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 952,
+   "en": "Koru-Moru",
+   "role": "Support",
+   "mainJob": "RDM",
+   "subJob": "WHM",
+   "summary": "Does not engage. Casts Haste II, Flurry II or Refresh II on you depending on your main job, plus Phalanx II, Protect/Shell, Slow II, Distract II, Dispel and Dia III.",
+   "traits": [
+    "Haste II: WAR MNK THF PLD DRK BST SAM NIN DRG BLU PUP DNC RUN; Flurry II: RNG COR; Refresh II: WHM BLM RDM PLD SMN GEO RUN SCH or any WHM sub",
+    "Cure I-IV on members around 50% HP",
+    "Convert only at very low MP, so DoT or AoE can kill him",
+    "Won't overwrite Haste with Haste II or Flurry II",
+    "Distract II on high-evasion enemies"
+   ],
+   "tags": [
+    "buff",
+    "debuff",
+    "heal",
+    "fragile"
+   ],
+   "tip": "Haste II / Flurry II / Refresh II by job",
+   "note": "",
+   "src": [
+    "ffx:Koru-Moru",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Koru-Moru",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Koru-Moru",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 967,
+   "en": "Qultada",
+   "role": "Support",
+   "mainJob": "COR",
+   "subJob": "RNG",
+   "summary": "Corsair who keeps Phantom Rolls up (Chaos and Fighter's by default), dispels with Dark Shot and boosts Dia with Light Shot. Never uses Quick Draw just for damage.",
+   "traits": [
+    "Swaps Chaos for Hunter's if your accuracy is low, Fighter's for Evoker's if anyone is under 66% MP, or for Corsair's if you have Dedication/Commitment",
+    "Doubles Up on non-lucky rolls 1-6, so he can bust",
+    "Snake Eye when one point from a lucky roll or 11",
+    "Weaponskills at 1000 TP (waits while a roll is busted)"
+   ],
+   "tags": [
+    "buff",
+    "debuff"
+   ],
+   "tip": "Phantom Rolls + Dark Shot dispel",
+   "note": "",
+   "src": [
+    "ffx:Qultada",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Qultada",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Qultada",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 914,
+   "en": "Ulmia",
+   "role": "Support",
+   "mainJob": "BRD",
+   "subJob": "BRD",
+   "summary": "Does not engage. Recasts songs just before they wear off and uses Pianissimo for you: Scherzo after big damage or Weakness, Ballad if your MP is under 75% and you're WHM/BLM/RDM/SMN/GEO/SCH, Prelude and Minuet if you're RNG/COR.",
+   "traits": [
+    "Victory March 155/1024, Advancing March 108/1024 magical haste",
+    "Can double Ballad, tracks who is spending MP fastest",
+    "Can be forced to target you with Ballad by resummoning and pulling with a spell",
+    "Synergy: Prishe/Prishe II look after her"
+   ],
+   "tags": [
+    "buff"
+   ],
+   "tip": "Songs + Pianissimo Ballad for you",
+   "note": "",
+   "src": [
+    "ffx:Ulmia",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ulmia",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Ulmia",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 982,
+   "en": "Abquhbah",
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "MNK",
+   "summary": "Hand-to-hand warrior whose Salaheem Spirit gives nearby party members +24 to all base attributes at level 99 (fades about 1 per tock, 70-120 s depending on TP). Otherwise Berserk, Warcry and a random weaponskill.",
+   "traits": [
+    "Holds up to 1500 TP to close skillchains",
+    "Keeping Salaheem Spirit up is luck unless TP gain is boosted (Haste, Regain, Store TP, Double Attack help)",
+    "Combo, Backhand Blow"
+   ],
+   "tags": [
+    "buff",
+    "sc"
+   ],
+   "tip": "Salaheem Spirit: +24 stats to party",
+   "note": "",
+   "src": [
+    "ffx:Abquhbah",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Abquhbah",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Abquhbah",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 939,
+   "en": "Areuhat",
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "PLD",
+   "summary": "Wyrm-themed sword warrior using wyrm TP attacks (Hurricane Wing AoE, Dragon Breath conal AoE). Holds up to 2000 TP to close skillchains.",
+   "traits": [
+    "Aggressor, Berserk, Blood Rage (60 s, 5 min recast)",
+    "Waits for Warcry to expire before Blood Rage",
+    "Subject to Monster Correlation: intimidates Demons and is intimidated by them"
+   ],
+   "tags": [
+    "aoe",
+    "sc"
+   ],
+   "tip": "Sword; AoE wyrm moves",
+   "note": "",
+   "src": [
+    "ffx:Areuhat",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Areuhat",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Areuhat",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 937,
+   "en": "Cid",
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "RNG",
+   "summary": "Club-and-gun warrior who both melees and shoots. Saves Berserk for the weaponskill and holds up to 2500 TP to close a skillchain.",
+   "traits": [
+    "True Strike, Hexa Strike, Fiery Tailings (AoE), Critical Mass",
+    "Aggressor"
+   ],
+   "tags": [
+    "aoe",
+    "sc"
+   ],
+   "tip": "Melee + ranged; closes chains",
+   "note": "",
+   "src": [
+    "ffx:Cid",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Cid",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Cid",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 1004,
+   "en": "Excenmille [S]",
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "PLD",
+   "summary": "Stag's Call gives the party Haste +15%, Attack +15% and MAB +15 for 3 minutes (5 min recast). Weaponskills at 1000 TP, including AoE Orcsbane.",
+   "traits": [
+    "Haste is overwritten by Haste and Haste II",
+    "Attack buff won't overwrite Nature's Meditation",
+    "Songbird Swoop, Gyre Strike (Paralyze), Stag's Charge"
+   ],
+   "tags": [
+    "buff",
+    "aoe"
+   ],
+   "tip": "Stag's Call: AoE Haste/Attack/MAB",
+   "note": "",
+   "src": [
+    "ffx:Excenmille (S)",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Excenmille_(S)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Excenmille_(S)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 917,
+   "en": "Iron Eater",
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "WAR",
+   "summary": "Great-axe warrior with 5/5 Double Attack merits and enhanced Store TP. Under Restraint he waits until 35-40 hits land (long past 3000 TP) before a random weaponskill.",
+   "traits": [
+    "Provokes only if your HP is low",
+    "Without Restraint he uses TP as soon as he gets it",
+    "Shield Break, Armor Break, Steel Cyclone"
+   ],
+   "tags": [],
+   "tip": "Great Axe, Double Attack",
+   "note": "",
+   "src": [
+    "ffx:Iron Eater",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Iron_Eater",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Iron_Eater",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 948,
+   "en": "Klara",
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "WAR",
+   "summary": "Sword warrior who uses TP immediately. Temblor Blade is a much stronger Circle Blade (AoE). Provokes when you drop to orange HP.",
+   "traits": [
+    "Berserk, Provoke, Warcry",
+    "Fast Blade, Vorpal Blade, Savage Blade"
+   ],
+   "tags": [
+    "aoe"
+   ],
+   "tip": "Fast TP, Temblor Blade AoE",
+   "note": "",
+   "src": [
+    "ffx:Klara",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Klara",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Klara",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 897,
+   "en": "Naji",
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "WAR",
+   "summary": "Provokes on cooldown, weaponskills at 1000 TP, no skillchain attempts.",
+   "traits": [
+    "Burning Blade, Red Lotus Blade, Vorpal Blade"
+   ],
+   "tags": [],
+   "tip": "Provokes; weaponskills at 1000 TP",
+   "note": "",
+   "src": [
+    "ffx:Naji",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Naji",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Naji",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 973,
+   "en": "Rongelouts",
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "WAR",
+   "summary": "Sword warrior with a unique Beastmen Killer trait and Tongue Lash (AoE Terror, about 2 s). Gains 75 TP on hit and uses TP immediately.",
+   "traits": [
+    "Berserk, Aggressor, Warcry (50 s)",
+    "Red Lotus Blade, Savage Blade, Seraph Blade"
+   ],
+   "tags": [
+    "aoe"
+   ],
+   "tip": "Beastmen Killer; AoE Terror",
+   "note": "",
+   "src": [
+    "ffx:Rongelouts",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Rongelouts",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Rongelouts",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 903,
+   "en": "Volker",
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "WAR",
+   "summary": "Flexible warrior: a damage dealer if a NIN, PLD or RUN is in the party, otherwise tanks with Defender and Retaliation. Provokes in either role.",
+   "traits": [
+    "Weaponskills at 2000 TP with Warrior's Charge, no skillchain attempts",
+    "Berserk-Ruf attack boost, Spirits Within",
+    "Aggressor, Berserk, Warcry"
+   ],
+   "tags": [
+    "tank",
+    "buff"
+   ],
+   "tip": "Swaps tank/DD by party",
+   "note": "",
+   "src": [
+    "ffx:Volker",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Volker",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Volker",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 964,
+   "en": "Lhe Lhangavo",
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "WAR",
+   "summary": "Monk with Dodge, Chakra (Regen), Focus and Impetus. Provokes if you fall under half HP and uses Formless Strikes against targets resistant to physical damage.",
+   "traits": [
+    "Holds TP to 2000 to close skillchains",
+    "Dodge when top enmity",
+    "Backhand Blow, Raging Fists, Dragon Kick, Asuran Fists"
+   ],
+   "tags": [
+    "sc"
+   ],
+   "tip": "Monk, Chakra Regen",
+   "note": "",
+   "src": [
+    "ffx:Lhe Lhangavo",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lhe_Lhangavo",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Lhe_Lhangavo",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 912,
+   "en": "Naja Salaheem",
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "WAR",
+   "summary": "Monk whose Peacebreaker applies 20% Defense Down and Magic Defense Down (up to 30 s). Gains 100 TP per hit and uses weaponskills at 1000 TP.",
+   "traits": [
+    "Focus, Dodge, Counterstance",
+    "True Strike, Black Halo, Hexa Strike"
+   ],
+   "tags": [
+    "debuff"
+   ],
+   "tip": "Peacebreaker: Def/MDef down",
+   "note": "",
+   "src": [
+    "ffx:Naja Salaheem",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Naja_Salaheem",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Naja_Salaheem",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 913,
+   "en": "Prishe",
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "WHM",
+   "summary": "Monk who only Cures when someone is at very low HP and uses TP as soon as she gets it.",
+   "traits": [
+    "HP-5%, MP+75%",
+    "Knuckle Sandwich, Nullifying Dropkick, Auroral Uppercut",
+    "Ulmia and she prioritize supporting each other (Prishe II is separate)"
+   ],
+   "tags": [],
+   "tip": "Monk with emergency Cure",
+   "note": "",
+   "src": [
+    "ffx:Prishe",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Prishe",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Prishe",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 1011,
+   "en": "Prishe II",
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "WHM",
+   "summary": "Melee-damage white mage with Curaga (wakes sleepers or covers critical HP). Psychoanima and Hysteroanima give brief physical or magical immunity, once per summon each.",
+   "traits": [
+    "HP+10%, MP+10%",
+    "Hysteroanima is used before a high-tier AoE spell",
+    "As a WHM she may be hard to get Haste II onto",
+    "Cure I-IV only on Ulmia"
+   ],
+   "tags": [
+    "heal",
+    "magdef"
+   ],
+   "tip": "Fighter with Curaga + immunities",
+   "note": "",
+   "src": [
+    "ffx:Prishe II",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Prishe_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Prishe_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 1012,
+   "en": "Nashmeira II",
+   "role": "Healer",
+   "mainJob": "PUP",
+   "subJob": "WHM",
+   "summary": "Healer: Cure I-VI, Curaga I-V when 3+ members are under 75% or asleep, -na and Erase, with Imperial Authority (stun weaponskill) at 1000 TP.",
+   "traits": [
+    "HP-10%, MP+15%"
+   ],
+   "tags": [
+    "heal",
+    "stun"
+   ],
+   "tip": "Curaga healer, stun WS",
+   "note": "",
+   "src": [
+    "ffx:Nashmeira II",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Nashmeira_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Nashmeira_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 907,
+   "en": "Lion",
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "THF",
+   "summary": "Thief with Treasure Hunter I, Gilfinder and Triple Attack. Grapeshot stuns enemy TP moves; Walk the Plank is AoE (bind, knockback, dispel).",
+   "traits": [
+    "Powder Keg conal Defense and Magic Defense down",
+    "Uses TP immediately",
+    "Aldo/Lion/Zeid synergy when two or three are together (Lion +6%/12% attack speed, Zeid +10%/20% attack)"
+   ],
+   "tags": [
+    "th",
+    "aoe",
+    "stun",
+    "debuff"
+   ],
+   "tip": "TH + AoE moves + stun",
+   "note": "",
+   "src": [
+    "ffx:Lion",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lion",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Lion",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 1009,
+   "en": "Lion II",
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "NIN",
+   "summary": "Single-target Lion with Utsusemi. Treasure Hunter I, Gilfinder and Triple Attack; holds up to 3000 TP to close skillchains. Pirate Pummel burns, Grapeshot stuns.",
+   "traits": [
+    "Weaponskills are single-target versions of Lion's",
+    "Walk the Plank bind/dispel, Powder Keg Defense Down"
+   ],
+   "tags": [
+    "th",
+    "sc",
+    "stun"
+   ],
+   "tip": "TH, closes chains, stuns",
+   "note": "",
+   "src": [
+    "ffx:Lion II",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lion_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Lion_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 975,
+   "en": "Maximilian",
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "WAR",
+   "summary": "Dual-wield sword thief. Tries to open skillchains when you reach 1500 TP (random weaponskill) and closes chains with you or trusts; otherwise weaponskills at 2500 TP.",
+   "traits": [
+    "Treasure Hunter I, Dual Wield, Triple Attack",
+    "Does not open chains for other trusts",
+    "Fast Blade, Vorpal Blade, Swift Blade"
+   ],
+   "tags": [
+    "th",
+    "sc"
+   ],
+   "tip": "Opens chains at your 1500 TP",
+   "note": "",
+   "src": [
+    "ffx:Maximilian",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Maximilian",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Maximilian",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 901,
+   "en": "Nanaa Mihgo",
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "THF",
+   "summary": "Treasure Hunter I thief. Despoil places the stolen item in your inventory (resummon to reset its 5 minute timer). King Cobra Clamp is an AoE stun.",
+   "traits": [
+    "Uses TP as soon as she gets it",
+    "Wasp Sting, Dancing Edge"
+   ],
+   "tags": [
+    "th",
+    "stun",
+    "aoe"
+   ],
+   "tip": "TH + Despoil + AoE stun",
+   "note": "",
+   "src": [
+    "ffx:Nanaa Mihgo",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Nanaa_Mihgo",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Nanaa_Mihgo",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 949,
+   "en": "Romaa Mihgo",
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "WAR",
+   "summary": "Uses Aura Steal to strip enemy buffs (can also steal items), plus Feint. Sneak Attack and Trick Attack only when positioned correctly with you. Cobra Clamp is a conal AoE stun and Paralyze.",
+   "traits": [
+    "Uses TP as soon as she gets it",
+    "Fast Blade, Vorpal Blade, Savage Blade"
+   ],
+   "tags": [
+    "debuff",
+    "stun",
+    "aoe"
+   ],
+   "tip": "Aura Steal strips enemy buffs",
+   "note": "",
+   "src": [
+    "ffx:Romaa Mihgo",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Romaa_Mihgo",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Romaa_Mihgo",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 899,
+   "en": "Excenmille",
+   "role": "Melee Fighter",
+   "mainJob": "PLD",
+   "subJob": "PLD",
+   "summary": "Knight who uses Sentinel and Flash on cooldown for enmity and cures members in orange HP; prioritizes healing when there is no WHM in the party.",
+   "traits": [
+    "Cure threshold becomes under 75% if no WHM",
+    "Uses TP randomly, no skillchain attempts",
+    "Double Thrust, Leg Sweep, Penta Thrust"
+   ],
+   "tags": [
+    "tank",
+    "heal"
+   ],
+   "tip": "Flash/Sentinel enmity + Cure",
+   "note": "",
+   "src": [
+    "ffx:Excenmille",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Excenmille",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Excenmille",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 972,
+   "en": "Halver",
+   "role": "Melee Fighter",
+   "mainJob": "PLD",
+   "subJob": "WAR",
+   "summary": "Aggressive knight who Berserks as often as he can, but turns into a tank (Sentinel, Rampart, Provoke, Cures) when a party member is under 40% HP.",
+   "traits": [
+    "MP+30%",
+    "Weaponskills at 1000 TP, lower priority",
+    "Penta Thrust, Impulse Drive, Raiden Thrust"
+   ],
+   "tags": [
+    "tank",
+    "heal"
+   ],
+   "tip": "DD that tanks when someone is low",
+   "note": "",
+   "src": [
+    "ffx:Halver",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Halver",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Halver",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 971,
+   "en": "Mildaurion",
+   "role": "Melee Fighter",
+   "mainJob": "PLD",
+   "subJob": "SAM",
+   "summary": "Zilart-themed fighter with unique weaponskills (Light Blade, Stellar Burst, Great Wheel AoE, Vortex). Every weaponskill has level 2 properties, so she is easy to chain with. Opens chains when you reach 1500 TP.",
+   "traits": [
+    "MP+100% (unused), Double Attack",
+    "Closes chains with you or trusts, otherwise weaponskills at 3000 TP",
+    "Doesn't open chains for other trusts"
+   ],
+   "tags": [
+    "sc",
+    "aoe"
+   ],
+   "tip": "Easy to chain with; opens at 1500 TP",
+   "note": "",
+   "src": [
+    "ffx:Mildaurion",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Mildaurion",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Mildaurion",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 979,
+   "en": "Selh'teus",
+   "role": "Melee Fighter",
+   "mainJob": "PLD",
+   "subJob": "SAM",
+   "summary": "Unique weaponskill Rejuvenation restores HP, MP and TP to the whole party when you drop to yellow HP or are asleep (about every 30 s). Won't walk in to engage, so summon him early.",
+   "traits": [
+    "Regain 50, MP+100% (unused)",
+    "Holds TP to 3000 to close skillchains",
+    "Luminous Lance is a ranged weaponskill",
+    "Treated as a Paladin for trust-support and enemy logic"
+   ],
+   "tags": [
+    "heal",
+    "sc"
+   ],
+   "tip": "Rejuvenation: party HP/MP/TP",
+   "note": "",
+   "src": [
+    "ffx:Selh'teus",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Selh'teus",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Selh'teus",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 983,
+   "en": "Balamor",
+   "role": "Melee Fighter",
+   "mainJob": "DRK",
+   "subJob": "BLM",
+   "summary": "Undead: Cure spells hurt him, but Regen, Indi-Regen, Blue Magic and curative Blood Pacts heal him. Auto-attacks are dark magic; Last Laugh drains enemy HP; casts Absorb-STAT.",
+   "traits": [
+    "HP+40%, MP+100%",
+    "Immune to drain effects (but can still be damaged by them)",
+    "Unaffected by Slow and Spikes; doesn't benefit from Haste or Samba",
+    "Uses TP randomly, no skillchain attempts"
+   ],
+   "tags": [],
+   "tip": "Undead; Cure hurts him",
+   "note": "",
+   "src": [
+    "ffx:Balamor",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Balamor",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Balamor",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 906,
+   "en": "Zeid",
+   "role": "Melee Fighter",
+   "mainJob": "DRK",
+   "subJob": "DRK",
+   "summary": "Dark knight with Absorb spells (including Absorb-TP), Endark, Drain/Aspir I-II and Stun. Abyssal Strike stuns an enemy TP move he sees coming.",
+   "traits": [
+    "Souleater only when a healer is present (automaton doesn't count)",
+    "At low HP uses HP-draining weaponskills and Nether Void",
+    "Uses TP as soon as he gets it"
+   ],
+   "tags": [
+    "stun",
+    "debuff"
+   ],
+   "tip": "Stuns TP moves; Absorb spells",
+   "note": "",
+   "src": [
+    "ffx:Zeid",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Zeid",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Zeid",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 1010,
+   "en": "Zeid II",
+   "role": "Melee Fighter",
+   "mainJob": "DRK",
+   "subJob": "WAR",
+   "summary": "Uses only Ground Strike. Tries to skillchain with others, otherwise saves TP to 3000. Closes level 3 chains with Fusion or Gravitation weaponskills and Stuns enemy abilities.",
+   "traits": [
+    "Last Resort + Desperate Blows gives very fast TP",
+    "Souleater only when a healer is present",
+    "Holds 3000 TP indefinitely if summoned below about level 50"
+   ],
+   "tags": [
+    "sc",
+    "stun"
+   ],
+   "tip": "Closes Fusion/Gravitation chains",
+   "note": "",
+   "src": [
+    "ffx:Zeid II",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Zeid_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Zeid_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 943,
+   "en": "Lhu Mhakaracca",
+   "role": "Melee Fighter",
+   "mainJob": "BST",
+   "subJob": "WAR",
+   "summary": "Axe fighter who favors Spinning Axe and gains 91 TP per hit. Uses Feral Howl when the enemy is under 20% HP to help stop low-HP abilities.",
+   "traits": [
+    "Feral Howl can interrupt things like Final Sting, Benediction or Mijin Gakure",
+    "Berserk, Aggressor",
+    "Uses TP immediately"
+   ],
+   "tags": [
+    "stun"
+   ],
+   "tip": "Axe BST; Feral Howl at low HP",
+   "note": "",
+   "src": [
+    "ffx:Lhu Mhakaracca",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lhu_Mhakaracca",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Lhu_Mhakaracca",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 900,
+   "en": "Ayame",
+   "role": "Melee Fighter",
+   "mainJob": "SAM",
+   "subJob": "SAM",
+   "summary": "Skillchain partner built around you: after you weaponskill she holds TP until you have 1000+, then opens the highest chain available (Light or Darkness). Meditates when you have TP and she doesn't.",
+   "traits": [
+    "Holds TP until 3000 to open for you, and always tries to open rather than close",
+    "Third Eye only when she pulls hate",
+    "Tachi weaponskills unlock by level (Enpi to Kasha)"
+   ],
+   "tags": [
+    "sc"
+   ],
+   "tip": "Opens chains off your weaponskills",
+   "note": "",
+   "src": [
+    "ffx:Ayame",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ayame",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Ayame",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 938,
+   "en": "Gilgamesh",
+   "role": "Melee Fighter",
+   "mainJob": "SAM",
+   "subJob": "WAR",
+   "summary": "Samurai who holds up to 2000 TP to close skillchains and self-skillchains when he has 2000 TP and Sekkanoki ready. Tachi: Kamai is AoE.",
+   "traits": [
+    "Hasso, Third Eye, Sekkanoki, Hagakure",
+    "Tachi: Goten, Tachi: Kasha, Iainuki"
+   ],
+   "tags": [
+    "sc",
+    "aoe"
+   ],
+   "tip": "Closes chains; self-chains",
+   "note": "",
+   "src": [
+    "ffx:Gilgamesh",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Gilgamesh",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Gilgamesh",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 997,
+   "en": "Iroha",
+   "role": "Melee Fighter",
+   "mainJob": "SAM",
+   "subJob": "WHM",
+   "summary": "Solo skillchainer: with Hagakure and Meditate ready she builds her own chain at 2000 TP (Hanadoki > Choun > Fuga > Gachirin > Gachirin) rather than closing yours. Casts Protectra V and Shellra V.",
+   "traits": [
+    "MP+50%",
+    "Otherwise holds up to 2500 TP to close chains",
+    "Blessing of Phoenix: one-time Reraise at full HP per summon",
+    "Hasso, Hagakure, Meditate, Third Eye, Save TP"
+   ],
+   "tags": [
+    "sc",
+    "buff"
+   ],
+   "tip": "Makes her own solo skillchain at 2000 TP",
+   "note": "",
+   "src": [
+    "ffx:Iroha",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Iroha",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Iroha",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 942,
+   "en": "Noillurie",
+   "role": "Melee Fighter",
+   "mainJob": "SAM",
+   "subJob": "PLD",
+   "summary": "Light-chain specialist: Tachi: Kaiten on an existing Light skillchain makes a double Light, and with Sekkanoki she runs a 4-step self-chain (Yukikaze > Gekko > Kasha > Kaiten). Cures members under 50% or asleep.",
+   "traits": [
+    "MP+65%, Cure I-IV",
+    "Favors opening chains",
+    "Weaponskills at 1000 TP when Sekkanoki is on cooldown",
+    "Hasso, Third Eye, Meditate, Sekkanoki"
+   ],
+   "tags": [
+    "sc",
+    "heal"
+   ],
+   "tip": "Light / double-Light chains",
+   "note": "",
+   "src": [
+    "ffx:Noillurie",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Noillurie",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Noillurie",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 908,
+   "en": "Tenzen",
+   "role": "Melee Fighter",
+   "mainJob": "SAM",
+   "subJob": "SAM",
+   "summary": "Great-katana samurai with 203 TP per hit. Holds TP to 1500 to close chains and can do 3-step self-chains when Meditate and Hagakure are ready. Amatsu: Tsukikage is unique to him.",
+   "traits": [
+    "Hasso, Save TP, Meditate, Hagakure, Third Eye",
+    "Amatsu weaponskills are great-katana variants"
+   ],
+   "tags": [
+    "sc"
+   ],
+   "tip": "Fast TP; 3-step self-chains",
+   "note": "",
+   "src": [
+    "ffx:Tenzen",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Tenzen",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Tenzen",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 915,
+   "en": "Shikaree Z",
+   "role": "Melee Fighter",
+   "mainJob": "DRG",
+   "subJob": "WHM",
+   "summary": "Dragoon who prioritizes Haste (casting Erase first if Slow blocks it), cures under 50% or asleep, and removes ailments. Jumps give very high TP; Super Jump when top enmity, Ancient Circle against dragons.",
+   "traits": [
+    "HP-10%, MP+100%",
+    "Holds TP to 2000 to close skillchains",
+    "Cure I-IV, -na, Erase",
+    "Raiden Thrust, Skewer, Wheeling Thrust, Impulse Drive"
+   ],
+   "tags": [
+    "heal",
+    "buff",
+    "sc"
+   ],
+   "tip": "Hasting dragoon with -na",
+   "note": "",
+   "src": [
+    "ffx:Shikaree Z",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Shikaree_Z",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Shikaree_Z",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 928,
+   "en": "Luzaf",
+   "role": "Melee Fighter",
+   "mainJob": "COR",
+   "subJob": "NIN",
+   "summary": "Dual-wielding, shooting corsair. Quick Draw hits the enemy's elemental weakness. Prefers opening chains for you (waits at up to 2500 TP for you to reach 1000) but closes chains others start. Doesn't use Phantom Rolls.",
+   "traits": [
+    "Skillchain Bonus, Magic Accuracy Bonus, A+ Sword/Dagger/Gun",
+    "Picks one weaponskill at random on summon and sticks to it unless closing",
+    "Great at closing Distortion and Darkness chains because he lacks Light, Fusion and Fragmentation"
+   ],
+   "tags": [
+    "sc"
+   ],
+   "tip": "Opens for you; closes Dark chains",
+   "note": "",
+   "src": [
+    "ffx:Luzaf",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Luzaf",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Luzaf",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 923,
+   "en": "Nashmeira",
+   "role": "Melee Fighter",
+   "mainJob": "PUP",
+   "subJob": "WHM",
+   "summary": "Support fighter with MP+70%: Imperial Authority (stun) at 1000 TP, Cure I-IV on members under 33% HP, and -na spells. Boosts her automaton friends.",
+   "traits": [
+    "Mnejing +10% defense and enmity",
+    "Ovjang -10% enmity, +10% magic damage",
+    "Mnejing's bonus from her does not work with Nashmeira II"
+   ],
+   "tags": [
+    "heal",
+    "stun"
+   ],
+   "tip": "Cure/-na + automaton synergy",
+   "note": "",
+   "src": [
+    "ffx:Nashmeira",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Nashmeira",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Nashmeira",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 945,
+   "en": "Lilisette",
+   "role": "Melee Fighter",
+   "mainJob": "DNC",
+   "subJob": "DNC",
+   "summary": "Dancer whose abilities are all TP moves. Vivifying Waltz when 2+ are yellow, Thorn Dance when top enmity, Rousing Samba (AoE crit rate) and Sensual Dance (AoE party attack and magic attack boost).",
+   "traits": [
+    "Only one attack per round despite looking dual-wield",
+    "Doesn't try to skillchain",
+    "Waits for about 1500 TP"
+   ],
+   "tags": [
+    "heal",
+    "buff",
+    "aoe"
+   ],
+   "tip": "Waltz heals + AoE crit/MAB buffs",
+   "note": "",
+   "src": [
+    "ffx:Lilisette",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lilisette",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Lilisette",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 1013,
+   "en": "Lilisette II",
+   "role": "Melee Fighter",
+   "mainJob": "DNC",
+   "subJob": "WAR",
+   "summary": "Fast-TP dancer. Rousing Samba (AoE crit rate +10%, a normal ability), Vivifying Waltz when 3 members are yellow and she has 1000+ TP; holds up to 2000 TP to close skillchains.",
+   "traits": [
+    "Samba gives her about 75% crit rate",
+    "Great for crit-based weaponskills",
+    "If you avoid weaponskills she can chain with, she saves TP for healing"
+   ],
+   "tags": [
+    "buff",
+    "heal",
+    "sc"
+   ],
+   "tip": "Crit Samba + Vivifying Waltz",
+   "note": "",
+   "src": [
+    "ffx:Lilisette II",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lilisette_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Lilisette_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 966,
+   "en": "Mayakov",
+   "role": "Melee Fighter",
+   "mainJob": "DNC",
+   "subJob": "WAR",
+   "summary": "Debuffs with Feather Step while building finishing moves for Climactic Flourish, opens with Saber Dance, and uses Haste Samba if a WHM/RDM/SCH/PLD is in the party or the enemy is undead (otherwise Drain Samba).",
+   "traits": [
+    "5/5 Haste Samba merits (10% haste)",
+    "Doesn't try to skillchain",
+    "Weaponskills more often once Feather Step's Daze hits level 10"
+   ],
+   "tags": [
+    "buff",
+    "debuff"
+   ],
+   "tip": "Haste/Drain Samba + Feather Step",
+   "note": "",
+   "src": [
+    "ffx:Mayakov",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Mayakov",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Mayakov",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 947,
+   "en": "Uka Totlihn",
+   "role": "Melee Fighter",
+   "mainJob": "DNC",
+   "subJob": "WAR",
+   "summary": "Heals with Curing Waltzes when members are under 66% HP, gains TP with Quickstep and Reverse Flourish, and uses Haste Samba (under the same conditions as Mayakov) or Drain Samba.",
+   "traits": [
+    "Judgment above 2000 TP, doesn't skillchain",
+    "Healing Waltz only removes her own status effects"
+   ],
+   "tags": [
+    "heal",
+    "buff"
+   ],
+   "tip": "Curing Waltz healer + Samba",
+   "note": "",
+   "src": [
+    "ffx:Uka Totlihn",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Uka_Totlihn",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Uka_Totlihn",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 920,
+   "en": "Rainemard",
+   "role": "Melee Fighter",
+   "mainJob": "RDM",
+   "subJob": "PLD",
+   "summary": "Enspell fighter. Casts extremely powerful Enspells matched to the enemy's weaknesses (50-350+ damage), plus Distract/Frazzle. Haste II and enhancing spells go on himself only.",
+   "traits": [
+    "Casts Refresh below 50% MP",
+    "Phalanx II only on himself and Curilla",
+    "Composure"
+   ],
+   "tags": [
+    "debuff"
+   ],
+   "tip": "Enspell melee; buffs only himself",
+   "note": "",
+   "src": [
+    "ffx:Rainemard",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Rainemard",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Rainemard",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 941,
+   "en": "Elivira",
+   "role": "Ranged Fighter",
+   "mainJob": "RNG",
+   "subJob": "WAR",
+   "summary": "Gunner who melees if in range and shoots from anywhere, holding her position. Summon her early so she stands in melee range.",
+   "traits": [
+    "Store TP-30; Barrage, Decoy Shot, Double Shot",
+    "Uses TP at 1000 but will close a skillchain if one is up",
+    "Coronach relic aftermath: enmity -10",
+    "Gains 127 TP per sword hit, 178 per ranged hit"
+   ],
+   "tags": [
+    "sc"
+   ],
+   "tip": "Holds position; Coronach",
+   "note": "",
+   "src": [
+    "ffx:Elivira",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Elivira",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Elivira",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 988,
+   "en": "Makki-Chebukki",
+   "role": "Ranged Fighter",
+   "mainJob": "RNG",
+   "subJob": "BLM",
+   "summary": "Archer who stays out of melee range, uses weaponskills at 2000 TP and doesn't skillchain. On Lightsday he moves out of range and does nothing.",
+   "traits": [
+    "MP+100%, Store TP-40",
+    "Gains 168 TP per attack",
+    "With Kukki-Chebukki and Cherukiki he joins the Meteor cast"
+   ],
+   "tags": [],
+   "tip": "Archer; idle on Lightsday",
+   "note": "",
+   "src": [
+    "ffx:Makki-Chebukki",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Makki-Chebukki",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Makki-Chebukki",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 962,
+   "en": "Margret",
+   "role": "Ranged Fighter",
+   "mainJob": "RNG",
+   "subJob": "THF",
+   "summary": "Archer with Treasure Hunter who stacks job abilities behind each weaponskill (Sidewinder favored), weaponskills at 2000 TP, and stops using them once the enemy is under about 10-15% HP.",
+   "traits": [
+    "Store TP+40; gains 252 TP per attack",
+    "Poor at skillchains (only Arching Arrow has two elements)",
+    "Doesn't try to skillchain"
+   ],
+   "tags": [
+    "th"
+   ],
+   "tip": "Archer with Treasure Hunter",
+   "note": "",
+   "src": [
+    "ffx:Margret",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Margret",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Margret",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 940,
+   "en": "Semih Lafihna",
+   "role": "Ranged Fighter",
+   "mainJob": "RNG",
+   "subJob": "WAR",
+   "summary": "Strong archer: Sidewinder for damage, Lux Arrow for Defense Down, Stellar Arrow (AoE) for Evasion Down. Holds up to 2000 TP to close skillchains, including double tier 3.",
+   "traits": [
+    "Store TP+40; 252 TP per hit",
+    "Extremely strong while leveling thanks to Sidewinder and Arching Arrow at low levels",
+    "Stellar Arrow is AoE around the target, so careful with multiple foes"
+   ],
+   "tags": [
+    "sc",
+    "aoe",
+    "debuff"
+   ],
+   "tip": "Top archer; closes tier-3 chains",
+   "note": "",
+   "src": [
+    "ffx:Semih Lafihna",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Semih_Lafihna",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Semih_Lafihna",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 1014,
+   "en": "Tenzen II",
+   "role": "Ranged Fighter",
+   "mainJob": "SAM",
+   "subJob": "RNG",
+   "summary": "Pure ranged attacker using Oisoya (a Namas Arrow variant). Opens a skillchain whenever another party member has 1000 TP, and waits at 3000 TP if nobody else gains TP.",
+   "traits": [
+    "Store TP+10; up to 252 TP per hit",
+    "Stays out of melee range"
+   ],
+   "tags": [
+    "sc"
+   ],
+   "tip": "Opens chains when anyone has 1000 TP",
+   "note": "",
+   "src": [
+    "ffx:Tenzen II",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Tenzen_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Tenzen_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 968,
+   "en": "Adelheid",
+   "role": "Offensive Caster",
+   "mainJob": "SCH",
+   "subJob": "BLM",
+   "summary": "Storms herself to the enemy's weakness (else the day), adds a helix and nukes; during skillchains she bursts a helix matching the chain. Stuns enemy TP moves.",
+   "traits": [
+    "Cure I-IV on members under 33% HP (higher threshold for the tank)",
+    "All weaponskills are magic damage; Microtubes add status effects",
+    "Her weaponskills chain late: time off the vial explosion",
+    "Twirling Dervish needs level 50"
+   ],
+   "tags": [
+    "mb",
+    "stun"
+   ],
+   "tip": "Helix/nuke bursts; stuns",
+   "note": "",
+   "src": [
+    "ffx:Adelheid",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Adelheid",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Adelheid",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 904,
+   "en": "Ajido-Marujido",
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "RDM",
+   "summary": "Nuker and debuffer who prioritizes Dispel, nukes tier I-V, casts Slow and Paralyze and cures up to Cure IV. Stops casting if he draws hate.",
+   "traits": [
+    "Cure Potency+25%, Fast Cast, Magic Burst Bonus",
+    "A+ Elemental, Enfeebling and Healing skill",
+    "Won't cast on enemies that will surely resist",
+    "Apururu prioritizes supporting him"
+   ],
+   "tags": [
+    "mb",
+    "debuff"
+   ],
+   "tip": "Dispel-first nuker/debuffer",
+   "note": "",
+   "src": [
+    "ffx:Ajido-Marujido",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ajido-Marujido",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Ajido-Marujido",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 921,
+   "en": "Ingrid",
+   "role": "Offensive Caster",
+   "mainJob": "WHM",
+   "subJob": "PLD",
+   "summary": "Melee white mage: closes in, cycles Banish III to I (great vs Undead), Hastes you regardless of job and gives Cursna extreme priority for Doom or curses.",
+   "traits": [
+    "Undead Killer; Banish effectiveness vs Undead +10",
+    "Gains 100 TP per hit",
+    "Holds up to 1500 TP to close chains",
+    "Hastes other melee members too"
+   ],
+   "tags": [
+    "undead",
+    "buff",
+    "sc"
+   ],
+   "tip": "Banish + Cursna + Haste",
+   "note": "",
+   "src": [
+    "ffx:Ingrid",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ingrid",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Ingrid",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 976,
+   "en": "Kayeel-Payeel",
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "SMN",
+   "summary": "Ice and Lightning nuker with very high Fast Cast who tries to magic burst. Burns MP fast on Burst II, Freeze II and -aja III, then uses Gate of Tartarus for refresh.",
+   "traits": [
+    "Only Ice and Lightning, ignores weaknesses",
+    "Casts Ancient Magic and Ancient Magic II",
+    "Weaponskills at 1500 TP, no skillchain attempts",
+    "Doesn't engage but staffs nearby enemies"
+   ],
+   "tags": [
+    "mb",
+    "aoe"
+   ],
+   "tip": "Ice/Lightning bursts, fast kills",
+   "note": "",
+   "src": [
+    "ffx:Kayeel-Payeel",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Kayeel-Payeel",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Kayeel-Payeel",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 961,
+   "en": "Kukki-Chebukki",
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "BLM",
+   "summary": "Casts the day's element (Sleepga/Sleepga II only on Darksday, nothing on Lightsday) and uses lower tiers on low-HP enemies. Keeps about 15 ft from the mob.",
+   "traits": [
+    "Single-target I-V, multi-target I-III, -aja, elemental debuffs",
+    "Gains TP from Occult Acumen but can't use it",
+    "With Makki-Chebukki and Cherukiki can cast a Meteor (a player BLM can join)"
+   ],
+   "tags": [
+    "mb",
+    "aoe",
+    "debuff"
+   ],
+   "tip": "Day-element nuker",
+   "note": "",
+   "src": [
+    "ffx:Kukki-Chebukki",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Kukki-Chebukki",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Kukki-Chebukki",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 974,
+   "en": "Leonoyne",
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "DRK",
+   "summary": "Offensive caster with a permanent Enblizzard, Ice Spikes and a favorite Blizzaga III, plus melee weaponskills. Recovers MP when hit by physical attacks.",
+   "traits": [
+    "MP+25%",
+    "Weaponskills at 1000 TP regardless of skillchain",
+    "Spine Chiller Terror has an extremely low proc rate",
+    "Avoids spells with low Magic Hit Rate, drops tier by accuracy"
+   ],
+   "tags": [
+    "mb",
+    "aoe"
+   ],
+   "tip": "Blizzaga III + melee WS",
+   "note": "",
+   "src": [
+    "ffx:Leonoyne",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Leonoyne",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Leonoyne",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 925,
+   "en": "Ovjang",
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "RDM",
+   "summary": "Automaton mage who prioritizes Dispel, casts Slow, Silence and Paralyze plus tier I-IV nukes, and prefers Sixth Element. Holds TP to 1500 to close chains.",
+   "traits": [
+    "MP+20%",
+    "Gains TP slowly",
+    "Nashmeira gives her -10% enmity and +10% magic damage"
+   ],
+   "tags": [
+    "mb",
+    "debuff",
+    "sc"
+   ],
+   "tip": "Dispel + nukes; Nashmeira synergy",
+   "note": "",
+   "src": [
+    "ffx:Ovjang",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ovjang",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Ovjang",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 896,
+   "en": "Shantotto",
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "BLM",
+   "summary": "Classic nuker casting the highest tier I-V nuke available, dropping tiers against weak or low-HP enemies. Stops casting if she draws hate.",
+   "traits": [
+    "King of Hearts buffs her with his full enhancing range and prioritizes her (not Shantotto II or D. Shantotto)"
+   ],
+   "tags": [
+    "mb"
+   ],
+   "tip": "Highest-tier single-target nukes",
+   "note": "",
+   "src": [
+    "ffx:Shantotto",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Shantotto",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Shantotto",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 1019,
+   "en": "Shantotto II",
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "WHM",
+   "summary": "Widely regarded as the best trust for magic damage and bursting. Only tier I nukes but huge Elemental Magic Damage+, so she almost never runs out of MP, bursts every skillchain and often double-bursts.",
+   "traits": [
+    "HP-10%, Magic Burst Bonus+30",
+    "Holds up to 2500 TP to close skillchains",
+    "Low HP and defense, so enemy AoE can kill her",
+    "Auto-attacks are magic damage of her target's weakest element",
+    "Lesson in Pain, Empirical Research, Final Exam, Doctor's Orders"
+   ],
+   "tags": [
+    "mb",
+    "sc",
+    "debuff",
+    "fragile"
+   ],
+   "tip": "Best Magic Burst trust",
+   "note": "",
+   "src": [
+    "ffx:Shantotto II",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Shantotto_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Shantotto_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 987,
+   "en": "Ullegore",
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "DRK",
+   "summary": "Caster with a massive MP pool (about 5000 at item level 119). Nukes tier I-V, uses Memento Mori before Comet, Stuns enemy TP moves and has odd Corse-style skills like Silence Seal (AoE Silence) and Bored to Tears (Slow).",
+   "traits": [
+    "HP+30%, MP+300%",
+    "Not intimidated by Arcana and can be drained or cured like a normal person",
+    "Memento Mori: magic attack boost"
+   ],
+   "tags": [
+    "mb",
+    "stun",
+    "debuff",
+    "aoe"
+   ],
+   "tip": "Huge MP; Comet + Stun",
+   "note": "",
+   "src": [
+    "ffx:Ullegore",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ullegore",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Ullegore",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 934,
+   "en": "D. Shantotto",
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "DRK",
+   "summary": "Domina Shantotto: a scythe-wielding nuker who opens with tier V nukes then melees, and nukes when not top enmity. Salvation Scythe inflicts Poison, Bio, Paralyze and Slow.",
+   "traits": [
+    "Only darkness-aligned elements (Earth/Water/Ice), ignoring enemy weakness",
+    "Does not try to magic burst",
+    "Weaponskills at 1000 TP: Guillotine, Cross Reaper, Shadow of Death, Salvation Scythe",
+    "Casts more often against slash-resistant enemies like elementals"
+   ],
+   "tags": [
+    "mb",
+    "debuff"
+   ],
+   "tip": "Opens with tier V, then melees",
+   "note": "",
+   "src": [
+    "ffx:D. Shantotto",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_D._Shantotto",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Domina_Shantotto",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 950,
+   "en": "Kuyin Hathdenna",
+   "role": "Special",
+   "mainJob": "GEO",
+   "subJob": "BRD",
+   "summary": "Non-interactive sphere trust that cannot die. Full-time Indi-Precision: DEX +5 and Accuracy/Ranged Accuracy +17 at level 99 (DEX +6, Accuracy +20 after Kit Empathizer), stacking with your own Indi-Precision.",
+   "traits": [
+    "No spells, abilities or weapon skills",
+    "DEX bonus depends on her employment status in your Mog Garden"
+   ],
+   "tags": [
+    "buff"
+   ],
+   "tip": "Indi-Precision: Acc +17, DEX +5",
+   "note": "",
+   "src": [
+    "ffx:Kuyin Hathdenna",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Kuyin_Hathdenna",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Kuyin_Hathdenna",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 927,
+   "en": "Sakura",
+   "role": "Special",
+   "mainJob": "GEO",
+   "subJob": "BRD",
+   "summary": "Non-interactive sphere trust that cannot die. Full-time Indi-Regen: 6 HP/tick at level 99 for party members in range, stacking with your own Indi-Regen, plus a faster rate of physical combat skill gain.",
+   "traits": [
+    "No spells, abilities or weapon skills"
+   ],
+   "tags": [
+    "buff"
+   ],
+   "tip": "Indi-Regen 6 HP/tick; skill-up",
+   "note": "",
+   "src": [
+    "ffx:Sakura",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Sakura",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Sakura",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 935,
+   "en": "Star Sibyl",
+   "role": "Special",
+   "mainJob": "GEO",
+   "subJob": "BRD",
+   "summary": "Non-interactive sphere trust that cannot die. Full-time Indi-Acumen: Magic Attack +19 and Magic Accuracy +19 at level 99 for party members in range. The Magic Accuracy can lift trusts over breakpoints for spells like Dispel.",
+   "traits": [
+    "No spells, abilities or weapon skills",
+    "Karaha-Baruha gains +2 MP/tick with her and his Dark weaponskills hit harder"
+   ],
+   "tags": [
+    "buff",
+    "mb"
+   ],
+   "tip": "Indi-Acumen: MAB +19, MAcc +19",
+   "note": "",
+   "src": [
+    "ffx:Star Sibyl",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Star_Sibyl",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Star_Sibyl",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  }
+ ],
+ "vocab": {
+  "roles": [
+   "Tank",
+   "Healer",
+   "Support",
+   "Melee Fighter",
+   "Ranged Fighter",
+   "Offensive Caster",
+   "Special"
+  ],
+  "tagLabels": {
+   "tank": "Tank",
+   "heal": "Healing",
+   "sc": "Skillchains",
+   "mb": "Magic damage",
+   "magdef": "Vs magic",
+   "aoe": "AoE",
+   "buff": "Haste / buffs",
+   "th": "Treasure Hunter",
+   "undead": "Undead / Doom",
+   "stun": "Stun / interrupt",
+   "debuff": "Debuffs",
+   "raise": "Raise",
+   "fragile": "Fragile"
+  },
+  "note": "UI filter labels (display vocabulary, not game data)"
+ }
+}

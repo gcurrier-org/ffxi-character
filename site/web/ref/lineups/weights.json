@@ -1,0 +1,24 @@
+{
+ "schema": "ffxi-lineups-weights/1",
+ "weights": {
+  "role_fit": 10,
+  "slot_tag_match": 4,
+  "required_slot_missing": -40,
+  "trait_first_provider": 1,
+  "trait_extra_provider": 0.25,
+  "gap_full": 4,
+  "gap_partial_job": 1.5,
+  "partial_provider_factor": 0.5,
+  "redundant_exclusive_buff": -3,
+  "extra_tank": -8,
+  "extra_healer_beyond_2": -8,
+  "synergy_base": 3,
+  "synergy_sourced_multiplier": 1,
+  "synergy_community_multiplier": 0.4,
+  "job_synergy_base": 2,
+  "refresh_per_mp_user": 1.5,
+  "refresh_mp_user_cap": 4,
+  "sc_pair_bonus": 3,
+  "mb_with_chain_bonus": 2
+ }
+}

@@ -1,0 +1,4297 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "lineup-situations",
+ "generatedAt": "2026-11-28T21:59:26+01:00",
+ "generator": {
+  "tool": "tools/lineups/build_situations.py",
+  "version": "1.0"
+ },
+ "note": "Retail content where trusts are allowed. Each situation cites the trust permission. Threat levels marked basis=community_practice are common practice, not game data. traits_that_matter and need_weights are scoring inputs, not game data.",
+ "source_precedence": [
+  "ffxiclopedia",
+  "bg-wiki",
+  "sqex-forum"
+ ],
+ "global_rules": {
+  "max_trusts": 5,
+  "source": {
+   "wiki": "bg-wiki",
+   "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+   "section": "Battle Content Availability",
+   "revid": 782382,
+   "quote": "Completing Rhapsodies of Vana'diel Mission 2-13 allows players to summon up to five."
+  },
+  "summon_inside": {
+   "wiki": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Alter_Egos",
+   "section": "Battlefield Participation / Alter Ego Restrictions",
+   "revid": 1793143,
+   "quote": "must be summoned after entering the battlefield as of August 2014"
+  }
+ },
+ "threat_levels": [
+  "none",
+  "low",
+  "medium",
+  "high",
+  "extreme",
+  "varies",
+  "fixed"
+ ],
+ "situations": [
+  {
+   "id": "ambuscade_very_easy",
+   "name": "Ambuscade (Very Easy)",
+   "category": "ambuscade",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Ambuscade",
+     "quote": "[[Trust]]s may be called after entering [[Maquette Abdhaljs-Legion]]. The number of alter egos that may be called forth will depend on the number of players initially registered.",
+     "revid": 782332,
+     "section": "Entry and Progression"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Trusts may be summoned in: ... Ambuscade"
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Category:Ambuscade",
+     "quote": "Gallantry earned further varies with the total number of party members, excluding Trusts.",
+     "revid": 1806917
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Ambuscade",
+     "quote": "Content level table: Intense Ambuscade (Primer Volume One) Very Easy = CL119; Regular Ambuscade (Primer Volume Two) Very Easy = CL109.",
+     "revid": 782332,
+     "section": "Rewards tables"
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "varies",
+     "basis": "community_practice",
+     "note": "Boss changes by Ambuscade period; check the current boss page."
+    },
+    "magic_damage": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "high",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "tank_defensive": 1.5,
+    "curaga": 2,
+    "cure_tier_6": 1.5,
+    "na_spells": 1,
+    "erase": 1,
+    "haste_ii": 2,
+    "refresh_ii": 1.5,
+    "song_march": 1.5,
+    "song_madrigal": 1,
+    "roll_chaos": 1,
+    "dispel": 1,
+    "distract": 0.5,
+    "frazzle": 0.5,
+    "sc_partner": 1,
+    "phalanx_ii": 0.5
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 2.5,
+    "haste_supply": 2,
+    "refresh_supply": 1.5,
+    "status_removal": 1,
+    "dispel": 1,
+    "enfeebles": 1,
+    "acc_att_buffs": 1,
+    "sc_support": 1
+   },
+   "content_level": {
+    "volume_one_intense": 119,
+    "volume_two_regular": 109
+   },
+   "notes": [
+    "Trusts are summoned after entering; trust count depends on registered players (BG-Wiki).",
+    "Threat values are generic: the boss rotates per Ambuscade period."
+   ]
+  },
+  {
+   "id": "ambuscade_easy",
+   "name": "Ambuscade (Easy)",
+   "category": "ambuscade",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Ambuscade",
+     "quote": "[[Trust]]s may be called after entering [[Maquette Abdhaljs-Legion]]. The number of alter egos that may be called forth will depend on the number of players initially registered.",
+     "revid": 782332,
+     "section": "Entry and Progression"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Trusts may be summoned in: ... Ambuscade"
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Category:Ambuscade",
+     "quote": "Gallantry earned further varies with the total number of party members, excluding Trusts.",
+     "revid": 1806917
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Ambuscade",
+     "quote": "Content level table: Intense Ambuscade (Primer Volume One) Easy = CL124; Regular Ambuscade (Primer Volume Two) Easy = CL114.",
+     "revid": 782332,
+     "section": "Rewards tables"
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "varies",
+     "basis": "community_practice",
+     "note": "Boss changes by Ambuscade period; check the current boss page."
+    },
+    "magic_damage": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "high",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "tank_defensive": 1.5,
+    "curaga": 2,
+    "cure_tier_6": 1.5,
+    "na_spells": 1,
+    "erase": 1,
+    "haste_ii": 2,
+    "refresh_ii": 1.5,
+    "song_march": 1.5,
+    "song_madrigal": 1,
+    "roll_chaos": 1,
+    "dispel": 1,
+    "distract": 0.5,
+    "frazzle": 0.5,
+    "sc_partner": 1,
+    "phalanx_ii": 0.5
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 2.5,
+    "haste_supply": 2,
+    "refresh_supply": 1.5,
+    "status_removal": 1,
+    "dispel": 1,
+    "enfeebles": 1,
+    "acc_att_buffs": 1,
+    "sc_support": 1
+   },
+   "content_level": {
+    "volume_one_intense": 124,
+    "volume_two_regular": 114
+   },
+   "notes": [
+    "Trusts are summoned after entering; trust count depends on registered players (BG-Wiki).",
+    "Threat values are generic: the boss rotates per Ambuscade period."
+   ]
+  },
+  {
+   "id": "ambuscade_normal",
+   "name": "Ambuscade (Normal)",
+   "category": "ambuscade",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Ambuscade",
+     "quote": "[[Trust]]s may be called after entering [[Maquette Abdhaljs-Legion]]. The number of alter egos that may be called forth will depend on the number of players initially registered.",
+     "revid": 782332,
+     "section": "Entry and Progression"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Trusts may be summoned in: ... Ambuscade"
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Category:Ambuscade",
+     "quote": "Gallantry earned further varies with the total number of party members, excluding Trusts.",
+     "revid": 1806917
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Ambuscade",
+     "quote": "Content level table: Intense Ambuscade (Primer Volume One) Normal = CL129; Regular Ambuscade (Primer Volume Two) Normal = CL119.",
+     "revid": 782332,
+     "section": "Rewards tables"
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "varies",
+     "basis": "community_practice",
+     "note": "Boss changes by Ambuscade period; check the current boss page."
+    },
+    "magic_damage": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "high",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "tank_defensive": 1.5,
+    "curaga": 2,
+    "cure_tier_6": 1.5,
+    "na_spells": 1,
+    "erase": 1,
+    "haste_ii": 2,
+    "refresh_ii": 1.5,
+    "song_march": 1.5,
+    "song_madrigal": 1,
+    "roll_chaos": 1,
+    "dispel": 1,
+    "distract": 0.5,
+    "frazzle": 0.5,
+    "sc_partner": 1,
+    "phalanx_ii": 0.5
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 2.5,
+    "haste_supply": 2,
+    "refresh_supply": 1.5,
+    "status_removal": 1,
+    "dispel": 1,
+    "enfeebles": 1,
+    "acc_att_buffs": 1,
+    "sc_support": 1
+   },
+   "content_level": {
+    "volume_one_intense": 129,
+    "volume_two_regular": 119
+   },
+   "notes": [
+    "Trusts are summoned after entering; trust count depends on registered players (BG-Wiki).",
+    "Threat values are generic: the boss rotates per Ambuscade period."
+   ]
+  },
+  {
+   "id": "ambuscade_difficult",
+   "name": "Ambuscade (Difficult)",
+   "category": "ambuscade",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Ambuscade",
+     "quote": "[[Trust]]s may be called after entering [[Maquette Abdhaljs-Legion]]. The number of alter egos that may be called forth will depend on the number of players initially registered.",
+     "revid": 782332,
+     "section": "Entry and Progression"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Trusts may be summoned in: ... Ambuscade"
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Category:Ambuscade",
+     "quote": "Gallantry earned further varies with the total number of party members, excluding Trusts.",
+     "revid": 1806917
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Ambuscade",
+     "quote": "Content level table: Intense Ambuscade (Primer Volume One) Difficult = CL134; Regular Ambuscade (Primer Volume Two) Difficult = CL124.",
+     "revid": 782332,
+     "section": "Rewards tables"
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "healer_or_support",
+     "required": false,
+     "accept_roles": [
+      "Healer",
+      "Support"
+     ],
+     "require_any_tags": [
+      "cure_tier_4",
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga",
+      "waltz_heal"
+     ]
+    },
+    {
+     "slot": 4,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "varies",
+     "basis": "community_practice",
+     "note": "Boss changes by Ambuscade period; check the current boss page."
+    },
+    "magic_damage": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "high",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "tank_defensive": 1.5,
+    "curaga": 2,
+    "cure_tier_6": 1.5,
+    "na_spells": 1,
+    "erase": 1,
+    "haste_ii": 2,
+    "refresh_ii": 1.5,
+    "song_march": 1.5,
+    "song_madrigal": 1,
+    "roll_chaos": 1,
+    "dispel": 1,
+    "distract": 0.5,
+    "frazzle": 0.5,
+    "sc_partner": 1,
+    "phalanx_ii": 0.5
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 3,
+    "haste_supply": 2,
+    "refresh_supply": 1.5,
+    "status_removal": 1.5,
+    "dispel": 1,
+    "enfeebles": 1,
+    "acc_att_buffs": 1,
+    "sc_support": 1
+   },
+   "content_level": {
+    "volume_one_intense": 134,
+    "volume_two_regular": 124
+   },
+   "notes": [
+    "Trusts are summoned after entering; trust count depends on registered players (BG-Wiki).",
+    "Threat values are generic: the boss rotates per Ambuscade period."
+   ]
+  },
+  {
+   "id": "ambuscade_very_difficult",
+   "name": "Ambuscade (Very Difficult)",
+   "category": "ambuscade",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Ambuscade",
+     "quote": "[[Trust]]s may be called after entering [[Maquette Abdhaljs-Legion]]. The number of alter egos that may be called forth will depend on the number of players initially registered.",
+     "revid": 782332,
+     "section": "Entry and Progression"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Trusts may be summoned in: ... Ambuscade"
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Category:Ambuscade",
+     "quote": "Gallantry earned further varies with the total number of party members, excluding Trusts.",
+     "revid": 1806917
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Ambuscade",
+     "quote": "Content level table: Intense Ambuscade (Primer Volume One) Very Difficult = CL139; Regular Ambuscade (Primer Volume Two) Very Difficult = CL129.",
+     "revid": 782332,
+     "section": "Rewards tables"
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "healer_or_support",
+     "required": false,
+     "accept_roles": [
+      "Healer",
+      "Support"
+     ],
+     "require_any_tags": [
+      "cure_tier_4",
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga",
+      "waltz_heal"
+     ]
+    },
+    {
+     "slot": 4,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "varies",
+     "basis": "community_practice",
+     "note": "Boss changes by Ambuscade period; check the current boss page."
+    },
+    "magic_damage": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "high",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "tank_defensive": 1.5,
+    "curaga": 2,
+    "cure_tier_6": 1.5,
+    "na_spells": 1,
+    "erase": 1,
+    "haste_ii": 2,
+    "refresh_ii": 1.5,
+    "song_march": 1.5,
+    "song_madrigal": 1,
+    "roll_chaos": 1,
+    "dispel": 1,
+    "distract": 0.5,
+    "frazzle": 0.5,
+    "sc_partner": 1,
+    "phalanx_ii": 0.5
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 3,
+    "haste_supply": 2,
+    "refresh_supply": 1.5,
+    "status_removal": 1.5,
+    "dispel": 1,
+    "enfeebles": 1,
+    "acc_att_buffs": 1,
+    "sc_support": 1
+   },
+   "content_level": {
+    "volume_one_intense": 139,
+    "volume_two_regular": 129
+   },
+   "notes": [
+    "Trusts are summoned after entering; trust count depends on registered players (BG-Wiki).",
+    "Threat values are generic: the boss rotates per Ambuscade period."
+   ]
+  },
+  {
+   "id": "domain_invasion",
+   "name": "Domain Invasion",
+   "category": "escha",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Domain_Invasion",
+     "quote": "[[Alter Egos]] may be called forth at any time in battle.",
+     "revid": 1795201
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Escha",
+     "quote": "Alter egos may be called forth in battle without regard to enmity.",
+     "revid": 774972,
+     "section": "Domain Invasion"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Escha",
+     "quote": "It has been reported that if [[Trust]]s trigger a Spike Flail, that will cause the wyrm to Terror and Warp the player that summoned the Trust.",
+     "revid": 774972,
+     "section": "Domain Invasion"
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 2,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "ranged_or_caster_damage",
+     "required": false,
+     "accept_roles": [
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "ranged_or_caster_damage",
+     "required": false,
+     "accept_roles": [
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "none",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "positioning": {
+     "level": "high",
+     "basis": "source",
+     "note": "Trusts triggering Spike Flail can warp their summoner (reported; BG-Wiki).",
+     "source": "bg-wiki Category:Escha"
+    }
+   },
+   "traits_that_matter": {
+    "curaga": 2,
+    "cure_tier_6": 1,
+    "haste_ii": 1.5,
+    "refresh_ii": 1,
+    "song_march": 1,
+    "nuke": 1,
+    "non_engaging": 1,
+    "raise": 1
+   },
+   "need_weights": {
+    "healing": 3,
+    "haste_supply": 1.5,
+    "refresh_supply": 1,
+    "tank": 0,
+    "status_removal": 1,
+    "sc_support": 0.5
+   },
+   "notes": [
+    "Large multi-party target: no trust tank slot. Melee trusts behind the wyrm may trigger Spike Flail (reported, BG-Wiki)."
+   ]
+  },
+  {
+   "id": "geas_fete",
+   "name": "Geas Fete (Escha/Reisenjima NMs)",
+   "category": "escha",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Geas_Fete",
+     "quote": "Alter egos can be called forth for Geas Fete, but they do not count towards the required number of party members.",
+     "revid": 1788525
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Escha",
+     "quote": "[[Trust]]s may be used in Geas Fete. Geas Fete NM HP does not scale for less than 3 people.",
+     "revid": 774972,
+     "section": "Geas Fete"
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "high",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "tank_defensive": 1.5,
+    "curaga": 1.5,
+    "cure_tier_6": 1.5,
+    "haste_ii": 2,
+    "refresh_ii": 1.5,
+    "song_march": 1.5,
+    "roll_chaos": 1,
+    "dispel": 1,
+    "sc_partner": 1,
+    "magic_burst": 0.5,
+    "na_spells": 1,
+    "magic_tank": -1.5
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 2.5,
+    "haste_supply": 2,
+    "refresh_supply": 1.5,
+    "status_removal": 1,
+    "dispel": 1,
+    "enfeebles": 1,
+    "acc_att_buffs": 1,
+    "sc_support": 1
+   }
+  },
+  {
+   "id": "wildskeeper_reive",
+   "name": "Wildskeeper Reive",
+   "category": "reive",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Alter_Egos",
+     "section": "Battlefield Participation / Alter Ego Restrictions",
+     "revid": 1793143,
+     "quote": "All [[Reive]]s, including [[Wildskeeper Reive]]s (can re-summon during battle, even with enmity)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Colonization, Lair, and Wildskeeper reives"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Reive",
+     "quote": "All player actions factor into the evaluation (dealing damage, taking damage, healing, support buffs and debuffs, etc.).",
+     "revid": 760078
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "high",
+     "basis": "community_practice",
+     "note": "Naakual fights include extra targets; verify per Naakual."
+    },
+    "needs_skillchain": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "medium",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "tank_defensive": 1,
+    "curaga": 2,
+    "cure_tier_6": 1,
+    "haste_ii": 1.5,
+    "refresh_ii": 1,
+    "song_march": 1,
+    "sc_partner": 1,
+    "nuke_aoe": 0.5,
+    "magic_tank": -1.5
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 2,
+    "haste_supply": 1.5,
+    "refresh_supply": 1,
+    "status_removal": 1,
+    "sc_support": 1
+   }
+  },
+  {
+   "id": "reive_colonization_lair",
+   "name": "Colonization / Lair Reive",
+   "category": "reive",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Alter_Egos",
+     "section": "Battlefield Participation / Alter Ego Restrictions",
+     "revid": 1793143,
+     "quote": "All [[Reive]]s, including [[Wildskeeper Reive]]s (can re-summon during battle, even with enmity)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Colonization, Lair, and Wildskeeper reives"
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "high",
+     "basis": "community_practice",
+     "note": "Reive monsters spawn in waves."
+    },
+    "needs_skillchain": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "medium",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 1.5,
+    "curaga": 2,
+    "haste_ii": 1,
+    "refresh_ii": 1,
+    "song_march": 1,
+    "nuke_aoe": 0.5,
+    "sc_partner": 0.5,
+    "magic_tank": -1.5
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 2,
+    "haste_supply": 1,
+    "refresh_supply": 1,
+    "status_removal": 0.5,
+    "sc_support": 0.5
+   }
+  },
+  {
+   "id": "unity_wanted",
+   "name": "Unity Wanted NM",
+   "category": "unity",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Trusts may be summoned in: ... Unity Wanted Battles"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Unity_Concord",
+     "quote": "Be in a party or alliance of between one and eighteen players.",
+     "revid": 778205,
+     "section": "Wanted Battles aka Unity Notorious Monsters"
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "varies",
+     "basis": "community_practice",
+     "note": "Some Wanted NMs bring adds; check the NM page."
+    },
+    "needs_skillchain": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "medium",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "tank_defensive": 1.5,
+    "cure_tier_6": 1.5,
+    "curaga": 1,
+    "haste_ii": 2,
+    "refresh_ii": 1.5,
+    "song_march": 1.5,
+    "roll_chaos": 1,
+    "dispel": 1,
+    "sc_partner": 1,
+    "na_spells": 1
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 2.5,
+    "haste_supply": 2,
+    "refresh_supply": 1.5,
+    "status_removal": 1,
+    "dispel": 1,
+    "enfeebles": 1,
+    "acc_att_buffs": 1,
+    "sc_support": 1
+   }
+  },
+  {
+   "id": "mission_battlefield",
+   "name": "Mission battlefield (BCNM-style)",
+   "category": "battlefield",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Any [[:Category:Missions|mission]] battlefields"
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Alter_Egos",
+     "section": "Battlefield Participation / Alter Ego Restrictions",
+     "revid": 1793143,
+     "quote": "Alter egos can participate in the following battlefields, but must be summoned after entering the battlefield as of August 2014."
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "medium",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "tank_defensive": 1,
+    "cure_tier_6": 1.5,
+    "curaga": 1,
+    "haste_ii": 1.5,
+    "refresh_ii": 1,
+    "song_march": 1,
+    "na_spells": 1,
+    "erase": 0.5,
+    "sc_partner": 1,
+    "raise": 0.5
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 2.5,
+    "haste_supply": 1.5,
+    "refresh_supply": 1,
+    "status_removal": 1,
+    "dispel": 0.5,
+    "enfeebles": 0.5,
+    "acc_att_buffs": 0.5,
+    "sc_support": 1
+   },
+   "notes": [
+    "Individual mission fights can have their own rules; FFXIclopedia Alter Egos lists battlefields where trusts participate."
+   ]
+  },
+  {
+   "id": "quest_battlefield",
+   "name": "Quest battlefield (Limit Break, listed Artifact and epilogue quests)",
+   "category": "battlefield",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "All [[Limit Break]] quests (When in possession of \"Rhapsody in Umber\") ... The following [[Artifact]] quests: A Thief in Norg!? / The Puppet Master / Carbuncle Debacle / Class Reunion / Omens / Against All Odds / Puppetmaster Blues / Seeing Blood-red ... Mission epilogue quests including: Apocalypse Nigh, Divine Might, Storms of Fate, The Silent Forest, and The Ygnas Directive 6."
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "varies",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "cure_tier_6": 1.5,
+    "haste_ii": 1.5,
+    "refresh_ii": 1,
+    "song_march": 1,
+    "na_spells": 1,
+    "sc_partner": 1
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 2.5,
+    "haste_supply": 1.5,
+    "refresh_supply": 1,
+    "status_removal": 1,
+    "sc_support": 1
+   },
+   "notes": [
+    "Only the listed quest battlefields are documented as trust-allowed."
+   ]
+  },
+  {
+   "id": "htbf",
+   "name": "High-Tier Mission Battlefield",
+   "category": "battlefield",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Category:High-Tier_Mission_Battlefields",
+     "quote": "[[Alter Egos]] may be summoned in these battlefields.",
+     "revid": 1793502
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "High-Tier Mission Battlefields"
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "high",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "tank_defensive": 2,
+    "curaga": 2,
+    "cure_tier_6": 1.5,
+    "na_spells": 1.5,
+    "erase": 1,
+    "haste_ii": 2,
+    "refresh_ii": 1.5,
+    "song_march": 1.5,
+    "dispel": 1,
+    "sc_partner": 1,
+    "magic_tank": 1.5
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 3,
+    "haste_supply": 2,
+    "refresh_supply": 1.5,
+    "status_removal": 1.5,
+    "dispel": 1,
+    "enfeebles": 1,
+    "acc_att_buffs": 1,
+    "sc_support": 1
+   }
+  },
+  {
+   "id": "exp_camp",
+   "name": "EXP camp (open field)",
+   "category": "camp",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Alter_Egos",
+     "section": "Battlefield Participation / Alter Ego Restrictions",
+     "revid": 1793143,
+     "quote": "Trust spells cannot be cast in cities, [[Limbus]], [[Assault]], [[Salvage]], [[Meeble Burrows]], and other areas where special battle content occurs (other than [[Reive]]s, [[Campaign Battle]]s, [[Abyssea]] and certain battlefields ...)."
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Experience_Points",
+     "quote": "Currently, there are seven forms of Experience point bonuses: ... [[Kupofried]] [[Trust Magic]] ... [[Corsair's Roll]]"
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "none",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "high",
+     "basis": "community_practice",
+     "note": "Chain kills reward fast kills; skillchains speed kills."
+    },
+    "needs_magic_burst": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "high",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 1.5,
+    "cure_tier_6": 1,
+    "curaga": 0.5,
+    "haste_ii": 2,
+    "refresh_ii": 1.5,
+    "song_march": 1.5,
+    "song_minuet": 1,
+    "roll_chaos": 1.5,
+    "roll_fighter": 1,
+    "sc_partner": 2,
+    "sc_level3": 1,
+    "magic_burst": 1.5,
+    "indi_acumen": 0.5,
+    "indi_precision": 0.5,
+    "magic_tank": -1.5
+   },
+   "need_weights": {
+    "healing": 2.5,
+    "tank": 2,
+    "haste_supply": 2,
+    "refresh_supply": 1.5,
+    "status_removal": 0.5,
+    "acc_att_buffs": 1.5,
+    "sc_support": 2,
+    "mb_damage": 1
+   }
+  },
+  {
+   "id": "capacity_camp",
+   "name": "Capacity point camp (open field)",
+   "category": "camp",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Alter_Egos",
+     "section": "Battlefield Participation / Alter Ego Restrictions",
+     "revid": 1793143,
+     "quote": "Trust spells cannot be cast in cities, [[Limbus]], [[Assault]], [[Salvage]], [[Meeble Burrows]], and other areas where special battle content occurs (other than [[Reive]]s, [[Campaign Battle]]s, [[Abyssea]] and certain battlefields ...)."
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Records_of_Eminence",
+     "quote": "Filled to Capacity: Vanquish monsters together with an alter ego in non-Abyssea areas and earn the requisite number of capacity points. (500000)"
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "none",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "high",
+     "basis": "community_practice",
+     "note": "Chain kills reward fast kills; skillchains speed kills."
+    },
+    "needs_magic_burst": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "high",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 1.5,
+    "cure_tier_6": 1,
+    "curaga": 0.5,
+    "haste_ii": 2,
+    "refresh_ii": 1.5,
+    "song_march": 1.5,
+    "song_minuet": 1,
+    "roll_chaos": 1.5,
+    "roll_fighter": 1,
+    "sc_partner": 2,
+    "sc_level3": 1,
+    "magic_burst": 1.5,
+    "indi_acumen": 0.5,
+    "indi_precision": 0.5,
+    "magic_tank": -1.5
+   },
+   "need_weights": {
+    "healing": 2.5,
+    "tank": 2,
+    "haste_supply": 2,
+    "refresh_supply": 1.5,
+    "status_removal": 0.5,
+    "acc_att_buffs": 1.5,
+    "sc_support": 2,
+    "mb_damage": 1
+   },
+   "notes": [
+    "RoE objectives Filled to Capacity / Over Capacity / Way Over Capacity need CP earned with an alter ego outside Abyssea (BG-Wiki)."
+   ]
+  },
+  {
+   "id": "exemplar_camp",
+   "name": "Exemplar point camp (open field)",
+   "category": "camp",
+   "trusts_allowed": true,
+   "confirmed": false,
+   "sources": [
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Alter_Egos",
+     "section": "Battlefield Participation / Alter Ego Restrictions",
+     "revid": 1793143,
+     "quote": "Trust spells cannot be cast in cities, [[Limbus]], [[Assault]], [[Salvage]], [[Meeble Burrows]], and other areas where special battle content occurs (other than [[Reive]]s, [[Campaign Battle]]s, [[Abyssea]] and certain battlefields ...)."
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Master_Levels",
+     "quote": "Currently, there is one form of exemplar point bonus: [[Corsair's Roll]]"
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "none",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "high",
+     "basis": "community_practice",
+     "note": "Chain kills reward fast kills; skillchains speed kills."
+    },
+    "needs_magic_burst": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "high",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 1.5,
+    "cure_tier_6": 1,
+    "curaga": 0.5,
+    "haste_ii": 2,
+    "refresh_ii": 1.5,
+    "song_march": 1.5,
+    "song_minuet": 1,
+    "roll_chaos": 1.5,
+    "roll_fighter": 1,
+    "sc_partner": 2,
+    "sc_level3": 1,
+    "magic_burst": 1.5,
+    "indi_acumen": 0.5,
+    "indi_precision": 0.5,
+    "magic_tank": -1.5
+   },
+   "need_weights": {
+    "healing": 2.5,
+    "tank": 2,
+    "haste_supply": 2,
+    "refresh_supply": 1.5,
+    "status_removal": 0.5,
+    "acc_att_buffs": 1.5,
+    "sc_support": 2,
+    "mb_damage": 1
+   },
+   "unconfirmed_note": "Trusts are allowed in open-field areas by the general rule (FFXIclopedia Alter Egos); no exemplar-specific statement was found."
+  },
+  {
+   "id": "omen",
+   "name": "Omen",
+   "category": "reisenjima",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Omen",
+     "quote": "as of the May 2017 update, Trusts' weapon skills will now contribute to any of the weapon skill related objectives (including skillchains). ... Trusts do not contribute to the value of N.",
+     "revid": 749348
+    },
+    {
+     "wiki": "sqex-forum",
+     "url": "http://forum.square-enix.com/ffxi/threads/52592-May-10-2017-%28JST%29-Version-Update?p=596211&viewfull=1#post596211",
+     "quote": "May 10, 2017 version update (cited by BG-Wiki for the Omen trust change)."
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "high",
+     "basis": "source",
+     "note": "Objectives include \"Execute N skillchains\" (BG-Wiki)."
+    },
+    "needs_magic_burst": {
+     "level": "high",
+     "basis": "source",
+     "note": "Objectives include \"Perform 3xN magic bursts\" (BG-Wiki)."
+    },
+    "needs_dispel": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "high",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "tank_defensive": 1.5,
+    "curaga": 1.5,
+    "cure_tier_6": 1.5,
+    "haste_ii": 2,
+    "refresh_ii": 1.5,
+    "song_march": 1.5,
+    "sc_partner": 2,
+    "sc_level3": 1,
+    "magic_burst": 2,
+    "dispel": 1,
+    "magic_tank": 1.5
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 2.5,
+    "haste_supply": 2,
+    "refresh_supply": 1.5,
+    "status_removal": 1,
+    "dispel": 1,
+    "acc_att_buffs": 1,
+    "sc_support": 2,
+    "mb_damage": 1.5
+   }
+  },
+  {
+   "id": "sortie",
+   "name": "Sortie",
+   "category": "sortie",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Sortie",
+     "quote": "Parties must consist of between 1 and 6 players. [[Trust]]s may be called within Sortie. The number of Trusts you may summon is based on the number of open party slots at the time of entry.",
+     "revid": 782511
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Category:Sortie",
+     "quote": "You may call Trusts inside the battlefield.",
+     "revid": 1787588
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "high",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "tank_defensive": 2,
+    "curaga": 2,
+    "cure_tier_6": 1.5,
+    "na_spells": 1.5,
+    "haste_ii": 2,
+    "refresh_ii": 1.5,
+    "song_march": 1.5,
+    "dispel": 1,
+    "sc_partner": 1,
+    "magic_tank": 1.5
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 3,
+    "haste_supply": 2,
+    "refresh_supply": 1.5,
+    "status_removal": 1.5,
+    "dispel": 1,
+    "enfeebles": 1,
+    "acc_att_buffs": 1,
+    "sc_support": 1
+   }
+  },
+  {
+   "id": "odyssey_sheol",
+   "name": "Odyssey Sheol A/B/C",
+   "category": "odyssey",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Odyssey",
+     "quote": "Parties must consist of between 1 and 6 people. [[Trust]]s may be called within any Sheol instance. The number of Trusts you can summon is limited based on the number of people who entered.",
+     "revid": 781507
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Odyssey"
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "high",
+     "basis": "community_practice",
+     "note": "Many Nostos foes per floor."
+    },
+    "needs_skillchain": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "high",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "curaga": 2,
+    "haste_ii": 2,
+    "refresh_ii": 1.5,
+    "song_march": 1.5,
+    "sc_partner": 1.5,
+    "nuke_aoe": 0.5,
+    "magic_burst": 1,
+    "magic_tank": -1.5
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 2,
+    "haste_supply": 2,
+    "refresh_supply": 1.5,
+    "status_removal": 0.5,
+    "acc_att_buffs": 1,
+    "sc_support": 1.5,
+    "mb_damage": 1
+   }
+  },
+  {
+   "id": "odyssey_gaol",
+   "name": "Odyssey Sheol Gaol (segment bosses)",
+   "category": "odyssey",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Odyssey",
+     "quote": "Parties must consist of between 1 and 6 people. [[Trust]]s may be called within any Sheol instance. The number of Trusts you can summon is limited based on the number of people who entered.",
+     "revid": 781507
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Odyssey",
+     "quote": "Unique Sheol Gaol Limitations: ... [[Trust]] magic can be used regardless of enmity. Unity Concord alter egos may not be summoned. ... Once a trust is called, they are locked out from reuse for the present or remaining two battles.",
+     "revid": 781507,
+     "section": "Sheol Gaol"
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "extreme",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "extreme",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "extreme",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "high",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "tank_defensive": 2,
+    "curaga": 2,
+    "cure_tier_6": 1.5,
+    "na_spells": 1.5,
+    "erase": 1,
+    "haste_ii": 2,
+    "refresh_ii": 1.5,
+    "song_march": 1.5,
+    "dispel": 1.5,
+    "sc_partner": 1,
+    "magic_tank": 1.5
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 3,
+    "haste_supply": 2,
+    "refresh_supply": 1.5,
+    "status_removal": 1.5,
+    "dispel": 1.5,
+    "enfeebles": 1,
+    "acc_att_buffs": 1,
+    "sc_support": 1
+   },
+   "constraints": {
+    "ban_unity_concord": true,
+    "trust_lockout_battles": 3
+   },
+   "notes": [
+    "Each trust can be used once per three Gaol battles: exclude trusts already used in the current Gaol run."
+   ]
+  },
+  {
+   "id": "vagary",
+   "name": "Vagary (Reisenjima)",
+   "category": "reisenjima",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Vagary"
+    },
+    {
+     "wiki": "sqex-forum",
+     "url": "https://forum.square-enix.com/ffxi/threads/47739",
+     "quote": "[dev1276] Alter egos will be able to be called forth in Vagary."
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "scaling": {
+     "level": "fixed",
+     "basis": "source",
+     "note": "Vagary does not scale with participants (BG-Wiki).",
+     "source": "bg-wiki Category:Vagary"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "tank_defensive": 1.5,
+    "curaga": 1.5,
+    "cure_tier_6": 1.5,
+    "haste_ii": 2,
+    "refresh_ii": 1.5,
+    "song_march": 1.5,
+    "dispel": 1,
+    "sc_partner": 1,
+    "magic_burst": 1,
+    "magic_tank": 1.5
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 2.5,
+    "haste_supply": 2,
+    "refresh_supply": 1.5,
+    "status_removal": 1,
+    "dispel": 1,
+    "acc_att_buffs": 1,
+    "sc_support": 1,
+    "mb_damage": 0.5
+   }
+  },
+  {
+   "id": "abyssea",
+   "name": "Abyssea (NMs and field)",
+   "category": "abyssea",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Alter_Egos",
+     "section": "Battlefield Participation / Alter Ego Restrictions",
+     "revid": 1793143,
+     "quote": "(other than [[Reive]]s, [[Campaign Battle]]s, [[Abyssea]] and certain battlefields"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Abyssea"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Abyssea",
+     "quote": "Staggering a monster more than once with the same type of weakness is not recommended ...",
+     "revid": 767563,
+     "section": "Weaknesses"
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "low",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "weakness_triggers": {
+     "level": "high",
+     "basis": "source",
+     "note": "NM weaknesses (staggers) are triggered by specific action types (BG-Wiki).",
+     "source": "bg-wiki Category:Abyssea"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "cure_tier_6": 1.5,
+    "curaga": 1,
+    "haste_ii": 1.5,
+    "refresh_ii": 1,
+    "song_march": 1,
+    "sc_ws": 0.5,
+    "nuke": 0.5,
+    "magic_tank": -1.5
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 2,
+    "haste_supply": 1.5,
+    "refresh_supply": 1,
+    "status_removal": 0.5,
+    "sc_support": 0.5
+   },
+   "notes": [
+    "RoE CP objectives that need alter egos do not count Abyssea (BG-Wiki RoE)."
+   ]
+  },
+  {
+   "id": "voidwatch",
+   "name": "Voidwatch",
+   "category": "voidwatch",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Alter_Egos",
+     "section": "Battlefield Participation / Alter Ego Restrictions",
+     "revid": 1793143,
+     "quote": "[[Voidwatch]]"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Voidwatch"
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Category:Trust",
+     "quote": "Alter egos no longer despawn when spawning Voidwatch NM, making them usable during these battles."
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "weakness_triggers": {
+     "level": "high",
+     "basis": "source",
+     "note": "Voidwatch NMs have job ability / weapon skill / magic weaknesses (BG-Wiki).",
+     "source": "bg-wiki Category:Voidwatch"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "tank_defensive": 1.5,
+    "curaga": 1.5,
+    "cure_tier_6": 1.5,
+    "haste_ii": 1.5,
+    "refresh_ii": 1.5,
+    "song_march": 1,
+    "dispel": 1,
+    "na_spells": 1,
+    "magic_tank": 1.5
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 2.5,
+    "haste_supply": 1.5,
+    "refresh_supply": 1.5,
+    "status_removal": 1,
+    "dispel": 1,
+    "sc_support": 0.5
+   }
+  },
+  {
+   "id": "skirmish",
+   "name": "Skirmish / Alluvion Skirmish",
+   "category": "skirmish",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Alter_Egos",
+     "section": "Battlefield Participation / Alter Ego Restrictions",
+     "revid": 1793143,
+     "quote": "All [[Skirmish]]es and [[Alluvion Skirmish]]es"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "[[Skirmish]], including [[Alluvion Skirmish]]"
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "high",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "medium",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_skillchain": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "medium",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "cure_tier_6": 1.5,
+    "curaga": 1,
+    "haste_ii": 1.5,
+    "refresh_ii": 1,
+    "song_march": 1,
+    "sc_partner": 1,
+    "dispel": 0.5,
+    "magic_tank": -1.5
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 2.5,
+    "haste_supply": 1.5,
+    "refresh_supply": 1,
+    "status_removal": 1,
+    "sc_support": 1
+   }
+  },
+  {
+   "id": "dynamis",
+   "name": "Dynamis (current, non-Divergence)",
+   "category": "dynamis",
+   "trusts_allowed": true,
+   "confirmed": true,
+   "sources": [
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Alter_Egos",
+     "section": "Battlefield Participation / Alter Ego Restrictions",
+     "revid": 1793143,
+     "quote": "All [[Dynamis]]"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "[[Dynamis]]"
+    }
+   ],
+   "party_template": [
+    {
+     "slot": 0,
+     "role": "player"
+    },
+    {
+     "slot": 1,
+     "role": "tank",
+     "required": true,
+     "accept_roles": [
+      "Tank"
+     ],
+     "require_any_tags": [
+      "enmity_tools"
+     ]
+    },
+    {
+     "slot": 2,
+     "role": "healer",
+     "required": true,
+     "accept_roles": [
+      "Healer"
+     ],
+     "require_any_tags": [
+      "cure_tier_5",
+      "cure_tier_6",
+      "curaga"
+     ],
+     "note": "Dedicated healer slot (strongly expected in solo templates)."
+    },
+    {
+     "slot": 3,
+     "role": "support",
+     "required": false,
+     "accept_roles": [
+      "Support",
+      "Special"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 4,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    },
+    {
+     "slot": 5,
+     "role": "damage",
+     "required": false,
+     "accept_roles": [
+      "Melee Fighter",
+      "Ranged Fighter",
+      "Offensive Caster"
+     ],
+     "require_any_tags": []
+    }
+   ],
+   "threat_profile": {
+    "physical_damage": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "magic_damage": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "aoe": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "enfeebles_status": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "adds": {
+     "level": "high",
+     "basis": "community_practice",
+     "note": "Mob groups; links are common."
+    },
+    "needs_skillchain": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_magic_burst": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_dispel": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "needs_erase_na": {
+     "level": "varies",
+     "basis": "community_practice"
+    },
+    "refresh_need": {
+     "level": "medium",
+     "basis": "community_practice"
+    }
+   },
+   "traits_that_matter": {
+    "enmity_tools": 2,
+    "curaga": 2,
+    "haste_ii": 1.5,
+    "refresh_ii": 1,
+    "song_march": 1,
+    "sc_partner": 1,
+    "nuke_aoe": 0.5
+   },
+   "need_weights": {
+    "healing": 3,
+    "tank": 2,
+    "haste_supply": 1.5,
+    "refresh_supply": 1,
+    "status_removal": 0.5,
+    "sc_support": 1
+   }
+  }
+ ],
+ "excluded": [
+  {
+   "id": "salvage",
+   "name": "Salvage",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Trusts may not be summoned in: ... Salvage"
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Alter_Egos",
+     "section": "Battlefield Participation / Alter Ego Restrictions",
+     "revid": 1793143,
+     "quote": "Trust spells cannot be cast in ... [[Salvage]]"
+    }
+   ]
+  },
+  {
+   "id": "assault",
+   "name": "Assault",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Trusts may not be summoned in: ... Assault"
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Alter_Egos",
+     "section": "Battlefield Participation / Alter Ego Restrictions",
+     "revid": 1793143,
+     "quote": "Trust spells cannot be cast in ... [[Assault]]"
+    }
+   ]
+  },
+  {
+   "id": "nyzul_isle",
+   "name": "Nyzul Isle",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Trusts may not be summoned in: ... Nyzul Isle"
+    }
+   ]
+  },
+  {
+   "id": "einherjar",
+   "name": "Einherjar",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Trusts may not be summoned in: ... Einherjar"
+    }
+   ]
+  },
+  {
+   "id": "monstrosity",
+   "name": "Monstrosity",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Trusts may not be summoned in: ... Monstrosity"
+    }
+   ]
+  },
+  {
+   "id": "besieged",
+   "name": "Besieged",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Trusts may not be summoned in: ... Besieged"
+    }
+   ]
+  },
+  {
+   "id": "ballista_brenner",
+   "name": "Ballista / Brenner",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Trusts may not be summoned in: ... Ballista/ Brenner"
+    }
+   ]
+  },
+  {
+   "id": "level_restricted",
+   "name": "Content granting a level restriction",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Trusts may not be summoned in: Content granting a Level Restriction"
+    }
+   ]
+  },
+  {
+   "id": "confrontations",
+   "name": "Confrontations",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Trusts may not be summoned in: ... Confrontations"
+    }
+   ]
+  },
+  {
+   "id": "orb_battlefields",
+   "name": "Non-Macrocosmic / Microcosmic Orb battlefields",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Trusts may not be summoned in: ... Non-Macro/ Microcosmic Orb Battlefields"
+    }
+   ]
+  },
+  {
+   "id": "cities",
+   "name": "Cities",
+   "sources": [
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Alter_Egos",
+     "section": "Battlefield Participation / Alter Ego Restrictions",
+     "revid": 1793143,
+     "quote": "Trust spells cannot be cast in cities"
+    }
+   ]
+  },
+  {
+   "id": "dynamis_divergence_solo",
+   "name": "Dynamis - Divergence (solo)",
+   "reason": "Trusts are allowed, but entry needs 3+ players, so it is not solo content.",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Dynamis_-_Divergence",
+     "quote": "Parties must be between 3 and 18 players. ... Trusts may be called in individual parties."
+    }
+   ]
+  },
+  {
+   "id": "limbus",
+   "name": "Limbus",
+   "confirmed": false,
+   "reason": "Sources conflict.",
+   "note": "BG-Wiki lists Limbus as allowed (restricted to 3 trusts); FFXIclopedia Alter Egos lists Limbus as a place trusts cannot be cast. Kept out of the generator until confirmed.",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "[[Limbus]] (Restricted to 3 trusts)"
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Alter_Egos",
+     "section": "Battlefield Participation / Alter Ego Restrictions",
+     "revid": 1793143,
+     "quote": "Trust spells cannot be cast in cities, [[Limbus]] ..."
+    }
+   ]
+  },
+  {
+   "id": "meeble_burrows",
+   "name": "Meeble Burrows",
+   "confirmed": false,
+   "reason": "Sources conflict.",
+   "note": "BG-Wiki allows trusts in Meeble Burrows boss fights; FFXIclopedia Alter Egos lists Meeble Burrows as a place trusts cannot be cast.",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "[[Meeble Burrows]] boss fights"
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Alter_Egos",
+     "section": "Battlefield Participation / Alter Ego Restrictions",
+     "revid": 1793143,
+     "quote": "Trust spells cannot be cast in ... [[Meeble Burrows]]"
+    }
+   ]
+  }
+ ],
+ "other_allowed_not_modeled": [
+  {
+   "name": "Delve",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "[[Delve]]"
+    }
+   ]
+  },
+  {
+   "name": "Incursion",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "[[Incursion]]"
+    }
+   ]
+  },
+  {
+   "name": "Legion",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "[[Legion]]"
+    }
+   ]
+  },
+  {
+   "name": "Walk of Echoes",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "[[Walk of Echoes]]"
+    }
+   ]
+  },
+  {
+   "name": "Campaign battles",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Any Campaign battle"
+    }
+   ]
+  },
+  {
+   "name": "Campaign Ops (Splitting Heirs, Cracking Shells, Plucking Wings, Fiat Lux)",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Certain [[Campaign Ops]]"
+    }
+   ]
+  },
+  {
+   "name": "Battlefields: The Buried God, The Blood-bathed Crown, A Malicious Manifest",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "section": "Battle Content Availability",
+     "revid": 782382,
+     "quote": "Certain [[Battlefields]]"
+    }
+   ]
+  }
+ ],
+ "magic_tank_rule": "magic_tank trait: +1.5 when magic_damage is high/extreme, -1.5 when physical damage is medium+ and magic is at most medium (scoring rule; Amchuchu is documented as a magic tank)."
+}

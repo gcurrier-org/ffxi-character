@@ -1,0 +1,522 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "job_traits",
+ "generatedAt": "2026-11-28T21:29:26+01:00",
+ "generator": {
+  "tool": "tools/build_ref.py",
+  "version": "0.3"
+ },
+ "precedence": [
+  "ffxiclopedia",
+  "ffxiclopedia-via-search",
+  "bg-wiki"
+ ],
+ "sources": [
+  {
+   "id": "res-job_traits",
+   "kind": "windower-res",
+   "ref": "Windower4/res/job_traits.lua",
+   "fileSha256": "10bfa6b1f932ec1ffcfaa45222af291d57f14e10b2a5ce7d39db6e45e4236ce6",
+   "retrievedAt": "2026-01-01"
+  }
+ ],
+ "keyField": "id",
+ "records": [
+  {
+   "id": 1,
+   "en": "Accuracy Bonus"
+  },
+  {
+   "id": 2,
+   "en": "Evasion Bonus"
+  },
+  {
+   "id": 3,
+   "en": "Attack Bonus"
+  },
+  {
+   "id": 4,
+   "en": "Defense Bonus"
+  },
+  {
+   "id": 5,
+   "en": "Magic Atk. Bonus"
+  },
+  {
+   "id": 6,
+   "en": "Magic Def. Bonus"
+  },
+  {
+   "id": 7,
+   "en": "Max HP Boost"
+  },
+  {
+   "id": 8,
+   "en": "Max MP Boost"
+  },
+  {
+   "id": 9,
+   "en": "Auto Regen"
+  },
+  {
+   "id": 10,
+   "en": "Auto Refresh"
+  },
+  {
+   "id": 11,
+   "en": "Rapid Shot"
+  },
+  {
+   "id": 12,
+   "en": "Fast Cast"
+  },
+  {
+   "id": 13,
+   "en": "Conserve MP"
+  },
+  {
+   "id": 14,
+   "en": "Store TP"
+  },
+  {
+   "id": 15,
+   "en": "Double Attack"
+  },
+  {
+   "id": 16,
+   "en": "Triple Attack"
+  },
+  {
+   "id": 17,
+   "en": "Counter"
+  },
+  {
+   "id": 18,
+   "en": "Dual Wield"
+  },
+  {
+   "id": 19,
+   "en": "Treasure Hunter"
+  },
+  {
+   "id": 20,
+   "en": "Gilfinder"
+  },
+  {
+   "id": 21,
+   "en": "Alertness"
+  },
+  {
+   "id": 22,
+   "en": "Stealth"
+  },
+  {
+   "id": 23,
+   "en": "Martial Arts"
+  },
+  {
+   "id": 24,
+   "en": "Clear Mind"
+  },
+  {
+   "id": 25,
+   "en": "Shield Mastery"
+  },
+  {
+   "id": 32,
+   "en": "Beast Killer"
+  },
+  {
+   "id": 33,
+   "en": "Plantoid Killer"
+  },
+  {
+   "id": 34,
+   "en": "Vermin Killer"
+  },
+  {
+   "id": 35,
+   "en": "Lizard Killer"
+  },
+  {
+   "id": 36,
+   "en": "Bird Killer"
+  },
+  {
+   "id": 37,
+   "en": "Amorph Killer"
+  },
+  {
+   "id": 38,
+   "en": "Aquan Killer"
+  },
+  {
+   "id": 39,
+   "en": "Undead Killer"
+  },
+  {
+   "id": 41,
+   "en": "Arcana Killer"
+  },
+  {
+   "id": 42,
+   "en": "Demon Killer"
+  },
+  {
+   "id": 43,
+   "en": "Dragon Killer"
+  },
+  {
+   "id": 48,
+   "en": "Resist Sleep"
+  },
+  {
+   "id": 49,
+   "en": "Resist Poison"
+  },
+  {
+   "id": 50,
+   "en": "Resist Paralyze"
+  },
+  {
+   "id": 51,
+   "en": "Resist Blind"
+  },
+  {
+   "id": 52,
+   "en": "Resist Silence"
+  },
+  {
+   "id": 53,
+   "en": "Resist Petrify"
+  },
+  {
+   "id": 54,
+   "en": "Resist Virus"
+  },
+  {
+   "id": 55,
+   "en": "Resist Curse"
+  },
+  {
+   "id": 56,
+   "en": "Resist Stun"
+  },
+  {
+   "id": 57,
+   "en": "Resist Bind"
+  },
+  {
+   "id": 58,
+   "en": "Resist Gravity"
+  },
+  {
+   "id": 59,
+   "en": "Resist Slow"
+  },
+  {
+   "id": 60,
+   "en": "Resist Charm"
+  },
+  {
+   "id": 63,
+   "en": "Resist Amnesia"
+  },
+  {
+   "id": 64,
+   "en": "Treasure Hunter II"
+  },
+  {
+   "id": 65,
+   "en": "Treas. Hunter III"
+  },
+  {
+   "id": 66,
+   "en": "Kick Attacks"
+  },
+  {
+   "id": 67,
+   "en": "Subtle Blow"
+  },
+  {
+   "id": 68,
+   "en": "Assassin"
+  },
+  {
+   "id": 69,
+   "en": "Divine Veil"
+  },
+  {
+   "id": 70,
+   "en": "Zanshin"
+  },
+  {
+   "id": 71,
+   "en": "Savagery"
+  },
+  {
+   "id": 72,
+   "en": "Aggressive Aim"
+  },
+  {
+   "id": 73,
+   "en": "Invigorate"
+  },
+  {
+   "id": 74,
+   "en": "Penance"
+  },
+  {
+   "id": 75,
+   "en": "Aura Steal"
+  },
+  {
+   "id": 76,
+   "en": "Ambush"
+  },
+  {
+   "id": 77,
+   "en": "Iron Will"
+  },
+  {
+   "id": 78,
+   "en": "Guardian"
+  },
+  {
+   "id": 79,
+   "en": "Muted Soul"
+  },
+  {
+   "id": 80,
+   "en": "Desperate Blows"
+  },
+  {
+   "id": 81,
+   "en": "Beast Affinity"
+  },
+  {
+   "id": 82,
+   "en": "Beast Healer"
+  },
+  {
+   "id": 83,
+   "en": "Snapshot"
+  },
+  {
+   "id": 84,
+   "en": "Recycle"
+  },
+  {
+   "id": 85,
+   "en": "Ikishoten"
+  },
+  {
+   "id": 86,
+   "en": "Overwhelm"
+  },
+  {
+   "id": 87,
+   "en": "Ninja Tool Expert."
+  },
+  {
+   "id": 88,
+   "en": "Empathy"
+  },
+  {
+   "id": 89,
+   "en": "Strafe"
+  },
+  {
+   "id": 90,
+   "en": "Enchainment"
+  },
+  {
+   "id": 91,
+   "en": "Assimilation"
+  },
+  {
+   "id": 92,
+   "en": "Winning Streak"
+  },
+  {
+   "id": 93,
+   "en": "Loaded Deck"
+  },
+  {
+   "id": 94,
+   "en": "Fine-Tuning"
+  },
+  {
+   "id": 95,
+   "en": "Optimization"
+  },
+  {
+   "id": 96,
+   "en": "Closed Position"
+  },
+  {
+   "id": 97,
+   "en": "Stormsurge"
+  },
+  {
+   "id": 98,
+   "en": "Crit. Atk. Bonus"
+  },
+  {
+   "id": 99,
+   "en": "Crit. Def. Bonus"
+  },
+  {
+   "id": 100,
+   "en": "Tactical Parry"
+  },
+  {
+   "id": 101,
+   "en": "Tactical Guard"
+  },
+  {
+   "id": 102,
+   "en": "Shield Def. Bonus"
+  },
+  {
+   "id": 103,
+   "en": "Stout Servant"
+  },
+  {
+   "id": 104,
+   "en": "True Shot"
+  },
+  {
+   "id": 105,
+   "en": "Blood Boon"
+  },
+  {
+   "id": 106,
+   "en": "Skillchain Bonus"
+  },
+  {
+   "id": 107,
+   "en": "Fencer"
+  },
+  {
+   "id": 108,
+   "en": "Conserve TP"
+  },
+  {
+   "id": 109,
+   "en": "Occult Acumen"
+  },
+  {
+   "id": 110,
+   "en": "Mag. Burst Bonus"
+  },
+  {
+   "id": 111,
+   "en": "Divine Benison"
+  },
+  {
+   "id": 112,
+   "en": "Elemental Celerity"
+  },
+  {
+   "id": 113,
+   "en": "Dead Aim"
+  },
+  {
+   "id": 114,
+   "en": "Tranquil Heart"
+  },
+  {
+   "id": 115,
+   "en": "Stalwart Soul"
+  },
+  {
+   "id": 116,
+   "en": "Cardinal Chant"
+  },
+  {
+   "id": 117,
+   "en": "Tenacity"
+  },
+  {
+   "id": 118,
+   "en": "Inquartata"
+  },
+  {
+   "id": 119,
+   "en": "C. Recantation"
+  },
+  {
+   "id": 120,
+   "en": "Primeval Zeal"
+  },
+  {
+   "id": 121,
+   "en": "Inspiration"
+  },
+  {
+   "id": 122,
+   "en": "Sleight of Sword"
+  },
+  {
+   "id": 123,
+   "en": "Daken"
+  },
+  {
+   "id": 124,
+   "en": "Superior"
+  },
+  {
+   "id": 125,
+   "en": "Magic Acc. Bonus"
+  },
+  {
+   "id": 126,
+   "en": "Magic Eva. Bonus"
+  },
+  {
+   "id": 127,
+   "en": "Smite"
+  },
+  {
+   "id": 129,
+   "en": "Damage Limit+"
+  },
+  {
+   "id": 130,
+   "en": "Animus Solace"
+  },
+  {
+   "id": 131,
+   "en": "Animus Misery"
+  },
+  {
+   "id": 132,
+   "en": "Con Anima"
+  },
+  {
+   "id": 133,
+   "en": "Con Brio"
+  },
+  {
+   "id": 134,
+   "en": "WS Damage Boost"
+  },
+  {
+   "id": 135,
+   "en": "Max. HP Boost  II"
+  },
+  {
+   "id": 136,
+   "en": "Shield Barrier"
+  },
+  {
+   "id": 137,
+   "en": "Tandem Strike"
+  },
+  {
+   "id": 138,
+   "en": "Tandem Blow"
+  }
+ ]
+}

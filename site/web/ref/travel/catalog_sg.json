@@ -1,0 +1,1309 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "travel_catalog_sg",
+ "generatedAt": "2026-11-28T22:29:57+01:00",
+ "generator": {
+  "tool": "tools/build_catalogs.py",
+  "version": "0.1"
+ },
+ "precedence": [
+  "ffxiclopedia",
+  "ffxiclopedia-via-search",
+  "square-enix-forums",
+  "bg-wiki"
+ ],
+ "sources": [
+  {
+   "id": "catalog-sg",
+   "kind": "navrouter",
+   "ref": "/workspace/ffxi/characterinfo/spec/catalog/sg.json",
+   "fileSha256": "4c00088aeb8b96ee9236d85c0b3bda276e0c037885ac914642de1bd4a3d61997",
+   "retrievedAt": "2026-11-28",
+   "note": "canonical Route Navigator catalog (seeded from navrouter hp_index/sg_index, verified against emulator tables; see travel.md §3.1/3.2)"
+  },
+  {
+   "id": "fc:Survival Guide",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Survival_Guide",
+   "retrievedAt": "2026-11-28T15:02:56+01:00",
+   "snapshotSha256": "3c4f4360ffc631799c7858729aede05fd1ff00d79a722d2d95d8692d8d33c945"
+  }
+ ],
+ "keyField": "id",
+ "records": [
+  {
+   "id": "sg:0",
+   "offset": 0,
+   "index": 6,
+   "zoneId": 100,
+   "label": "West Ronfaure",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-9",
+   "region": "Ronfaure"
+  },
+  {
+   "id": "sg:1",
+   "offset": 1,
+   "index": 11,
+   "zoneId": 103,
+   "label": "Valkurm Dunes",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "H-7",
+   "region": "Zulkheim"
+  },
+  {
+   "id": "sg:2",
+   "offset": 2,
+   "index": 16,
+   "zoneId": 104,
+   "label": "Jugner Forest",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "I-8",
+   "region": "Norvallen"
+  },
+  {
+   "id": "sg:3",
+   "offset": 3,
+   "index": 20,
+   "zoneId": 106,
+   "label": "North Gustaberg",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "D-10",
+   "region": "Gustaberg"
+  },
+  {
+   "id": "sg:4",
+   "offset": 4,
+   "index": 24,
+   "zoneId": 109,
+   "label": "Pashhow Marshlands",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "K-6",
+   "region": "Derfland"
+  },
+  {
+   "id": "sg:5",
+   "offset": 5,
+   "index": 28,
+   "zoneId": 115,
+   "label": "West Sarutabaruta",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "H-6",
+   "region": "Sarutabaruta"
+  },
+  {
+   "id": "sg:6",
+   "offset": 6,
+   "index": 33,
+   "zoneId": 118,
+   "label": "Buburimu Peninsula",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "E-7",
+   "region": "Kolshushu"
+  },
+  {
+   "id": "sg:7",
+   "offset": 7,
+   "index": 40,
+   "zoneId": 111,
+   "label": "Beaucedine Glacier",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "H-9",
+   "region": "Fauregandi"
+  },
+  {
+   "id": "sg:8",
+   "offset": 8,
+   "index": 42,
+   "zoneId": 112,
+   "label": "Xarcabard",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "H-9",
+   "region": "Valdeaunia"
+  },
+  {
+   "id": "sg:9",
+   "offset": 9,
+   "index": 44,
+   "zoneId": 126,
+   "label": "Qufim Island",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-6",
+   "region": "Qufim"
+  },
+  {
+   "id": "sg:10",
+   "offset": 10,
+   "index": 36,
+   "zoneId": 119,
+   "label": "Meriphataud Mountains",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "E-5",
+   "region": "Aragoneu"
+  },
+  {
+   "id": "sg:11",
+   "offset": 11,
+   "index": 47,
+   "zoneId": 121,
+   "label": "The Sanctuary of Zi'Tah",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "H-9",
+   "region": "Li'Telor"
+  },
+  {
+   "id": "sg:12",
+   "offset": 12,
+   "index": 50,
+   "zoneId": 114,
+   "label": "Eastern Altepa Desert",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "F-10",
+   "region": "Kuzotz"
+  },
+  {
+   "id": "sg:13",
+   "offset": 13,
+   "index": 53,
+   "zoneId": 113,
+   "label": "Cape Teriggan",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-8",
+   "region": "Vollbow"
+  },
+  {
+   "id": "sg:14",
+   "offset": 14,
+   "index": 57,
+   "zoneId": 123,
+   "label": "Yuhtunga Jungle",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-11",
+   "region": "Elshimo Lowlands"
+  },
+  {
+   "id": "sg:15",
+   "offset": 15,
+   "index": 61,
+   "zoneId": 124,
+   "label": "Yhoator Jungle",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "I-8",
+   "region": "Elshimo Uplands"
+  },
+  {
+   "id": "sg:16",
+   "offset": 16,
+   "index": 66,
+   "zoneId": 24,
+   "label": "Lufaise Meadows",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "E-8",
+   "region": "Tavnazian Archipelago"
+  },
+  {
+   "id": "sg:17",
+   "offset": 17,
+   "index": 64,
+   "zoneId": 130,
+   "label": "Ru'Aun Gardens",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "H-12",
+   "region": "Tu'Lia"
+  },
+  {
+   "id": "sg:18",
+   "offset": 18,
+   "index": 65,
+   "zoneId": 11,
+   "label": "Oldton Movalpolos",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "F-10",
+   "region": "Movalpolos"
+  },
+  {
+   "id": "sg:19",
+   "offset": 19,
+   "index": 8,
+   "zoneId": 167,
+   "label": "Bostaunieux Oubliette",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "I-6",
+   "region": "Ronfaure"
+  },
+  {
+   "id": "sg:20",
+   "offset": 20,
+   "index": 29,
+   "zoneId": 169,
+   "label": "Toraimarai Canal",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "F-5",
+   "region": "Sarutabaruta"
+  },
+  {
+   "id": "sg:21",
+   "offset": 21,
+   "index": 19,
+   "zoneId": 195,
+   "label": "The Eldieme Necropolis",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "J-9",
+   "region": "Norvallen"
+  },
+  {
+   "id": "sg:22",
+   "offset": 22,
+   "index": 27,
+   "zoneId": 197,
+   "label": "Crawlers' Nest",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "M-8",
+   "region": "Derfland"
+  },
+  {
+   "id": "sg:23",
+   "offset": 23,
+   "index": 39,
+   "zoneId": 200,
+   "label": "Garlaige Citadel",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-7",
+   "region": "Aragoneu"
+  },
+  {
+   "id": "sg:24",
+   "offset": 24,
+   "index": 0,
+   "zoneId": 231,
+   "label": "Northern San d'Oria",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "E-8",
+   "region": "San d'Oria"
+  },
+  {
+   "id": "sg:25",
+   "offset": 25,
+   "index": 1,
+   "zoneId": 234,
+   "label": "Bastok Mines",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "I-9",
+   "region": "Bastok"
+  },
+  {
+   "id": "sg:26",
+   "offset": 26,
+   "index": 2,
+   "zoneId": 240,
+   "label": "Port Windurst",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "B-5",
+   "region": "Windurst"
+  },
+  {
+   "id": "sg:27",
+   "offset": 27,
+   "index": 3,
+   "zoneId": 243,
+   "label": "Ru'Lude Gardens",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "I-10",
+   "region": "Jeuno"
+  },
+  {
+   "id": "sg:28",
+   "offset": 28,
+   "index": 10,
+   "zoneId": 102,
+   "label": "La Theine Plateau",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "M-8",
+   "region": "Zulkheim"
+  },
+  {
+   "id": "sg:29",
+   "offset": 29,
+   "index": 17,
+   "zoneId": 105,
+   "label": "Batallia Downs",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "H-5",
+   "region": "Norvallen"
+  },
+  {
+   "id": "sg:30",
+   "offset": 30,
+   "index": 12,
+   "zoneId": 108,
+   "label": "Konschtat Highlands",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-3",
+   "region": "Zulkheim"
+  },
+  {
+   "id": "sg:31",
+   "offset": 31,
+   "index": 25,
+   "zoneId": 110,
+   "label": "Rolanberry Fields",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-6",
+   "region": "Derfland"
+  },
+  {
+   "id": "sg:32",
+   "offset": 32,
+   "index": 32,
+   "zoneId": 117,
+   "label": "Tahrongi Canyon",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-4",
+   "region": "Kolshushu"
+  },
+  {
+   "id": "sg:33",
+   "offset": 33,
+   "index": 37,
+   "zoneId": 120,
+   "label": "Sauromugue Champaign",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "J-10",
+   "region": "Aragoneu"
+  },
+  {
+   "id": "sg:34",
+   "offset": 34,
+   "index": 7,
+   "zoneId": 141,
+   "label": "Fort Ghelsba",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "F-8",
+   "region": "Ronfaure"
+  },
+  {
+   "id": "sg:35",
+   "offset": 35,
+   "index": 26,
+   "zoneId": 147,
+   "label": "Beadeaux",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "E-7",
+   "region": "Derfland"
+  },
+  {
+   "id": "sg:36",
+   "offset": 36,
+   "index": 18,
+   "zoneId": 149,
+   "label": "Davoi",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "J-7",
+   "region": "Norvallen"
+  },
+  {
+   "id": "sg:37",
+   "offset": 37,
+   "index": 38,
+   "zoneId": 151,
+   "label": "Castle Oztroja",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "F-8",
+   "region": "Aragoneu"
+  },
+  {
+   "id": "sg:38",
+   "offset": 38,
+   "index": 43,
+   "zoneId": 161,
+   "label": "Castle Zvahl Baileys",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "J-8",
+   "region": "Valdeaunia"
+  },
+  {
+   "id": "sg:39",
+   "offset": 39,
+   "index": 41,
+   "zoneId": 166,
+   "label": "Ranguemont Pass",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "F-11",
+   "region": "Fauregandi"
+  },
+  {
+   "id": "sg:40",
+   "offset": 40,
+   "index": 46,
+   "zoneId": 184,
+   "label": "Lower Delkfutt's Tower",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "H-10",
+   "region": "Qufim"
+  },
+  {
+   "id": "sg:41",
+   "offset": 41,
+   "index": 9,
+   "zoneId": 190,
+   "label": "King Ranperre's Tomb",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-5",
+   "region": "Ronfaure"
+  },
+  {
+   "id": "sg:42",
+   "offset": 42,
+   "index": 23,
+   "zoneId": 191,
+   "label": "Dangruf Wadi",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "K-10",
+   "region": "Gustaberg"
+  },
+  {
+   "id": "sg:43",
+   "offset": 43,
+   "index": 30,
+   "zoneId": 192,
+   "label": "Inner Horutoto Ruins",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "I-7",
+   "region": "Sarutabaruta"
+  },
+  {
+   "id": "sg:44",
+   "offset": 44,
+   "index": 13,
+   "zoneId": 193,
+   "label": "Ordelle's Caves",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-3",
+   "region": "Zulkheim"
+  },
+  {
+   "id": "sg:45",
+   "offset": 45,
+   "index": 14,
+   "zoneId": 196,
+   "label": "Gusgen Mines",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "H-9",
+   "region": "Zulkheim"
+  },
+  {
+   "id": "sg:46",
+   "offset": 46,
+   "index": 34,
+   "zoneId": 198,
+   "label": "Maze of Shakhrami",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "C-9",
+   "region": "Kolshushu"
+  },
+  {
+   "id": "sg:47",
+   "offset": 47,
+   "index": 48,
+   "zoneId": 122,
+   "label": "Ro'Maeve",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "H-6",
+   "region": "Li'Telor"
+  },
+  {
+   "id": "sg:48",
+   "offset": 48,
+   "index": 51,
+   "zoneId": 125,
+   "label": "Western Altepa Desert",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "K-7",
+   "region": "Kuzotz"
+  },
+  {
+   "id": "sg:49",
+   "offset": 49,
+   "index": 62,
+   "zoneId": 159,
+   "label": "Temple of Uggalepih",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "F-6",
+   "region": "Elshimo Uplands"
+  },
+  {
+   "id": "sg:50",
+   "offset": 50,
+   "index": 22,
+   "zoneId": 173,
+   "label": "Korroloka Tunnel",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "C-9",
+   "region": "Gustaberg"
+  },
+  {
+   "id": "sg:51",
+   "offset": 51,
+   "index": 55,
+   "zoneId": 174,
+   "label": "Kuftal Tunnel",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "H-9",
+   "region": "Vollbow"
+  },
+  {
+   "id": "sg:52",
+   "offset": 52,
+   "index": 58,
+   "zoneId": 176,
+   "label": "Sea Serpent Grotto",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "M-3",
+   "region": "Elshimo Lowlands"
+  },
+  {
+   "id": "sg:53",
+   "offset": 53,
+   "index": 56,
+   "zoneId": 212,
+   "label": "Gustav Tunnel",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "K-7",
+   "region": "Vollbow"
+  },
+  {
+   "id": "sg:54",
+   "offset": 54,
+   "index": 35,
+   "zoneId": 213,
+   "label": "Labyrinth of Onzozo",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-11",
+   "region": "Kolshushu"
+  },
+  {
+   "id": "sg:55",
+   "offset": 55,
+   "index": 15,
+   "zoneId": 2,
+   "label": "Carpenters' Landing",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "J-10",
+   "region": "Norvallen"
+  },
+  {
+   "id": "sg:56",
+   "offset": 56,
+   "index": 31,
+   "zoneId": 4,
+   "label": "Bibiki Bay",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "H-7",
+   "region": "Kolshushu"
+  },
+  {
+   "id": "sg:57",
+   "offset": 57,
+   "index": 67,
+   "zoneId": 25,
+   "label": "Misareaux Coast",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-7",
+   "region": "Tavnazian Archipelago"
+  },
+  {
+   "id": "sg:58",
+   "offset": 58,
+   "index": 68,
+   "zoneId": 27,
+   "label": "Phomiuna Aqueducts",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "J-10",
+   "region": "Tavnazian Archipelago"
+  },
+  {
+   "id": "sg:59",
+   "offset": 59,
+   "index": 69,
+   "zoneId": 28,
+   "label": "Sacrarium",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "E-7",
+   "region": "Tavnazian Archipelago"
+  },
+  {
+   "id": "sg:60",
+   "offset": 60,
+   "index": 70,
+   "zoneId": 51,
+   "label": "Wajaom Woodlands",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "C-8",
+   "region": "Mamool Ja Savagelands"
+  },
+  {
+   "id": "sg:61",
+   "offset": 61,
+   "index": 71,
+   "zoneId": 65,
+   "label": "Mamook",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "J-7",
+   "region": "Mamool Ja Savagelands"
+  },
+  {
+   "id": "sg:62",
+   "offset": 62,
+   "index": 72,
+   "zoneId": 68,
+   "label": "Aydeewa Subterrane",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "H-10",
+   "region": "Mamool Ja Savagelands"
+  },
+  {
+   "id": "sg:63",
+   "offset": 63,
+   "index": 78,
+   "zoneId": 81,
+   "label": "East Ronfaure (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "J-11",
+   "region": "Ronfaure Front"
+  },
+  {
+   "id": "sg:64",
+   "offset": 64,
+   "index": 79,
+   "zoneId": 82,
+   "label": "Jugner Forest (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-11",
+   "region": "Norvallen Front"
+  },
+  {
+   "id": "sg:65",
+   "offset": 65,
+   "index": 85,
+   "zoneId": 83,
+   "label": "Vunkerl Inlet (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "E-7",
+   "region": "Derfland Front"
+  },
+  {
+   "id": "sg:66",
+   "offset": 66,
+   "index": 80,
+   "zoneId": 84,
+   "label": "Batallia Downs (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "F-9",
+   "region": "Norvallen Front"
+  },
+  {
+   "id": "sg:67",
+   "offset": 67,
+   "index": 83,
+   "zoneId": 88,
+   "label": "North Gustaberg (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "F-7",
+   "region": "Gustaberg Front"
+  },
+  {
+   "id": "sg:68",
+   "offset": 68,
+   "index": 84,
+   "zoneId": 89,
+   "label": "Grauberg (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "L-4",
+   "region": "Gustaberg Front"
+  },
+  {
+   "id": "sg:69",
+   "offset": 69,
+   "index": 86,
+   "zoneId": 90,
+   "label": "Pashhow Marshlands (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "K-11",
+   "region": "Derfland Front"
+  },
+  {
+   "id": "sg:70",
+   "offset": 70,
+   "index": 87,
+   "zoneId": 91,
+   "label": "Rolanberry Fields (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "I-14",
+   "region": "Derfland Front"
+  },
+  {
+   "id": "sg:71",
+   "offset": 71,
+   "index": 90,
+   "zoneId": 95,
+   "label": "West Sarutabaruta (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "I-5",
+   "region": "Sarutabaruta Front"
+  },
+  {
+   "id": "sg:72",
+   "offset": 72,
+   "index": 91,
+   "zoneId": 96,
+   "label": "Fort Karugo-Narugo (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "I-5",
+   "region": "Sarutabaruta Front"
+  },
+  {
+   "id": "sg:73",
+   "offset": 73,
+   "index": 92,
+   "zoneId": 97,
+   "label": "Meriphataud Mountains (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "L-8",
+   "region": "Aragoneu Front"
+  },
+  {
+   "id": "sg:74",
+   "offset": 74,
+   "index": 93,
+   "zoneId": 98,
+   "label": "Sauromugue Champaign (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "K-11",
+   "region": "Aragoneu Front"
+  },
+  {
+   "id": "sg:75",
+   "offset": 75,
+   "index": 95,
+   "zoneId": 136,
+   "label": "Beaucedine Glacier (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-7",
+   "region": "Fauregandi Front"
+  },
+  {
+   "id": "sg:76",
+   "offset": 76,
+   "index": 96,
+   "zoneId": 138,
+   "label": "Castle Zvahl Baileys (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "J-8",
+   "region": "Valdeaunia Front"
+  },
+  {
+   "id": "sg:77",
+   "offset": 77,
+   "index": 94,
+   "zoneId": 164,
+   "label": "Garlaige Citadel (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-7",
+   "region": "Aragoneu Front"
+  },
+  {
+   "id": "sg:78",
+   "offset": 78,
+   "index": 88,
+   "zoneId": 171,
+   "label": "Crawlers' Nest (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "M-8",
+   "region": "Derfland Front"
+  },
+  {
+   "id": "sg:79",
+   "offset": 79,
+   "index": 81,
+   "zoneId": 175,
+   "label": "The Eldieme Necropolis (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "J-9",
+   "region": "Norvallen Front"
+  },
+  {
+   "id": "sg:80",
+   "offset": 80,
+   "index": 59,
+   "zoneId": 250,
+   "label": "Kazham",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-9",
+   "region": "Elshimo Lowlands"
+  },
+  {
+   "id": "sg:81",
+   "offset": 81,
+   "index": 60,
+   "zoneId": 252,
+   "label": "Norg",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "H-9",
+   "region": "Elshimo Lowlands"
+  },
+  {
+   "id": "sg:82",
+   "offset": 82,
+   "index": 52,
+   "zoneId": 247,
+   "label": "Rabao",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-11",
+   "region": "Kuzotz"
+  },
+  {
+   "id": "sg:83",
+   "offset": 83,
+   "index": 4,
+   "zoneId": 26,
+   "label": "Tavnazian Safehold",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "H-6",
+   "region": "Tavnazia"
+  },
+  {
+   "id": "sg:84",
+   "offset": 84,
+   "index": 5,
+   "zoneId": 50,
+   "label": "Aht Urhgan Whitegate",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "L-8",
+   "region": "Western Aht Urhgan"
+  },
+  {
+   "id": "sg:85",
+   "offset": 85,
+   "index": 74,
+   "zoneId": 53,
+   "label": "Nashmau",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-8",
+   "region": "Arrapago Islands"
+  },
+  {
+   "id": "sg:86",
+   "offset": 86,
+   "index": 77,
+   "zoneId": 80,
+   "label": "Southern San d'Oria (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "K-10",
+   "region": "Ronfaure Front"
+  },
+  {
+   "id": "sg:87",
+   "offset": 87,
+   "index": 82,
+   "zoneId": 87,
+   "label": "Bastok Markets (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-4",
+   "region": "Gustaberg Front"
+  },
+  {
+   "id": "sg:88",
+   "offset": 88,
+   "index": 89,
+   "zoneId": 94,
+   "label": "Windurst Waters (S)",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "F-5",
+   "region": "Sarutabaruta Front"
+  },
+  {
+   "id": "sg:89",
+   "offset": 89,
+   "index": 76,
+   "zoneId": 79,
+   "label": "Caedarva Mire",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "G-6",
+   "region": "Arrapago Islands"
+  },
+  {
+   "id": "sg:90",
+   "offset": 90,
+   "index": 75,
+   "zoneId": 54,
+   "label": "Arrapago Reef",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "H-11",
+   "region": "Arrapago Islands"
+  },
+  {
+   "id": "sg:91",
+   "offset": 91,
+   "index": 73,
+   "zoneId": 62,
+   "label": "Halvung",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "N-5",
+   "region": "Halvung"
+  },
+  {
+   "id": "sg:92",
+   "offset": 92,
+   "index": 45,
+   "zoneId": 127,
+   "label": "Behemoth's Dominion",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "L-9",
+   "region": "Qufim"
+  },
+  {
+   "id": "sg:93",
+   "offset": 93,
+   "index": 49,
+   "zoneId": 154,
+   "label": "Dragon's Aery",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "F-9",
+   "region": "Li'Telor"
+  },
+  {
+   "id": "sg:94",
+   "offset": 94,
+   "index": 54,
+   "zoneId": 128,
+   "label": "Valley of Sorrows",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "F-8",
+   "region": "Vollbow"
+  },
+  {
+   "id": "sg:95",
+   "offset": 95,
+   "index": 63,
+   "zoneId": 205,
+   "label": "Ifrit's Cauldron",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "K-9",
+   "region": "Elshimo Uplands"
+  },
+  {
+   "id": "sg:96",
+   "offset": 96,
+   "index": 21,
+   "zoneId": 172,
+   "label": "Zeruhn Mines",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "I-7",
+   "region": "Gustaberg"
+  },
+  {
+   "id": "sg:97",
+   "offset": 97,
+   "index": 97,
+   "zoneId": 257,
+   "label": "Eastern Adoulin",
+   "src": [
+    "catalog-sg",
+    "fc:Survival Guide"
+   ],
+   "grid": "H-11",
+   "region": "Adoulin Isles"
+  }
+ ]
+}

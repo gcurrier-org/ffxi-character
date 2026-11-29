@@ -1,0 +1,1227 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "travel_item",
+ "generatedAt": "2026-11-28T22:29:57+01:00",
+ "generator": {
+  "tool": "tools/build_catalogs.py",
+  "version": "0.1"
+ },
+ "precedence": [
+  "ffxiclopedia",
+  "ffxiclopedia-via-search",
+  "square-enix-forums",
+  "bg-wiki"
+ ],
+ "sources": [
+  {
+   "id": "fc:Dimensional Ring (Dem)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Dimensional_Ring_(Dem)",
+   "retrievedAt": "2026-11-28T15:03:41+01:00",
+   "snapshotSha256": "a4bbf473bae049746cc5530fe35795b5002d056a77a4eaa16cc686f1864f181b"
+  },
+  {
+   "id": "fc:Dimensional Ring (Holla)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Dimensional_Ring_(Holla)",
+   "retrievedAt": "2026-11-28T15:03:40+01:00",
+   "snapshotSha256": "6744a5415e7909afe5c7bf0bf45059d9ea226742e3fe8da95b688463e31bd819"
+  },
+  {
+   "id": "fc:Dimensional Ring (Mea)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Dimensional_Ring_(Mea)",
+   "retrievedAt": "2026-11-28T15:03:42+01:00",
+   "snapshotSha256": "a9b23cbf1874b2f6f8f99fce97c1ee69e3ae9baa9960a5b84d3b10eb4f18cd8c"
+  },
+  {
+   "id": "fc:Duchy Earring",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Duchy_Earring",
+   "retrievedAt": "2026-11-28T15:10:06+01:00",
+   "snapshotSha256": "f2d32aa7524f74194d9a37df65e8c8c82e84c03121c0bbaeaf0588ef9fc45c66"
+  },
+  {
+   "id": "fc:Empire Earring",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Empire_Earring",
+   "retrievedAt": "2026-11-28T15:10:04+01:00",
+   "snapshotSha256": "145614c816955c2d326fbb4ed413dbd7aa5688c91a146f9788ab5a4309536497"
+  },
+  {
+   "id": "fc:Federation Earring",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Federation_Earring",
+   "retrievedAt": "2026-11-28T15:09:57+01:00",
+   "snapshotSha256": "f6b2dc92cc870b7ebbee7f79e061385a61f976d5a3edbb3c320e3f6205cb9a3d"
+  },
+  {
+   "id": "fc:Homing Ring",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Homing_Ring",
+   "retrievedAt": "2026-11-28T15:03:45+01:00",
+   "snapshotSha256": "a480fe522b49344916b96b1aaba382f2169dfd2ab2f3f4b705d33a91e8ac4552"
+  },
+  {
+   "id": "fc:Instant Warp",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Instant_Warp",
+   "retrievedAt": "2026-11-28T15:03:44+01:00",
+   "snapshotSha256": "64583dc7fe14b66e3a52413118a72d078747ff5b648d4c0ca675c0187a92a2f7"
+  },
+  {
+   "id": "fc:Kazham Earring",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Kazham_Earring",
+   "retrievedAt": "2026-11-28T15:10:01+01:00",
+   "snapshotSha256": "cb5bbb1b99646fecda91e1898d7853f438262aeed86c871ee9b965deaa553f23"
+  },
+  {
+   "id": "fc:Kingdom Earring",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Kingdom_Earring",
+   "retrievedAt": "2026-11-28T15:09:55+01:00",
+   "snapshotSha256": "c512ed891c1ecef4aeafbb19ee61dab853fe20bbbcc5ca6d954609e020c3dca8"
+  },
+  {
+   "id": "fc:Mhaura Earring",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Mhaura_Earring",
+   "retrievedAt": "2026-11-28T15:09:59+01:00",
+   "snapshotSha256": "e8f7558d9be6c435be6300d48e3ba1de311eeed3e07a27e5ddd1536066a2d741"
+  },
+  {
+   "id": "fc:Nashmau Earring",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Nashmau_Earring",
+   "retrievedAt": "2026-11-28T15:10:05+01:00",
+   "snapshotSha256": "d47123a2becbef398ae5109cf089c3ff993f270912af65a36b080572b842eda8"
+  },
+  {
+   "id": "fc:Norg Earring",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Norg_Earring",
+   "retrievedAt": "2026-11-28T15:10:02+01:00",
+   "snapshotSha256": "338901b0d7ad89ff42655186d59d0283efdd497fa38a91a5db98b2588696dd19"
+  },
+  {
+   "id": "fc:Outpost Teleportation",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Outpost_Teleportation",
+   "retrievedAt": "2026-11-28T15:03:07+01:00",
+   "snapshotSha256": "88af19fb2708725daad923d7b3083d172aa4504fc258091dd23ec5740b4b8c9a"
+  },
+  {
+   "id": "fc:Rabao Earring",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Rabao_Earring",
+   "retrievedAt": "2026-11-28T15:10:00+01:00",
+   "snapshotSha256": "809d1cca5c04aa5c5138ce2a167a13f9f701406d2e727f2ed4bb50efd3709ced"
+  },
+  {
+   "id": "fc:Republic Earring",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Republic_Earring",
+   "retrievedAt": "2026-11-28T15:09:56+01:00",
+   "snapshotSha256": "e09b49622f0f0700bbdce6a48b913e6f2e020375782d03901722dad03f53bc87"
+  },
+  {
+   "id": "fc:Safehold Earring",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Safehold_Earring",
+   "retrievedAt": "2026-11-28T15:10:03+01:00",
+   "snapshotSha256": "2d19401b304be1a8ffd64c7a98aece1890b8bd77d66559472f0c259f87cbc406"
+  },
+  {
+   "id": "fc:Selbina Earring",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Selbina_Earring",
+   "retrievedAt": "2026-11-28T15:09:58+01:00",
+   "snapshotSha256": "82460d1c2d5630566947d4a034a6c8ee4e86e14fbadc648f7b3d76ca087f10ed"
+  },
+  {
+   "id": "fc:Teleport",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Teleport",
+   "retrievedAt": "2026-11-28T15:03:39+01:00",
+   "snapshotSha256": "a3ffe9a5002d14b3d68ed9876214a83f6372c287876d861380c2658699574c96"
+  },
+  {
+   "id": "fc:Warp Ring",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Warp_Ring",
+   "retrievedAt": "2026-11-28T15:03:43+01:00",
+   "snapshotSha256": "7f5a20fa61ae0ff505ebb437a7c008f58f232c3f29e1bf8630ac847e7d23ecd1"
+  },
+  {
+   "id": "res-items",
+   "kind": "windower-res",
+   "ref": "/workspace/ffxi/characterinfo/res/items.lua",
+   "fileSha256": "a1644435c1487cd29eb4bd03f3b26749047c838091e003c0bd829d32fa15440a",
+   "retrievedAt": "2026-11-12"
+  }
+ ],
+ "keyField": "id",
+ "records": [
+  {
+   "id": "item:26176",
+   "from": "*",
+   "to": 102,
+   "method": "item",
+   "item": 26176,
+   "label": "Dim. Ring (Holla)",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 26176
+    },
+    {
+     "type": "main_level",
+     "min": 99
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 26176,
+     "uses": 1,
+     "maxCharges": 1
+    },
+    "recast": {
+     "key": "item:26176",
+     "seconds": 600
+    },
+    "seconds": 8
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Dimensional Ring (Holla)"
+   ],
+   "unconfirmed": [
+    "toGrid"
+   ]
+  },
+  {
+   "id": "item:26177",
+   "from": "*",
+   "to": 108,
+   "method": "item",
+   "item": 26177,
+   "label": "Dim. Ring (Dem)",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 26177
+    },
+    {
+     "type": "main_level",
+     "min": 99
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 26177,
+     "uses": 1,
+     "maxCharges": 1
+    },
+    "recast": {
+     "key": "item:26177",
+     "seconds": 600
+    },
+    "seconds": 8
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Dimensional Ring (Dem)"
+   ],
+   "unconfirmed": [
+    "toGrid"
+   ]
+  },
+  {
+   "id": "item:26178",
+   "from": "*",
+   "to": 117,
+   "method": "item",
+   "item": 26178,
+   "label": "Dim. Ring (Mea)",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 26178
+    },
+    {
+     "type": "main_level",
+     "min": 99
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 26178,
+     "uses": 1,
+     "maxCharges": 1
+    },
+    "recast": {
+     "key": "item:26178",
+     "seconds": 600
+    },
+    "seconds": 8
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Dimensional Ring (Mea)"
+   ],
+   "unconfirmed": [
+    "toGrid"
+   ]
+  },
+  {
+   "id": "item:14661",
+   "from": "*",
+   "to": 102,
+   "method": "item",
+   "item": 14661,
+   "label": "Holla Ring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 14661
+    },
+    {
+     "type": "main_level",
+     "min": 65
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 14661,
+     "uses": 1,
+     "maxCharges": 10
+    },
+    "recast": {
+     "key": "item:14661",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Teleport"
+   ]
+  },
+  {
+   "id": "item:14662",
+   "from": "*",
+   "to": 108,
+   "method": "item",
+   "item": 14662,
+   "label": "Dem Ring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 14662
+    },
+    {
+     "type": "main_level",
+     "min": 65
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 14662,
+     "uses": 1,
+     "maxCharges": 10
+    },
+    "recast": {
+     "key": "item:14662",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Teleport"
+   ]
+  },
+  {
+   "id": "item:14663",
+   "from": "*",
+   "to": 117,
+   "method": "item",
+   "item": 14663,
+   "label": "Mea Ring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 14663
+    },
+    {
+     "type": "main_level",
+     "min": 65
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 14663,
+     "uses": 1,
+     "maxCharges": 10
+    },
+    "recast": {
+     "key": "item:14663",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Teleport"
+   ]
+  },
+  {
+   "id": "item:14664",
+   "from": "*",
+   "to": 112,
+   "method": "item",
+   "item": 14664,
+   "label": "Vahzl Ring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 14664
+    },
+    {
+     "type": "main_level",
+     "min": 65
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 14664,
+     "uses": 1,
+     "maxCharges": 10
+    },
+    "recast": {
+     "key": "item:14664",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Teleport"
+   ]
+  },
+  {
+   "id": "item:14665",
+   "from": "*",
+   "to": 124,
+   "method": "item",
+   "item": 14665,
+   "label": "Yhoat Ring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 14665
+    },
+    {
+     "type": "main_level",
+     "min": 65
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 14665,
+     "uses": 1,
+     "maxCharges": 10
+    },
+    "recast": {
+     "key": "item:14665",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Teleport"
+   ]
+  },
+  {
+   "id": "item:14666",
+   "from": "*",
+   "to": 114,
+   "method": "item",
+   "item": 14666,
+   "label": "Altep Ring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 14666
+    },
+    {
+     "type": "main_level",
+     "min": 65
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 14666,
+     "uses": 1,
+     "maxCharges": 10
+    },
+    "recast": {
+     "key": "item:14666",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Teleport"
+   ]
+  },
+  {
+   "id": "item:15841",
+   "from": "*",
+   "to": 82,
+   "method": "item",
+   "item": 15841,
+   "label": "Jugner Ring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 15841
+    },
+    {
+     "type": "main_level",
+     "min": 65
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 15841,
+     "uses": 1,
+     "maxCharges": 10
+    },
+    "recast": {
+     "key": "item:15841",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Teleport"
+   ]
+  },
+  {
+   "id": "item:15842",
+   "from": "*",
+   "to": 90,
+   "method": "item",
+   "item": 15842,
+   "label": "Pashhow Ring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 15842
+    },
+    {
+     "type": "main_level",
+     "min": 65
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 15842,
+     "uses": 1,
+     "maxCharges": 10
+    },
+    "recast": {
+     "key": "item:15842",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Teleport"
+   ]
+  },
+  {
+   "id": "item:15843",
+   "from": "*",
+   "to": 97,
+   "method": "item",
+   "item": 15843,
+   "label": "Meriphataud Ring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 15843
+    },
+    {
+     "type": "main_level",
+     "min": 65
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 15843,
+     "uses": 1,
+     "maxCharges": 10
+    },
+    "recast": {
+     "key": "item:15843",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Teleport"
+   ]
+  },
+  {
+   "id": "item:28540",
+   "from": "*",
+   "to": "@homePointSet",
+   "method": "item",
+   "item": 28540,
+   "label": "Warp Ring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 28540
+    },
+    {
+     "type": "main_level",
+     "min": 1
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 28540,
+     "uses": 1,
+     "maxCharges": 1
+    },
+    "recast": {
+     "key": "item:28540",
+     "seconds": 600
+    },
+    "seconds": 8
+   },
+   "tags": [
+    "dynamic_endpoint"
+   ],
+   "src": [
+    "res-items",
+    "fc:Warp Ring"
+   ]
+  },
+  {
+   "id": "item:4181",
+   "from": "*",
+   "to": "@homePointSet",
+   "method": "item",
+   "item": 4181,
+   "label": "Instant Warp",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 4181
+    }
+   ],
+   "cost": {},
+   "tags": [
+    "dynamic_endpoint"
+   ],
+   "src": [
+    "res-items",
+    "fc:Instant Warp"
+   ]
+  },
+  {
+   "id": "item:14672",
+   "from": "*",
+   "to": 26,
+   "method": "item",
+   "item": 14672,
+   "label": "Tavnazian Ring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 14672
+    },
+    {
+     "type": "main_level",
+     "min": 60
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 14672,
+     "uses": 1,
+     "maxCharges": 1
+    },
+    "recast": {
+     "key": "item:14672",
+     "seconds": 86400
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Teleport"
+   ]
+  },
+  {
+   "id": "item:15769",
+   "from": "*",
+   "to": 51,
+   "method": "item",
+   "item": 15769,
+   "label": "Olduum Ring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 15769
+    },
+    {
+     "type": "main_level",
+     "min": 60
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 15769,
+     "uses": 1,
+     "maxCharges": 1
+    },
+    "recast": {
+     "key": "item:15769",
+     "seconds": 72000
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Teleport"
+   ]
+  },
+  {
+   "id": "item:16039",
+   "from": "*",
+   "to": 230,
+   "method": "item",
+   "item": 16039,
+   "label": "Kingdom Earring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 16039
+    },
+    {
+     "type": "main_level",
+     "min": 20
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 16039,
+     "uses": 1,
+     "maxCharges": 30
+    },
+    "recast": {
+     "key": "item:16039",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Kingdom Earring"
+   ]
+  },
+  {
+   "id": "item:16040",
+   "from": "*",
+   "to": 235,
+   "method": "item",
+   "item": 16040,
+   "label": "Republic Earring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 16040
+    },
+    {
+     "type": "main_level",
+     "min": 20
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 16040,
+     "uses": 1,
+     "maxCharges": 30
+    },
+    "recast": {
+     "key": "item:16040",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Republic Earring"
+   ]
+  },
+  {
+   "id": "item:16041",
+   "from": "*",
+   "to": 238,
+   "method": "item",
+   "item": 16041,
+   "label": "Federation Earring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 16041
+    },
+    {
+     "type": "main_level",
+     "min": 20
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 16041,
+     "uses": 1,
+     "maxCharges": 30
+    },
+    "recast": {
+     "key": "item:16041",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Federation Earring"
+   ]
+  },
+  {
+   "id": "item:16043",
+   "from": "*",
+   "to": 248,
+   "method": "item",
+   "item": 16043,
+   "label": "Selbina Earring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 16043
+    },
+    {
+     "type": "main_level",
+     "min": 25
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 16043,
+     "uses": 1,
+     "maxCharges": 30
+    },
+    "recast": {
+     "key": "item:16043",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Selbina Earring"
+   ]
+  },
+  {
+   "id": "item:16044",
+   "from": "*",
+   "to": 249,
+   "method": "item",
+   "item": 16044,
+   "label": "Mhaura Earring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 16044
+    },
+    {
+     "type": "main_level",
+     "min": 25
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 16044,
+     "uses": 1,
+     "maxCharges": 30
+    },
+    "recast": {
+     "key": "item:16044",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Mhaura Earring"
+   ]
+  },
+  {
+   "id": "item:16045",
+   "from": "*",
+   "to": 247,
+   "method": "item",
+   "item": 16045,
+   "label": "Rabao Earring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 16045
+    },
+    {
+     "type": "main_level",
+     "min": 30
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 16045,
+     "uses": 1,
+     "maxCharges": 30
+    },
+    "recast": {
+     "key": "item:16045",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Rabao Earring"
+   ]
+  },
+  {
+   "id": "item:16046",
+   "from": "*",
+   "to": 250,
+   "method": "item",
+   "item": 16046,
+   "label": "Kazham Earring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 16046
+    },
+    {
+     "type": "main_level",
+     "min": 30
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 16046,
+     "uses": 1,
+     "maxCharges": 30
+    },
+    "recast": {
+     "key": "item:16046",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Kazham Earring"
+   ]
+  },
+  {
+   "id": "item:16047",
+   "from": "*",
+   "to": 252,
+   "method": "item",
+   "item": 16047,
+   "label": "Norg Earring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 16047
+    },
+    {
+     "type": "main_level",
+     "min": 40
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 16047,
+     "uses": 1,
+     "maxCharges": 30
+    },
+    "recast": {
+     "key": "item:16047",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Norg Earring"
+   ]
+  },
+  {
+   "id": "item:16048",
+   "from": "*",
+   "to": 26,
+   "method": "item",
+   "item": 16048,
+   "label": "Safehold Earring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 16048
+    },
+    {
+     "type": "main_level",
+     "min": 40
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 16048,
+     "uses": 1,
+     "maxCharges": 30
+    },
+    "recast": {
+     "key": "item:16048",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Safehold Earring"
+   ]
+  },
+  {
+   "id": "item:16049",
+   "from": "*",
+   "to": 50,
+   "method": "item",
+   "item": 16049,
+   "label": "Empire Earring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 16049
+    },
+    {
+     "type": "main_level",
+     "min": 40
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 16049,
+     "uses": 1,
+     "maxCharges": 30
+    },
+    "recast": {
+     "key": "item:16049",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Empire Earring"
+   ]
+  },
+  {
+   "id": "item:16050",
+   "from": "*",
+   "to": 53,
+   "method": "item",
+   "item": 16050,
+   "label": "Nashmau Earring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 16050
+    },
+    {
+     "type": "main_level",
+     "min": 50
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 16050,
+     "uses": 1,
+     "maxCharges": 30
+    },
+    "recast": {
+     "key": "item:16050",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Nashmau Earring"
+   ]
+  },
+  {
+   "id": "item:16042",
+   "from": "*",
+   "to": 244,
+   "method": "item",
+   "item": 16042,
+   "label": "Duchy Earring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 16042
+    },
+    {
+     "type": "main_level",
+     "min": 30
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 16042,
+     "uses": 1,
+     "maxCharges": 30
+    },
+    "recast": {
+     "key": "item:16042",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [],
+   "src": [
+    "res-items",
+    "fc:Duchy Earring"
+   ]
+  },
+  {
+   "id": "item:15541",
+   "from": "*",
+   "to": "@outpostCurrentRegion",
+   "method": "item",
+   "item": 15541,
+   "label": "Homing Ring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 15541
+    },
+    {
+     "type": "main_level",
+     "min": 1
+    },
+    {
+     "type": "manual",
+     "text": "Supply Run done for the current region and region under your nation's control"
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 15541,
+     "uses": 1,
+     "maxCharges": 30
+    },
+    "recast": {
+     "key": "item:15541",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [
+    "dynamic_endpoint"
+   ],
+   "src": [
+    "res-items",
+    "fc:Homing Ring"
+   ]
+  },
+  {
+   "id": "item:15542",
+   "from": "*",
+   "to": "@outpostCurrentRegion",
+   "method": "item",
+   "item": 15542,
+   "label": "Return Ring",
+   "requires": [
+    {
+     "type": "item_owned",
+     "id": 15542
+    },
+    {
+     "type": "main_level",
+     "min": 1
+    },
+    {
+     "type": "manual",
+     "text": "Supply Run done for the current region and region under your nation's control"
+    }
+   ],
+   "cost": {
+    "charges": {
+     "itemId": 15542,
+     "uses": 1,
+     "maxCharges": 10
+    },
+    "recast": {
+     "key": "item:15542",
+     "seconds": 3600
+    },
+    "seconds": 30
+   },
+   "tags": [
+    "dynamic_endpoint"
+   ],
+   "src": [
+    "res-items",
+    "fc:Outpost Teleportation"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,156 @@
+-- ci_decode.lua  Pure packet decoders for CharacterInfo (no Windower calls; testable offline).
+-- `d` is the ORIGINAL packet string as passed to the 'incoming chunk' event (4-byte header included), so a
+-- fields.lua offset o is byte o+1 of the string. Layouts: Windower libs/packets/fields.lua (line refs in README).
+-- Arithmetic only (no bit library needed).
+local M = {}
+local floor = math.floor
+
+local function u8(d, o) return d:byte(o + 1) or 0 end
+local function u16(d, o) return u8(d, o) + 256 * u8(d, o + 1) end
+local function s16(d, o) local v = u16(d, o); if v >= 32768 then v = v - 65536 end return v end
+local function u32(d, o) return u16(d, o) + 65536 * u16(d, o + 2) end
+local function s32(d, o) local v = u32(d, o); if v >= 2147483648 then v = v - 4294967296 end return v end
+M.u8, M.u16, M.s16, M.u32, M.s32 = u8, u16, s16, u32, s32
+
+function M.hex(d, o, n)
+  local t = {}
+  for i = 0, n - 1 do t[#t + 1] = string.format('%02x', u8(d, o + i)) end
+  return table.concat(t)
+end
+function M.unhex(h)
+  return (h:gsub('%x%x', function(x) return string.char(tonumber(x, 16)) end))
+end
+-- bit `pos` of a byte string (LSB first within each byte, bytes in order): verified against fullstatdump counts
+function M.bit(bytes, pos)
+  local b = bytes:byte(floor(pos / 8) + 1) or 0
+  return floor(b / 2 ^ (pos % 8)) % 2 == 1
+end
+function M.bits_set(bytes, nbits)
+  local out = {}
+  for i = 0, nbits - 1 do if M.bit(bytes, i) then out[#out + 1] = i end end
+  return out
+end
+local function bitfield(v, lo, n) return floor(v / 2 ^ lo) % 2 ^ n end
+M.bitfield = bitfield
+function M.size_ok(d, need) return type(d) == 'string' and #d >= need end
+
+-- 0x061 Char Stats (fields.lua incoming 0x061)
+local ATTR = {'str', 'dex', 'vit', 'agi', 'int', 'mnd', 'chr'}
+local ELEM = {'fire', 'ice', 'wind', 'earth', 'lightning', 'water', 'light', 'dark'}
+function M.p061(d)
+  if not M.size_ok(d, 0x58) then return nil end
+  local r = {base = {}, added = {}, resist = {}}
+  for i, k in ipairs(ATTR) do
+    r.base[k] = u16(d, 0x14 + 2 * (i - 1))
+    r.added[k] = s16(d, 0x22 + 2 * (i - 1))
+  end
+  r.attack, r.defense = u16(d, 0x30), u16(d, 0x32)
+  for i, k in ipairs(ELEM) do r.resist[k] = s16(d, 0x34 + 2 * (i - 1)) end
+  r.nationRank = u16(d, 0x46)
+  r.homePointZone = u16(d, 0x4A)
+  r.nation = u8(d, 0x50)
+  if #d >= 0x5C then
+    local w = u32(d, 0x58)                         -- Unity word; bit order per fields.lua, NOT live-verified
+    r.unity = {id = bitfield(w, 0, 5), rank = bitfield(w, 5, 5), points = bitfield(w, 10, 17)}
+  end
+  if #d >= 0x66 then r.masterLevel = u8(d, 0x65) end
+  return r
+end
+
+-- 0x063 Set Update, order 2 = merit points / limit points
+function M.p063(d)
+  if not M.size_ok(d, 0x0D) then return nil end
+  if u16(d, 0x04) ~= 2 then return nil end
+  return {limitPoints = u16(d, 0x08), meritPoints = u8(d, 0x0A) % 128, maxMerits = u8(d, 0x0C)}
+end
+
+-- 0x113 / 0x118 currencies; fields = ci_currency_fields table
+local SIZE = {['signed int'] = 4, ['unsigned int'] = 4, ['unsigned short'] = 2, ['signed short'] = 2, ['unsigned char'] = 1, ['signed char'] = 1, ['char'] = 1}
+local READ = {['signed int'] = s32, ['unsigned int'] = u32, ['unsigned short'] = u16, ['signed short'] = s16, ['unsigned char'] = u8,
+  ['signed char'] = function(d, o) local v = u8(d, o); return v >= 128 and v - 256 or v end, ['char'] = u8}
+function M.currencies(id, d, fields)
+  local out = {}
+  for _, f in ipairs(fields) do
+    if f[1] == id then
+      local size = SIZE[f[4]]
+      if size and #d >= f[3] + size then out[f[2]] = READ[f[4]](d, f[3]) end
+    end
+  end
+  return out
+end
+
+-- 0x034 NPC Interaction 2 (menu open): params data[32] at 0x08, menu id u16 at 0x2C, zone at 0x2A
+function M.p034(d)
+  if not M.size_ok(d, 0x2E) then return nil end
+  local words = {}
+  for k = 0, 7 do words[k + 1] = u32(d, 0x08 + 4 * k) end
+  return {params = d:sub(0x08 + 1, 0x08 + 32), words = words, zone = u16(d, 0x2A), menuId = u16(d, 0x2C), npcIndex = u16(d, 0x28)}
+end
+-- Home Points (menus 8700-8704): index i registered <=> bit 32+i (words p1..p4, i=0..127)
+-- [travel.md 5.2 / 3.1]. p5 is gil and p6 is the constant 0xFFF; those bits are not crystals.
+-- NavRouter "bits with no catalog row" at 128+ are those two words, not missing Home Points.
+-- LSB and spec/catalog/hp.json stop at index 121 (slot 67 does not exist).
+function M.home_points(params)
+  local out = {}
+  for i = 0, 127 do if M.bit(params, 32 + i) then out[#out + 1] = i end end
+  return out
+end
+-- Survival Guides (menus 8500/8501): offset o registered <=> bit 96+o (words p3..p6)    [travel.md 5.3]
+function M.survival_guides(params)
+  local out = {}
+  for o = 0, 127 do if M.bit(params, 96 + o) then out[#out + 1] = o end end
+  return out
+end
+-- Adoulin / Ulbuka Waypoints (menus 5000-5008 per waypoint, 10121 Lower Jeuno).
+-- Verified on retail 2026-11-28: menu 5005 in zone 256 (Western Adoulin), params words
+--   p0 = KU<<16 | menuParams<<12 | waypointIndex   (KU 1730 = Scratcht's Kinetic Units; menuParams bit 3 = "confirm destination")
+--   p1 = learned bits offsets 0..31, p3 = 32..63, p4 = 64..95, p5 = 96..127, p6 = 128..159   (offset = LandSandBoat waypointInfo[idx][1])
+--   p2 = rune mask (all ones except bit 0 = no warp-rune key items), p7 = unknown (kept in raw)
+-- Event id 5005 = LSB waypointInfo[6] (Rent-a-Room, offset 5), whose offset bit is set. Layout otherwise taken from
+-- LandSandBoat scripts/globals/waypoint.lua. A menu is only decoded when ALL of these hold, so unrelated menus that
+-- share the id in another zone can never be mistaken for a Waypoint list:
+--   zone == the zone of waypointIndex, p2 bit 0 clear, KU <= 50000, every set learned bit is a known offset.
+local WP_GROUPS = {  -- {zone, first index, last index}
+  {256, 1, 9}, {257, 21, 29}, {260, 31, 34}, {261, 41, 44}, {262, 51, 55}, {265, 61, 66},
+  {263, 71, 74}, {266, 81, 85}, {267, 91, 95}, {245, 100, 101}}
+local WP_OFFSET_RANGES = {{0, 8}, {15, 23}, {32, 35}, {38, 41}, {64, 68}, {70, 75}, {96, 99}, {102, 106}, {128, 131}, {134, 138}}
+local WP_ZONE_OF_INDEX, WP_OFFSETS = {}, {}
+for _, g in ipairs(WP_GROUPS) do for i = g[2], g[3] do WP_ZONE_OF_INDEX[i] = g[1] end end
+for _, r in ipairs(WP_OFFSET_RANGES) do for o = r[1], r[2] do WP_OFFSETS[o] = true end end
+M.WAYPOINT_MENU_IDS = {5000, 5001, 5002, 5003, 5004, 5005, 5006, 5007, 5008, 10121}
+function M.waypoint_menu(m)
+  local w = m and m.words
+  if type(w) ~= 'table' or #w < 8 then return nil end
+  local p0 = w[1]
+  local idx = p0 % 4096
+  local zone = WP_ZONE_OF_INDEX[idx]
+  if not zone or m.zone ~= zone then return nil end
+  if w[3] % 2 ~= 0 then return nil end
+  local ku = floor(p0 / 65536)
+  if ku > 50000 then return nil end
+  local offsets = {}
+  for _, e in ipairs({{2, 0}, {4, 32}, {5, 64}, {6, 96}, {7, 128}}) do
+    local v = w[e[1]]
+    for b = 0, 31 do
+      if floor(v / 2 ^ b) % 2 == 1 then
+        if not WP_OFFSETS[e[2] + b] then return nil end
+        offsets[#offsets + 1] = e[2] + b
+      end
+    end
+  end
+  return {index = idx, zone = zone, kineticUnits = ku, menuParams = floor(p0 / 4096) % 16, offsets = offsets}
+end
+function M.sg_riw(words) return floor(words[2] / 0x2000) % 2 == 1 end  -- p1 & 0x2000, as NavRouter decodes it
+
+-- 0x056 Quest/Mission log part: type at 0x24, 32 data bytes at 0x04
+function M.p056(d)
+  if not M.size_ok(d, 0x26) then return nil end
+  return {type = u16(d, 0x24), data = d:sub(0x04 + 1, 0x04 + 32)}
+end
+
+-- 0x008 Zone visited list: bit[384] at 0x04 (48 bytes)
+function M.p008(d)
+  if not M.size_ok(d, 0x04 + 48) then return nil end
+  return {data = d:sub(0x04 + 1, 0x04 + 48)}
+end
+return M

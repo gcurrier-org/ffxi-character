@@ -1,0 +1,605 @@
+-- ci_build.lua  Section document builders (spec v0.2). Pure functions of a context table:
+--   ctx = {res, J, iso, version, trigger, now, char = {name, key}, player, info, items = function(bag[,slot]),
+--          spells, key_items, abilities, extdata, state, settings}
+-- Nothing here calls windower.* directly, so the offline harness can feed recorded/synthetic data.
+local D = require('ci_decode')
+local CF = require('ci_currency_fields')
+local M = {}
+local floor = math.floor
+M.VERSION_SCHEMA = '0.2'
+
+local function slug(s) return (s:lower():gsub('[^a-z0-9]+', '_'):gsub('^_+', ''):gsub('_+$', '')) end
+M.slug = slug
+local function norm_skill(s) return (s:lower():gsub('[^a-z]+', '_'):gsub('^_+', ''):gsub('_+$', '')) end
+
+local function header(ctx, section, updated)
+  return {schemaVersion = M.VERSION_SCHEMA, section = section, updatedAt = updated or ctx.iso(ctx.now),
+    character = {name = ctx.char.name, key = ctx.char.key}, generator = {addon = 'CharacterInfo', version = ctx.version},
+    trigger = ctx.trigger}
+end
+M.header = header
+
+local function idlist(J, src, filter)  -- accepts array-of-ids or set {id=true}
+  local seen, out = {}, J.array({})
+  if type(src) == 'table' then
+    local is_set = false
+    for k, v in pairs(src) do if v == true then is_set = true end break end
+    for k, v in pairs(src) do
+      local id = is_set and (v and k) or v
+      if type(id) == 'number' and id >= 0 and not seen[id] and (not filter or filter(id)) then seen[id] = true; out[#out + 1] = id end
+    end
+  end
+  table.sort(out)
+  return out
+end
+M.idlist = idlist
+local function nul(J, v) if v == nil then return J.null end return v end
+
+local function jobref(ctx, id, level)
+  if type(id) ~= 'number' or id <= 0 then return nil end
+  local j = ctx.res.jobs[id]; if not j then return nil end
+  return {id = id, abbr = j.ens, name = j.en, level = level or 0}
+end
+M.jobref = jobref
+local NATIONS = {[0] = "San d'Oria", [1] = 'Bastok', [2] = 'Windurst'}
+
+local function p061(ctx) local c = ctx.state.p061; if c then return D.p061(D.unhex(c.hex)), c.t end end
+
+---------------------------------------------------------------- status
+function M.status(ctx)
+  local J, p = ctx.J, ctx.player
+  local main = p and jobref(ctx, p.main_job_id, p.main_job_level)
+  if not main then return nil end
+  local sub = jobref(ctx, p.sub_job_id, p.sub_job_level)
+  local s061 = p061(ctx)
+  local levels = J.null
+  if type(p.jobs) == 'table' then
+    levels = J.array({})
+    for id = 1, 22 do
+      local j = ctx.res.jobs[id]
+      if j then levels[#levels + 1] = {id = id, abbr = j.ens, level = tonumber(p.jobs[j.ens]) or 0} end
+    end
+  end
+  local v = p.vitals or {}
+  local zone = J.null
+  local zid = ctx.info and ctx.info.zone
+  if type(zid) == 'number' and ctx.res.zones[zid] then zone = {id = zid, name = ctx.res.zones[zid].en} end
+  local nation = J.null
+  if type(p.nation) == 'number' and NATIONS[p.nation] then nation = {id = p.nation, name = NATIONS[p.nation]} end
+  local d = header(ctx, 'status')
+  d.mainJob, d.subJob = main, sub or J.null
+  d.itemLevel, d.superiorLevel = nul(J, p.item_level), nul(J, p.superior_level)
+  d.masterLevel = s061 and s061.masterLevel or J.null
+  d.jobLevels = levels
+  d.vitals = {hp = v.hp or 0, maxHp = v.max_hp or 0, mp = v.mp or 0, maxMp = v.max_mp or 0, tp = v.tp or 0,
+    source = 'windower-api', capturedAt = ctx.iso(ctx.now)}
+  d.nation = nation
+  d.nationRank = s061 and s061.nationRank or J.null
+  d.zone = zone
+  return d, 'ok'
+end
+
+---------------------------------------------------------------- profile_stats (0x061 only)
+local NOT_PROVIDED = {'accuracy', 'rangedAccuracy', 'attackSecondary', 'rangedAttack', 'evasion', 'magicAccuracy',
+  'magicEvasion', 'magicDefenseBonus', 'haste', 'storeTp'}
+function M.profile_stats(ctx)
+  local J = ctx.J
+  local s, t = p061(ctx)
+  if not s then return nil end
+  local d = header(ctx, 'profile_stats', ctx.iso(t))
+  d.source, d.packet, d.capturedAt = 'profile-packet', '0x061', ctx.iso(t)
+  d.attributes = {}
+  for k, b in pairs(s.base) do d.attributes[k] = {base = b, added = s.added[k]} end
+  d.attack, d.defense = s.attack, s.defense
+  d.resistances = {}
+  for k, r in pairs(s.resist) do d.resistances[k] = r end
+  d.notProvided = J.array({unpack(NOT_PROVIDED)})
+  return d, 'ok'
+end
+
+---------------------------------------------------------------- skills
+function M.skills(ctx)
+  local J, p = ctx.J, ctx.player
+  if not p or type(p.skills) ~= 'table' then return nil end
+  local out, ids = J.array({}), {}
+  for id in pairs(ctx.res.skills) do ids[#ids + 1] = id end
+  table.sort(ids)
+  for _, id in ipairs(ids) do
+    local s = ctx.res.skills[id]
+    local lv = p.skills[norm_skill(s.en)]
+    if type(lv) == 'table' then lv = lv.level end           -- crafting entries may be tables on some builds
+    if type(lv) == 'number' and id > 0 then out[#out + 1] = {id = id, name = s.en, level = lv} end
+  end
+  local d = header(ctx, 'skills'); d.source = 'windower-api'; d.skills = out
+  return d, 'ok'
+end
+
+---------------------------------------------------------------- enchantment (extdata, Enchanted Equipment only)
+local function enchantment(ctx, it)
+  if not ctx.extdata or type(it.extdata) ~= 'string' then return nil end
+  local ri = ctx.res.items[it.id]
+  if not ri or (ri.category ~= 'Armor' and ri.category ~= 'Weapon') then return nil end
+  local ok, e = pcall(ctx.extdata.decode, it)
+  if not ok or type(e) ~= 'table' or e.type ~= 'Enchanted Equipment' or type(e.charges_remaining) ~= 'number' then return nil end
+  local function ts(v) if type(v) == 'number' and v > 0 then return ctx.iso(v) end return ctx.J.null end
+  return {chargesRemaining = e.charges_remaining, usable = e.usable and true or false,
+    nextUseAt = ts(e.next_use_time), activationAt = ts(e.activation_time)}
+end
+M.enchantment = enchantment
+
+---------------------------------------------------------------- equipment
+local SLOT_KEYS = {[0] = 'main', 'sub', 'range', 'ammo', 'head', 'body', 'hands', 'legs', 'feet', 'neck', 'waist',
+  'left_ear', 'right_ear', 'left_ring', 'right_ring', 'back'}
+M.SLOT_KEYS = SLOT_KEYS
+function M.equipment(ctx)
+  local J = ctx.J
+  local eq = ctx.items('equipment')
+  if type(eq) ~= 'table' then return nil end
+  local slots = J.array({})
+  for sid = 0, 15 do
+    local k = SLOT_KEYS[sid]
+    local slot, bag = eq[k], eq[k .. '_bag']
+    local item = J.null
+    if type(slot) == 'number' and slot > 0 and type(bag) == 'number' then
+      local it = ctx.items(bag, slot)
+      if type(it) == 'table' and type(it.id) == 'number' and it.id > 0 and ctx.res.items[it.id] then
+        item = {id = it.id, name = ctx.res.items[it.id].en, bag = {id = bag, name = ctx.res.bags[bag] and ctx.res.bags[bag].en or tostring(bag)}, bagSlot = slot}
+        item.enchantment = enchantment(ctx, it)
+      end
+    end
+    slots[#slots + 1] = {slotId = sid, slot = k, item = item}
+  end
+  local d = header(ctx, 'equipment'); d.source = 'windower-api'; d.slots = slots
+  return d, 'ok'
+end
+
+---------------------------------------------------------------- merits
+function M.merits(ctx)
+  local J, p = ctx.J, ctx.player
+  if not p or type(p.merits) ~= 'table' then return nil end
+  local inv = J.object({})
+  for k, v in pairs(p.merits) do if type(k) == 'string' and type(v) == 'number' and v >= 1 then inv[k] = v end end
+  local m
+  if ctx.state.p063_2 then m = D.p063(D.unhex(ctx.state.p063_2.hex)) end
+  local d = header(ctx, 'merits'); d.source = 'windower-api'
+  d.unspent = m and m.meritPoints or J.null
+  d.max = m and m.maxMerits or J.null
+  d.limitPoints = m and m.limitPoints or J.null
+  d.invested = inv
+  return d, (m and 'ok' or 'partial')
+end
+
+---------------------------------------------------------------- job_points (API; 0x063 order 5 overrides jp/cp like fullstatdump)
+local JP_SKIP = {jp = true, cp = true, jp_spent = true, job_points = true, capacity_points = true}
+function M.job_points(ctx)
+  local J, p = ctx.J, ctx.player
+  if not p or type(p.job_points) ~= 'table' then return nil end
+  local pk5 = ctx.state.p063_5 and D.unhex(ctx.state.p063_5.hex)
+  local jobs = J.array({})
+  for id = 1, 22 do
+    local j = ctx.res.jobs[id]
+    local a = p.job_points[j.ens:lower()]
+    if type(a) == 'table' then
+      local cats = J.object({})
+      for k, v in pairs(a) do if not JP_SKIP[k] and type(v) == 'number' then cats[k] = v end end
+      local spent, jp, cp = a.jp_spent or 0, a.jp or a.job_points or 0, a.cp or a.capacity_points or 0
+      if pk5 and #pk5 >= 0x0C + 6 * id + 6 then
+        cp, jp, spent = D.u16(pk5, 0x0C + 6 * id), D.u16(pk5, 0x0C + 6 * id + 2), D.u16(pk5, 0x0C + 6 * id + 4)
+      end
+      jobs[#jobs + 1] = {id = id, abbr = j.ens, spent = spent, unspent = jp, capacityPoints = cp, categories = cats}
+    end
+  end
+  local d = header(ctx, 'job_points'); d.source = 'windower-api'; d.jobs = jobs
+  return d, 'ok'
+end
+
+---------------------------------------------------------------- currencies
+function M.currencies(ctx)
+  local J = ctx.J
+  local got, vals = {}, {}
+  for _, id in ipairs({0x113, 0x118}) do
+    local c = ctx.state[string.format('p%03x', id)]
+    if c then got[id] = c.t; vals[id] = D.currencies(id, D.unhex(c.hex), CF) end
+  end
+  local list = J.array({})
+  for _, f in ipairs(CF) do
+    local v = vals[f[1]] and vals[f[1]][f[2]]
+    local e = {key = slug(f[2]), label = f[2], packet = string.format('0x%03x', f[1])}
+    if v ~= nil then e.value, e.status = v, 'ok' else e.value, e.status = J.null, 'not_received' end
+    if e.key == 'valor_points' then e.aliases = J.array({'tabs'}) end
+    list[#list + 1] = e
+  end
+  local inv = ctx.items()
+  local gil = type(inv) == 'table' and inv.gil
+  list[#list + 1] = {key = 'gil', label = 'Gil', value = type(gil) == 'number' and gil or J.null,
+    status = type(gil) == 'number' and 'ok' or 'not_received', packet = J.null}
+  local d = header(ctx, 'currencies')
+  d.packets = {['0x113'] = got[0x113] and ctx.iso(got[0x113]) or J.null, ['0x118'] = got[0x118] and ctx.iso(got[0x118]) or J.null}
+  d.currencies = list
+  local st = (got[0x113] and got[0x118]) and 'ok' or ((got[0x113] or got[0x118]) and 'partial' or 'not_received')
+  return d, st
+end
+
+---------------------------------------------------------------- abilities / weapon skills
+local function main_weapon_skill(ctx)   -- skill id of the main-hand weapon; 1 = Hand-to-Hand when empty
+  local eq = ctx.items('equipment')
+  if type(eq) ~= 'table' then return nil end
+  if type(eq.main) == 'number' and eq.main > 0 then
+    local it = ctx.items(eq.main_bag, eq.main)
+    local ri = it and ctx.res.items[it.id]
+    if ri and type(ri.skill) == 'number' and ri.skill > 0 then return ri.skill end
+    return nil
+  end
+  return 1
+end
+M.main_weapon_skill = main_weapon_skill
+function M.sample_weaponskills(ctx)  -- updates ctx.state.ws from the current weapon (call before building)
+  local a = ctx.abilities
+  local sk = main_weapon_skill(ctx)
+  if not sk or type(a) ~= 'table' or type(a.weapon_skills) ~= 'table' then return false end
+  ctx.state.ws = ctx.state.ws or {}
+  ctx.state.ws[sk] = {ids = idlist(ctx.J, a.weapon_skills), t = ctx.now}
+  return true
+end
+function M.weaponskills(ctx)
+  local J = ctx.J
+  local ws = ctx.state.ws
+  if type(ws) ~= 'table' or next(ws) == nil then return nil end
+  local ids = {}
+  for k in pairs(ws) do ids[#ids + 1] = k end
+  table.sort(ids)
+  local out = J.array({})
+  for _, sk in ipairs(ids) do
+    local e = ws[sk]
+    local wl = J.array({}); for i, v in ipairs(e.ids or {}) do wl[i] = v end
+    out[#out + 1] = {skillId = sk, skill = ctx.res.skills[sk] and ctx.res.skills[sk].en or tostring(sk),
+      sampledAt = e.t and ctx.iso(e.t) or J.null, weaponSkillIds = wl}
+  end
+  local d = header(ctx, 'weaponskills'); d.source = 'windower-api'; d.weaponTypes = out
+  return d, 'ok'
+end
+function M.abilities(ctx)
+  local J, p, a = ctx.J, ctx.player, ctx.abilities
+  local main = p and jobref(ctx, p.main_job_id, p.main_job_level)
+  if not main or type(a) ~= 'table' then return nil end
+  local d = header(ctx, 'abilities'); d.source = 'windower-api'
+  d.mainJob, d.subJob = main, jobref(ctx, p.sub_job_id, p.sub_job_level) or J.null
+  d.jobAbilityIds = idlist(J, a.job_abilities)
+  d.jobTraitIds = idlist(J, a.job_traits)
+  d.petCommandIds = idlist(J, a.pet_commands)
+  d.weaponSkillIds = idlist(J, a.weapon_skills)
+  local sk = main_weapon_skill(ctx)
+  d.weaponType = (sk and ctx.res.skills[sk]) and {skillId = sk, name = ctx.res.skills[sk].en} or J.null
+  return d, 'ok'
+end
+
+---------------------------------------------------------------- id lists
+function M.key_items(ctx)
+  if type(ctx.key_items) ~= 'table' then return nil end
+  local d = header(ctx, 'key_items'); d.source = 'windower-api'; d.keyItemIds = idlist(ctx.J, ctx.key_items)
+  return d, 'ok'
+end
+local function is_trust(ctx, id) local s = ctx.res.spells[id]; return s ~= nil and s.type == 'Trust' end
+function M.spells(ctx)
+  if type(ctx.spells) ~= 'table' then return nil end
+  local d = header(ctx, 'spells'); d.source = 'windower-api'
+  d.spellIds = idlist(ctx.J, ctx.spells, function(id) return ctx.res.spells[id] ~= nil and id > 0 and not is_trust(ctx, id) end)
+  return d, 'ok'
+end
+function M.trusts(ctx)
+  if type(ctx.spells) ~= 'table' then return nil end
+  local d = header(ctx, 'trusts'); d.source = 'windower-api'
+  d.trustIds = idlist(ctx.J, ctx.spells, function(id) return is_trust(ctx, id) end)
+  return d, 'ok'
+end
+
+---------------------------------------------------------------- 0x056 missions / quests
+local function part(ctx, ty) local c = ctx.state.p056 and ctx.state.p056[ty]; if c then return D.unhex(c.hex), c.t end end
+local function newest_part_time(ctx)
+  local t
+  for _, c in pairs(ctx.state.p056 or {}) do if not t or c.t > t then t = c.t end end
+  return t
+end
+M.QUEST_LOGS = {
+  {0, 'san_d_oria', "San d'Oria", 0x50, 0x90, 32}, {1, 'bastok', 'Bastok', 0x58, 0x98, 32},
+  {2, 'windurst', 'Windurst', 0x60, 0xA0, 32}, {3, 'jeuno', 'Jeuno', 0x68, 0xA8, 32},
+  {4, 'other_areas', 'Other Areas', 0x70, 0xB0, 32}, {5, 'outlands', 'Outlands', 0x78, 0xB8, 32},
+  {6, 'aht_urhgan', 'Aht Urhgan', 0x80, 0xC0, 16}, {7, 'crystal_war', 'Crystal War', 0x88, 0xC8, 16},
+  {8, 'abyssea', 'Abyssea', 0xE0, 0xE8, 32}, {9, 'adoulin', 'Adoulin', 0xF0, 0xF8, 32},
+  {10, 'coalition', 'Coalition', 0x100, 0x108, 32},
+}
+local function hexs(s) return (s:gsub('.', function(c) return string.format('%02x', c:byte()) end)) end
+-- Names (generated ci_names.lua) < bundled overrides (ci_name_overrides.lua) < user overrides (data/name_overrides.lua)
+local NAMES = require('ci_names')
+local OVR = require('ci_name_overrides')
+local function lookup2(t, a, b) local x = type(t) == 'table' and t[a]; if type(x) == 'table' then return x[b] end end
+local function quest_name(ctx, log, id)
+  local u = ctx.user_names or {}
+  local n = lookup2(u.names, log, id) or lookup2(OVR.names, log, id) or lookup2(NAMES.quests, log, id)
+  if type(n) == 'string' and n ~= '' then return n end
+end
+local function mission_name(ctx, log, id)
+  local u = ctx.user_names or {}
+  local n = lookup2(u.missions, log, id) or lookup2(OVR.missions, log, id) or lookup2(NAMES.missions, log, id)
+  if type(n) == 'string' and n ~= '' then return n end
+end
+M.quest_name, M.mission_name = quest_name, mission_name
+local function relocation(ctx, log, id)   -- user entries first
+  for _, list in ipairs({(ctx.user_names or {}).relocate or {}, OVR.relocate or {}}) do
+    for _, r in ipairs(list) do if r.from_log == log and r.id == id then return r end end
+  end
+end
+local function hidden(ctx, log, id)
+  local u = ctx.user_names or {}
+  return (u.hide and u.hide[log] and u.hide[log][id]) or (OVR.hide and OVR.hide[log] and OVR.hide[log][id]) or false
+end
+function M.quests(ctx)
+  local J = ctx.J
+  local logs, byid, any = J.array({}), {}, false
+  for _, L in ipairs(M.QUEST_LOGS) do
+    local cur, comp = part(ctx, L[4]), part(ctx, L[5])
+    local entry = {logId = L[1], key = L[2], name = L[3], currentCount = 0, completedCount = 0, quests = J.array({})}
+    if cur or comp then
+      any = true
+      cur = (cur or string.rep('\0', 32)):sub(1, L[6]); comp = (comp or string.rep('\0', 32)):sub(1, L[6])
+      entry.offerHex, entry.completedHex, entry.have = hexs(cur), hexs(comp), true
+      entry.cur, entry.comp, entry.nbits = cur, comp, L[6] * 8
+    end
+    logs[#logs + 1] = entry; byid[L[1]] = entry
+  end
+  if not any then return nil end
+  local function add(to, q)
+    to.quests[#to.quests + 1] = q
+    if q.status == 'current' then to.currentCount = to.currentCount + 1 else to.completedCount = to.completedCount + 1 end
+  end
+  for _, e in ipairs(logs) do
+    if e.have then
+      for b = 0, e.nbits - 1 do
+        local o, c = D.bit(e.cur, b), D.bit(e.comp, b)
+        if c or o then
+          local status = c and 'completed' or 'current'
+          local r = relocation(ctx, e.logId, b)
+          if r and byid[r.to_log] then
+            add(byid[r.to_log], {id = r.to_id or b, name = r.name or quest_name(ctx, e.logId, b) or J.null, status = status,
+              packetOrigin = {logId = e.logId, bit = b}})
+          elseif not hidden(ctx, e.logId, b) then
+            add(e, {id = b, name = quest_name(ctx, e.logId, b) or J.null, status = status})
+          end
+        end
+      end
+    end
+  end
+  local out = J.array({})
+  for _, e in ipairs(logs) do
+    if e.have then
+      table.sort(e.quests, function(a, b) if a.id ~= b.id then return a.id < b.id end return (a.packetOrigin and 1 or 0) < (b.packetOrigin and 1 or 0) end)
+      out[#out + 1] = {logId = e.logId, key = e.key, name = e.name, currentCount = e.currentCount, completedCount = e.completedCount,
+        offerHex = e.offerHex, completedHex = e.completedHex, quests = e.quests}
+    end
+  end
+  local d = header(ctx, 'quests', ctx.iso(newest_part_time(ctx))); d.source = 'packet-0x056'; d.logs = out
+  return d, (#out == #M.QUEST_LOGS) and 'ok' or 'partial'
+end
+
+local NOTE_UNMAPPED = 'packet id; name not in table'
+local NOTE_AMBIGUOUS = 'id 0 can mean first mission or not started'
+local MLOG = {rise_of_the_zilart = 3, chains_of_promathia = 4, treasures_of_aht_urhgan = 5, wings_of_the_goddess = 6,
+  a_crystalline_prophecy = 7, a_moogle_kupo_d_etat = 8, a_shantotto_ascension = 9, seekers_of_adoulin = 10,
+  rhapsodies_of_vana_diel = 11, the_voracious_resurgence = 12, assault = 13, campaign = 14}
+-- {chapterKey, chapter, part type, offset in the 32-byte part, kind}; kind: u16|u32|lo4|hi4
+local CURRENT = {
+  {'nation', nil, 0xFFFF, 0x04, 'u32'},
+  {'rise_of_the_zilart', 'Rise of the Zilart', 0xFFFF, 0x08, 'u32'},
+  {'chains_of_promathia', 'Chains of Promathia', 0xFFFF, 0x0C, 'u32'},
+  {'a_crystalline_prophecy', 'A Crystalline Prophecy', 0xFFFF, 0x14, 'lo4'},
+  {'a_moogle_kupo_d_etat', "A Moogle Kupo d'Etat", 0xFFFF, 0x14, 'hi4'},
+  {'a_shantotto_ascension', 'A Shantotto Ascension', 0xFFFF, 0x15, 'lo4'},
+  {'seekers_of_adoulin', 'Seekers of Adoulin', 0xFFFF, 0x18, 'u32'},
+  {'rhapsodies_of_vana_diel', "Rhapsodies of Vana'diel", 0xFFFF, 0x1C, 'u32'},
+  {'treasures_of_aht_urhgan', 'Treasures of Aht Urhgan', 0x0080, 0x14, 'u32'},
+  {'wings_of_the_goddess', 'Wings of the Goddess', 0x0080, 0x18, 'u32'},
+  {'assault', 'Assault', 0x0080, 0x10, 'u32'},
+  {'campaign', 'Campaign', 0x0080, 0x1C, 'u32'},
+  {'the_voracious_resurgence', 'The Voracious Resurgence', 0xFFFE, 0x00, 'u32'},
+}
+M.CURRENT_MISSIONS = CURRENT
+local COMPLETED = {
+  -- storylineKey, storyline, part, offset, name-log, chapterKey (matches current[].chapterKey; additive, storylineKey unchanged)
+  {'san_d_oria', "San d'Oria", 0x00D0, 0x00, 0, 'san_d_oria'},
+  {'bastok', 'Bastok', 0x00D0, 0x08, 1, 'bastok'},
+  {'windurst', 'Windurst', 0x00D0, 0x10, 2, 'windurst'},
+  {'rise_of_the_zilart_status_ids', 'Rise of the Zilart (status ids)', 0x00D0, 0x18, 3, 'rise_of_the_zilart'},
+  {'treasures_of_aht_urhgan', 'Treasures of Aht Urhgan', 0x00D8, 0x00, 5, 'treasures_of_aht_urhgan'},
+  {'wings_of_the_goddess', 'Wings of the Goddess', 0x00D8, 0x08, 6, 'wings_of_the_goddess'},
+}
+local NATION_KEYS = {[0] = 'san_d_oria', [1] = 'bastok', [2] = 'windurst'}
+function M.missions(ctx)
+  local J = ctx.J
+  local pf = part(ctx, 0xFFFF)
+  local any = pf or part(ctx, 0x0080) or part(ctx, 0x00D0) or part(ctx, 0x00D8) or part(ctx, 0xFFFE)
+  if not any then return nil end
+  local nation_id = pf and D.s32('\0\0\0\0' .. pf, 0x04)   -- 'Nation' int at packet 0x04 (part offset 0x00)
+  if nation_id and not NATIONS[nation_id] then nation_id = nil end
+  if nation_id == nil and ctx.player and NATIONS[ctx.player.nation] then nation_id = ctx.player.nation end
+  local s061 = p061(ctx)
+  local current = J.array({})
+  for _, c in ipairs(CURRENT) do
+    local data = part(ctx, c[3])
+    if data then
+      local key, name = c[1], c[2]
+      if key == 'nation' then
+        if nation_id == nil then data = nil else key, name = NATION_KEYS[nation_id], NATIONS[nation_id] end
+      end
+      if data then
+        local d4 = '\0\0\0\0' .. data          -- so packet-relative helpers work: part offset o = packet offset o+4
+        local v
+        if c[5] == 'u32' then v = D.s32(d4, c[4] + 4)          -- fields.lua ctype 'int'
+        elseif c[5] == 'lo4' then v = D.u8(d4, c[4] + 4) % 16
+        else v = floor(D.u8(d4, c[4] + 4) / 16) end
+        local log = (c[1] == 'nation') and nation_id or MLOG[key]
+        local e = {chapterKey = key, chapter = name, missionId = v, name = J.null, state = 'unmapped', note = NOTE_UNMAPPED}
+        if v == 65535 or v == -1 then e.state, e.note = 'none', ''
+        else
+          local nm = log and mission_name(ctx, log, v)
+          if v == 0 then
+            if nm then e.name, e.state, e.note = nm, 'active', NOTE_AMBIGUOUS else e.state, e.note = 'none', '' end
+          elseif nm then
+            e.name, e.state, e.note = nm, 'active', (log == 3) and ('ROZ status id ' .. v) or ''
+          end
+        end
+        current[#current + 1] = e
+      end
+    end
+  end
+  local completed = J.array({})
+  for _, c in ipairs(COMPLETED) do
+    local data = part(ctx, c[3])
+    if data then
+      local bytes = data:sub(c[4] + 1, c[4] + 8)
+      local ids = J.array({})
+      for _, b in ipairs(D.bits_set(bytes, 64)) do ids[#ids + 1] = {id = b, name = mission_name(ctx, c[5], b) or J.null} end
+      completed[#completed + 1] = {storylineKey = c[1], chapterKey = c[6], storyline = c[2], count = #ids, completed = ids, bitfieldHex = hexs(bytes)}
+    end
+  end
+  local pc = J.object({})
+  for ty, c in pairs(ctx.state.p056 or {}) do pc[tostring(ty)] = ctx.iso(c.t) end
+  local d = header(ctx, 'missions', ctx.iso(newest_part_time(ctx))); d.source = 'packet-0x056'
+  d.allegiance = {nation = nation_id and {id = nation_id, name = NATIONS[nation_id]} or J.null, rank = s061 and s061.nationRank or J.null}
+  d.current, d.completed, d.partsCapturedAt = current, completed, pc
+  local full = pf and part(ctx, 0x0080) and part(ctx, 0x00D0) and part(ctx, 0x00D8) and part(ctx, 0xFFFE)
+  return d, full and 'ok' or 'partial'
+end
+
+---------------------------------------------------------------- travel
+-- Abyssea maw unlock: examining the present-day maw flags that zone's Abyssea quest
+-- (BG-Wiki Dawn of Death: https://www.bg-wiki.com/ffxi/Dawn_of_Death ;
+--  FFXIclopedia: after the first-examine cutscene, Horst/Vincent can teleport to that maw).
+-- Offer or completed bit in the Abyssea quest log (0x056 types 0xE0 / 0xE8) means opened.
+-- Empyreal Paradox (zone 255) is not in this list (different access) and stays inference/manual only.
+local ABYSSEA_MAW_QUEST = {  -- [Abyssea-log quest id] = destination zone id (catalog maw:abyssea:<id>)
+  [163] = 132, -- A Goldstruck Gigas      -> Abyssea - La Theine
+  [164] =  15, -- To Paste a Peiste       -> Abyssea - Konschtat
+  [165] =  45, -- Megadrile Menace        -> Abyssea - Tahrongi
+  [172] = 217, -- The Beast of Bastore    -> Abyssea - Vunkerl
+  [173] = 216, -- A Delectable Demon      -> Abyssea - Misareaux
+  [174] = 215, -- A Fluttery Fiend        -> Abyssea - Attohwa
+  [176] = 218, -- A Beaked Blusterer      -> Abyssea - Altepa
+  [177] = 253, -- A Man-eating Mite       -> Abyssea - Uleguerand
+  [178] = 254, -- An Ulcerous Uragnite    -> Abyssea - Grauberg
+}
+local function abyssea_from_quests(ctx)
+  local offer, done = part(ctx, 0xE0), part(ctx, 0xE8)
+  if not offer and not done then return nil end
+  local ids, any = {}, false
+  local function eat(bytes)
+    if not bytes then return end
+    for _, b in ipairs(D.bits_set(bytes, 256)) do
+      local z = ABYSSEA_MAW_QUEST[b]
+      if z then ids[z] = true; any = true end
+    end
+  end
+  eat(offer); eat(done)
+  if not any then return nil end
+  return ids
+end
+local function words_hex(J, words)
+  if type(words) ~= 'table' then return J.null end
+  local out = J.array({})
+  for i = 1, 8 do out[i] = string.format('0x%08x', words[i] or 0) end
+  return out
+end
+local function arr(J, t) local a = J.array({}); for i, v in ipairs(t or {}) do a[i] = v end return a end
+local function iso_or_null(ctx, t) if t then return ctx.iso(t) end return ctx.J.null end
+function M.travel(ctx)
+  local J, T = ctx.J, ctx.state.travel or {}
+  local nr = {status = 'not_received', capturedAt = J.null}
+  local function blk(extra_ok, extra_nr, t)
+    local b = {}
+    if extra_ok then b.status = 'ok'; b.capturedAt = iso_or_null(ctx, t); for k, v in pairs(extra_ok) do b[k] = v end
+    else b.status = 'not_received'; b.capturedAt = J.null; for k, v in pairs(extra_nr) do b[k] = J.null end end
+    return b
+  end
+  local d = header(ctx, 'travel')
+  local s061, t061 = p061(ctx)
+  local hpz = s061 and s061.homePointZone
+  d.homePointSet = blk((hpz and hpz > 0) and {zoneId = hpz} or nil, {zoneId = 1}, t061)
+  local hp = T.hp
+  d.homePoints = blk(hp and {registeredIndexes = arr(J, hp.idx), raw = hp.words and words_hex(J, hp.words) or J.null,
+    rhapsodyInWhite = J.null} or nil, {registeredIndexes = 1, raw = 1, rhapsodyInWhite = 1}, hp and hp.t)
+  local sg = T.sg
+  local riw = J.null
+  if sg then if sg.riw == nil then riw = J.null else riw = sg.riw end end
+  d.survivalGuides = blk(sg and {registeredOffsets = arr(J, sg.off), raw = sg.words and words_hex(J, sg.words) or J.null,
+    rhapsodyInWhite = riw} or nil, {registeredOffsets = 1, raw = 1, rhapsodyInWhite = 1}, sg and sg.t)
+  local wp = T.wp
+  d.waypoints = blk(wp and {menuId = wp.menu, raw = words_hex(J, wp.words), registeredOffsets = wp.off and arr(J, wp.off) or J.null} or nil, {menuId = 1, raw = 1, registeredOffsets = 1}, wp and wp.t)
+  local mw = T.maws
+  local has_maw = (mw and (next(mw.opened or {}) or next(mw.add or {}) or next(mw.remove or {}) or type(mw.abyssea) == 'table' or next(mw.abysseaAdd or {}) or next(mw.abysseaRemove or {}))) or abyssea_from_quests(ctx)
+  if has_maw then
+    mw = mw or {}
+    local opened = {}
+    for z in pairs(mw.opened or {}) do opened[#opened + 1] = z end
+    table.sort(opened)
+    local function setlist(s) local l = {}; for z in pairs(s or {}) do l[#l + 1] = z end table.sort(l) return arr(J, l) end
+    local abys_set = {}
+    local have_abys = false
+    if type(mw.abyssea) == 'table' then
+      for z in pairs(mw.abyssea) do abys_set[z] = true; have_abys = true end
+    end
+    local from_q = abyssea_from_quests(ctx)
+    if from_q then for z in pairs(from_q) do abys_set[z] = true; have_abys = true end end
+    local abys
+    if have_abys then
+      local l = {}; for z in pairs(abys_set) do l[#l + 1] = z end; table.sort(l); abys = arr(J, l)
+    else abys = J.null end
+    d.maws = {status = 'ok', capturedAt = ctx.iso(mw.t or ctx.now), source = mw.source or 'manual', openedZoneIds = arr(J, opened),
+      abysseaOpenedIds = abys,
+      manual = {add = setlist(mw.add), remove = setlist(mw.remove), abysseaAdd = setlist(mw.abysseaAdd), abysseaRemove = setlist(mw.abysseaRemove)}}
+  else
+    d.maws = {status = 'not_received', capturedAt = J.null, source = J.null, openedZoneIds = J.null, abysseaOpenedIds = J.null,
+      manual = {add = J.array({}), remove = J.array({}), abysseaAdd = J.array({}), abysseaRemove = J.array({})}}
+  end
+  local un = s061 and s061.unity
+  d.unity = blk(un and {id = un.id, rank = un.rank, points = un.points} or nil, {id = 1, rank = 1, points = 1}, t061)
+  local vz = T.visited
+  local zids = J.null
+  if vz and ctx.settings and ctx.settings.visited_zones_verified then zids = arr(J, D.bits_set(D.unhex(vz.hex), 384)) end
+  d.visitedZones = blk(vz and {zoneIds = zids, raw = vz.hex} or nil, {zoneIds = 1, raw = 1}, vz and vz.t)
+  -- Capture-health only: travel is 'partial' when a data type was never captured
+  -- (waypoints still not_received, a menu never opened, 0x061/0x008 missing).
+  -- A short registeredIndexes / registeredOffsets list, or visitedZones.zoneIds
+  -- left null because the bit-to-zone map is unverified, is normal progress and
+  -- does not make a block (or the section) partial.
+  local n_ok, n = 0, 0
+  for _, k in ipairs({'homePointSet', 'homePoints', 'survivalGuides', 'waypoints', 'maws', 'unity', 'visitedZones'}) do
+    n = n + 1; if d[k].status == 'ok' then n_ok = n_ok + 1 end
+  end
+  return d, (n_ok == n and 'ok') or (n_ok > 0 and 'partial') or 'not_received'
+end
+
+---------------------------------------------------------------- bags
+function M.bag(ctx, bag_id)
+  local J = ctx.J
+  local rb = ctx.res.bags[bag_id]; if not rb then return nil end
+  local b = ctx.items(bag_id)
+  if type(b) ~= 'table' then return nil end
+  local items, used = J.array({}), 0
+  local max = tonumber(b.max) or 0
+  for slot = 1, max do
+    local it = b[slot]
+    if type(it) == 'table' and type(it.id) == 'number' and it.id > 0 and it.id ~= 65535 then
+      used = used + 1
+      local ri = ctx.res.items[it.id]
+      local e = {slot = slot, id = it.id, name = ri and ri.en or ('#' .. it.id), count = it.count or 1}
+      e.enchantment = enchantment(ctx, it)
+      items[#items + 1] = e
+    end
+  end
+  local d = header(ctx, 'bag'); d.source = 'windower-api'
+  d.bag = {id = bag_id, key = rb.api, name = rb.en, access = rb.access}
+  d.mogHouse = (ctx.info and ctx.info.mog_house ~= nil) and (ctx.info.mog_house and true or false) or J.null
+  if b.enabled == nil then d.enabled = J.null else d.enabled = b.enabled and true or false end
+  d.used, d.max, d.items = used, max, items
+  return d, 'ok'
+end
+return M

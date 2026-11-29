@@ -1,0 +1,1198 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "travel_unity",
+ "generatedAt": "2026-11-28T22:29:57+01:00",
+ "generator": {
+  "tool": "tools/build_catalogs.py",
+  "version": "0.1"
+ },
+ "precedence": [
+  "ffxiclopedia",
+  "ffxiclopedia-via-search",
+  "square-enix-forums",
+  "bg-wiki"
+ ],
+ "sources": [
+  {
+   "id": "navrouter-zones",
+   "kind": "navrouter",
+   "ref": "F:\\FFXIPAL\\Windower4\\addons\\navrouter\\zones.lua (box copy /workspace/navrouter/live/zones.lua)",
+   "fileSha256": "28f0d7b7007d6a0ad5bd89907afc9f40a3ee4a100c85fa3818f281ff51c4b22c",
+   "retrievedAt": "2026-10-24"
+  }
+ ],
+ "keyField": "id",
+ "records": [
+  {
+   "id": "unity:1",
+   "order": 1,
+   "zoneId": 101,
+   "label": "East Ronfaure",
+   "minLevel": 75,
+   "grid": "G-9",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 75
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:2",
+   "order": 2,
+   "zoneId": 107,
+   "label": "South Gustaberg",
+   "minLevel": 75,
+   "grid": "E-7",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 75
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:3",
+   "order": 3,
+   "zoneId": 116,
+   "label": "East Sarutabaruta",
+   "minLevel": 75,
+   "grid": "J-8",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 75
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:4",
+   "order": 4,
+   "zoneId": 102,
+   "label": "La Theine Plateau",
+   "minLevel": 99,
+   "grid": "H-8",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 99
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:5",
+   "order": 5,
+   "zoneId": 108,
+   "label": "Konschtat Highlands",
+   "minLevel": 99,
+   "grid": "G-7",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 99
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:6",
+   "order": 6,
+   "zoneId": 117,
+   "label": "Tahrongi Canyon",
+   "minLevel": 99,
+   "grid": "J-8",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 99
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:7",
+   "order": 7,
+   "zoneId": 103,
+   "label": "Valkurm Dunes",
+   "minLevel": 119,
+   "grid": "G-8",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 119
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:8",
+   "order": 8,
+   "zoneId": 118,
+   "label": "Buburimu Peninsula",
+   "minLevel": 119,
+   "grid": "F-6",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 119
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:9",
+   "order": 9,
+   "zoneId": 126,
+   "label": "Qufim Island",
+   "minLevel": 119,
+   "grid": "I-8",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 119
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:10",
+   "order": 10,
+   "zoneId": 4,
+   "label": "Bibiki Bay",
+   "minLevel": 119,
+   "grid": "I-6",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 119
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:11",
+   "order": 11,
+   "zoneId": 2,
+   "label": "Carpenters' Landing",
+   "minLevel": 119,
+   "grid": "I-11",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 119
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:12",
+   "order": 12,
+   "zoneId": 123,
+   "label": "Yuhtunga Jungle",
+   "minLevel": 119,
+   "grid": "F-11",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 119
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:13",
+   "order": 13,
+   "zoneId": 24,
+   "label": "Lufaise Meadows",
+   "minLevel": 119,
+   "grid": "K-8",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 119
+    },
+    {
+     "type": "expansion_installed",
+     "id": "cop"
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel",
+    "requires"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:14",
+   "order": 14,
+   "zoneId": 104,
+   "label": "Jugner Forest",
+   "minLevel": 122,
+   "grid": "I-8",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 122
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:15",
+   "order": 15,
+   "zoneId": 109,
+   "label": "Pashhow Marshlands",
+   "minLevel": 122,
+   "grid": "E-12",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 122
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:16",
+   "order": 16,
+   "zoneId": 119,
+   "label": "Meriphataud Mountains",
+   "minLevel": 122,
+   "grid": "F-11",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 122
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:17",
+   "order": 17,
+   "zoneId": 114,
+   "label": "Eastern Altepa Desert",
+   "minLevel": 122,
+   "grid": "J-8",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 122
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:18",
+   "order": 18,
+   "zoneId": 124,
+   "label": "Yhoator Jungle",
+   "minLevel": 122,
+   "grid": "J-7",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 122
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:19",
+   "order": 19,
+   "zoneId": 121,
+   "label": "The Sanctuary of Zi'Tah",
+   "minLevel": 122,
+   "grid": "K-12",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 122
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:20",
+   "order": 20,
+   "zoneId": 25,
+   "label": "Misareaux Coast",
+   "minLevel": 122,
+   "grid": "F-7",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 122
+    },
+    {
+     "type": "expansion_installed",
+     "id": "cop"
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel",
+    "requires"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:21",
+   "order": 21,
+   "zoneId": 213,
+   "label": "Labyrinth of Onzozo",
+   "minLevel": 122,
+   "grid": "G-6",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 122
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:22",
+   "order": 22,
+   "zoneId": 167,
+   "label": "Bostaunieux Oubliette",
+   "minLevel": 122,
+   "grid": "D-9",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 122
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture.",
+   "map": "2"
+  },
+  {
+   "id": "unity:23",
+   "order": 23,
+   "zoneId": 105,
+   "label": "Batallia Downs",
+   "minLevel": 125,
+   "grid": "K-8",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 125
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:24",
+   "order": 24,
+   "zoneId": 110,
+   "label": "Rolanberry Fields",
+   "minLevel": 125,
+   "grid": "D-11",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 125
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:25",
+   "order": 25,
+   "zoneId": 120,
+   "label": "Sauromugue Champaign",
+   "minLevel": 125,
+   "grid": "J-6",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 125
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:26",
+   "order": 26,
+   "zoneId": 111,
+   "label": "Beaucedine Glacier",
+   "minLevel": 125,
+   "grid": "I-9",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 125
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:27",
+   "order": 27,
+   "zoneId": 112,
+   "label": "Xarcabard",
+   "minLevel": 125,
+   "grid": "J-9",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 125
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:28",
+   "order": 28,
+   "zoneId": 122,
+   "label": "Ro'Maeve",
+   "minLevel": 125,
+   "grid": "H-11",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 125
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:29",
+   "order": 29,
+   "zoneId": 125,
+   "label": "Western Altepa Desert",
+   "minLevel": 125,
+   "grid": "I-7",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 125
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:30",
+   "order": 30,
+   "zoneId": 7,
+   "label": "Attohwa Chasm",
+   "minLevel": 125,
+   "grid": "F-7",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 125
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:31",
+   "order": 31,
+   "zoneId": 200,
+   "label": "Garlaige Citadel",
+   "minLevel": 125,
+   "grid": "G-6",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 125
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture.",
+   "map": "4"
+  },
+  {
+   "id": "unity:32",
+   "order": 32,
+   "zoneId": 205,
+   "label": "Ifrit's Cauldron",
+   "minLevel": 125,
+   "grid": "K-6",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 125
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture.",
+   "map": "3"
+  },
+  {
+   "id": "unity:33",
+   "order": 33,
+   "zoneId": 153,
+   "label": "The Boyahda Tree",
+   "minLevel": 125,
+   "grid": "F-6",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 125
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture.",
+   "map": "2"
+  },
+  {
+   "id": "unity:34",
+   "order": 34,
+   "zoneId": 174,
+   "label": "Kuftal Tunnel",
+   "minLevel": 125,
+   "grid": "G-3",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 125
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture.",
+   "map": "2"
+  },
+  {
+   "id": "unity:35",
+   "order": 35,
+   "zoneId": 176,
+   "label": "Sea Serpent Grotto",
+   "minLevel": 125,
+   "grid": "L-5",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 125
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture.",
+   "map": "4"
+  },
+  {
+   "id": "unity:36",
+   "order": 36,
+   "zoneId": 159,
+   "label": "Temple of Uggalepih",
+   "minLevel": 125,
+   "grid": "I-6",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 125
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture.",
+   "map": "2"
+  },
+  {
+   "id": "unity:37",
+   "order": 37,
+   "zoneId": 208,
+   "label": "Quicksand Caves",
+   "minLevel": 125,
+   "grid": "J-5",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 125
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture.",
+   "map": "1"
+  },
+  {
+   "id": "unity:38",
+   "order": 38,
+   "zoneId": 51,
+   "label": "Wajaom Woodlands",
+   "minLevel": 125,
+   "grid": "I-10",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 125
+    },
+    {
+     "type": "key_item",
+     "id": 781
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:39",
+   "order": 39,
+   "zoneId": 72,
+   "label": "Alzadaal Undersea Ruins",
+   "minLevel": 128,
+   "grid": "G-9",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 128
+    },
+    {
+     "type": "key_item",
+     "id": 781
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture.",
+   "map": "5"
+  },
+  {
+   "id": "unity:40",
+   "order": 40,
+   "zoneId": 113,
+   "label": "Cape Teriggan",
+   "minLevel": 128,
+   "grid": "H-7",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 128
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:41",
+   "order": 41,
+   "zoneId": 5,
+   "label": "Uleguerand Range",
+   "minLevel": 128,
+   "grid": "E-9",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 128
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:42",
+   "order": 42,
+   "zoneId": 160,
+   "label": "Den of Rancor",
+   "minLevel": 128,
+   "grid": "G-12",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 128
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture.",
+   "map": "2"
+  },
+  {
+   "id": "unity:43",
+   "order": 43,
+   "zoneId": 204,
+   "label": "Fei'Yin",
+   "minLevel": 128,
+   "grid": "F-11",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 128
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture.",
+   "map": "1"
+  },
+  {
+   "id": "unity:44",
+   "order": 44,
+   "zoneId": 61,
+   "label": "Mount Zhayolm",
+   "minLevel": 128,
+   "grid": "C-7",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 128
+    },
+    {
+     "type": "key_item",
+     "id": 781
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:45",
+   "order": 45,
+   "zoneId": 212,
+   "label": "Gustav Tunnel",
+   "minLevel": 128,
+   "grid": "H-10",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 128
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture.",
+   "map": "2"
+  },
+  {
+   "id": "unity:46",
+   "order": 46,
+   "zoneId": 127,
+   "label": "Behemoth's Dominion",
+   "minLevel": 135,
+   "grid": "F-7",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 135
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:47",
+   "order": 47,
+   "zoneId": 128,
+   "label": "Valley of Sorrows",
+   "minLevel": 135,
+   "grid": "F-8",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 135
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture."
+  },
+  {
+   "id": "unity:48",
+   "order": 48,
+   "zoneId": 79,
+   "label": "Caedarva Mire",
+   "minLevel": 135,
+   "grid": "H-9",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 135
+    },
+    {
+     "type": "key_item",
+     "id": 781
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture.",
+   "map": "4"
+  },
+  {
+   "id": "unity:49",
+   "order": 49,
+   "zoneId": 68,
+   "label": "Aydeewa Subterrane",
+   "minLevel": 145,
+   "grid": "H-10",
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 145
+    },
+    {
+     "type": "key_item",
+     "id": 781
+    }
+   ],
+   "src": [
+    "navrouter-zones"
+   ],
+   "unconfirmed": [
+    "id",
+    "grid",
+    "minLevel"
+   ],
+   "note": "Destination list from navrouter (BG-Wiki \"Wanted Battle Destinations\"); unity:<n> numbering unconfirmed until a retail menu capture.",
+   "map": "2"
+  }
+ ]
+}
