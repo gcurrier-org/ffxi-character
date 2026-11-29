@@ -60,14 +60,19 @@ Pins: `requirements-*.in` hold the exact versions. `requirements-*.txt` are gene
 ## What the zip includes and excludes
 
 Included: the exe and `_internal\`, all of `web\` (including `web\ref\lineups\weights.json` and the files under
-`web\ref\lineups\tools\`), `tools\` (`build_ref.py` and `make_trust_notes.py`, which the trusts page points at when
-reference data is missing), `server\server.py`, `server\config.default.json`, `server\requirements.txt`, `start-site.bat`,
-an empty `logs\` directory, `examples\` (fictional Testchar data, `characters.json` and a sample note), and
+`web\ref\lineups\tools\`), `server\config.default.json`, a user `start-site.bat` that only runs the exe
+(`packaging/start-site.release.bat`), an empty `logs\` directory, `examples\` (fictional Testchar data,
+`characters.json` and a sample note), `docs\` (including `scoring_spec.md` and `ROADMAP.md`), and
 `addon\characterinfo\` taken from the repository's `characterinfo\` folder, including `data\settings.xml` and
 `ci_name_overrides.lua`.
 
-Not included: `server\config.json` (so an upgrade does not replace yours), `.venv`, `__pycache__`, `*.pyc`, `*.log`,
-`*.part`, and `site\tests`.
+Not included: `site\tools\`, `server\server.py`, `server\requirements.txt`, `server\config.json` (so an upgrade
+does not replace yours), `.venv`, `__pycache__`, `*.pyc`, `*.log`, `*.part`, and `site\tests`. Those first three stay
+in the repository for developers.
+
+Later work (not in this zip): the pages and the read-only reference files could be frozen into the exe so they cannot
+be edited on disk. Settings, saved scoring weights, logs, the addon and the examples would stay loose. See
+`docs/ROADMAP.md`.
 
 `make_release.py` refuses the zip if any excluded path is present. After the zip is written it scans that zip for the
 standalone word "Glen" and for `F:\FFXIPAL` paths. Any hit fails the build and the zip is deleted, including hits

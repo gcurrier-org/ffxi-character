@@ -9,7 +9,7 @@ WHY={
 ('PLD','unity_wanted'):"PLD tanks, so the tank slot becomes flex and a trust tank would cost 8 (extra tank). Koru-Moru has two sourced job reactions for a PLD main (Haste II and Refresh II). Karaha-Baruha heals and pairs with Star Sibyl (sourced). Joachim covers March, -na and enfeebles. Shantotto II adds magic damage. #1 and #2 tie at 120.10; the tie is broken by sorted names.",
 }
 L=['# Lineup generator validation','','Run: `python3 validate.py` (in `ref/lineups/`). It runs the reference scorer for each case, checks the hard constraints on all 3 lineups, and compares the top lineup to the expected set. Full output, including the one-line reason per pick, is in `validation_results.json`.','',
-'The expected top lineups come from applying `scoring_spec.md` to the data (component totals shown). They are what the weights imply, not a claim about what is best in practice.','',
+'The expected top lineups come from applying `docs/scoring_spec.md` to the data (component totals shown). They are what the weights imply, not a claim about what is best in practice.','',
 'Checks per lineup: 5 trusts, unique `character_id`, at most 1 UC, learned only, required slots filled, at least 2 trusts different from earlier picks, exclusions honoured, and no UC in Sheol Gaol.','']
 for o in R:
     L.append('## %s + `%s`%s'%(o['job'],o['situation'],(' (exclude: %s)'%', '.join(o['exclude'])) if o['exclude'] else ''))

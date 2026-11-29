@@ -14,7 +14,7 @@ initPage("trusts", async ({ main, data, char }) => {
   if (!sec.data) { main.append(callout("info", "Trusts not captured yet.", "Run //ci update in game.")); return; }
   let spells, trusts, notes = null;
   try { [spells, trusts] = await Promise.all([loadRef("spells"), loadRef("trusts")]); }
-  catch (e) { main.append(callout("warn", "Reference data missing.", "Run tools/build_ref.py (developer step).")); return; }
+  catch (e) { main.append(callout("warn", "This install is incomplete.", "Re-extract the release zip into the site folder so the reference files are present.")); return; }
   // verified notes overlay (FFXIclopedia, then BG-Wiki), joined by res spell id; it wins over the merged trusts.json copy
   try { notes = await loadRef("trust_notes"); } catch (e) { notes = null; }
   const noteById = new Map((notes?.records || []).filter((n) => Number.isInteger(n.id)).map((n) => [n.id, n]));

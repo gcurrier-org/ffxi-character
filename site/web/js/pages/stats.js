@@ -13,7 +13,7 @@ initPage("stats", async ({ main, data, char }) => {
   const [status, profile, skills, equipment, merits, jp, currencies] = await Promise.all(
     ["status", "profile_stats", "skills", "equipment", "merits", "job_points", "currencies"].map((k) => data.section(k)));
   let enums = null;
-  try { enums = await loadRef("enums"); } catch (e) { main.append(callout("warn", "Reference data missing.", "Run tools/build_ref.py (developer step). Names fall back to the addon's own.")); }
+  try { enums = await loadRef("enums"); } catch (e) { main.append(callout("warn", "This install is incomplete.", "Re-extract the release zip into the site folder so the reference files are present. Names fall back to the addon's own.")); }
   const missing = (sec, what) => el("p", { class: "empty", text: sec.error === "missing" ? `${what} has not been captured yet.` : `${what} could not be read (${sec.error}). Reload in a moment.` });
   const fileStatus = (sec) => (sec.entry?.status && sec.entry.status !== "ok" ? statusBadge(sec.entry.status) : null);
 

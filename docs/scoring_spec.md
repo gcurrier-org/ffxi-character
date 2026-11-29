@@ -1,8 +1,10 @@
 # Trust lineup generator: scoring spec
 
+This document lives at `docs/scoring_spec.md`. The JSON files and Python helpers it describes stay in `web/ref/lineups/`.
+
 Retail FFXI only. This file and `scoring_weights.json` describe how the Lineups tab ranks trust parties. The weights are design choices, not game data. Game facts (trust abilities, content rules, synergies) come from the JSON files, and each fact there cites FFXIclopedia, BG-Wiki or the Square Enix forums.
 
-## Files (all in `ref/lineups/`)
+## Files in `web/ref/lineups/`
 
 | File | Contents |
 |---|---|

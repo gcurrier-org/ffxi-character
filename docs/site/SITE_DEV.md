@@ -4,12 +4,13 @@ User documentation: `docs/site/README.md`, `DEPLOY.md` and `USAGE.md`. The relea
 
 ```
 site/
-  start-site.bat              runs ffxi-character-site.exe if present, else .venv\Scripts\python server\server.py
-  server/server.py            local ASGI server (Starlette 1.10.0 + uvicorn 0.55.0), 127.0.0.1 only
+  start-site.bat              in this checkout: runs ffxi-character-site.exe if present, else .venv\Scripts\python server\server.py
+                              the release zip ships packaging/start-site.release.bat as start-site.bat (exe only)
+  server/server.py            local ASGI server (Starlette 1.10.0 + uvicorn 0.55.0), 127.0.0.1 only. Not copied into the zip
   server/config.default.json  shipped defaults; server/config.json (yours, not in the zip) wins when present
-  server/requirements.txt     exact pins for a developer .venv (Python 3.14)
+  server/requirements.txt     exact pins for a developer .venv (Python 3.14). Not copied into the zip
   web/                        pages, scripts, vendored libraries (web/vendor), reference data (web/ref, all of it)
-  tools/                      build_ref.py and make_trust_notes.py. Copied into the release zip (no __pycache__ or *.pyc)
+  tools/                      build_ref.py and make_trust_notes.py. Not copied into the release zip
   tests/                      unittest, node --test and optional Playwright checks. Not copied into the release zip
   logs/                       request log. The directory is gitignored apart from .gitkeep; the zip ships it empty
 ```

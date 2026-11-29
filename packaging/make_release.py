@@ -9,15 +9,17 @@ The zip's root is the contents of the site folder. Extract it into
 
 What the zip contains, besides the exe and _internal/:
 - site pages, including all of web/ref (weights.json and the lineup tools included)
-- site/tools/ in full (build_ref.py and make_trust_notes.py), except __pycache__ and *.pyc
-- server/server.py, server/config.default.json, server/requirements.txt (never server/config.json,
+- server/config.default.json only (never server.py, requirements.txt, or server/config.json,
   so an upgrade does not overwrite a user's config)
-- start-site.bat, an empty logs/ directory, LICENSE, NOTICE, licenses/, docs, BUILDINFO, checksums
+- packaging/start-site.release.bat, copied as start-site.bat; it only runs the exe
+- an empty logs/ directory, LICENSE, NOTICE, licenses/, docs (including scoring_spec.md and ROADMAP.md),
+  BUILDINFO, checksums
 - addon/characterinfo/ copied from the repository's characterinfo/ folder, including
   data/settings.xml and ci_name_overrides.lua
 - examples/characters.json, examples/Testchar-data/ and an example note, from the synthetic fixtures
 
-Kept out of the zip: .venv, __pycache__, *.pyc, *.log, *.part, and the test suite.
+Kept out of the zip: site/tools/, server/server.py, server/requirements.txt, .venv, __pycache__,
+*.pyc, *.log, *.part, and the test suite.
 The personal-info scan runs only on the finished zip (see scrub_check.py).
 """
 import argparse
@@ -42,9 +44,12 @@ FIXTURES = os.path.join(SITE, "tests", "fixtures", "data")
 EXE_NAME = "ffxi-character-site.exe"
 
 # Copied from site/ into the zip. config.json is the user's file and is not in this list.
-SITE_FILES = ["start-site.bat", "server/server.py", "server/config.default.json", "server/requirements.txt"]
-SITE_DIRS = ["web", "tools"]
-# tests/ must not slip in. tools/ is copied; __pycache__ and *.pyc are still refused.
+# server.py and requirements.txt stay in the repo for developers and are not shipped.
+# start-site.bat is the user launcher from packaging/start-site.release.bat (exe only).
+SITE_FILES = ["server/config.default.json"]
+SITE_DIRS = ["web"]
+RELEASE_BAT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "start-site.release.bat")
+# tests/ and site/tools/ must not slip in. __pycache__ and *.pyc are still refused.
 FORBIDDEN = [
     ".venv", ".venv/*", "*/.venv", "*/.venv/*",
     "__pycache__", "__pycache__/*", "*/__pycache__", "*/__pycache__/*",
@@ -132,6 +137,9 @@ def main():
     os.makedirs(stage)
 
     copy_tree(a.dist, stage)
+    if not os.path.isfile(RELEASE_BAT):
+        raise SystemExit("release launcher missing: %s" % RELEASE_BAT)
+    shutil.copy2(RELEASE_BAT, os.path.join(stage, "start-site.bat"))
     for rel in SITE_FILES:
         d = os.path.join(stage, rel)
         os.makedirs(os.path.dirname(d), exist_ok=True)
@@ -158,6 +166,11 @@ def main():
         shutil.copy2(os.path.join(ROOT, "docs", "site", doc), os.path.join(stage, "docs", doc))
     shutil.copy2(os.path.join(ROOT, "docs", "addon", "README.md"), os.path.join(stage, "docs", "ADDON.md"))
     shutil.copy2(os.path.join(ROOT, "docs", "LICENSING.md"), os.path.join(stage, "docs", "LICENSING.md"))
+    for doc in ("scoring_spec.md", "ROADMAP.md"):
+        src = os.path.join(ROOT, "docs", doc)
+        if not os.path.isfile(src):
+            raise SystemExit("user doc missing: %s" % src)
+        shutil.copy2(src, os.path.join(stage, "docs", doc))
 
     with open(os.path.join(stage, "BUILDINFO.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write("product: FFXI Character Site\nversion: %s\ncommit: %s\nbuilt: %s\npython: %s\nplatform: %s\n"

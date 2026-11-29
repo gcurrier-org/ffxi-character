@@ -135,23 +135,34 @@ class TestAssemble(unittest.TestCase):
                 "examples/Testchar-data/notes/welcome.md",
                 "web/ref/lineups/weights.json",
                 "web/ref/lineups/tools/build_jobs.py",
-                "tools/build_ref.py",
-                "tools/make_trust_notes.py",
+                "web/ref/lineups/reference_scorer.py",
                 "addon/characterinfo/data/settings.xml",
                 "addon/characterinfo/ci_name_overrides.lua",
                 "addon/characterinfo/ci_names.lua",
                 "logs/.gitkeep",
                 "server/config.default.json",
-                "server/server.py",
                 "start-site.bat",
                 "README.md",
                 "docs/DEPLOY.md",
+                "docs/scoring_spec.md",
+                "docs/ROADMAP.md",
                 "LICENSE.txt",
                 "NOTICE.txt",
             ]
             for n in need:
                 self.assertIn(n, names, n)
             self.assertNotIn("server/config.json", names)
+            self.assertNotIn("server/server.py", names)
+            self.assertNotIn("server/requirements.txt", names)
+            self.assertNotIn("tools/build_ref.py", names)
+            self.assertNotIn("tools/make_trust_notes.py", names)
+            self.assertFalse(any(n == "tools" or n.startswith("tools/") for n in names))
+            self.assertNotIn("web/ref/lineups/scoring_spec.md", names)
+            with zipfile.ZipFile(os.path.join(out, zips[0])) as z:
+                bat = z.read("start-site.bat").decode("utf-8", "replace")
+            self.assertIn("ffxi-character-site.exe", bat)
+            self.assertNotIn(".venv", bat)
+            self.assertNotIn("server.py", bat)
             self.assertFalse(any(n == "characters.json" or n.endswith("/characters.json") and not n.startswith("examples/") for n in names))
             self.assertFalse(any(n.startswith("tests/") or n.endswith(".pyc") or n.endswith(".log") or n.endswith(".part") or "/.venv/" in n or "__pycache__" in n for n in names))
             with zipfile.ZipFile(os.path.join(out, zips[0])) as z:

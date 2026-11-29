@@ -13,9 +13,8 @@
     site\                            extract the release zip here
       ffxi-character-site.exe        the local server (no Python needed)
       _internal\                     runtime files the exe needs - keep next to the exe
-      start-site.bat                 starts the exe
+      start-site.bat                 starts the exe (this copy only runs the exe)
       web\                           pages, scripts, and all of web\ref (including weights.json)
-      tools\                         build_ref.py and make_trust_notes.py (rebuild reference data, including trust links)
       server\config.default.json     default settings (used while server\config.json does not exist)
       server\config.json             your settings, if you create them (not in the zip)
       logs\                          empty in the zip; the site creates site-requests.log on first start
@@ -29,12 +28,15 @@ inside that output folder, or set `dataRoot` (see "Settings" in `USAGE.md`).
 
 ## First install
 
-1. Download `FFXI-Character-Site-v<version>-win64.zip` and `SHA256SUMS.txt` from the Releases page.
-2. Verify the download (PowerShell, in the download folder):
+1. Download `FFXI-Character-Site-v<version>-win64.zip` and the `SHA256SUMS.txt` that sits next to it on the
+   Releases page. That file lists the zip itself (and is what step 2 checks). A second `SHA256SUMS.txt`, inside
+   the zip, lists every extracted file; use that one after extract (step 4 of Upgrade, or the same command from
+   inside `site\`).
+2. Verify the zip (PowerShell, in the download folder):
    ```powershell
    (Get-FileHash .\FFXI-Character-Site-v<version>-win64.zip -Algorithm SHA256).Hash.ToLower()
    ```
-   The result must equal the line for the zip in `SHA256SUMS.txt`.
+   The result must equal the line for the zip in the Releases-page `SHA256SUMS.txt`.
 3. Right-click the zip → Properties → tick **Unblock** if shown → OK. Extract into `FFXI-Character\site\`.
 4. Install the addon: copy `site\addon\characterinfo\` to `Windower4\addons\characterinfo\`. The copy includes
    `data\settings.xml` (basic settings; `output_root` is `..\FFXI-Character`). In game:
@@ -71,7 +73,8 @@ listens on 127.0.0.1 only. If the SHA256 does not match, do not run the file.
    Get-Content .\SHA256SUMS.txt | ForEach-Object { $h,$p = $_ -split '  ',2
      if ((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLower() -ne $h) { "CHANGED $p" } }
    ```
-   No output means all files match. Or run `packaging\verify-sha256.ps1` from a source checkout.
+   This uses the `SHA256SUMS.txt` inside the extracted `site\` folder, which lists the shipped files rather than
+   the zip. No output means all files match. Or run `packaging\verify-sha256.ps1` from a source checkout.
 5. Start `start-site.bat`, then press Ctrl+F5 once in the browser so it loads the new pages.
 6. If the addon changed, unload it in game (`//lua unload characterinfo`), replace
    `Windower4\addons\characterinfo\` with the new copy, and keep the existing `data\` folder if you have changed
@@ -86,3 +89,9 @@ listens on 127.0.0.1 only. If the SHA256 does not match, do not run the file.
   (this also deletes your notes).
 
 The site installs no service, writes nothing to the registry and creates no shortcuts.
+
+## Later work
+
+A later release may fold the pages and the read-only reference files into the exe so they cannot be edited on disk.
+Your settings, saved scoring weights, logs, the addon and the example character would stay as loose files. See
+`docs/ROADMAP.md` in the source repository.

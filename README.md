@@ -6,17 +6,17 @@ The site reads them and runs on `127.0.0.1` only.
 
 Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final Fantasy XI.
 
-- **Download:** the Releases page has a Windows x64 zip. No Python needed.
+- **Download:** the Windows x64 zip is on the [Releases](https://github.com/gcurrier-org/ffxi-character/releases) page. No Python needed.
 - **Install and use:** [docs/site/README.md](docs/site/README.md), [docs/site/DEPLOY.md](docs/site/DEPLOY.md),
   [docs/site/USAGE.md](docs/site/USAGE.md)
 - **Addon:** [docs/addon/README.md](docs/addon/README.md)
-- **Code signing policy:** [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md)
+- **Code signing policy:** [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md). Signing is pending acceptance by SignPath Foundation; current releases are unsigned.
 - **Licensing:** [docs/LICENSING.md](docs/LICENSING.md)
 
 ## Repository layout
 
 ```
-site/            the web app: server/server.py (Starlette + uvicorn), web/ (pages), tools/, start-site.bat
+site/            the web app: server/server.py (Starlette + uvicorn), web/ (pages), tools/ (developer scripts, not in the release zip), start-site.bat
 characterinfo/   the CharacterInfo Windower 4 addon (Lua). The release zip places a copy at addon/characterinfo/
 packaging/       PyInstaller spec, hash-pinned requirements, license collector, release assembler, checksums
 .github/         release workflow (Windows x64 build, optional SignPath signing, draft GitHub Release)

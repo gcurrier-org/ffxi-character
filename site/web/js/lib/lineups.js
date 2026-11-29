@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 // Lineup engine: a line-by-line port of web/ref/lineups/reference_scorer.py (the Expert's reference implementation).
-// Rules and weights come from the spec files (scoring_spec.md): nothing about situations, roles or weights is invented here.
+// Rules and weights come from the spec files (docs/scoring_spec.md): nothing about situations, roles or weights is invented here.
 //
-// Hard rules (filters, never traded off) - see scoring_spec.md and trust_features.json > rules:
+// Hard rules (filters, never traded off) - see docs/scoring_spec.md and trust_features.json > rules:
 //   * learned trusts only: the caller passes only the character's learned records;
 //   * 5 trusts per lineup (FFXIclopedia Alter Egos: five after "Rhapsody in Crimson", BG-Wiki Category:Trust);
 //   * one trust per character_id: the wiki's "same NPC" rule. Alter versions share an id (Zeid/Zeid II, Excenmille/Excenmille [S] ...);

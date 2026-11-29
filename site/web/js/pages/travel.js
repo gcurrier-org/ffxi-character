@@ -24,7 +24,7 @@ initPage("travel", async ({ main, data, char }) => {
   const [status, travel, spells, kis, cur, equip, missions, quests] = await Promise.all(["status", "travel", "spells", "key_items", "currencies", "equipment", "missions", "quests"].map((k) => data.section(k)));
   const bags = await Promise.all(data.entries("bag.").map((e) => data.section(e.key)));
   let zones = null;
-  try { zones = await loadRef("zones"); } catch (e) { main.append(callout("warn", "Reference data missing.", "Run tools/build_ref.py (developer step).")); }
+  try { zones = await loadRef("zones"); } catch (e) { main.append(callout("warn", "This install is incomplete.", "Re-extract the release zip into the site folder so the reference files are present.")); }
   // Route Navigator's travel datasets: read-only, listed by ref/travel/_manifest.json (kept separate from ref/index.json)
   const ds = {};
   const loaded = [], failed = [];

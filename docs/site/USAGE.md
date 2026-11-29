@@ -26,7 +26,7 @@ Or pass the same `--data-root` through `start-site.bat`. Your own character file
 | Stats | attributes and combat values, skills, equipment, merits and job points, currencies |
 | Inventories | one tab per bag, with search across all bags |
 | Trusts | learned trusts by role, not-learned trusts, and lineup suggestions |
-| Lineup scoring | the weights behind lineup suggestions; Save writes `web\ref\lineups\weights.json`, Reset restores defaults |
+| Lineup scoring | the weights behind lineup suggestions; Save writes `web\ref\lineups\weights.json`, Reset restores defaults. What each weight means is in `docs/scoring_spec.md` |
 | Missions | missions and quests as the addon captured them; partial data is labelled, never guessed |
 | Travel | route planner, Home Points, Survival Guides, Waypoints, Maws and other travel data |
 | Notes | your own files per character: drag in md, txt, pdf, png, jpg, gif or webp (up to 25 MB); new folders; tick boxes and **Delete selected** (one confirmation lists what will go) |
@@ -56,7 +56,7 @@ ffxi-character-site.exe [--port N] [--config PATH] [--data-root DIR] [--web-root
 ```
 
 Environment variables: `FFXI_SITE_PORT`, `FFXI_SITE_CONFIG`. Arguments given to `start-site.bat` are passed on to
-the exe (or to `server\server.py` when a developer `.venv` is used instead).
+the exe. Running the server from a developer `.venv` is described in `docs/site/SITE_DEV.md` in the source repository.
 
 ## Logs
 

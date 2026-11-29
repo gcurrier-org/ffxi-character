@@ -24,8 +24,7 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
    shows the site. Close the black window to stop it.
 
 The zip includes a fictional sample character under `examples\` (Testchar) so you can look around before the addon
-has written anything. See `docs/USAGE.md`. It also includes `tools\` (`build_ref.py` and `make_trust_notes.py`).
-The trusts page tells you to run `tools\build_ref.py` if reference data is missing. Everyday use does not need Python.
+has written anything. See `docs/USAGE.md`. Everyday use does not need Python.
 
 Full steps, upgrades, checksums and uninstalling: `docs/DEPLOY.md`. Pages, settings and troubleshooting:
 `docs/USAGE.md`.
@@ -33,8 +32,9 @@ Full steps, upgrades, checksums and uninstalling: `docs/DEPLOY.md`. Pages, setti
 ## Windows warnings
 
 Until the exe is code-signed, Windows SmartScreen may show "Windows protected your PC" for a newly downloaded
-`ffxi-character-site.exe`. That is a reputation prompt for new unsigned programs, not a virus finding. Check the
-download against `SHA256SUMS.txt` (see `docs/DEPLOY.md`), then choose **More info → Run anyway**.
+`ffxi-character-site.exe`. Signing is pending acceptance by SignPath Foundation (see the repository's
+`docs/CODE_SIGNING.md`). That prompt is a reputation warning for new unsigned programs, not a virus finding. Check
+the download against `SHA256SUMS.txt` (see `docs/DEPLOY.md`), then choose **More info → Run anyway**.
 
 AVG or Avast CyberCapture can hold an unrecognized exe the first time it is run, send it for a verdict, and
 release it after that verdict (often within a few hours). Details are in `docs/DEPLOY.md`.

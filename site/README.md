@@ -8,6 +8,7 @@ http://127.0.0.1:8765/, and nothing on the network can reach it. It only reads t
 User install guide: `docs/site/README.md`, `docs/site/DEPLOY.md` and `docs/site/USAGE.md`.
 The Windows exe is built by GitHub Actions (`.github/workflows/release.yml`), not on a personal PC.
 This folder's `start-site.bat` runs that exe when it is present, and otherwise a developer `.venv`.
+The release zip ships a launcher that only runs the exe.
 
 Spec: `characterinfo/spec/website.md` v0.4. Site version 0.6.0.
 
@@ -16,7 +17,7 @@ Spec: `characterinfo/spec/website.md` v0.4. Site version 0.6.0.
 ```
 FFXI-Character\
   characters.json            written by the addon
-  Scratcht-data\             written by the addon (one folder per character)
+  <Name>-data\               written by the addon (one folder per character)
     manifest.json, status.json, ..., bags\*.json
     notes\                   your uploaded notes (created on first upload)
   site\
@@ -25,7 +26,7 @@ FFXI-Character\
     server\server.py         the local server (Starlette + uvicorn)
     server\config.json       your settings, if you create them (config.default.json ships instead)
     web\                     the pages, styles, scripts, vendored libraries, reference data
-    tools\                   build_ref.py and make_trust_notes.py (in the release zip; rebuild web\ref)
+    tools\                   build_ref.py and make_trust_notes.py (developer checkout only; not in the release zip)
     tests\                   developer tests (not needed to run the site)
 ```
 
@@ -48,7 +49,7 @@ To use another port, edit `server\config.json` ("port").
 ## Pages
 
 Pages with distinct categories use a tab strip (arrow keys, Home/End; the last tab is remembered per page and
-character, and a link like `stats.html?c=scratcht#currencies` opens a tab directly). Long tables scroll inside their
+character, and a link like `stats.html?c=Name#currencies` opens a tab directly). Long tables scroll inside their
 panel with sticky headers. Short pages (Characters, Notes) have no tabs.
 
 - **Characters** – one card per character from `characters.json`.

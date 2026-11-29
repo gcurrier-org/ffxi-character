@@ -1,7 +1,7 @@
 {
  "schema": "ffxi-ref/1",
  "dataset": "lineup-scoring-weights",
- "note": "Scoring inputs for the lineup generator. These are design weights, not game data. scoring_spec.md explains each one.",
+ "note": "Scoring inputs for the lineup generator. These are design weights, not game data. docs/scoring_spec.md explains each one.",
  "weights": {
   "role_fit": 10,
   "slot_tag_match": 4,
