@@ -1,0 +1,39 @@
+{
+  "bag": {
+    "access": "Mog House",
+    "id": 1,
+    "key": "safe",
+    "name": "Safe"
+  },
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "enabled": true,
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "items": [
+    {
+      "count": 14,
+      "id": 4116,
+      "name": "Hi-Potion",
+      "slot": 1
+    },
+    {
+      "count": 11,
+      "id": 4150,
+      "name": "Eye Drops",
+      "slot": 2
+    }
+  ],
+  "max": 80,
+  "mogHouse": true,
+  "schemaVersion": "0.2",
+  "section": "bag",
+  "source": "windower-api",
+  "trigger": "manual",
+  "updatedAt": "2000-01-01T12:00:00+00:00",
+  "used": 2
+}

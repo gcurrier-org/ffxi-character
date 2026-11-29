@@ -1,0 +1,3 @@
+# Runtime deps of site/server/server.py (exact pins; lock with lock-requirements.sh).
+starlette==1.10.0
+uvicorn[standard]==0.55.0

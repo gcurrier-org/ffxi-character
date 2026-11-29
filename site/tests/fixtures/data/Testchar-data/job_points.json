@@ -1,0 +1,204 @@
+{
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "jobs": [
+    {
+      "abbr": "WAR",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 1,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "MNK",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 2,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "WHM",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 3,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "BLM",
+      "capacityPoints": 0,
+      "categories": {
+        "aspir_effect": 0,
+        "burst_effect": 0,
+        "elemental_seal_effect": 0,
+        "magic_accuracy_bonus": 0,
+        "mana_wall_effect": 0,
+        "manafont_effect": 0,
+        "meteor_effect": 0,
+        "stun_effect": 0,
+        "subtle_sorcery_effect": 0,
+        "tier_five_effect": 0
+      },
+      "id": 4,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "RDM",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 5,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "THF",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 6,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "PLD",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 7,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "DRK",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 8,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "BST",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 9,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "BRD",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 10,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "RNG",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 11,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "SAM",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 12,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "NIN",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 13,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "DRG",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 14,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "SMN",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 15,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "BLU",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 16,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "COR",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 17,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "PUP",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 18,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "DNC",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 19,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "SCH",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 20,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "GEO",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 21,
+      "spent": 0,
+      "unspent": 0
+    },
+    {
+      "abbr": "RUN",
+      "capacityPoints": 0,
+      "categories": {},
+      "id": 22,
+      "spent": 0,
+      "unspent": 0
+    }
+  ],
+  "schemaVersion": "0.2",
+  "section": "job_points",
+  "source": "windower-api",
+  "trigger": "manual",
+  "updatedAt": "2000-01-01T12:00:00+00:00"
+}

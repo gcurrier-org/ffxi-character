@@ -1,0 +1,164 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+"""Guards for the release zip: what may ship, and the personal-info scan."""
+import io
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, ".."))
+sys.path.insert(0, HERE)
+import make_release  # noqa: E402
+import scrub_check  # noqa: E402
+
+
+class TestForbidden(unittest.TestCase):
+    def test_removed_patterns_are_not_forbidden(self):
+        allowed = [
+            "characters.json",
+            "examples/characters.json",
+            "examples/Testchar-data/status.json",
+            "examples/Testchar-data/notes/welcome.md",
+            "notes/welcome.md",
+            "server/config.json",
+            "tools/build_ref.py",
+            "addon/characterinfo/data/settings.xml",
+            "web/ref/lineups/weights.json",
+            "web/ref/lineups/tools/build_jobs.py",
+            "web/ref/travel/nodes.json",
+            "logs",
+            "logs/.gitkeep",
+            "addon/characterinfo/ci_name_overrides.lua",
+            "addon/characterinfo/ci_names.lua",
+        ]
+        for rel in allowed:
+            self.assertFalse(make_release.forbidden(rel), rel)
+
+    def test_still_excluded(self):
+        blocked = [
+            ".venv",
+            ".venv/Scripts/python.exe",
+            "site/.venv/lib/x.py",
+            "__pycache__/x.pyc",
+            "web/__pycache__/x.pyc",
+            "web/ref/lineups/x.pyc",
+            "logs/site-requests.log",
+            "logs/site-requests.log.1",
+            "upload.part",
+            "notes/a.part",
+            "tests/test_server.py",
+            "tests",
+        ]
+        for rel in blocked:
+            self.assertTrue(make_release.forbidden(rel), rel)
+
+
+class TestScrub(unittest.TestCase):
+    def _zip(self, entries, name="sample.zip"):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            for entry, data in entries.items():
+                z.writestr(entry, data)
+        path = os.path.join(self.tmp, name)
+        with open(path, "wb") as f:
+            f.write(buf.getvalue())
+        return path
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def kinds(self, path):
+        return [(h[0], h[2], h[3]) for h in scrub_check.scan_zip(path)]
+
+    def test_word_and_path_patterns(self):
+        path = self._zip({
+            "docs/README.md": "Hello Glen.\nGLEN\nGlendale is fine.\nglendower\n",
+            "web/ref/travel/x.json": 'F:\\\\FFXIPAL\\\\Windower4 and also F:/FFXIPAL/x\n',
+            "addon/characterinfo/README.md": "Glen wrote F:\\FFXIPAL\\notes\n",
+            "plain.txt": "no name here, and ffxipal without a drive letter\n",
+        })
+        hits = scrub_check.scan_zip(path)
+        by = {}
+        for name, line, kind, blocking in hits:
+            by.setdefault(name, []).append((line, kind, blocking))
+        self.assertTrue(any(k == "glen" and b for (_, k, b) in by["docs/README.md"]))
+        self.assertGreaterEqual(len([1 for _, k, _ in by["docs/README.md"] if k == "glen"]), 2)
+        self.assertFalse(any(h[3] for h in hits if h[0].startswith("web/ref/")))
+        self.assertTrue(any(k == "private-path" for _, k, _ in by["web/ref/travel/x.json"]))
+        self.assertTrue(all(not b for _, _, b in by["addon/characterinfo/README.md"]))
+        self.assertNotIn("plain.txt", by)
+
+    def test_cli_fails_only_on_blocking_hits(self):
+        ok = self._zip({"web/ref/a.txt": "Glen\n", "addon/characterinfo/a.lua": "F:\\FFXIPAL\\x\n"}, "ok.zip")
+        bad = self._zip({"docs/a.md": "Glen\n"}, "bad.zip")
+        self.assertEqual(scrub_check.main([ok]), 0)
+        self.assertEqual(scrub_check.main([bad]), 1)
+
+
+class TestAssemble(unittest.TestCase):
+    def test_zip_contents_and_nonblocking_report(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            dist = os.path.join(tmp, "dist")
+            os.makedirs(dist)
+            with open(os.path.join(dist, "ffxi-character-site"), "wb") as f:
+                f.write(b"dry-run")
+            legal = os.path.join(tmp, "legal")
+            os.makedirs(os.path.join(legal, "licenses"))
+            shutil.copy(os.path.join(ROOT, "NOTICE"), os.path.join(legal, "NOTICE"))
+            with open(os.path.join(legal, "licenses", "SAMPLE.txt"), "w", encoding="utf-8") as f:
+                f.write("sample\n")
+            out = os.path.join(tmp, "out")
+            r = subprocess.run(
+                [sys.executable, os.path.join(ROOT, "packaging", "make_release.py"),
+                 "--dist", dist, "--legal", legal, "--out", out, "--allow-non-windows"],
+                cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + "\n" + r.stderr)
+            self.assertIn("scrub report:", r.stdout)
+            zips = [n for n in os.listdir(out) if n.endswith(".zip")]
+            self.assertEqual(len(zips), 1)
+            with zipfile.ZipFile(os.path.join(out, zips[0])) as z:
+                names = set(z.namelist())
+            need = [
+                "examples/characters.json",
+                "examples/Testchar-data/status.json",
+                "examples/Testchar-data/notes/welcome.md",
+                "web/ref/lineups/weights.json",
+                "web/ref/lineups/tools/build_jobs.py",
+                "addon/characterinfo/data/settings.xml",
+                "addon/characterinfo/ci_name_overrides.lua",
+                "addon/characterinfo/ci_names.lua",
+                "logs/.gitkeep",
+                "server/config.default.json",
+                "server/server.py",
+                "start-site.bat",
+                "README.md",
+                "docs/DEPLOY.md",
+                "LICENSE.txt",
+                "NOTICE.txt",
+            ]
+            for n in need:
+                self.assertIn(n, names, n)
+            self.assertNotIn("server/config.json", names)
+            self.assertFalse(any(n == "characters.json" or n.endswith("/characters.json") and not n.startswith("examples/") for n in names))
+            self.assertFalse(any(n.startswith("tests/") or n.endswith(".pyc") or n.endswith(".log") or n.endswith(".part") or "/.venv/" in n for n in names))
+            with zipfile.ZipFile(os.path.join(out, zips[0])) as z:
+                chars = z.read("examples/characters.json").decode("utf-8")
+                note = z.read("examples/Testchar-data/notes/welcome.md").decode("utf-8")
+            self.assertIn("Testchar", chars)
+            self.assertNotIn("Scratcht", chars)
+            self.assertIn("Testchar", note)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    unittest.main()

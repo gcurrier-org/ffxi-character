@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 import test from "node:test";
 import assert from "node:assert/strict";
 import { attributeRows, notAvailableRows, currencyGroups, resolveCurrency, currencyDisplayName, skillsByCategory, enchantmentBadge } from "../web/js/lib/joins.js";
@@ -6,8 +8,8 @@ import { data, ref } from "./helpers.mjs";
 test("attributes: base, added and display sum from the example", () => {
   const rows = attributeRows(data("profile_stats.json"));
   const str = rows.find((r) => r.key === "str");
-  assert.deepEqual([str.base, str.added, str.total], [88, 158, 246]);
-  assert.equal(rows.find((r) => r.key === "int").total, 94 + 217);
+  assert.deepEqual([str.base, str.added, str.total], [41, 12, 53]);
+  assert.equal(rows.find((r) => r.key === "int").total, 96 + 71);
   assert.equal(rows.length, 7);
 });
 
@@ -54,6 +56,6 @@ test("skills grouped by res category via id", () => {
 test("enchantment badge", () => {
   assert.equal(enchantmentBadge(undefined), null);
   assert.equal(enchantmentBadge({ chargesRemaining: 3, usable: true, nextUseAt: null }).text, "3 charges · ready");
-  assert.equal(enchantmentBadge({ chargesRemaining: 1, usable: false, nextUseAt: "2026-11-28T03:00:00+01:00" }).text, "1 charge · ready at 2026-11-28T03:00:00+01:00");
+  assert.equal(enchantmentBadge({ chargesRemaining: 1, usable: false, nextUseAt: "2000-01-01T03:00:00+00:00" }).text, "1 charge · ready at 2000-01-01T03:00:00+00:00");
   assert.equal(enchantmentBadge({ chargesRemaining: 0, usable: false, nextUseAt: null }).ready, "not ready");
 });

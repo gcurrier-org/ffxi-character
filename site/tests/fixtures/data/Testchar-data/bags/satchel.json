@@ -1,0 +1,51 @@
+{
+  "bag": {
+    "access": "Everywhere",
+    "id": 5,
+    "key": "satchel",
+    "name": "Satchel"
+  },
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "enabled": true,
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "items": [
+    {
+      "count": 40,
+      "id": 4151,
+      "name": "Echo Drops",
+      "slot": 1
+    },
+    {
+      "count": 6,
+      "id": 4155,
+      "name": "Remedy",
+      "slot": 2
+    },
+    {
+      "count": 9,
+      "id": 4154,
+      "name": "Holy Water",
+      "slot": 3
+    },
+    {
+      "count": 20,
+      "id": 4148,
+      "name": "Antidote",
+      "slot": 4
+    }
+  ],
+  "max": 80,
+  "mogHouse": true,
+  "schemaVersion": "0.2",
+  "section": "bag",
+  "source": "windower-api",
+  "trigger": "manual",
+  "updatedAt": "2000-01-01T12:00:00+00:00",
+  "used": 4
+}

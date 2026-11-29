@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fetchJSON, isIgnoredPath, selectCharacter, CharacterData } from "../web/js/lib/data.js";
@@ -41,7 +43,7 @@ test(".tmp / .old are ignored and never fetched", async () => {
   assert.ok(isIgnoredPath("status.json.tmp") && isIgnoredPath("x.json.old") && isIgnoredPath("X.TMP"));
   assert.ok(!isIgnoredPath("status.json"));
   let n = 0;
-  await assert.rejects(fetchJSON("/data/Scratcht-data/status.json.tmp", { fetchImpl: async () => { n++; return resp(200, "{}"); } }));
+  await assert.rejects(fetchJSON("/data/Testchar-data/status.json.tmp", { fetchImpl: async () => { n++; return resp(200, "{}"); } }));
   assert.equal(n, 0);
 });
 
@@ -64,7 +66,7 @@ test("CharacterData reads manifest then only listed paths; skips .tmp entries; m
   const f = async (u) => { fetched.push(u); if (u.endsWith("manifest.json")) return resp(200, JSON.stringify(man)); if (u.endsWith("status.json")) return resp(200, '{"a":1}'); return resp(404, ""); };
   const cd = new CharacterData(chars[0], { fetchImpl: f, sleep: noSleep });
   await cd.loadManifest();
-  assert.equal(fetched[0], "/data/Scratcht-data/manifest.json");
+  assert.equal(fetched[0], "/data/Testchar-data/manifest.json");
   const st = await cd.section("status");
   assert.deepEqual(st.data, { a: 1 });
   const ab = await cd.section("abilities");

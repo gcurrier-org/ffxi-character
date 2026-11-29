@@ -1,0 +1,53 @@
+{
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "schemaVersion": "0.2",
+  "section": "trusts",
+  "source": "windower-api",
+  "trigger": "manual",
+  "trustIds": [
+    896,
+    898,
+    900,
+    910,
+    911,
+    919,
+    922,
+    925,
+    926,
+    927,
+    931,
+    933,
+    934,
+    937,
+    938,
+    942,
+    943,
+    945,
+    947,
+    951,
+    952,
+    953,
+    954,
+    955,
+    959,
+    960,
+    965,
+    966,
+    974,
+    979,
+    980,
+    982,
+    989,
+    997,
+    998,
+    1002
+  ],
+  "updatedAt": "2000-01-01T12:00:00+00:00"
+}

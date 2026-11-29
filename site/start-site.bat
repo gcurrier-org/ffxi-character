@@ -1,31 +1,26 @@
 @echo off
-rem FFXI Character site - starts the local server and opens the browser.
-rem Local only: the server listens on 127.0.0.1:8765 and never on the network.
+rem SPDX-License-Identifier: GPL-3.0-only
+rem SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+rem FFXI Character site - starts the local server. The server opens the browser once the port answers.
+rem Local only: 127.0.0.1, port from server\config.json (default 8765). Never on the network.
+rem Prefers ffxi-character-site.exe. If there is no exe, uses a developer .venv. Otherwise stops with a short message.
 setlocal
 cd /d "%~dp0"
 
-if not exist ".venv\Scripts\python.exe" (
-  echo The site Python environment is missing at:
-  echo   %~dp0.venv
-  echo Create it with Python 3.14, then install the packages:
-  echo   py -3.14 -m venv .venv
-  echo   .venv\Scripts\python -m pip install -r server\requirements.txt
-  pause
-  exit /b 1
+if exist "ffxi-character-site.exe" (
+  "ffxi-character-site.exe" %*
+  goto :done
 )
-
-rem If 8765 is already taken, say so and stop — do not start a second server.
-.venv\Scripts\python.exe -c "import socket,sys; s=socket.socket(); s.settimeout(0.3); busy=(s.connect_ex(('127.0.0.1',8765))==0); s.close(); sys.exit(0 if busy else 1)"
-if %errorlevel%==0 (
-  echo Port 8765 is already in use. Is the site already running?
-  echo Open http://127.0.0.1:8765/  or close the other window first.
-  pause
-  exit /b 1
+if exist ".venv\Scripts\python.exe" (
+  ".venv\Scripts\python.exe" "server\server.py" %*
+  goto :done
 )
+echo ffxi-character-site.exe was not found in:
+echo   %~dp0
+echo Download the release zip and extract it into this folder.
+pause
+exit /b 1
 
-rem Open the browser about two seconds later, once the server is listening.
-start "" /min cmd /c "ping -n 3 127.0.0.1 >nul & start http://127.0.0.1:8765/"
-echo Starting FFXI Character site ... close this window to stop it.
-.venv\Scripts\python.exe "server\server.py"
+:done
 if errorlevel 1 pause
 endlocal

@@ -1,0 +1,46 @@
+{
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "itemLevel": 0,
+  "jobLevels": null,
+  "mainJob": {
+    "abbr": "BLM",
+    "id": 4,
+    "level": 75,
+    "name": "Black Mage"
+  },
+  "masterLevel": null,
+  "nation": {
+    "id": 1,
+    "name": "Bastok"
+  },
+  "nationRank": 6,
+  "schemaVersion": "0.2",
+  "section": "status",
+  "source": "windower-api",
+  "subJob": {
+    "abbr": "RDM",
+    "id": 5,
+    "level": 37,
+    "name": "Red Mage"
+  },
+  "superiorLevel": 0,
+  "trigger": "manual",
+  "updatedAt": "2000-01-01T12:00:00+00:00",
+  "vitals": {
+    "capturedAt": "2000-01-01T12:00:00+00:00",
+    "hp": 1012,
+    "maxHp": 1012,
+    "maxMp": 1104,
+    "mp": 1104,
+    "source": "windower-api",
+    "tp": 0
+  },
+  "zone": null
+}

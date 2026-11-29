@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     SPDX-FileCopyrightText: 2026 FFXI Character Site contributors -->
+<!-- Paste into SignPath: Project > Artifact configurations. The GitHub artifact is the PyInstaller onedir
+     folder zipped by actions/upload-artifact, so the root is <zip-file>. Only OUR exe is signed; the CPython
+     DLLs and other upstream binaries in _internal/ are left as they are (SignPath Foundation terms forbid
+     signing upstream binaries with the project's certificate). -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="ffxi-character-site.exe" product-name="FFXI Character Site" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

@@ -1,0 +1,51 @@
+{
+  "bag": {
+    "access": "Everywhere",
+    "id": 0,
+    "key": "inventory",
+    "name": "Inventory"
+  },
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "enabled": true,
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "items": [
+    {
+      "count": 12,
+      "id": 4151,
+      "name": "Echo Drops",
+      "slot": 1
+    },
+    {
+      "count": 5,
+      "id": 4112,
+      "name": "Potion",
+      "slot": 2
+    },
+    {
+      "count": 3,
+      "id": 4128,
+      "name": "Ether",
+      "slot": 3
+    },
+    {
+      "count": 7,
+      "id": 65001,
+      "name": "Test Material A",
+      "slot": 4
+    }
+  ],
+  "max": 80,
+  "mogHouse": true,
+  "schemaVersion": "0.2",
+  "section": "bag",
+  "source": "windower-api",
+  "trigger": "manual",
+  "updatedAt": "2000-01-01T12:00:00+00:00",
+  "used": 4
+}

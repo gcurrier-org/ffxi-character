@@ -5,7 +5,11 @@ stats, inventories, trusts, travel registrations and your own notes. It runs onl
 http://127.0.0.1:8765/, and nothing on the network can reach it. It only reads the addon's files
 (it never writes to the game or the addon's data, except the `notes\` folder you upload into).
 
-Spec: `characterinfo/spec/website.md` v0.4.
+User install guide: `docs/site/README.md`, `docs/site/DEPLOY.md` and `docs/site/USAGE.md`.
+The Windows exe is built by GitHub Actions (`.github/workflows/release.yml`), not on a personal PC.
+This folder's `start-site.bat` runs that exe when it is present, and otherwise a developer `.venv`.
+
+Spec: `characterinfo/spec/website.md` v0.4. Site version 0.6.0.
 
 ## Folder layout
 
@@ -18,8 +22,8 @@ FFXI-Character\
   site\
     start-site.bat           double-click to start
     README.md                this file
-    server\server.py         the local server (Python standard library only)
-    server\config.json       port, upload limit, allowed note types
+    server\server.py         the local server (Starlette + uvicorn)
+    server\config.json       your settings, if you create them (config.default.json ships instead)
     web\                     the pages, styles, scripts, vendored libraries, reference data
     tools\build_ref.py       developer tool: rebuilds web\ref from the game resource files
     tests\                   developer tests (not needed to run the site)
@@ -27,15 +31,15 @@ FFXI-Character\
 
 ## What you need to install
 
-- **Python 3.10 or newer** (3.12 or 3.14 are fine; your PC already has 3.12.10 and the `py` launcher with 3.14.0).
-  Nothing else: no pip packages, no Node, no internet access at run time.
-- A current browser (Edge, Chrome or Firefox). PDFs open in the browser's own viewer.
+- For the release zip: nothing. `ffxi-character-site.exe` includes the server. See `docs/site/DEPLOY.md`.
+- For a developer checkout: Python 3.14 and `pip install -r server/requirements.txt` inside `site/.venv`.
+  A current browser (Edge, Chrome or Firefox). PDFs open in the browser's own viewer.
 
 ## Start / stop
 
-1. Copy the whole `site\` folder into `F:\FFXIPAL\FFXI-Character\` (next to `characters.json`).
-2. Double-click `site\start-site.bat`. It finds Python (`py -3`, then `python`), starts the server and opens
-   http://127.0.0.1:8765/ in your browser after about two seconds.
+1. Extract the release zip into `FFXI-Character\site\` (next to `characters.json`), or work from this checkout.
+2. Double-click `site\start-site.bat`. It starts the exe, or `server\server.py` from `.venv` if there is no exe.
+   The server opens http://127.0.0.1:8765/ once the port answers.
 3. To stop, close the black server window (or press Ctrl+C in it).
 
 If it says the port is already in use, the site is probably already running: just open http://127.0.0.1:8765/.
@@ -82,7 +86,7 @@ method, path and status. Pages run under a strict Content-Security-Policy (no re
 
 Route Navigator's travel files (`_manifest.json`, `nodes.json`, `edges_*.json`, `networks.json`, `catalog_*.json`,
 `rules.json`, `enums.json`) live at `site\web\ref\travel\` and are served read-only at `/ref/travel/`.
-Rebuild them with `python3 tools/build_catalogs.py --out /workspace/ffxi-site/site/web/ref/travel`.
+Rebuild them with the travel catalog tools, writing into `site/web/ref/travel`.
 An optional `travelRefDir` in `server\config.json` (relative to `server\`) can point elsewhere.
 The site never writes or deletes them (`tools/build_ref.py` also refuses to write this folder).
 

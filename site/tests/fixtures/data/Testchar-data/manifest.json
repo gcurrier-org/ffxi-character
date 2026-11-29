@@ -1,0 +1,240 @@
+{
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "files": [
+    {
+      "key": "status",
+      "path": "status.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "profile_stats",
+      "path": "profile_stats.json",
+      "schemaVersion": "0.2",
+      "status": "partial",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "skills",
+      "path": "skills.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "equipment",
+      "path": "equipment.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "merits",
+      "path": "merits.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "job_points",
+      "path": "job_points.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "currencies",
+      "path": "currencies.json",
+      "schemaVersion": "0.2",
+      "status": "stale",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "weaponskills",
+      "path": "weaponskills.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "key_items",
+      "path": "key_items.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "spells",
+      "path": "spells.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "trusts",
+      "path": "trusts.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "missions",
+      "path": "missions.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "quests",
+      "path": "quests.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "travel",
+      "path": "travel.json",
+      "schemaVersion": "0.2",
+      "status": "partial",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "bag.inventory",
+      "path": "bags/inventory.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "bag.safe",
+      "path": "bags/safe.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "bag.storage",
+      "path": "bags/storage.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "bag.temporary",
+      "path": "bags/temporary.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "bag.locker",
+      "path": "bags/locker.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "bag.satchel",
+      "path": "bags/satchel.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "bag.sack",
+      "path": "bags/sack.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "bag.case",
+      "path": "bags/case.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "bag.wardrobe",
+      "path": "bags/wardrobe.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "bag.safe2",
+      "path": "bags/safe2.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "bag.wardrobe2",
+      "path": "bags/wardrobe2.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "bag.wardrobe3",
+      "path": "bags/wardrobe3.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "bag.wardrobe4",
+      "path": "bags/wardrobe4.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "bag.wardrobe5",
+      "path": "bags/wardrobe5.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "bag.wardrobe6",
+      "path": "bags/wardrobe6.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "bag.wardrobe7",
+      "path": "bags/wardrobe7.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "bag.wardrobe8",
+      "path": "bags/wardrobe8.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "bag.recycle",
+      "path": "bags/recycle.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    }
+  ],
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "schemaVersion": "0.2",
+  "section": "manifest",
+  "trigger": "manual",
+  "updatedAt": "2000-01-01T12:00:00+00:00"
+}

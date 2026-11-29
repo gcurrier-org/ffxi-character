@@ -1,0 +1,99 @@
+{
+  "bag": {
+    "access": "Everywhere",
+    "id": 8,
+    "key": "wardrobe",
+    "name": "Wardrobe"
+  },
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "enabled": true,
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "items": [
+    {
+      "count": 1,
+      "id": 60001,
+      "name": "Test Staff",
+      "slot": 1
+    },
+    {
+      "count": 1,
+      "id": 60002,
+      "name": "Test Grip",
+      "slot": 2
+    },
+    {
+      "count": 1,
+      "id": 60003,
+      "name": "Test Hat",
+      "slot": 3
+    },
+    {
+      "count": 1,
+      "id": 60004,
+      "name": "Test Robe",
+      "slot": 4
+    },
+    {
+      "count": 1,
+      "id": 60005,
+      "name": "Test Gloves",
+      "slot": 5
+    },
+    {
+      "count": 1,
+      "id": 60006,
+      "name": "Test Slacks",
+      "slot": 6
+    },
+    {
+      "count": 1,
+      "id": 60007,
+      "name": "Test Boots",
+      "slot": 7
+    },
+    {
+      "count": 1,
+      "id": 60008,
+      "name": "Test Gorget",
+      "slot": 8
+    },
+    {
+      "count": 1,
+      "id": 60009,
+      "name": "Test Belt",
+      "slot": 9
+    },
+    {
+      "count": 1,
+      "id": 60010,
+      "name": "Test Earring A",
+      "slot": 10
+    },
+    {
+      "count": 1,
+      "id": 60011,
+      "name": "Test Earring B",
+      "slot": 11
+    },
+    {
+      "count": 1,
+      "id": 60012,
+      "name": "Test Ring A",
+      "slot": 12
+    }
+  ],
+  "max": 80,
+  "mogHouse": true,
+  "schemaVersion": "0.2",
+  "section": "bag",
+  "source": "windower-api",
+  "trigger": "manual",
+  "updatedAt": "2000-01-01T12:00:00+00:00",
+  "used": 12
+}

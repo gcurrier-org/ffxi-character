@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 import { el, initPage, callout, SITE_VERSION } from "../ui.js";
 import { fmtBytes, fmtTime } from "../lib/format.js";
 import { siteAddress, writeRefuseText } from "../lib/site-errors.js";

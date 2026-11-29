@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 // Loads Route Navigator's real travel datasets (read-only, never modified) and routes against
 // Addie's spec example examples/travel.json (+ the other example files).
 import test from "node:test";
@@ -9,7 +11,7 @@ import { buildGraph, findRoutes, ACCESS_PROVEN_LABEL, MOUNT_ALLOWED_LABEL, MOUNT
 import { normalizeState } from "../web/js/lib/state.js";
 import { TRAVEL, json } from "./helpers.mjs";
 
-const EX = "/workspace/ffxi/characterinfo/spec/examples";
+import { EX } from "./helpers.mjs";
 const ex = (f) => json(path.join(EX, f));
 const man = json(path.join(TRAVEL, "_manifest.json"));
 const ds = {};
@@ -182,21 +184,21 @@ test("traversal.mount 'mixed' is accepted and does not crash routing (Marjami Ra
 
 test("Retrace resolves through enums.nationPastZones once a nation is known", () => {
   const s = mkState();
-  assert.equal(s.nation.id, 0);
-  assert.equal(resolveEndpoint(graph, s, "@nationPast").to, 80);
+  assert.equal(s.nation.id, 1);  // the fixture character is Bastok
+  assert.equal(resolveEndpoint(graph, s, "@nationPast").to, 87);
   assert.equal(resolveEndpoint(graph, s, "@nationPast").why, undefined);
   const none = { ...s, nation: null };
   assert.match(resolveEndpoint(graph, none, "@nationPast").why, /nation not known/);
-  // Scratcht has not learned Retrace (spell 241), so the edge is unusable even with a nation
-  const r = findRoutes(graph, s, { from: 230, to: 80, options: { useHomePoints: false, useSurvivalGuides: false, allowUnverified: true } });
+  // Testchar has not learned Retrace (spell 241), so the edge is unusable even with a nation
+  const r = findRoutes(graph, s, { from: 230, to: 87, options: { useHomePoints: false, useSurvivalGuides: false, allowUnverified: true } });
   assert.ok(!(r.routes || []).concat(r.alternatives || []).some((rt) => rt.steps.some((st) => st.edgeId === "cast:241")));
   // If the spell were learned, the destination would resolve, but expansion_installed:wotg is still unknown
   const learned = { ...s, learnedSpells: new Set([...(s.learnedSpells || []), 241]) };
-  const r2 = findRoutes(graph, learned, { from: 230, to: 80, options: { useHomePoints: false, useSurvivalGuides: false, allowUnverified: true } });
+  const r2 = findRoutes(graph, learned, { from: 230, to: 87, options: { useHomePoints: false, useSurvivalGuides: false, allowUnverified: true } });
   const hit = (r2.routes || []).concat(r2.alternatives || []).find((rt) => rt.steps.some((st) => st.edgeId === "cast:241"));
   assert.ok(hit, "Retrace appears once learned (still unverified: expansion_installed is unknown)");
   assert.ok(hit.unverified.length > 0);
-  const r3 = findRoutes(graph, learned, { from: 230, to: 80, options: { useHomePoints: false, useSurvivalGuides: false } });
+  const r3 = findRoutes(graph, learned, { from: 230, to: 87, options: { useHomePoints: false, useSurvivalGuides: false } });
   assert.ok(!(r3.routes || []).some((rt) => rt.steps.some((st) => st.edgeId === "cast:241")), "not wrongly allowed as a verified route");
 });
 

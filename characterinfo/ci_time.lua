@@ -1,3 +1,5 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+-- SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 -- ci_time.lua  ISO 8601 with numeric offset. Do NOT use os.date('%z'): on Windows (MSVC CRT) %z prints the zone NAME, not +0100.
 local M = {}
 function M.iso(t)

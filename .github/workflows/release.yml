@@ -1,0 +1,176 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+# checks: fixture check, packaging tests, then the Python and Node test suites on Windows and Linux.
+# build:  Windows x64 release. The exe is built here, on windows-latest, not on a personal PC.
+#         Optional SignPath signing runs only when SIGNPATH_* secrets and variables exist.
+#         The exe is smoke-tested on port 8766 with no Python on PATH.
+#         A draft GitHub Release is created on a v* tag push only.
+name: release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      test_build:
+        description: "Upload the zip as a test artifact only (no GitHub Release; tag pushes still draft a release)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # create the draft release
+  actions: read     # SignPath reads the workflow artifact
+
+env:
+  # 3.14.10 is published for windows-latest in actions/python-versions (python-3.14.10-win32-x64.zip).
+  PYTHON_VERSION: "3.14.10"
+  NODE_VERSION: "24"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONHASHSEED: "0"
+
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Fixtures match the generator
+        run: python site/tests/fixtures/make_fixtures.py --check
+
+      - name: Packaging tests
+        run: python -m unittest discover -s packaging -p "test_*.py" -v
+
+      - name: Install runtime deps (Windows hash-checked lock, Linux same exact pins without hashes)
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            python -m pip install --require-hashes --no-deps -r packaging/requirements-runtime.txt
+          else
+            python -m pip install -r packaging/requirements-runtime.in
+          fi
+
+      - name: Python tests
+        working-directory: site
+        run: python -m unittest tests/test_server.py tests/test_weights.py tests/test_build_ref.py -v
+
+      - name: Node tests
+        working-directory: site/tests
+        run: node --test
+
+  build:
+    needs: checks
+    runs-on: windows-latest
+    env:
+      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          architecture: x64
+
+      - name: Install pinned build deps (hash-checked)
+        run: python -m pip install --require-hashes --no-deps -r packaging/requirements-build.txt
+
+      - name: Version resource (fails if the tag and SITE_VERSION differ)
+        id: ver
+        shell: pwsh
+        run: |
+          $v = python packaging/make_version_info.py
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Build exe (PyInstaller onedir)
+        run: pyinstaller --noconfirm --clean packaging/ffxi-character-site.spec
+
+      - name: Collect license texts from the installed packages
+        run: python packaging/collect_licenses.py --out build/legal
+
+      - name: Upload unsigned build for SignPath
+        id: unsigned
+        if: env.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORGANIZATION_ID != '' && startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-exe
+          path: dist/ffxi-character-site
+          if-no-files-found: error
+
+      - name: Sign with SignPath (needs manual approval in SignPath)
+        if: steps.unsigned.outcome == 'success'
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed
+          parameters: |
+            version: ${{ toJSON(steps.ver.outputs.version) }}
+
+      - name: Use the signed exe
+        if: steps.unsigned.outcome == 'success'
+        shell: pwsh
+        run: |
+          Copy-Item signed/ffxi-character-site.exe dist/ffxi-character-site/ffxi-character-site.exe -Force
+          $sig = Get-AuthenticodeSignature dist/ffxi-character-site/ffxi-character-site.exe
+          if ($sig.Status -ne 'Valid') { throw "signature status: $($sig.Status)" }
+          "FFXI_SIGNED=yes" >> $env:GITHUB_ENV
+
+      - name: Assemble release zip + checksums
+        run: python packaging/make_release.py --dist dist/ffxi-character-site --legal build/legal --out release
+
+      - name: Smoke test the staged exe (no Python on PATH, port 8766)
+        shell: pwsh
+        run: |
+          $stage = Get-ChildItem release -Directory | Select-Object -First 1
+          $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -notmatch 'Python|hostedtoolcache' }) -join ';'
+          $p = Start-Process -FilePath "$($stage.FullName)\ffxi-character-site.exe" -ArgumentList '--no-browser','--port','8766' -PassThru -RedirectStandardError server-err.txt
+          try {
+            $ok = $false
+            for ($i = 0; $i -lt 60 -and -not $ok; $i++) { try { $r = Invoke-WebRequest http://127.0.0.1:8766/ -UseBasicParsing; $ok = $r.StatusCode -eq 200 } catch { Start-Sleep -Milliseconds 500 } }
+            if (-not $ok) { throw "exe did not answer on 8766" }
+            if (-not $r.Headers['X-Site-Version']) { throw "no X-Site-Version header" }
+            $bad = Invoke-WebRequest http://127.0.0.1:8766/api/notes/nobody/zz.txt -Method Delete -Headers @{ Origin = 'http://evil.example'; 'X-FFXI-Site' = '1' } -SkipHttpErrorCheck
+            if ($bad.StatusCode -ne 403) { throw "foreign origin got $($bad.StatusCode), expected 403" }
+            if (-not (Test-Path "$($stage.FullName)\logs\site-requests.log")) { throw "no logs\site-requests.log" }
+            "smoke OK"
+          } finally { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Get-Content server-err.txt -ErrorAction SilentlyContinue }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ (github.event_name == 'workflow_dispatch' && inputs.test_build) && 'test-build' || 'release-zip' }}
+          path: |
+            release/*.zip
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Draft GitHub Release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = Get-ChildItem release/*.zip | Select-Object -First 1
+          $signed = if ($env:FFXI_SIGNED -eq 'yes') { 'signed (SignPath)' } else { 'UNSIGNED - Windows SmartScreen will warn' }
+          gh release create $env:GITHUB_REF_NAME $zip.FullName release/SHA256SUMS.txt --draft --title "FFXI Character Site $env:GITHUB_REF_NAME" --notes "Windows x64, $signed. Extract into your FFXI-Character\site folder. Verify with SHA256SUMS.txt. An example character is in examples\."

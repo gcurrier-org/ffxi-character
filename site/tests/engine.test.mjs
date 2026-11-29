@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 // Engine tests use a SYNTHETIC graph (made-up zone ids 1001..1006). It is test scaffolding only,
 // not travel data, and is never shipped in web/ref.
 import test from "node:test";
@@ -29,7 +31,7 @@ test("state: hp:/sg: typed ids, sg uses offsets, not_received -> null", () => {
   assert.equal(s.visitedZones, null);
   assert.equal(s.homePointSet, null); // homePointSet not_received
   assert.equal(s.zoneId, null);
-  assert.deepEqual([...s.maws].sort((a, b) => a - b), [101, 104, 105, 110, 115, 119]);
+  assert.deepEqual([...s.maws].sort((a, b) => a - b), [101, 104, 110, 119]);
   assert.equal(s.currencyAliases.tabs, "valor_points");
 });
 
@@ -42,17 +44,18 @@ test("predicates are three-valued", () => {
   assert.equal(evalPredicate({ type: "feature_registered", kind: "waypoint", id: "wp:1" }, s), "unknown");
   assert.equal(evalPredicate({ type: "feature_registered", kind: "maw", id: "maw:104" }, s), "yes");
   assert.equal(evalPredicate({ type: "feature_registered", kind: "maw", id: "maw:999" }, s), "unknown"); // not listed = unknown
-  assert.equal(evalPredicate({ type: "currency_min", key: "tabs", min: 50 }, s), "yes"); // alias -> valor_points 1723
+  assert.equal(evalPredicate({ type: "currency_min", key: "tabs", min: 50 }, s), "yes"); // alias -> valor_points (312 in the fixture)
   assert.equal(evalPredicate({ type: "currency_min", key: "gil", min: 10 ** 9 }, s), "no");
-  assert.equal(evalPredicate({ type: "job_level", job: 5, min: 99, side: "main" }, s), "yes");
-  assert.equal(evalPredicate({ type: "job_level", job: 3, min: 50, side: "sub" }, s), "no");
+  assert.equal(evalPredicate({ type: "job_level", job: 4, min: 75, side: "main" }, s), "yes");
+  assert.equal(evalPredicate({ type: "job_level", job: 5, min: 50, side: "sub" }, s), "no");
   assert.equal(evalPredicate({ type: "manual", text: "party" }, s), "unknown");
   assert.equal(evalPredicate({ type: "quest_completed", log: "x", id: null }, s), "unknown");
   assert.equal(evalPredicate({ type: "all", of: [{ type: "main_level", min: 1 }, { type: "manual" }] }, s), "unknown");
   assert.equal(evalPredicate({ type: "all", of: [{ type: "main_level", min: 1 }, { type: "main_level", min: 100 }] }, s), "no");
   assert.equal(evalPredicate({ type: "any", of: [{ type: "manual" }, { type: "main_level", min: 1 }] }, s), "yes");
   assert.equal(evalPredicate({ type: "not", of: { type: "manual" } }, s), "unknown");
-  assert.equal(evalPredicate({ type: "nation", id: 0 }, s), "yes");
+  assert.equal(evalPredicate({ type: "nation", id: 1 }, s), "yes");   // the fixture character is Bastok
+  assert.equal(evalPredicate({ type: "nation", id: 0 }, s), "no");
 });
 
 // synthetic graph
@@ -129,14 +132,15 @@ test("hard excludes: jugner maw tag and Mog Garden never routed, even as alterna
 test("job_level any uses current main job level when jobLevels is not captured", () => {
   const s = state0();
   assert.equal(s.jobs.levels, undefined);
-  // Scratcht is RDM 99: side "any" uses main level 99, not the job id
+  // Testchar is BLM 75 / RDM 37: side "any" uses main level 75, not the job id
   assert.equal(evalPredicate({ type: "job_level", job: 3, min: 36, side: "any" }, s), "yes");
   assert.equal(evalPredicate({ type: "job_level", job: 4, min: 17, side: "any" }, s), "yes");
   assert.equal(evalPredicate({ type: "job_level", job: 4, min: 100, side: "any" }, s), "no");
   // side main/sub still require the matching job id
-  assert.equal(evalPredicate({ type: "job_level", job: 5, min: 99, side: "main" }, s), "yes");
+  assert.equal(evalPredicate({ type: "job_level", job: 4, min: 75, side: "main" }, s), "yes");
   assert.equal(evalPredicate({ type: "job_level", job: 3, min: 36, side: "main" }, s), "no");
-  assert.equal(evalPredicate({ type: "job_level", job: 3, min: 36, side: "sub" }, s), "yes");
+  assert.equal(evalPredicate({ type: "job_level", job: 5, min: 36, side: "sub" }, s), "yes");
+  assert.equal(evalPredicate({ type: "job_level", job: 3, min: 36, side: "sub" }, s), "no");
 });
 
 test("job_level any uses jobLevels when that table is captured", () => {

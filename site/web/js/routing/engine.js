@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 // js/routing/engine.js — pure functions, no DOM, no fetch.
 // Interface per website.md v0.3 §3.5 / travel.md §7.4. Ranking rules are engine defaults
 // (travel.md §8 "Engine guidance"), not sourced game facts.

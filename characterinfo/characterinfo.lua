@@ -1,3 +1,5 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+-- SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 --[[
 CharacterInfo (Windower 4 addon) - exports one character's data as JSON files for the FFXI-Character site.
 Spec: CharacterInfo data spec v0.2 (schemaVersion "0.2"). Commands: //ci (long form //characterinfo).

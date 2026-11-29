@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 // Loads the lineup spec (web/ref/lineups/*) and the saved weights. weights.json is read fresh for every generation.
 import { fetchJSON } from "./data.js";
 

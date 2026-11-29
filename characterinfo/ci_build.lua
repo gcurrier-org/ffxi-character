@@ -1,3 +1,5 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+-- SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 -- ci_build.lua  Section document builders (spec v0.2). Pure functions of a context table:
 --   ctx = {res, J, iso, version, trigger, now, char = {name, key}, player, info, items = function(bag[,slot]),
 --          spells, key_items, abilities, extdata, state, settings}
