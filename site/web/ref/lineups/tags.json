@@ -1,0 +1,492 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "lineup-tags",
+ "generatedAt": "2026-11-28T21:59:25+01:00",
+ "note": "Controlled vocabulary for trust_features.json, job_profiles.json and situations.json. Needs group tags into party functions.",
+ "tags": {
+  "cure_tier_1": {
+   "group": "healing",
+   "definition": "Highest single-target Cure is Cure I",
+   "learned_trusts_with_tag": 0
+  },
+  "cure_tier_2": {
+   "group": "healing",
+   "definition": "Highest single-target Cure is Cure II",
+   "learned_trusts_with_tag": 0
+  },
+  "cure_tier_3": {
+   "group": "healing",
+   "definition": "Highest single-target Cure is Cure III",
+   "learned_trusts_with_tag": 0
+  },
+  "cure_tier_4": {
+   "group": "healing",
+   "definition": "Highest single-target Cure is Cure IV",
+   "learned_trusts_with_tag": 14
+  },
+  "cure_tier_5": {
+   "group": "healing",
+   "definition": "Highest single-target Cure is Cure V",
+   "learned_trusts_with_tag": 0
+  },
+  "cure_tier_6": {
+   "group": "healing",
+   "definition": "Highest single-target Cure is Cure VI",
+   "learned_trusts_with_tag": 7
+  },
+  "curaga": {
+   "group": "healing",
+   "definition": "Casts Curaga-series (party AoE heal) spells",
+   "learned_trusts_with_tag": 3
+  },
+  "regen": {
+   "group": "healing",
+   "definition": "Casts Regen on others",
+   "learned_trusts_with_tag": 1
+  },
+  "waltz_heal": {
+   "group": "healing",
+   "definition": "Uses Curing/Divine/Vivifying Waltz (JA-based HP recovery)",
+   "learned_trusts_with_tag": 3
+  },
+  "raise": {
+   "group": "healing",
+   "definition": "Can cast Raise",
+   "learned_trusts_with_tag": 1
+  },
+  "erase": {
+   "group": "status_removal",
+   "definition": "Casts Erase",
+   "learned_trusts_with_tag": 10
+  },
+  "na_spells": {
+   "group": "status_removal",
+   "definition": "Casts -na status removal spells",
+   "learned_trusts_with_tag": 10
+  },
+  "cursna": {
+   "group": "status_removal",
+   "definition": "Casts Cursna (Doom/Curse)",
+   "learned_trusts_with_tag": 5
+  },
+  "haste": {
+   "group": "enhancing",
+   "definition": "Casts Haste on party members",
+   "learned_trusts_with_tag": 9
+  },
+  "haste_ii": {
+   "group": "enhancing",
+   "definition": "Casts Haste II on party members",
+   "learned_trusts_with_tag": 3
+  },
+  "flurry": {
+   "group": "enhancing",
+   "definition": "Casts Flurry/Flurry II on party members",
+   "learned_trusts_with_tag": 2
+  },
+  "refresh": {
+   "group": "enhancing",
+   "definition": "Casts Refresh on party members",
+   "learned_trusts_with_tag": 3
+  },
+  "refresh_ii": {
+   "group": "enhancing",
+   "definition": "Casts Refresh II on party members",
+   "learned_trusts_with_tag": 3
+  },
+  "phalanx": {
+   "group": "enhancing",
+   "definition": "Casts Phalanx on others",
+   "learned_trusts_with_tag": 2
+  },
+  "phalanx_ii": {
+   "group": "enhancing",
+   "definition": "Casts Phalanx II on others",
+   "learned_trusts_with_tag": 2
+  },
+  "protect": {
+   "group": "enhancing",
+   "definition": "Casts Protect/Protectra on others",
+   "learned_trusts_with_tag": 10
+  },
+  "shell": {
+   "group": "enhancing",
+   "definition": "Casts Shell/Shellra on others",
+   "learned_trusts_with_tag": 9
+  },
+  "barspell": {
+   "group": "enhancing",
+   "definition": "Casts elemental Bar-spells (party resistance)",
+   "learned_trusts_with_tag": 1
+  },
+  "mp_give": {
+   "group": "enhancing",
+   "definition": "Gives MP to party members (e.g. Devotion)",
+   "learned_trusts_with_tag": 1
+  },
+  "aoe_haste_buff": {
+   "group": "enhancing",
+   "definition": "Party-wide JA haste/attack buff (e.g. Stag's Call)",
+   "learned_trusts_with_tag": 1
+  },
+  "song_march": {
+   "group": "songs",
+   "definition": "Sings March (haste)",
+   "learned_trusts_with_tag": 2
+  },
+  "song_madrigal": {
+   "group": "songs",
+   "definition": "Sings Madrigal (accuracy)",
+   "learned_trusts_with_tag": 2
+  },
+  "song_minuet": {
+   "group": "songs",
+   "definition": "Sings Minuet (attack)",
+   "learned_trusts_with_tag": 2
+  },
+  "song_ballad": {
+   "group": "songs",
+   "definition": "Sings Mage's Ballad (MP refresh)",
+   "learned_trusts_with_tag": 2
+  },
+  "song_paeon": {
+   "group": "songs",
+   "definition": "Sings Paeon (HP regen)",
+   "learned_trusts_with_tag": 1
+  },
+  "song_minne": {
+   "group": "songs",
+   "definition": "Sings Minne (defense)",
+   "learned_trusts_with_tag": 2
+  },
+  "song_prelude": {
+   "group": "songs",
+   "definition": "Sings Prelude (ranged accuracy)",
+   "learned_trusts_with_tag": 1
+  },
+  "song_scherzo": {
+   "group": "songs",
+   "definition": "Sings Sentinel's Scherzo (mitigates severe damage)",
+   "learned_trusts_with_tag": 1
+  },
+  "song_elegy": {
+   "group": "debuff",
+   "definition": "Sings Elegy (enemy slow)",
+   "learned_trusts_with_tag": 1
+  },
+  "roll_chaos": {
+   "group": "rolls",
+   "definition": "Chaos Roll (attack)",
+   "learned_trusts_with_tag": 1
+  },
+  "roll_fighter": {
+   "group": "rolls",
+   "definition": "Fighter's Roll (double attack)",
+   "learned_trusts_with_tag": 1
+  },
+  "roll_hunter": {
+   "group": "rolls",
+   "definition": "Hunter's Roll (accuracy)",
+   "learned_trusts_with_tag": 1
+  },
+  "roll_evoker": {
+   "group": "rolls",
+   "definition": "Evoker's Roll (refresh)",
+   "learned_trusts_with_tag": 1
+  },
+  "roll_corsair": {
+   "group": "rolls",
+   "definition": "Corsair's Roll (EXP/CP bonus)",
+   "learned_trusts_with_tag": 1
+  },
+  "rolls": {
+   "group": "rolls",
+   "definition": "Uses Phantom Rolls",
+   "learned_trusts_with_tag": 1
+  },
+  "indi_regen": {
+   "group": "geo",
+   "definition": "Passive Indi-Regen aura",
+   "learned_trusts_with_tag": 1
+  },
+  "indi_precision": {
+   "group": "geo",
+   "definition": "Passive Indi-Precision aura (accuracy)",
+   "learned_trusts_with_tag": 1
+  },
+  "indi_acumen": {
+   "group": "geo",
+   "definition": "Passive Indi-Acumen aura (magic attack, magic accuracy)",
+   "learned_trusts_with_tag": 1
+  },
+  "dispel": {
+   "group": "debuff",
+   "definition": "Removes enemy buffs (Dispel spell or an explicit dispel ability such as Dark Shot)",
+   "learned_trusts_with_tag": 7
+  },
+  "dispel_ws": {
+   "group": "debuff",
+   "definition": "A weapon skill/TP move with an additional dispel effect",
+   "learned_trusts_with_tag": 2
+  },
+  "distract": {
+   "group": "debuff",
+   "definition": "Casts Distract (evasion down)",
+   "learned_trusts_with_tag": 2
+  },
+  "frazzle": {
+   "group": "debuff",
+   "definition": "Casts Frazzle (magic evasion down)",
+   "learned_trusts_with_tag": 1
+  },
+  "slow": {
+   "group": "debuff",
+   "definition": "Inflicts Slow (spell or a documented TP-move effect)",
+   "learned_trusts_with_tag": 9
+  },
+  "paralyze": {
+   "group": "debuff",
+   "definition": "Casts Paralyze",
+   "learned_trusts_with_tag": 6
+  },
+  "addle": {
+   "group": "debuff",
+   "definition": "Casts Addle",
+   "learned_trusts_with_tag": 1
+  },
+  "dia": {
+   "group": "debuff",
+   "definition": "Casts Dia (defense down + DoT)",
+   "learned_trusts_with_tag": 2
+  },
+  "silence": {
+   "group": "debuff",
+   "definition": "Casts Silence",
+   "learned_trusts_with_tag": 2
+  },
+  "gravity": {
+   "group": "debuff",
+   "definition": "Casts Gravity",
+   "learned_trusts_with_tag": 0
+  },
+  "blind": {
+   "group": "debuff",
+   "definition": "Casts Blind",
+   "learned_trusts_with_tag": 0
+  },
+  "sleep": {
+   "group": "debuff",
+   "definition": "Casts Sleep/Repose",
+   "learned_trusts_with_tag": 1
+  },
+  "bind": {
+   "group": "debuff",
+   "definition": "Casts Bind",
+   "learned_trusts_with_tag": 2
+  },
+  "step_debuff": {
+   "group": "debuff",
+   "definition": "Uses Dancer Steps (enemy debuff)",
+   "learned_trusts_with_tag": 2
+  },
+  "stun": {
+   "group": "debuff",
+   "definition": "Casts Stun or has a documented stun ability",
+   "learned_trusts_with_tag": 10
+  },
+  "nuke": {
+   "group": "offense",
+   "definition": "Casts single-target elemental nukes",
+   "learned_trusts_with_tag": 10
+  },
+  "nuke_aoe": {
+   "group": "offense",
+   "definition": "Casts AoE (-ga) elemental nukes",
+   "learned_trusts_with_tag": 3
+  },
+  "magic_burst": {
+   "group": "offense",
+   "definition": "Documented to Magic Burst",
+   "learned_trusts_with_tag": 7
+  },
+  "banish": {
+   "group": "offense",
+   "definition": "Casts Banish (strong vs undead)",
+   "learned_trusts_with_tag": 1
+  },
+  "sc_ws": {
+   "group": "offense",
+   "definition": "Has weapon skills with skillchain properties",
+   "learned_trusts_with_tag": 64
+  },
+  "sc_partner": {
+   "group": "offense",
+   "definition": "Source states it holds/uses TP to open or close skillchains",
+   "learned_trusts_with_tag": 25
+  },
+  "sc_level3": {
+   "group": "offense",
+   "definition": "Has a WS with Light or Darkness property (level-3 chain participant)",
+   "learned_trusts_with_tag": 33
+  },
+  "enmity_tools": {
+   "group": "tank",
+   "definition": "Enmity tools: Provoke, Flash, Foil, etc.",
+   "learned_trusts_with_tag": 13
+  },
+  "tank_defensive": {
+   "group": "tank",
+   "definition": "Defensive tank abilities: Sentinel, Rampart, Palisade, Vallation, etc.",
+   "learned_trusts_with_tag": 8
+  },
+  "shadows": {
+   "group": "tank",
+   "definition": "Casts Utsusemi (shadows)",
+   "learned_trusts_with_tag": 2
+  },
+  "treasure_hunter": {
+   "group": "utility",
+   "definition": "Has Treasure Hunter",
+   "learned_trusts_with_tag": 5
+  },
+  "non_engaging": {
+   "group": "utility",
+   "definition": "Does not engage/melee (stays back)",
+   "learned_trusts_with_tag": 7
+  },
+  "magic_tank": {
+   "group": "tank",
+   "definition": "Source describes the trust as a magic-damage (magic-oriented) tank",
+   "learned_trusts_with_tag": 1
+  },
+  "ranged_attacker": {
+   "group": "offense",
+   "definition": "Primarily ranged attacks",
+   "learned_trusts_with_tag": 0
+  }
+ },
+ "needs": {
+  "healing": {
+   "full": [
+    "cure_tier_5",
+    "cure_tier_6",
+    "curaga"
+   ],
+   "partial": [
+    "cure_tier_3",
+    "cure_tier_4",
+    "waltz_heal"
+   ],
+   "def": "HP recovery for the party"
+  },
+  "tank": {
+   "full": [
+    "enmity_tools+tank_defensive",
+    "enmity_tools+shadows",
+    "tank_defensive+shadows"
+   ],
+   "partial": [],
+   "def": "Holding enmity and mitigating damage (for trusts: role Tank plus enmity tools)"
+  },
+  "haste_supply": {
+   "full": [
+    "haste_ii",
+    "song_march",
+    "haste"
+   ],
+   "partial": [
+    "aoe_haste_buff"
+   ],
+   "def": "Party haste"
+  },
+  "refresh_supply": {
+   "full": [
+    "refresh_ii",
+    "refresh",
+    "song_ballad",
+    "roll_evoker"
+   ],
+   "partial": [
+    "mp_give"
+   ],
+   "def": "MP recovery for MP users"
+  },
+  "status_removal": {
+   "full": [
+    "na_spells",
+    "erase"
+   ],
+   "partial": [
+    "cursna"
+   ],
+   "def": "Removing status ailments"
+  },
+  "dispel": {
+   "full": [
+    "dispel"
+   ],
+   "partial": [
+    "dispel_ws"
+   ],
+   "def": "Removing enemy buffs"
+  },
+  "enfeebles": {
+   "full": [
+    "slow",
+    "paralyze",
+    "distract",
+    "frazzle",
+    "addle",
+    "dia",
+    "song_elegy"
+   ],
+   "partial": [
+    "step_debuff",
+    "silence",
+    "gravity",
+    "blind"
+   ],
+   "def": "Enemy debuffs"
+  },
+  "acc_att_buffs": {
+   "full": [
+    "song_madrigal",
+    "song_minuet",
+    "roll_chaos",
+    "roll_hunter",
+    "roll_fighter",
+    "indi_precision"
+   ],
+   "partial": [
+    "song_prelude"
+   ],
+   "def": "Accuracy/attack party buffs"
+  },
+  "sc_support": {
+   "full": [
+    "sc_partner"
+   ],
+   "partial": [
+    "sc_ws"
+   ],
+   "def": "Weapon-skill partners for skillchains"
+  },
+  "mb_damage": {
+   "full": [
+    "magic_burst"
+   ],
+   "partial": [
+    "nuke"
+   ],
+   "def": "Magic damage that can burst skillchains"
+  },
+  "raise": {
+   "full": [
+    "raise"
+   ],
+   "partial": [],
+   "def": "Raising KO'd members"
+  }
+ },
+ "needs_note": "A need is met by any listed tag (full) or partially (partial, half credit). \"a+b\" means both tags. For trusts, the tank need also requires role Tank."
+}

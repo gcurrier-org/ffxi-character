@@ -1,0 +1,6378 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "lineup-trust-features",
+ "generatedAt": "2026-11-28T21:59:25+01:00",
+ "generator": {
+  "tool": "tools/lineups/build_trust_features.py",
+  "version": "1.0"
+ },
+ "note": "Feature model for every learned trust in ref/trusts.json (no more, no fewer). Tags come only from the cited FFXIclopedia trust page and BG-Wiki BGWiki:Trusts section; each tag lists which of the two sources (ffx, bg) states it. self_only_buffs are enhancing spells the trust only casts on itself (per source) and are not party buffs. display_tags_from_trusts_json are the site UI tags, kept for reference.",
+ "tag_source_keys": {
+  "ffx": "FFXIclopedia trust page (sources.ffx.url)",
+  "bg": "BG-Wiki BGWiki:Trusts section (sources.bg.url)"
+ },
+ "rules": {
+  "same_character": {
+   "rule": "At most one trust per character_id (alter versions of the same person share an id). D. Shantotto is a separate character from Shantotto/Shantotto II.",
+   "sources": [
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Alter_Egos",
+     "revid": 1793143,
+     "quote": "Only one alter ego version of any NPC with more than one Trust spell may be summoned at a time (such as summoning Zeid II disallows summoning Zeid). Trust: Shantotto and Trust: D. Shantotto are 2 completely different Alter Egos (just like their counterpart NPCs), and can BOTH be in the same party."
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "revid": 782382,
+     "quote": "Parties may not contain multiple Trusts of the same NPC. This includes different versions of the same NPC, variants such as Excenmille and Excenmille (S), Maat and Maat (UC), or Zeid and Zeid II, and so on. The sole exception to this is D. Shantotto which for story reasons, are not the same NPC."
+    }
+   ]
+  },
+  "unity_concord": {
+   "rule": "At most one Unity Concord (UC) trust per lineup.",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+     "revid": 782382,
+     "quote": "It is only possible to be a member of one Unity at a time, and therefore only possible to have one Unity Concord (UC) Trust."
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Unity_Concord",
+     "revid": 780107,
+     "quote": "Unity Concord section lists the 11 UC trusts, including Apururu (UC)."
+    }
+   ],
+   "availability_note": {
+    "quote": "UC Trusts will disappear if you cease obtaining accolades over an extended period of time (Conquest Tally), and must earn 5,000 again for them to reappear in the Trust menu.",
+    "url": "https://www.bg-wiki.com/ffxi/Category:Trust",
+    "wiki": "bg-wiki"
+   }
+  },
+  "max_trusts": {
+   "rule": "Up to 5 trusts plus the player (after Rhapsodies of Vana'diel 2-13).",
+   "sources": [
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Alter_Egos",
+     "quote": "Up to three alter egos can be summoned once you unlock alter egos. This is bumped up to four after obtaining \"Rhapsody in White\", and five after obtaining \"Rhapsody in Crimson\"."
+    }
+   ]
+  }
+ },
+ "duplicate_character_groups_in_learned": {
+  "excenmille": [
+   "Excenmille [S]",
+   "Excenmille"
+  ],
+  "prishe": [
+   "Prishe",
+   "Prishe II"
+  ],
+  "nashmeira": [
+   "Nashmeira II",
+   "Nashmeira"
+  ],
+  "lion": [
+   "Lion",
+   "Lion II"
+  ],
+  "zeid": [
+   "Zeid",
+   "Zeid II"
+  ],
+  "tenzen": [
+   "Tenzen",
+   "Tenzen II"
+  ],
+  "lilisette": [
+   "Lilisette",
+   "Lilisette II"
+  ],
+  "shantotto": [
+   "Shantotto",
+   "Shantotto II"
+  ]
+ },
+ "count": 77,
+ "records": [
+  {
+   "id": 969,
+   "name": "Amchuchu",
+   "bg_name": "Amchuchu",
+   "character_id": "amchuchu",
+   "unity_concord": false,
+   "role": "Tank",
+   "mainJob": "RUN",
+   "subJob": "WAR",
+   "tags": {
+    "enmity_tools": [
+     "ffx",
+     "bg"
+    ],
+    "magic_burst": [
+     "bg"
+    ],
+    "magic_tank": [
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "tank_defensive": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {
+    "barspell": [
+     "bg"
+    ],
+    "phalanx": [
+     "ffx",
+     "bg"
+    ],
+    "protect": [
+     "ffx",
+     "bg"
+    ],
+    "refresh": [
+     "ffx",
+     "bg"
+    ],
+    "regen": [
+     "ffx",
+     "bg"
+    ],
+    "shell": [
+     "bg"
+    ]
+   },
+   "weapon_skills": [
+    {
+     "name": "Dimidiation",
+     "sc": [
+      "Fragmentation",
+      "Light"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Power Slash",
+     "sc": [
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Sickle Moon",
+     "sc": [
+      "Impaction",
+      "Scission"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Fragmentation",
+    "Impaction",
+    "Light",
+    "Scission",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "tank",
+    "mb",
+    "magdef"
+   ],
+   "summary": "Magic-oriented tank. Uses the elemental runes that are strong against the current day (ignores weather); after taking magic damage she switches to the matching Bar-spell and rune. Builds hate with Provoke, Flash and Foil.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Amchuchu",
+     "revid": 1781459,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Amchuchu",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Amchuchu"
+    }
+   },
+   "overrides": [
+    {
+     "action": "add",
+     "tag": "magic_tank",
+     "sources": [
+      "bg"
+     ],
+     "reason": "BG-Wiki: 'Berserk could be a risk when using Amchuchu outside of her role as a magic tank.'"
+    }
+   ],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 902,
+   "name": "Curilla",
+   "bg_name": "Curilla",
+   "character_id": "curilla",
+   "unity_concord": false,
+   "role": "Tank",
+   "mainJob": "PLD",
+   "subJob": "PLD",
+   "tags": {
+    "cure_tier_4": [
+     "ffx",
+     "bg"
+    ],
+    "enmity_tools": [
+     "ffx",
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "tank_defensive": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Red Lotus Blade",
+     "sc": [
+      "Detonation",
+      "Liquefaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Seraph Blade",
+     "sc": [
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Swift Blade",
+     "sc": [
+      "Gravitation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Vorpal Blade",
+     "sc": [
+      "Impaction",
+      "Scission"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Gravitation",
+    "Impaction",
+    "Liquefaction",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "tank",
+    "heal"
+   ],
+   "summary": "Tank who cures players and trusts in yellow HP, but she uses Flash and no Provoke, which leads to poor hate control.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Curilla",
+     "revid": 1781360,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Curilla",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Curilla"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 918,
+   "name": "Gessho",
+   "bg_name": "Gessho",
+   "character_id": "gessho",
+   "unity_concord": false,
+   "role": "Tank",
+   "mainJob": "NIN",
+   "subJob": "WAR",
+   "tags": {
+    "enmity_tools": [
+     "ffx",
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "shadows": [
+     "ffx",
+     "bg"
+    ],
+    "tank_defensive": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Yagudo Sweep",
+     "sc": [
+      "Impaction",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Feather Storm",
+     "sc": [
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "20px|link=Darkness",
+     "sc": [
+      "Darkness",
+      "Gravitation"
+     ],
+     "aoe": true
+    }
+   ],
+   "sc_properties": [
+    "Darkness",
+    "Gravitation",
+    "Impaction",
+    "Reverberation",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "tank",
+    "buff",
+    "sc",
+    "aoe",
+    "debuff"
+   ],
+   "summary": "Shadow tank: Utsusemi Ichi/Ni, full-time Yonin and Provoke, plus Shiko no Mitate (Defense, Stoneskin, Issekigan). Rinpyotosha gives the party +25% Attack for 3 minutes (5 min recast).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Gessho",
+     "revid": 1781388,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Gessho",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Gessho"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 926,
+   "name": "Mnejing",
+   "bg_name": "Mnejing",
+   "character_id": "mnejing",
+   "unity_concord": false,
+   "role": "Tank",
+   "mainJob": "PLD",
+   "subJob": "PLD",
+   "tags": {
+    "dispel": [
+     "ffx",
+     "bg"
+    ],
+    "enmity_tools": [
+     "ffx",
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "stun": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Chimera Ripper",
+     "sc": [
+      "Detonation",
+      "Induration"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "String Clipper",
+     "sc": [
+      "Impaction",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Shield Subverter",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "20px|link=Light",
+     "sc": [
+      "Fusion",
+      "Light"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Fusion",
+    "Impaction",
+    "Induration",
+    "Light",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "tank",
+    "stun",
+    "debuff",
+    "aoe",
+    "sc"
+   ],
+   "summary": "Automaton tank with a passive -37.5% damage taken. Shield Bash interrupts TP moves, Flashbulb Flash builds considerable enmity, and Disruptor Dispel is highly accurate.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Mnejing",
+     "revid": 1781447,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Mnejing",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Mnejing"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 905,
+   "name": "Trion",
+   "bg_name": "Trion",
+   "character_id": "trion",
+   "unity_concord": false,
+   "role": "Tank",
+   "mainJob": "PLD",
+   "subJob": "WAR",
+   "tags": {
+    "cure_tier_4": [
+     "ffx",
+     "bg"
+    ],
+    "enmity_tools": [
+     "ffx",
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "tank_defensive": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Red Lotus Blade",
+     "sc": [
+      "Detonation",
+      "Liquefaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Savage Blade",
+     "sc": [
+      "Fragmentation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Shield Bash",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Palisade",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Sentinel",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Stoneskin",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Fragmentation",
+    "Liquefaction",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "tank",
+    "heal",
+    "stun"
+   ],
+   "summary": "Paladin with Provoke, Sentinel, Flash and Cure I-IV. Royal Bash interrupts TP moves; Royal Savior is a stronger Sentinel.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Trion",
+     "revid": 1781361,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Trion",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Trion"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 910,
+   "name": "Valaineral",
+   "bg_name": "Valaineral",
+   "character_id": "valaineral",
+   "unity_concord": false,
+   "role": "Tank",
+   "mainJob": "PLD",
+   "subJob": "WAR",
+   "tags": {
+    "cure_tier_4": [
+     "ffx",
+     "bg"
+    ],
+    "enmity_tools": [
+     "ffx",
+     "bg"
+    ],
+    "phalanx": [
+     "ffx",
+     "bg"
+    ],
+    "protect": [
+     "ffx",
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "tank_defensive": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Circle Blade",
+     "sc": [
+      "Impaction",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Sanguine Blade",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Savage Blade",
+     "sc": [
+      "Fragmentation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Uriel Blade",
+     "sc": [
+      "Fragmentation",
+      "Light"
+     ],
+     "aoe": true
+    }
+   ],
+   "sc_properties": [
+    "Fragmentation",
+    "Impaction",
+    "Light",
+    "Reverberation",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "tank",
+    "heal",
+    "aoe",
+    "buff",
+    "undead"
+   ],
+   "summary": "Holds enmity with Provoke, Flash and Sentinel, cures up to Cure IV with big potency, and uses Uriel Blade even under 1000 TP to grab groups.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Valaineral",
+     "revid": 1798580,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Valaineral",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Valaineral"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 955,
+   "name": "Apururu (UC)",
+   "bg_name": "Apururu (UC)",
+   "character_id": "apururu",
+   "unity_concord": true,
+   "role": "Healer",
+   "mainJob": "WHM",
+   "subJob": "RDM",
+   "tags": {
+    "curaga": [
+     "ffx",
+     "bg"
+    ],
+    "cure_tier_6": [
+     "bg"
+    ],
+    "erase": [
+     "ffx",
+     "bg"
+    ],
+    "haste": [
+     "ffx",
+     "bg"
+    ],
+    "mp_give": [
+     "ffx",
+     "bg"
+    ],
+    "na_spells": [
+     "bg"
+    ],
+    "non_engaging": [
+     "bg"
+    ],
+    "protect": [
+     "ffx",
+     "bg"
+    ],
+    "shell": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Nott",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "buff"
+   ],
+   "summary": "Distance healer with Regain 75: Curaga when 3+ members are yellow or asleep, Haste on the player, herself and melee damage dealers (with the exception of NIN), Stoneskin on herself. Convert/Martyr only at very low MP.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Apururu_(UC)",
+     "revid": 1781407,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Apururu_(UC)",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Apururu (UC)"
+    }
+   },
+   "overrides": [
+    {
+     "action": "drop",
+     "tag": "refresh",
+     "to": null,
+     "reason": "FFXIclopedia line is about Refresh/Indi-Refresh cast ON her ('if she has Refresh or Indi-Refresh on'); she has no Refresh spell (BG spell list)."
+    }
+   ],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 916,
+   "name": "Cherukiki",
+   "bg_name": "Cherukiki",
+   "character_id": "cherukiki",
+   "unity_concord": false,
+   "role": "Healer",
+   "mainJob": "WHM",
+   "subJob": "BLM",
+   "tags": {
+    "cure_tier_6": [
+     "bg"
+    ],
+    "haste": [
+     "ffx",
+     "bg"
+    ],
+    "non_engaging": [
+     "bg"
+    ],
+    "paralyze": [
+     "ffx",
+     "bg"
+    ],
+    "protect": [
+     "ffx",
+     "bg"
+    ],
+    "regen": [
+     "ffx",
+     "bg"
+    ],
+    "shell": [
+     "ffx",
+     "bg"
+    ],
+    "silence": [
+     "ffx",
+     "bg"
+    ],
+    "slow": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "buff",
+    "debuff"
+   ],
+   "summary": "Regen-focused healer. Favors Regen (5 HP/tick native) over Cure, Hastes the player, herself and melee damage dealers (with the exception of NIN), and casts Slow, Paralyze and Silence. Doesn't engage.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Cherukiki",
+     "revid": 1781390,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Cherukiki",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Cherukiki"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 944,
+   "name": "Ferreous Coffin",
+   "bg_name": "Ferreous Coffin",
+   "character_id": "ferreous_coffin",
+   "unity_concord": false,
+   "role": "Healer",
+   "mainJob": "WHM",
+   "subJob": "WAR",
+   "tags": {
+    "cure_tier_6": [
+     "ffx",
+     "bg"
+    ],
+    "cursna": [
+     "bg"
+    ],
+    "erase": [
+     "ffx"
+    ],
+    "haste": [
+     "ffx",
+     "bg"
+    ],
+    "na_spells": [
+     "bg"
+    ],
+    "raise": [
+     "ffx",
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Randgrith",
+     "sc": [
+      "Fragmentation",
+      "Light"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Fragmentation",
+    "Light"
+   ],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "buff",
+    "raise",
+    "sc",
+    "undead"
+   ],
+   "summary": "Healer who can Raise III a KO'd party member and Hastes everyone regardless of job. Uses Randgrith as soon as he has TP, keeping Evasion Down up and starting Light skillchains.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ferreous_Coffin",
+     "revid": 1795818,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Ferreous_Coffin",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Ferreous Coffin"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 936,
+   "name": "Karaha-Baruha",
+   "bg_name": "Karaha-Baruha",
+   "character_id": "karaha_baruha",
+   "unity_concord": false,
+   "role": "Healer",
+   "mainJob": "WHM",
+   "subJob": "SMN",
+   "tags": {
+    "barspell": [
+     "bg"
+    ],
+    "cure_tier_6": [
+     "ffx",
+     "bg"
+    ],
+    "erase": [
+     "ffx"
+    ],
+    "haste": [
+     "ffx",
+     "bg"
+    ],
+    "na_spells": [
+     "bg"
+    ],
+    "protect": [
+     "ffx",
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "shell": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Spirit Taker",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Sunburst",
+     "sc": [
+      "Compression",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Starburst",
+     "sc": [
+      "Compression",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Howling Moon",
+     "sc": [
+      "Darkness",
+      "Distortion"
+     ],
+     "aoe": true
+    },
+    {
+     "name": "Lunar Bay",
+     "sc": [
+      "Gravitation",
+      "Transfixion"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Darkness",
+    "Distortion",
+    "Gravitation",
+    "Reverberation",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "buff",
+    "sc",
+    "magdef",
+    "fragile"
+   ],
+   "summary": "Cure I-VI, -na, Haste, and Barelementra after he takes elemental damage. Very high MP but the lowest HP of the healers.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Karaha-Baruha",
+     "revid": 1781428,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Karaha-Baruha",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Karaha-Baruha"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 898,
+   "name": "Kupipi",
+   "bg_name": "Kupipi",
+   "character_id": "kupipi",
+   "unity_concord": false,
+   "role": "Healer",
+   "mainJob": "WHM",
+   "subJob": "WHM",
+   "tags": {
+    "cure_tier_6": [
+     "ffx",
+     "bg"
+    ],
+    "cursna": [
+     "ffx"
+    ],
+    "erase": [
+     "ffx",
+     "bg"
+    ],
+    "na_spells": [
+     "bg"
+    ],
+    "paralyze": [
+     "ffx",
+     "bg"
+    ],
+    "protect": [
+     "ffx",
+     "bg"
+    ],
+    "shell": [
+     "ffx",
+     "bg"
+    ],
+    "slow": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Starlight",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Moonlight",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "debuff"
+   ],
+   "summary": "Dedicated white mage: status removal first, then cures (anyone under 50% or asleep, the tank/target under 75%), then Protect/Shell, with Slow and Paralyze last.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Kupipi",
+     "revid": 1796263,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Kupipi",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Kupipi"
+    }
+   },
+   "overrides": [
+    {
+     "action": "drop",
+     "tag": "enmity_tools",
+     "to": null,
+     "reason": "FFXIclopedia lists Flash among her enfeebles; she is a healer, not an enmity tool user."
+    }
+   ],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 909,
+   "name": "Mihli Aliapoh",
+   "bg_name": "Mihli Aliapoh",
+   "character_id": "mihli_aliapoh",
+   "unity_concord": false,
+   "role": "Healer",
+   "mainJob": "WHM",
+   "subJob": "WHM",
+   "tags": {
+    "cure_tier_6": [
+     "ffx",
+     "bg"
+    ],
+    "cursna": [
+     "bg"
+    ],
+    "erase": [
+     "ffx"
+    ],
+    "na_spells": [
+     "bg"
+    ],
+    "paralyze": [
+     "ffx",
+     "bg"
+    ],
+    "protect": [
+     "ffx",
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "shell": [
+     "ffx",
+     "bg"
+    ],
+    "slow": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "True Strike",
+     "sc": [
+      "Detonation",
+      "Impaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Brainshaker",
+     "sc": [
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Hexa Strike",
+     "sc": [
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "20px|link=Darkness",
+     "sc": [
+      "Darkness",
+      "Distortion"
+     ],
+     "aoe": true
+    }
+   ],
+   "sc_properties": [
+    "Darkness",
+    "Detonation",
+    "Distortion",
+    "Fusion",
+    "Impaction",
+    "Reverberation"
+   ],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "aoe",
+    "debuff"
+   ],
+   "summary": "Healer with Afflatus Solace, extra Cure potency and Healing skill, who also uses melee weaponskills (Scouring Bubbles AoE preferred).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Mihli_Aliapoh",
+     "revid": 1781443,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Mihli_Aliapoh",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Mihli Aliapoh"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 1017,
+   "name": "Arciela II",
+   "bg_name": "Arciela II",
+   "character_id": "arciela",
+   "unity_concord": false,
+   "role": "Support",
+   "mainJob": "RDM",
+   "subJob": "BLM",
+   "tags": {
+    "addle": [
+     "ffx",
+     "bg"
+    ],
+    "dispel": [
+     "ffx",
+     "bg"
+    ],
+    "flurry": [
+     "ffx",
+     "bg"
+    ],
+    "haste": [
+     "ffx",
+     "bg"
+    ],
+    "haste_ii": [
+     "bg"
+    ],
+    "magic_burst": [
+     "ffx",
+     "bg"
+    ],
+    "nuke": [
+     "ffx",
+     "bg"
+    ],
+    "paralyze": [
+     "ffx",
+     "bg"
+    ],
+    "protect": [
+     "ffx",
+     "bg"
+    ],
+    "refresh": [
+     "ffx",
+     "bg"
+    ],
+    "refresh_ii": [
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "shell": [
+     "ffx",
+     "bg"
+    ],
+    "slow": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Expunge Magic",
+     "sc": [
+      "Distortion",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Harmonic Displacement",
+     "sc": [
+      "Fusion",
+      "Gravitation",
+      "Liquefaction",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Sight Unseen",
+     "sc": [
+      "Compression",
+      "Fragmentation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Dignified Awe",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Naakual's Vengeance",
+     "sc": [
+      "Fusion",
+      "Light"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Distortion",
+    "Fragmentation",
+    "Fusion",
+    "Gravitation",
+    "Light",
+    "Liquefaction",
+    "Reverberation",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "buff",
+    "mb",
+    "debuff"
+   ],
+   "summary": "Offensive red mage: Haste II / Flurry II / Refresh II chosen by your job, Protect/Shell, Slow II, Paralyze II, Addle, Dispel and tier I-V nukes, with extremely potent Fast Cast. Switches Light (Ascension) and Dark (Descension) mode about every 90 s.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Arciela_II",
+     "revid": 1781380,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Arciela_II",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Arciela II"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 911,
+   "name": "Joachim",
+   "bg_name": "Joachim",
+   "character_id": "joachim",
+   "unity_concord": false,
+   "role": "Support",
+   "mainJob": "BRD",
+   "subJob": "WHM",
+   "tags": {
+    "cure_tier_4": [
+     "ffx",
+     "bg"
+    ],
+    "erase": [
+     "bg"
+    ],
+    "na_spells": [
+     "ffx",
+     "bg"
+    ],
+    "non_engaging": [
+     "bg"
+    ],
+    "song_ballad": [
+     "ffx",
+     "bg"
+    ],
+    "song_elegy": [
+     "ffx",
+     "bg"
+    ],
+    "song_madrigal": [
+     "ffx",
+     "bg"
+    ],
+    "song_march": [
+     "ffx",
+     "bg"
+    ],
+    "song_minne": [
+     "ffx",
+     "bg"
+    ],
+    "song_minuet": [
+     "ffx",
+     "bg"
+    ],
+    "song_paeon": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "buff",
+    "heal"
+   ],
+   "summary": "Bard who sings March and Madrigal by default, Ballad when his own MP is under 75%, and double Paeon when his HP is under 90%. Casts Cure and -na, never overwrites his own songs.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Joachim",
+     "revid": 1781445,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Joachim",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Joachim"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 989,
+   "name": "King of Hearts",
+   "bg_name": "King of Hearts",
+   "character_id": "king_of_hearts",
+   "unity_concord": false,
+   "role": "Support",
+   "mainJob": "RDM",
+   "subJob": "WHM",
+   "tags": {
+    "cure_tier_4": [
+     "ffx",
+     "bg"
+    ],
+    "dia": [
+     "ffx",
+     "bg"
+    ],
+    "dispel": [
+     "ffx",
+     "bg"
+    ],
+    "erase": [
+     "ffx",
+     "bg"
+    ],
+    "haste": [
+     "bg"
+    ],
+    "haste_ii": [
+     "bg"
+    ],
+    "magic_burst": [
+     "ffx",
+     "bg"
+    ],
+    "na_spells": [
+     "bg"
+    ],
+    "nuke_aoe": [
+     "ffx",
+     "bg"
+    ],
+    "phalanx": [
+     "bg"
+    ],
+    "phalanx_ii": [
+     "bg"
+    ],
+    "protect": [
+     "ffx"
+    ],
+    "refresh": [
+     "bg"
+    ],
+    "refresh_ii": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "shell": [
+     "ffx"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Bludgeon",
+     "sc": [
+      "Fusion",
+      "Liquefaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Shuffle",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Deal Out",
+     "sc": [],
+     "aoe": true
+    },
+    {
+     "name": "Double Down",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Fusion",
+    "Liquefaction"
+   ],
+   "display_tags_from_trusts_json": [
+    "buff",
+    "heal",
+    "mb",
+    "debuff"
+   ],
+   "summary": "Red mage who opens with Dia, casts Haste, Refresh and Phalanx on you regardless of your job, removes status ailments fast, and bursts Firaga off Liquefaction, Fusion or Light skillchains.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_King_of_Hearts",
+     "revid": 1781466,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#King_of_Hearts",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section King of Hearts"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 952,
+   "name": "Koru-Moru",
+   "bg_name": "Koru-Moru",
+   "character_id": "koru_moru",
+   "unity_concord": false,
+   "role": "Support",
+   "mainJob": "RDM",
+   "subJob": "WHM",
+   "tags": {
+    "cure_tier_4": [
+     "ffx",
+     "bg"
+    ],
+    "dia": [
+     "ffx",
+     "bg"
+    ],
+    "dispel": [
+     "ffx",
+     "bg"
+    ],
+    "distract": [
+     "ffx",
+     "bg"
+    ],
+    "flurry": [
+     "ffx",
+     "bg"
+    ],
+    "haste": [
+     "bg"
+    ],
+    "haste_ii": [
+     "ffx",
+     "bg"
+    ],
+    "non_engaging": [
+     "bg"
+    ],
+    "phalanx_ii": [
+     "ffx",
+     "bg"
+    ],
+    "protect": [
+     "ffx",
+     "bg"
+    ],
+    "refresh": [
+     "bg"
+    ],
+    "refresh_ii": [
+     "ffx",
+     "bg"
+    ],
+    "shell": [
+     "ffx",
+     "bg"
+    ],
+    "slow": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "buff",
+    "debuff",
+    "heal",
+    "fragile"
+   ],
+   "summary": "Does not engage. Casts Haste II, Flurry II or Refresh II on you depending on your main job, plus Phalanx II, Protect/Shell, Slow II, Distract II, Dispel and Dia III.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Koru-Moru",
+     "revid": 1781453,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Koru-Moru",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Koru-Moru"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 967,
+   "name": "Qultada",
+   "bg_name": "Qultada",
+   "character_id": "qultada",
+   "unity_concord": false,
+   "role": "Support",
+   "mainJob": "COR",
+   "subJob": "RNG",
+   "tags": {
+    "dispel": [
+     "bg"
+    ],
+    "roll_chaos": [
+     "ffx",
+     "bg"
+    ],
+    "roll_corsair": [
+     "ffx",
+     "bg"
+    ],
+    "roll_evoker": [
+     "ffx",
+     "bg"
+    ],
+    "roll_fighter": [
+     "ffx",
+     "bg"
+    ],
+    "roll_hunter": [
+     "ffx",
+     "bg"
+    ],
+    "rolls": [
+     "bg",
+     "ffx"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Savage Blade",
+     "sc": [
+      "Fragmentation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Burning Blade",
+     "sc": [
+      "Liquefaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Sniper Shot",
+     "sc": [
+      "Liquefaction",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Detonator",
+     "sc": [
+      "Fusion",
+      "Transfixion"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Fragmentation",
+    "Fusion",
+    "Liquefaction",
+    "Scission",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "buff",
+    "debuff"
+   ],
+   "summary": "Corsair who keeps Phantom Rolls up (Chaos and Fighter's by default), dispels with Dark Shot and boosts Dia with Light Shot. Never uses Quick Draw just for damage.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Qultada",
+     "revid": 1781460,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Qultada",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Qultada"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 914,
+   "name": "Ulmia",
+   "bg_name": "Ulmia",
+   "character_id": "ulmia",
+   "unity_concord": false,
+   "role": "Support",
+   "mainJob": "BRD",
+   "subJob": "BRD",
+   "tags": {
+    "non_engaging": [
+     "bg"
+    ],
+    "song_ballad": [
+     "ffx",
+     "bg"
+    ],
+    "song_madrigal": [
+     "ffx",
+     "bg"
+    ],
+    "song_march": [
+     "ffx",
+     "bg"
+    ],
+    "song_minne": [
+     "ffx"
+    ],
+    "song_minuet": [
+     "ffx",
+     "bg"
+    ],
+    "song_prelude": [
+     "ffx",
+     "bg"
+    ],
+    "song_scherzo": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "buff"
+   ],
+   "summary": "Does not engage. Recasts songs just before they wear off and uses Pianissimo for you: Scherzo after big damage or Weakness, Ballad if your MP is under 75% and you're WHM/BLM/RDM/SMN/GEO/SCH, Prelude and Minuet if you're RNG/COR.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ulmia",
+     "revid": 1781384,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Ulmia",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Ulmia"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 982,
+   "name": "Abquhbah",
+   "bg_name": "Abquhbah",
+   "character_id": "abquhbah",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "MNK",
+   "tags": {
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Combo",
+     "sc": [
+      "Impaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Backhand Blow",
+     "sc": [
+      "Detonation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Salaheem Spirit",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Impaction"
+   ],
+   "display_tags_from_trusts_json": [
+    "buff",
+    "sc"
+   ],
+   "summary": "Hand-to-hand warrior whose Salaheem Spirit gives nearby party members +24 to all base attributes at level 99 (fades about 1 per tock, 70-120 s depending on TP). Otherwise Berserk, Warcry and a random weaponskill.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Abquhbah",
+     "revid": 1795239,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Abquhbah",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Abquhbah"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 939,
+   "name": "Areuhat",
+   "bg_name": "Areuhat",
+   "character_id": "areuhat",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "PLD",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Seraph Blade",
+     "sc": [
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Vorpal Blade",
+     "sc": [
+      "Impaction",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Savage Blade",
+     "sc": [
+      "Fragmentation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Hurricane Wing",
+     "sc": [
+      "Detonation",
+      "Scission"
+     ],
+     "aoe": true
+    },
+    {
+     "name": "Dragon Breath",
+     "sc": [
+      "Fusion",
+      "Light"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Fragmentation",
+    "Fusion",
+    "Impaction",
+    "Light",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "aoe",
+    "sc"
+   ],
+   "summary": "Wyrm-themed sword warrior using wyrm TP attacks (Hurricane Wing AoE, Dragon Breath conal AoE). Holds up to 2000 TP to close skillchains.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Areuhat",
+     "revid": 1781431,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Areuhat",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Areuhat"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 937,
+   "name": "Cid",
+   "bg_name": "Cid",
+   "character_id": "cid",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "RNG",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "True Strike",
+     "sc": [
+      "Detonation",
+      "Impaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Hexa Strike",
+     "sc": [
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Fiery Tailings",
+     "sc": [
+      "Fusion",
+      "Light"
+     ],
+     "aoe": true
+    },
+    {
+     "name": "Critical Mass",
+     "sc": [
+      "Fusion",
+      "Impaction"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Fusion",
+    "Impaction",
+    "Light"
+   ],
+   "display_tags_from_trusts_json": [
+    "aoe",
+    "sc"
+   ],
+   "summary": "Club-and-gun warrior who both melees and shoots. Saves Berserk for the weaponskill and holds up to 2500 TP to close a skillchain.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Cid",
+     "revid": 1781452,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Cid",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Cid"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 1004,
+   "name": "Excenmille [S]",
+   "bg_name": "Excenmille (S)",
+   "character_id": "excenmille",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "PLD",
+   "tags": {
+    "aoe_haste_buff": [
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Songbird Swoop",
+     "sc": [
+      "Impaction",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Gyre Strike",
+     "sc": [
+      "Fragmentation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Orcsbane",
+     "sc": [
+      "Distortion",
+      "Light"
+     ],
+     "aoe": true
+    },
+    {
+     "name": "Stag's Charge",
+     "sc": [
+      "Gravitation",
+      "Induration"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Distortion",
+    "Fragmentation",
+    "Gravitation",
+    "Impaction",
+    "Induration",
+    "Light",
+    "Reverberation"
+   ],
+   "display_tags_from_trusts_json": [
+    "buff",
+    "aoe"
+   ],
+   "summary": "Stag's Call gives the party Haste +15%, Attack +15% and MAB +15 for 3 minutes (5 min recast). Weaponskills at 1000 TP, including AoE Orcsbane.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Excenmille_(S)",
+     "revid": 1781368,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Excenmille_(S)",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Excenmille (S)"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 917,
+   "name": "Iron Eater",
+   "bg_name": "Iron Eater",
+   "character_id": "iron_eater",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "WAR",
+   "tags": {
+    "enmity_tools": [
+     "ffx",
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Shield Break",
+     "sc": [
+      "Impaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Armor Break",
+     "sc": [
+      "Impaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Steel Cyclone",
+     "sc": [
+      "Detonation",
+      "Distortion"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Distortion",
+    "Impaction"
+   ],
+   "display_tags_from_trusts_json": [],
+   "summary": "Great-axe warrior with 5/5 Double Attack merits and enhanced Store TP. Under Restraint he waits until 35-40 hits land (long past 3000 TP) before a random weaponskill.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Iron_Eater",
+     "revid": 1781358,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Iron_Eater",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Iron Eater"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 948,
+   "name": "Klara",
+   "bg_name": "Klara",
+   "character_id": "klara",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "WAR",
+   "tags": {
+    "enmity_tools": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Fast Blade",
+     "sc": [
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Vorpal Blade",
+     "sc": [
+      "Impaction",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Savage Blade",
+     "sc": [
+      "Fragmentation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "20px|link=Reverberation",
+     "sc": [
+      "Impaction",
+      "Reverberation"
+     ],
+     "aoe": true
+    }
+   ],
+   "sc_properties": [
+    "Fragmentation",
+    "Impaction",
+    "Reverberation",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "aoe"
+   ],
+   "summary": "Sword warrior who uses TP immediately. Temblor Blade is a much stronger Circle Blade (AoE). Provokes when you drop to orange HP.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Klara",
+     "revid": 1795235,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Klara",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Klara"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 897,
+   "name": "Naji",
+   "bg_name": "Naji",
+   "character_id": "naji",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "WAR",
+   "tags": {
+    "enmity_tools": [
+     "ffx",
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Burning Blade",
+     "sc": [
+      "Liquefaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Red Lotus Blade",
+     "sc": [
+      "Detonation",
+      "Liquefaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Vorpal Blade",
+     "sc": [
+      "Impaction",
+      "Scission"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Impaction",
+    "Liquefaction",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [],
+   "summary": "Provokes on cooldown, weaponskills at 1000 TP, no skillchain attempts.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Naji",
+     "revid": 1781355,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Naji",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Naji"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 973,
+   "name": "Rongelouts",
+   "bg_name": "Rongelouts",
+   "character_id": "rongelouts",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "WAR",
+   "tags": {
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Tongue Lash",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Red Lotus Blade",
+     "sc": [
+      "Detonation",
+      "Liquefaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Savage Blade",
+     "sc": [
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Seraph Blade",
+     "sc": [
+      "Scission"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Liquefaction",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "aoe"
+   ],
+   "summary": "Sword warrior with a unique Beastmen Killer trait and Tongue Lash (AoE Terror, about 2 s). Gains 75 TP on hit and uses TP immediately.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Rongelouts",
+     "revid": 1781436,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Rongelouts",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Rongelouts"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 903,
+   "name": "Volker",
+   "bg_name": "Volker",
+   "character_id": "volker",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "WAR",
+   "tags": {
+    "enmity_tools": [
+     "ffx",
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "tank_defensive": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Berserk-Ruf",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Fast Blade",
+     "sc": [
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Savage Blade",
+     "sc": [
+      "Fragmentation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Spirits Within",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Vorpal Blade",
+     "sc": [
+      "Impaction",
+      "Scission"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Fragmentation",
+    "Impaction",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "tank",
+    "buff"
+   ],
+   "summary": "Flexible warrior: a damage dealer if a NIN, PLD or RUN is in the party, otherwise tanks with Defender and Retaliation. Provokes in either role.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Volker",
+     "revid": 1781357,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Volker",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Volker"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 964,
+   "name": "Lhe Lhangavo",
+   "bg_name": "Lhe Lhangavo",
+   "character_id": "lhe_lhangavo",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "WAR",
+   "tags": {
+    "enmity_tools": [
+     "ffx",
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Backhand Blow",
+     "sc": [
+      "Detonation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Raging Fists",
+     "sc": [
+      "Impaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Dragon Kick",
+     "sc": [
+      "Fragmentation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Asuran Fists",
+     "sc": [
+      "Gravitation",
+      "Liquefaction"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Fragmentation",
+    "Gravitation",
+    "Impaction",
+    "Liquefaction"
+   ],
+   "display_tags_from_trusts_json": [
+    "sc"
+   ],
+   "summary": "Monk with Dodge, Chakra (Regen), Focus and Impetus. Provokes if you fall under half HP and uses Formless Strikes against targets resistant to physical damage.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lhe_Lhangavo",
+     "revid": 1781432,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Lhe_Lhangavo",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Lhe Lhangavo"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 912,
+   "name": "Naja Salaheem",
+   "bg_name": "Naja Salaheem",
+   "character_id": "naja_salaheem",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "WAR",
+   "tags": {
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "True Strike",
+     "sc": [
+      "Detonation",
+      "Impaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Black Halo",
+     "sc": [
+      "Compression",
+      "Fragmentation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Hexa Strike",
+     "sc": [
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Peacebreaker",
+     "sc": [
+      "Distortion",
+      "Reverberation"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Detonation",
+    "Distortion",
+    "Fragmentation",
+    "Fusion",
+    "Impaction",
+    "Reverberation"
+   ],
+   "display_tags_from_trusts_json": [
+    "debuff"
+   ],
+   "summary": "Monk whose Peacebreaker applies 20% Defense Down and Magic Defense Down (up to 30 s). Gains 100 TP per hit and uses weaponskills at 1000 TP.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Naja_Salaheem",
+     "revid": 1806498,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Naja_Salaheem",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Naja Salaheem"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 913,
+   "name": "Prishe",
+   "bg_name": "Prishe",
+   "character_id": "prishe",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "WHM",
+   "tags": {
+    "cure_tier_4": [
+     "ffx",
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Knuckle Sandwich",
+     "sc": [
+      "Compression",
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Nullifying Dropkick",
+     "sc": [
+      "Detonation",
+      "Impaction",
+      "Induration"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Auroral Uppercut",
+     "sc": [
+      "Fragmentation",
+      "Light"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Detonation",
+    "Fragmentation",
+    "Fusion",
+    "Impaction",
+    "Induration",
+    "Light"
+   ],
+   "display_tags_from_trusts_json": [],
+   "summary": "Monk who only Cures when someone is at very low HP and uses TP as soon as she gets it.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Prishe",
+     "revid": 1781383,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Prishe",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Prishe"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 1011,
+   "name": "Prishe II",
+   "bg_name": "Prishe II",
+   "character_id": "prishe",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "WHM",
+   "tags": {
+    "curaga": [
+     "ffx",
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Knuckle Sandwich",
+     "sc": [
+      "Compression",
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Nullifying Dropkick",
+     "sc": [
+      "Detonation",
+      "Impaction",
+      "Induration"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Auroral Uppercut",
+     "sc": [
+      "Fragmentation",
+      "Light"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Detonation",
+    "Fragmentation",
+    "Fusion",
+    "Impaction",
+    "Induration",
+    "Light"
+   ],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "magdef"
+   ],
+   "summary": "Melee-damage white mage with Curaga (wakes sleepers or covers critical HP). Psychoanima and Hysteroanima give brief physical or magical immunity, once per summon each.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Prishe_II",
+     "revid": 1781374,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Prishe_II",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Prishe II"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 1012,
+   "name": "Nashmeira II",
+   "bg_name": "Nashmeira II",
+   "character_id": "nashmeira",
+   "unity_concord": false,
+   "role": "Healer",
+   "mainJob": "PUP",
+   "subJob": "WHM",
+   "tags": {
+    "curaga": [
+     "ffx",
+     "bg"
+    ],
+    "cure_tier_6": [
+     "ffx",
+     "bg"
+    ],
+    "erase": [
+     "ffx",
+     "bg"
+    ],
+    "na_spells": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "stun": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Imperial Authority",
+     "sc": [
+      "Distortion",
+      "Fragmentation"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Distortion",
+    "Fragmentation"
+   ],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "stun"
+   ],
+   "summary": "Healer: Cure I-VI, Curaga I-V when 3+ members are under 75% or asleep, -na and Erase, with Imperial Authority (stun weaponskill) at 1000 TP.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Nashmeira_II",
+     "revid": 1781375,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Nashmeira_II",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Nashmeira II"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 907,
+   "name": "Lion",
+   "bg_name": "Lion",
+   "character_id": "lion",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "THF",
+   "tags": {
+    "bind": [
+     "ffx"
+    ],
+    "dispel_ws": [
+     "ffx"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "stun": [
+     "ffx",
+     "bg"
+    ],
+    "treasure_hunter": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Walk the Plank",
+     "sc": [
+      "Distortion",
+      "Light"
+     ],
+     "aoe": true
+    },
+    {
+     "name": "Pirate Pummel",
+     "sc": [
+      "Fusion",
+      "Impaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Powder Keg",
+     "sc": [
+      "Compression",
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Grapeshot",
+     "sc": [
+      "Reverberation",
+      "Transfixion"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Distortion",
+    "Fusion",
+    "Impaction",
+    "Light",
+    "Reverberation",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "th",
+    "aoe",
+    "stun",
+    "debuff"
+   ],
+   "summary": "Thief with Treasure Hunter I, Gilfinder and Triple Attack. Grapeshot stuns enemy TP moves; Walk the Plank is AoE (bind, knockback, dispel).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lion",
+     "revid": 1781418,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Lion",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Lion"
+    }
+   },
+   "overrides": [
+    {
+     "action": "rename",
+     "tag": "dispel",
+     "to": "dispel_ws",
+     "reason": "Dispel is an additional effect of the WS Walk the Plank (BG/FFXIclopedia), not a spell."
+    }
+   ],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 1009,
+   "name": "Lion II",
+   "bg_name": "Lion II",
+   "character_id": "lion",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "NIN",
+   "tags": {
+    "bind": [
+     "ffx"
+    ],
+    "dispel_ws": [
+     "ffx"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "shadows": [
+     "ffx",
+     "bg"
+    ],
+    "stun": [
+     "ffx",
+     "bg"
+    ],
+    "treasure_hunter": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Walk the Plank",
+     "sc": [
+      "Distortion",
+      "Light"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Pirate Pummel",
+     "sc": [
+      "Fusion",
+      "Impaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Powder Keg",
+     "sc": [
+      "Compression",
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Grapeshot",
+     "sc": [
+      "Reverberation",
+      "Transfixion"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Distortion",
+    "Fusion",
+    "Impaction",
+    "Light",
+    "Reverberation",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "th",
+    "sc",
+    "stun"
+   ],
+   "summary": "Single-target Lion with Utsusemi. Treasure Hunter I, Gilfinder and Triple Attack; holds up to 3000 TP to close skillchains. Pirate Pummel burns, Grapeshot stuns.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lion_II",
+     "revid": 1781371,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Lion_II",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Lion II"
+    }
+   },
+   "overrides": [
+    {
+     "action": "rename",
+     "tag": "dispel",
+     "to": "dispel_ws",
+     "reason": "Dispel is an additional effect of the WS Walk the Plank (BG/FFXIclopedia), not a spell."
+    }
+   ],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 975,
+   "name": "Maximilian",
+   "bg_name": "Maximilian",
+   "character_id": "maximilian",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "WAR",
+   "tags": {
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "treasure_hunter": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Fast Blade",
+     "sc": [
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Vorpal Blade",
+     "sc": [
+      "Impaction",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Swift Blade",
+     "sc": [
+      "Gravitation"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Gravitation",
+    "Impaction",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "th",
+    "sc"
+   ],
+   "summary": "Dual-wield sword thief. Tries to open skillchains when you reach 1500 TP (random weaponskill) and closes chains with you or trusts; otherwise weaponskills at 2500 TP.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Maximilian",
+     "revid": 1781462,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Maximilian",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Maximilian"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 901,
+   "name": "Nanaa Mihgo",
+   "bg_name": "Nanaa Mihgo",
+   "character_id": "nanaa_mihgo",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "THF",
+   "tags": {
+    "sc_ws": [
+     "bg"
+    ],
+    "treasure_hunter": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Wasp Sting",
+     "sc": [
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Dancing Edge",
+     "sc": [
+      "Detonation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "King Cobra Clamp",
+     "sc": [
+      "Distortion",
+      "Fragmentation"
+     ],
+     "aoe": true
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Distortion",
+    "Fragmentation",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "th",
+    "stun",
+    "aoe"
+   ],
+   "summary": "Treasure Hunter I thief. Despoil places the stolen item in your inventory (resummon to reset its 5 minute timer). King Cobra Clamp is an AoE stun.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Nanaa_Mihgo",
+     "revid": 1793254,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Nanaa_Mihgo",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Nanaa Mihgo"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 949,
+   "name": "Romaa Mihgo",
+   "bg_name": "Romaa Mihgo",
+   "character_id": "romaa_mihgo",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "WAR",
+   "tags": {
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Fast Blade",
+     "sc": [
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Vorpal Blade",
+     "sc": [
+      "Impaction",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Savage Blade",
+     "sc": [
+      "Fragmentation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Cobra Clamp",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "20px|link=Fragmentation",
+     "sc": [
+      "Distortion",
+      "Fragmentation"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Distortion",
+    "Fragmentation",
+    "Impaction",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "debuff",
+    "stun",
+    "aoe"
+   ],
+   "summary": "Uses Aura Steal to strip enemy buffs (can also steal items), plus Feint. Sneak Attack and Trick Attack only when positioned correctly with you. Cobra Clamp is a conal AoE stun and Paralyze.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Romaa_Mihgo",
+     "revid": 1781475,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Romaa_Mihgo",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Romaa Mihgo"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 899,
+   "name": "Excenmille",
+   "bg_name": "Excenmille",
+   "character_id": "excenmille",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "PLD",
+   "subJob": "PLD",
+   "tags": {
+    "cure_tier_4": [
+     "ffx",
+     "bg"
+    ],
+    "enmity_tools": [
+     "ffx",
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "tank_defensive": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Double Thrust",
+     "sc": [
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Leg Sweep",
+     "sc": [
+      "Impaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Penta Thrust",
+     "sc": [
+      "Compression"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Impaction",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "tank",
+    "heal"
+   ],
+   "summary": "Knight who uses Sentinel and Flash on cooldown for enmity and cures members in orange HP; prioritizes healing when there is no WHM in the party.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Excenmille",
+     "revid": 1781359,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Excenmille",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Excenmille"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 972,
+   "name": "Halver",
+   "bg_name": "Halver",
+   "character_id": "halver",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "PLD",
+   "subJob": "WAR",
+   "tags": {
+    "cure_tier_4": [
+     "ffx",
+     "bg"
+    ],
+    "enmity_tools": [
+     "ffx",
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "tank_defensive": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Penta Thrust",
+     "sc": [
+      "Compression"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Impulse Drive",
+     "sc": [
+      "Gravitation",
+      "Induration"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Raiden Thrust",
+     "sc": [
+      "Impaction",
+      "Transfixion"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Gravitation",
+    "Impaction",
+    "Induration",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "tank",
+    "heal"
+   ],
+   "summary": "Aggressive knight who Berserks as often as he can, but turns into a tank (Sentinel, Rampart, Provoke, Cures) when a party member is under 40% HP.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Halver",
+     "revid": 1781370,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Halver",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Halver"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 971,
+   "name": "Mildaurion",
+   "bg_name": "Mildaurion",
+   "character_id": "mildaurion",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "PLD",
+   "subJob": "SAM",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Light Blade",
+     "sc": [
+      "Fusion",
+      "Light"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Stellar Burst",
+     "sc": [
+      "Darkness",
+      "Gravitation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Great Wheel",
+     "sc": [
+      "Fragmentation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Vortex",
+     "sc": [
+      "Distortion",
+      "Reverberation"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Darkness",
+    "Distortion",
+    "Fragmentation",
+    "Fusion",
+    "Gravitation",
+    "Light",
+    "Reverberation",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "sc",
+    "aoe"
+   ],
+   "summary": "Zilart-themed fighter with unique weaponskills (Light Blade, Stellar Burst, Great Wheel AoE, Vortex). Every weaponskill has level 2 properties, so she is easy to chain with. Opens chains when you reach 1500 TP.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Mildaurion",
+     "revid": 1781435,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Mildaurion",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Mildaurion"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 979,
+   "name": "Selh'teus",
+   "bg_name": "Selh'teus",
+   "character_id": "selh_teus",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "PLD",
+   "subJob": "SAM",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Luminous Lance",
+     "sc": [
+      "Fusion",
+      "Light"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Rejuvenation",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Revelation",
+     "sc": [
+      "Fusion",
+      "Transfixion"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Fusion",
+    "Light",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "sc"
+   ],
+   "summary": "Unique weaponskill Rejuvenation restores HP, MP and TP to the whole party when you drop to yellow HP or are asleep (about every 30 s). Won't walk in to engage, so summon him early.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Selh'teus",
+     "revid": 1781379,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Selh'teus",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Selh'teus"
+    }
+   },
+   "overrides": [
+    {
+     "action": "drop",
+     "tag": "step_debuff",
+     "to": null,
+     "reason": "FFXIclopedia mentions Box Step only in a damage-type observation, not as his ability."
+    }
+   ],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 983,
+   "name": "Balamor",
+   "bg_name": "Balamor",
+   "character_id": "balamor",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "DRK",
+   "subJob": "BLM",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Feast of Arrows",
+     "sc": [
+      "Gravitation",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Last Laugh",
+     "sc": [
+      "Darkness",
+      "Gravitation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Regurgitated Swarm",
+     "sc": [
+      "Compression",
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Setting the Stage",
+     "sc": [
+      "Gravitation",
+      "Induration"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Darkness",
+    "Fusion",
+    "Gravitation",
+    "Induration",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [],
+   "summary": "Undead: Cure spells hurt him, but Regen, Indi-Regen, Blue Magic and curative Blood Pacts heal him. Auto-attacks are dark magic; Last Laugh drains enemy HP; casts Absorb-STAT.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Balamor",
+     "revid": 1781378,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Balamor",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Balamor"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 906,
+   "name": "Zeid",
+   "bg_name": "Zeid",
+   "character_id": "zeid",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "DRK",
+   "subJob": "DRK",
+   "tags": {
+    "sc_ws": [
+     "bg"
+    ],
+    "stun": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Freezebite",
+     "sc": [
+      "Detonation",
+      "Induration"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Ground Strike",
+     "sc": [
+      "Distortion",
+      "Fragmentation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Abyssal Drain",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Abyssal Strike",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Distortion",
+    "Fragmentation",
+    "Induration"
+   ],
+   "display_tags_from_trusts_json": [
+    "stun",
+    "debuff"
+   ],
+   "summary": "Dark knight with Absorb spells (including Absorb-TP), Endark, Drain/Aspir I-II and Stun. Abyssal Strike stuns an enemy TP move he sees coming.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Zeid",
+     "revid": 1781417,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Zeid",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Zeid"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 1010,
+   "name": "Zeid II",
+   "bg_name": "Zeid II",
+   "character_id": "zeid",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "DRK",
+   "subJob": "WAR",
+   "tags": {
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "stun": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Ground Strike",
+     "sc": [
+      "Distortion",
+      "Fragmentation"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Distortion",
+    "Fragmentation"
+   ],
+   "display_tags_from_trusts_json": [
+    "sc",
+    "stun"
+   ],
+   "summary": "Uses only Ground Strike. Tries to skillchain with others, otherwise saves TP to 3000. Closes level 3 chains with Fusion or Gravitation weaponskills and Stuns enemy abilities.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Zeid_II",
+     "revid": 1781372,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Zeid_II",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Zeid II"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 943,
+   "name": "Lhu Mhakaracca",
+   "bg_name": "Lhu Mhakaracca",
+   "character_id": "lhu_mhakaracca",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "BST",
+   "subJob": "WAR",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "stun": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Spinning Axe",
+     "sc": [
+      "Impaction",
+      "Liquefaction",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Rampage",
+     "sc": [
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Onslaught",
+     "sc": [
+      "Darkness",
+      "Gravitation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Decimation",
+     "sc": [
+      "Fusion",
+      "Reverberation"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Darkness",
+    "Fusion",
+    "Gravitation",
+    "Impaction",
+    "Liquefaction",
+    "Reverberation",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "stun"
+   ],
+   "summary": "Axe fighter who favors Spinning Axe and gains 91 TP per hit. Uses Feral Howl when the enemy is under 20% HP to help stop low-HP abilities.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lhu_Mhakaracca",
+     "revid": 1781450,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Lhu_Mhakaracca",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Lhu Mhakaracca"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 900,
+   "name": "Ayame",
+   "bg_name": "Ayame",
+   "character_id": "ayame",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "SAM",
+   "subJob": "SAM",
+   "tags": {
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Tachi: Enpi",
+     "sc": [
+      "Scission",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Hobaku",
+     "sc": [
+      "Induration"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Goten",
+     "sc": [
+      "Impaction",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Kagero",
+     "sc": [
+      "Liquefaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Jinpu",
+     "sc": [
+      "Detonation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Koki",
+     "sc": [
+      "Impaction",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Yukikaze",
+     "sc": [
+      "Detonation",
+      "Induration"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Gekko",
+     "sc": [
+      "Distortion",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Kasha",
+     "sc": [
+      "Compression",
+      "Fusion"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Detonation",
+    "Distortion",
+    "Fusion",
+    "Impaction",
+    "Induration",
+    "Liquefaction",
+    "Reverberation",
+    "Scission",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "sc"
+   ],
+   "summary": "Skillchain partner built around you: after you weaponskill she holds TP until you have 1000+, then opens the highest chain available (Light or Darkness). Meditates when you have TP and she doesn't.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ayame",
+     "revid": 1781356,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Ayame",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Ayame"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 938,
+   "name": "Gilgamesh",
+   "bg_name": "Gilgamesh",
+   "character_id": "gilgamesh",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "SAM",
+   "subJob": "WAR",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Tachi: Goten",
+     "sc": [
+      "Impaction",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Kasha",
+     "sc": [
+      "Compression",
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Iainuki",
+     "sc": [
+      "Fragmentation",
+      "Light"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Kamai",
+     "sc": [
+      "Gravitation",
+      "Scission"
+     ],
+     "aoe": true
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Fragmentation",
+    "Fusion",
+    "Gravitation",
+    "Impaction",
+    "Light",
+    "Scission",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "sc",
+    "aoe"
+   ],
+   "summary": "Samurai who holds up to 2000 TP to close skillchains and self-skillchains when he has 2000 TP and Sekkanoki ready. Tachi: Kamai is AoE.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Gilgamesh",
+     "revid": 1781456,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Gilgamesh",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Gilgamesh"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 997,
+   "name": "Iroha",
+   "bg_name": "Iroha",
+   "character_id": "iroha",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "SAM",
+   "subJob": "WHM",
+   "tags": {
+    "protect": [
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "shell": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Amatsu: Hanadoki",
+     "sc": [
+      "Impaction",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Amatsu: Choun",
+     "sc": [
+      "Liquefaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Amatsu: Fuga",
+     "sc": [
+      "Impaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Amatsu: Gachirin",
+     "sc": [
+      "Fragmentation",
+      "Light"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Fragmentation",
+    "Impaction",
+    "Light",
+    "Liquefaction",
+    "Reverberation"
+   ],
+   "display_tags_from_trusts_json": [
+    "sc",
+    "buff"
+   ],
+   "summary": "Solo skillchainer: with Hagakure and Meditate ready she builds her own chain at 2000 TP (Hanadoki > Choun > Fuga > Gachirin > Gachirin) rather than closing yours. Casts Protectra V and Shellra V.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Iroha",
+     "revid": 1781381,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Iroha",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Iroha"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 942,
+   "name": "Noillurie",
+   "bg_name": "Noillurie",
+   "character_id": "noillurie",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "SAM",
+   "subJob": "PLD",
+   "tags": {
+    "cure_tier_4": [
+     "ffx",
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Tachi: Jinpu",
+     "sc": [
+      "Detonation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Yukikaze",
+     "sc": [
+      "Detonation",
+      "Induration"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Gekko",
+     "sc": [
+      "Distortion",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Kasha",
+     "sc": [
+      "Compression",
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Kaiten",
+     "sc": [
+      "Fragmentation",
+      "Light"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Detonation",
+    "Distortion",
+    "Fragmentation",
+    "Fusion",
+    "Induration",
+    "Light",
+    "Reverberation",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "sc",
+    "heal"
+   ],
+   "summary": "Light-chain specialist: Tachi: Kaiten on an existing Light skillchain makes a double Light, and with Sekkanoki she runs a 4-step self-chain (Yukikaze > Gekko > Kasha > Kaiten). Cures members under 50% or asleep.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Noillurie",
+     "revid": 1781449,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Noillurie",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Noillurie"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 908,
+   "name": "Tenzen",
+   "bg_name": "Tenzen",
+   "character_id": "tenzen",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "SAM",
+   "subJob": "SAM",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Amatsu: Torimai",
+     "sc": [
+      "Scission",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Amatsu: Kazakiri",
+     "sc": [
+      "Detonation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Amatsu: Yukiarashi",
+     "sc": [
+      "Detonation",
+      "Induration"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Amatsu: Tsukioboro",
+     "sc": [
+      "Distortion",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Amatsu: Hanaikusa",
+     "sc": [
+      "Compression",
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Amatsu: Tsukikage",
+     "sc": [
+      "Darkness",
+      "Fragmentation"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Darkness",
+    "Detonation",
+    "Distortion",
+    "Fragmentation",
+    "Fusion",
+    "Induration",
+    "Reverberation",
+    "Scission",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "sc"
+   ],
+   "summary": "Great-katana samurai with 203 TP per hit. Holds TP to 1500 to close chains and can do 3-step self-chains when Meditate and Hagakure are ready. Amatsu: Tsukikage is unique to him.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Tenzen",
+     "revid": 1781442,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Tenzen",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Tenzen"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 915,
+   "name": "Shikaree Z",
+   "bg_name": "Shikaree Z",
+   "character_id": "shikaree_z",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "DRG",
+   "subJob": "WHM",
+   "tags": {
+    "cure_tier_4": [
+     "bg"
+    ],
+    "cursna": [
+     "ffx"
+    ],
+    "erase": [
+     "ffx",
+     "bg"
+    ],
+    "haste": [
+     "ffx",
+     "bg"
+    ],
+    "na_spells": [
+     "ffx",
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Raiden Thrust",
+     "sc": [
+      "Impaction",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Skewer",
+     "sc": [
+      "Impaction",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Wheeling Thrust",
+     "sc": [
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Impulse Drive",
+     "sc": [
+      "Gravitation",
+      "Induration"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Fusion",
+    "Gravitation",
+    "Impaction",
+    "Induration",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "buff",
+    "sc"
+   ],
+   "summary": "Dragoon who prioritizes Haste (casting Erase first if Slow blocks it), cures under 50% or asleep, and removes ailments. Jumps give very high TP; Super Jump when top enmity, Ancient Circle against dragons.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Shikaree_Z",
+     "revid": 1795234,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Shikaree_Z",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Shikaree Z"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 928,
+   "name": "Luzaf",
+   "bg_name": "Luzaf",
+   "character_id": "luzaf",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "COR",
+   "subJob": "NIN",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Bisection",
+     "sc": [
+      "Detonation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Akimbo Shot",
+     "sc": [
+      "Compression"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Leaden Salute",
+     "sc": [
+      "Gravitation",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Grisly Horizon",
+     "sc": [
+      "Darkness",
+      "Distortion"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Darkness",
+    "Detonation",
+    "Distortion",
+    "Gravitation",
+    "Scission",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "sc"
+   ],
+   "summary": "Dual-wielding, shooting corsair. Quick Draw hits the enemy's elemental weakness. Prefers opening chains for you (waits at up to 2500 TP for you to reach 1000) but closes chains others start. Doesn't use Phantom Rolls.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Luzaf",
+     "revid": 1781421,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Luzaf",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Luzaf"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 923,
+   "name": "Nashmeira",
+   "bg_name": "Nashmeira",
+   "character_id": "nashmeira",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "PUP",
+   "subJob": "WHM",
+   "tags": {
+    "cure_tier_4": [
+     "ffx",
+     "bg"
+    ],
+    "erase": [
+     "ffx"
+    ],
+    "na_spells": [
+     "ffx",
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "stun": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Imperial Authority",
+     "sc": [
+      "Distortion",
+      "Fragmentation"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Distortion",
+    "Fragmentation"
+   ],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "stun"
+   ],
+   "summary": "Support fighter with MP+70%: Imperial Authority (stun) at 1000 TP, Cure I-IV on members under 33% HP, and -na spells. Boosts her automaton friends.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Nashmeira",
+     "revid": 1781385,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Nashmeira",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Nashmeira"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 945,
+   "name": "Lilisette",
+   "bg_name": "Lilisette",
+   "character_id": "lilisette",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "DNC",
+   "subJob": "DNC",
+   "tags": {
+    "sc_ws": [
+     "bg"
+    ],
+    "waltz_heal": [
+     "ffx"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Whirling Edge",
+     "sc": [
+      "Distortion",
+      "Reverberation"
+     ],
+     "aoe": true
+    },
+    {
+     "name": "Dancer's Fury",
+     "sc": [
+      "Fragmentation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Rousing Samba",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Sensual Dance",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Vivifying Waltz",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Distortion",
+    "Fragmentation",
+    "Reverberation",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "buff",
+    "aoe"
+   ],
+   "summary": "Dancer whose abilities are all TP moves. Vivifying Waltz when 2+ are yellow, Thorn Dance when top enmity, Rousing Samba (AoE crit rate) and Sensual Dance (AoE party attack and magic attack boost).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lilisette",
+     "revid": 1795236,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Lilisette",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Lilisette"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 1013,
+   "name": "Lilisette II",
+   "bg_name": "Lilisette II",
+   "character_id": "lilisette",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "DNC",
+   "subJob": "WAR",
+   "tags": {
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "waltz_heal": [
+     "ffx"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Whirling Edge",
+     "sc": [
+      "Distortion",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Dancer's Fury",
+     "sc": [
+      "Fragmentation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Vivifying Waltz",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Distortion",
+    "Fragmentation",
+    "Reverberation",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "buff",
+    "heal",
+    "sc"
+   ],
+   "summary": "Fast-TP dancer. Rousing Samba (AoE crit rate +10%, a normal ability), Vivifying Waltz when 3 members are yellow and she has 1000+ TP; holds up to 2000 TP to close skillchains.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lilisette_II",
+     "revid": 1781377,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Lilisette_II",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Lilisette II"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 966,
+   "name": "Mayakov",
+   "bg_name": "Mayakov",
+   "character_id": "mayakov",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "DNC",
+   "subJob": "WAR",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "step_debuff": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Coming Up Roses",
+     "sc": [
+      "Fusion",
+      "Light"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Fast Blade",
+     "sc": [
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Swift Blade",
+     "sc": [
+      "Gravitation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Vorpal Blade",
+     "sc": [
+      "Impaction",
+      "Scission"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Fusion",
+    "Gravitation",
+    "Impaction",
+    "Light",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "buff",
+    "debuff"
+   ],
+   "summary": "Debuffs with Feather Step while building finishing moves for Climactic Flourish, opens with Saber Dance, and uses Haste Samba if a WHM/RDM/SCH/PLD is in the party or the enemy is undead (otherwise Drain Samba).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Mayakov",
+     "revid": 1781433,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Mayakov",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Mayakov"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 947,
+   "name": "Uka Totlihn",
+   "bg_name": "Uka Totlihn",
+   "character_id": "uka_totlihn",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "DNC",
+   "subJob": "WAR",
+   "tags": {
+    "sc_ws": [
+     "bg"
+    ],
+    "step_debuff": [
+     "ffx",
+     "bg"
+    ],
+    "waltz_heal": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Judgment",
+     "sc": [
+      "Impaction"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Impaction"
+   ],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "buff"
+   ],
+   "summary": "Heals with Curing Waltzes when members are under 66% HP, gains TP with Quickstep and Reverse Flourish, and uses Haste Samba (under the same conditions as Mayakov) or Drain Samba.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Uka_Totlihn",
+     "revid": 1781425,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Uka_Totlihn",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Uka Totlihn"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 920,
+   "name": "Rainemard",
+   "bg_name": "Rainemard",
+   "character_id": "rainemard",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "RDM",
+   "subJob": "PLD",
+   "tags": {
+    "distract": [
+     "ffx",
+     "bg"
+    ],
+    "frazzle": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {
+    "haste": [
+     "ffx",
+     "bg"
+    ],
+    "haste_ii": [
+     "ffx",
+     "bg"
+    ],
+    "phalanx": [
+     "ffx",
+     "bg"
+    ],
+    "phalanx_ii": [
+     "bg"
+    ],
+    "protect": [
+     "ffx",
+     "bg"
+    ],
+    "refresh": [
+     "ffx",
+     "bg"
+    ],
+    "shell": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "weapon_skills": [
+    {
+     "name": "Burning Blade",
+     "sc": [
+      "Liquefaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Red Lotus Blade",
+     "sc": [
+      "Detonation",
+      "Impaction",
+      "Liquefaction",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Savage Blade",
+     "sc": [
+      "Fragmentation",
+      "Scission"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Fragmentation",
+    "Impaction",
+    "Liquefaction",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "debuff"
+   ],
+   "summary": "Enspell fighter. Casts extremely powerful Enspells matched to the enemy's weaknesses (50-350+ damage), plus Distract/Frazzle. Haste II and enhancing spells go on himself only.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Rainemard",
+     "revid": 1781366,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Rainemard",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Rainemard"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 941,
+   "name": "Elivira",
+   "bg_name": "Elivira",
+   "character_id": "elivira",
+   "unity_concord": false,
+   "role": "Ranged Fighter",
+   "mainJob": "RNG",
+   "subJob": "WAR",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Coronach",
+     "sc": [
+      "Darkness",
+      "Fragmentation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Slug Shot",
+     "sc": [
+      "Detonation",
+      "Reverberation",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Heavy Shot",
+     "sc": [
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Split Shot",
+     "sc": [
+      "Reverberation",
+      "Transfixion"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Darkness",
+    "Detonation",
+    "Fragmentation",
+    "Fusion",
+    "Reverberation",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "sc"
+   ],
+   "summary": "Gunner who melees if in range and shoots from anywhere, holding her position. Summon her early so she stands in melee range.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Elivira",
+     "revid": 1781448,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Elivira",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Elivira"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 988,
+   "name": "Makki-Chebukki",
+   "bg_name": "Makki-Chebukki",
+   "character_id": "makki_chebukki",
+   "unity_concord": false,
+   "role": "Ranged Fighter",
+   "mainJob": "RNG",
+   "subJob": "BLM",
+   "tags": {
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Sidewinder",
+     "sc": [
+      "Detonation",
+      "Reverberation",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Empyreal Arrow",
+     "sc": [
+      "Fusion",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Dulling Arrow",
+     "sc": [
+      "Liquefaction",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Flaming Arrow",
+     "sc": [
+      "Liquefaction",
+      "Transfixion"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Fusion",
+    "Liquefaction",
+    "Reverberation",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [],
+   "summary": "Archer who stays out of melee range, uses weaponskills at 2000 TP and doesn't skillchain. On Lightsday he moves out of range and does nothing.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Makki-Chebukki",
+     "revid": 1795233,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Makki-Chebukki",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Makki-Chebukki"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 962,
+   "name": "Margret",
+   "bg_name": "Margret",
+   "character_id": "margret",
+   "unity_concord": false,
+   "role": "Ranged Fighter",
+   "mainJob": "RNG",
+   "subJob": "THF",
+   "tags": {
+    "sc_ws": [
+     "bg"
+    ],
+    "treasure_hunter": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Sidewinder",
+     "sc": [
+      "Detonation",
+      "Reverberation",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Arching Arrow",
+     "sc": [
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Refulgent Arrow",
+     "sc": [
+      "Reverberation",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Piercing Arrow",
+     "sc": [
+      "Reverberation",
+      "Transfixion"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Fusion",
+    "Reverberation",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "th"
+   ],
+   "summary": "Archer with Treasure Hunter who stacks job abilities behind each weaponskill (Sidewinder favored), weaponskills at 2000 TP, and stops using them once the enemy is under about 10-15% HP.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Margret",
+     "revid": 1781457,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Margret",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Margret"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 940,
+   "name": "Semih Lafihna",
+   "bg_name": "Semih Lafihna",
+   "character_id": "semih_lafihna",
+   "unity_concord": false,
+   "role": "Ranged Fighter",
+   "mainJob": "RNG",
+   "subJob": "WAR",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Sidewinder",
+     "sc": [
+      "Detonation",
+      "Reverberation",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Arching Arrow",
+     "sc": [
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Stellar Arrow",
+     "sc": [
+      "Darkness",
+      "Gravitation"
+     ],
+     "aoe": true
+    },
+    {
+     "name": "Lux Arrow",
+     "sc": [
+      "Distortion",
+      "Fragmentation"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Darkness",
+    "Detonation",
+    "Distortion",
+    "Fragmentation",
+    "Fusion",
+    "Gravitation",
+    "Reverberation",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "sc",
+    "aoe",
+    "debuff"
+   ],
+   "summary": "Strong archer: Sidewinder for damage, Lux Arrow for Defense Down, Stellar Arrow (AoE) for Evasion Down. Holds up to 2000 TP to close skillchains, including double tier 3.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Semih_Lafihna",
+     "revid": 1781369,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Semih_Lafihna",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Semih Lafihna"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 1014,
+   "name": "Tenzen II",
+   "bg_name": "Tenzen II",
+   "character_id": "tenzen",
+   "unity_concord": false,
+   "role": "Ranged Fighter",
+   "mainJob": "SAM",
+   "subJob": "RNG",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Oisoya",
+     "sc": [
+      "Distortion",
+      "Light"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Distortion",
+    "Light"
+   ],
+   "display_tags_from_trusts_json": [
+    "sc"
+   ],
+   "summary": "Pure ranged attacker using Oisoya (a Namas Arrow variant). Opens a skillchain whenever another party member has 1000 TP, and waits at 3000 TP if nobody else gains TP.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Tenzen_II",
+     "revid": 1781373,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Tenzen_II",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Tenzen II"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 968,
+   "name": "Adelheid",
+   "bg_name": "Adelheid",
+   "character_id": "adelheid",
+   "unity_concord": false,
+   "role": "Offensive Caster",
+   "mainJob": "SCH",
+   "subJob": "BLM",
+   "tags": {
+    "cure_tier_4": [
+     "ffx",
+     "bg"
+    ],
+    "magic_burst": [
+     "bg"
+    ],
+    "nuke": [
+     "ffx",
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "stun": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Binding Microtube",
+     "sc": [
+      "Gravitation",
+      "Induration"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Paralyzing Microtube",
+     "sc": [
+      "Induration",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Silencing Microtube",
+     "sc": [
+      "Detonation",
+      "Liquefaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Twirling Dervish",
+     "sc": [
+      "Fusion",
+      "Light"
+     ],
+     "aoe": true
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Fusion",
+    "Gravitation",
+    "Induration",
+    "Light",
+    "Liquefaction",
+    "Reverberation"
+   ],
+   "display_tags_from_trusts_json": [
+    "mb",
+    "stun"
+   ],
+   "summary": "Storms herself to the enemy's weakness (else the day), adds a helix and nukes; during skillchains she bursts a helix matching the chain. Stuns enemy TP moves.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Adelheid",
+     "revid": 1807362,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Adelheid",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Adelheid"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 904,
+   "name": "Ajido-Marujido",
+   "bg_name": "Ajido-Marujido",
+   "character_id": "ajido_marujido",
+   "unity_concord": false,
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "RDM",
+   "tags": {
+    "cure_tier_4": [
+     "ffx",
+     "bg"
+    ],
+    "dispel": [
+     "ffx",
+     "bg"
+    ],
+    "magic_burst": [
+     "ffx",
+     "bg"
+    ],
+    "non_engaging": [
+     "bg"
+    ],
+    "nuke": [
+     "ffx",
+     "bg"
+    ],
+    "paralyze": [
+     "ffx",
+     "bg"
+    ],
+    "slow": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "mb",
+    "debuff"
+   ],
+   "summary": "Nuker and debuffer who prioritizes Dispel, nukes tier I-V, casts Slow and Paralyze and cures up to Cure IV. Stops casting if he draws hate.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ajido-Marujido",
+     "revid": 1798968,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Ajido-Marujido",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Ajido-Marujido"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 921,
+   "name": "Ingrid",
+   "bg_name": "Ingrid",
+   "character_id": "ingrid",
+   "unity_concord": false,
+   "role": "Offensive Caster",
+   "mainJob": "WHM",
+   "subJob": "PLD",
+   "tags": {
+    "banish": [
+     "ffx",
+     "bg"
+    ],
+    "cursna": [
+     "ffx",
+     "bg"
+    ],
+    "haste": [
+     "ffx",
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Seraph Strike",
+     "sc": [
+      "Impaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Judgment",
+     "sc": [
+      "Impaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Hexa Strike",
+     "sc": [
+      "Fusion"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Fusion",
+    "Impaction"
+   ],
+   "display_tags_from_trusts_json": [
+    "undead",
+    "buff",
+    "sc"
+   ],
+   "summary": "Melee white mage: closes in, cycles Banish III to I (great vs Undead), Hastes you regardless of job and gives Cursna extreme priority for Doom or curses.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ingrid",
+     "revid": 1781389,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Ingrid",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Ingrid"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 976,
+   "name": "Kayeel-Payeel",
+   "bg_name": "Kayeel-Payeel",
+   "character_id": "kayeel_payeel",
+   "unity_concord": false,
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "SMN",
+   "tags": {
+    "magic_burst": [
+     "bg"
+    ],
+    "non_engaging": [
+     "bg"
+    ],
+    "nuke": [
+     "bg"
+    ],
+    "nuke_aoe": [
+     "ffx"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Gate of Tartarus",
+     "sc": [
+      "Darkness",
+      "Distortion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tartarus Torpor",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Sunburst",
+     "sc": [
+      "Compression",
+      "Reverberation"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Darkness",
+    "Distortion",
+    "Reverberation"
+   ],
+   "display_tags_from_trusts_json": [
+    "mb",
+    "aoe"
+   ],
+   "summary": "Ice and Lightning nuker with very high Fast Cast who tries to magic burst. Burns MP fast on Burst II, Freeze II and -aja III, then uses Gate of Tartarus for refresh.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Kayeel-Payeel",
+     "revid": 1795515,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Kayeel-Payeel",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Kayeel-Payeel"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 961,
+   "name": "Kukki-Chebukki",
+   "bg_name": "Kukki-Chebukki",
+   "character_id": "kukki_chebukki",
+   "unity_concord": false,
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "BLM",
+   "tags": {
+    "nuke": [
+     "ffx",
+     "bg"
+    ],
+    "sleep": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "mb",
+    "aoe",
+    "debuff"
+   ],
+   "summary": "Casts the day's element (Sleepga/Sleepga II only on Darksday, nothing on Lightsday) and uses lower tiers on low-HP enemies. Keeps about 15 ft from the mob.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Kukki-Chebukki",
+     "revid": 1781455,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Kukki-Chebukki",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Kukki-Chebukki"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 974,
+   "name": "Leonoyne",
+   "bg_name": "Leonoyne",
+   "character_id": "leonoyne",
+   "unity_concord": false,
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "DRK",
+   "tags": {
+    "nuke_aoe": [
+     "ffx",
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Freezebite",
+     "sc": [
+      "Detonation",
+      "Induration"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Herculean Slash",
+     "sc": [
+      "Detonation",
+      "Impaction",
+      "Induration"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Shockwave",
+     "sc": [
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Spine Chiller",
+     "sc": [
+      "Detonation",
+      "Distortion"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Distortion",
+    "Impaction",
+    "Induration",
+    "Reverberation"
+   ],
+   "display_tags_from_trusts_json": [
+    "mb",
+    "aoe"
+   ],
+   "summary": "Offensive caster with a permanent Enblizzard, Ice Spikes and a favorite Blizzaga III, plus melee weaponskills. Recovers MP when hit by physical attacks.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Leonoyne",
+     "revid": 1781461,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Leonoyne",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Leonoyne"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 925,
+   "name": "Ovjang",
+   "bg_name": "Ovjang",
+   "character_id": "ovjang",
+   "unity_concord": false,
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "RDM",
+   "tags": {
+    "dispel": [
+     "ffx",
+     "bg"
+    ],
+    "nuke": [
+     "ffx",
+     "bg"
+    ],
+    "paralyze": [
+     "ffx",
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "silence": [
+     "ffx",
+     "bg"
+    ],
+    "slow": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Sixth Element",
+     "sc": [
+      "Darkness",
+      "Gravitation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Knockout",
+     "sc": [
+      "Detonation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Slapstick",
+     "sc": [
+      "Impaction",
+      "Reverberation"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Darkness",
+    "Detonation",
+    "Gravitation",
+    "Impaction",
+    "Reverberation",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "mb",
+    "debuff",
+    "sc"
+   ],
+   "summary": "Automaton mage who prioritizes Dispel, casts Slow, Silence and Paralyze plus tier I-IV nukes, and prefers Sixth Element. Holds TP to 1500 to close chains.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ovjang",
+     "revid": 1784012,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Ovjang",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Ovjang"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 896,
+   "name": "Shantotto",
+   "bg_name": "Shantotto",
+   "character_id": "shantotto",
+   "unity_concord": false,
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "BLM",
+   "tags": {
+    "nuke": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "mb"
+   ],
+   "summary": "Classic nuker casting the highest tier I-V nuke available, dropping tiers against weak or low-HP enemies. Stops casting if she draws hate.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Shantotto",
+     "revid": 1781365,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Shantotto",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Shantotto"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 1019,
+   "name": "Shantotto II",
+   "bg_name": "Shantotto II",
+   "character_id": "shantotto",
+   "unity_concord": false,
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "WHM",
+   "tags": {
+    "magic_burst": [
+     "ffx",
+     "bg"
+    ],
+    "nuke": [
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Lesson in Pain",
+     "sc": [
+      "Distortion",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Empirical Research",
+     "sc": [
+      "Fragmentation",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Final Exam",
+     "sc": [
+      "Fusion",
+      "Light"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Doctor’s Orders",
+     "sc": [
+      "Darkness",
+      "Gravitation"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Darkness",
+    "Distortion",
+    "Fragmentation",
+    "Fusion",
+    "Gravitation",
+    "Light",
+    "Scission",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "mb",
+    "sc",
+    "debuff",
+    "fragile"
+   ],
+   "summary": "Widely regarded as the best trust for magic damage and bursting. Only tier I nukes but huge Elemental Magic Damage+, so she almost never runs out of MP, bursts every skillchain and often double-bursts.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Shantotto_II",
+     "revid": 1804819,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Shantotto_II",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Shantotto II"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 987,
+   "name": "Ullegore",
+   "bg_name": "Ullegore",
+   "character_id": "ullegore",
+   "unity_concord": false,
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "DRK",
+   "tags": {
+    "nuke": [
+     "bg"
+    ],
+    "slow": [
+     "ffx"
+    ],
+    "stun": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Bored to Tears",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Envoutement",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Memento Mori",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Silence Seal",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "mb",
+    "stun",
+    "debuff",
+    "aoe"
+   ],
+   "summary": "Caster with a massive MP pool (about 5000 at item level 119). Nukes tier I-V, uses Memento Mori before Comet, Stuns enemy TP moves and has odd Corse-style skills like Silence Seal (AoE Silence) and Bored to Tears (Slow).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ullegore",
+     "revid": 1781426,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Ullegore",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Ullegore"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 934,
+   "name": "D. Shantotto",
+   "bg_name": "Domina Shantotto",
+   "character_id": "domina_shantotto",
+   "unity_concord": false,
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "DRK",
+   "tags": {
+    "nuke": [
+     "ffx",
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "slow": [
+     "ffx"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Guillotine",
+     "sc": [
+      "Induration"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Cross Reaper",
+     "sc": [
+      "Distortion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Shadow of Death",
+     "sc": [
+      "Induration",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Salvation Scythe",
+     "sc": [
+      "Darkness"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Darkness",
+    "Distortion",
+    "Induration",
+    "Reverberation"
+   ],
+   "display_tags_from_trusts_json": [
+    "mb",
+    "debuff"
+   ],
+   "summary": "Domina Shantotto: a scythe-wielding nuker who opens with tier V nukes then melees, and nukes when not top enmity. Salvation Scythe inflicts Poison, Bio, Paralyze and Slow.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_D._Shantotto",
+     "revid": 1781423,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Domina_Shantotto",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Domina Shantotto"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 950,
+   "name": "Kuyin Hathdenna",
+   "bg_name": "Kuyin Hathdenna",
+   "character_id": "kuyin_hathdenna",
+   "unity_concord": false,
+   "role": "Special",
+   "mainJob": "GEO",
+   "subJob": "BRD",
+   "tags": {
+    "indi_precision": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "buff"
+   ],
+   "summary": "Non-interactive sphere trust that cannot die. Full-time Indi-Precision: DEX +5 and Accuracy/Ranged Accuracy +17 at level 99 (DEX +6, Accuracy +20 after Kit Empathizer), stacking with your own Indi-Precision.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Kuyin_Hathdenna",
+     "revid": 1781427,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Kuyin_Hathdenna",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Kuyin Hathdenna"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 927,
+   "name": "Sakura",
+   "bg_name": "Sakura",
+   "character_id": "sakura",
+   "unity_concord": false,
+   "role": "Special",
+   "mainJob": "GEO",
+   "subJob": "BRD",
+   "tags": {
+    "indi_regen": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "buff"
+   ],
+   "summary": "Non-interactive sphere trust that cannot die. Full-time Indi-Regen: 6 HP/tick at level 99 for party members in range, stacking with your own Indi-Regen, plus a faster rate of physical combat skill gain.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Sakura",
+     "revid": 1807043,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Sakura",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Sakura"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 935,
+   "name": "Star Sibyl",
+   "bg_name": "Star Sibyl",
+   "character_id": "star_sibyl",
+   "unity_concord": false,
+   "role": "Special",
+   "mainJob": "GEO",
+   "subJob": "BRD",
+   "tags": {
+    "indi_acumen": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "buff",
+    "mb"
+   ],
+   "summary": "Non-interactive sphere trust that cannot die. Full-time Indi-Acumen: Magic Attack +19 and Magic Accuracy +19 at level 99 for party members in range. The Magic Accuracy can lift trusts over breakpoints for spells like Dispel.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Star_Sibyl",
+     "revid": 1781424,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Star_Sibyl",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Star Sibyl"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  }
+ ]
+}

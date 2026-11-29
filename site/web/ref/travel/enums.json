@@ -1,0 +1,252 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "travel_enums",
+ "generatedAt": "2026-11-28T22:29:57+01:00",
+ "generator": {
+  "tool": "tools/build_catalogs.py",
+  "version": "0.1"
+ },
+ "precedence": [
+  "ffxiclopedia",
+  "ffxiclopedia-via-search",
+  "square-enix-forums",
+  "bg-wiki"
+ ],
+ "sources": [
+  {
+   "id": "fc:Bastok Markets (S)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Bastok_Markets_(S)",
+   "retrievedAt": "2026-11-28T14:58:18+01:00",
+   "snapshotSha256": "2da94b7de84051d101559f3ee01f7aec39d927f452436a0e5cadd6e4a6ff9dc7"
+  },
+  {
+   "id": "fc:Retrace",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Retrace",
+   "retrievedAt": "2026-11-28T15:03:37+01:00",
+   "snapshotSha256": "aa4ede0b0214b3d9af651d725645fb15be8662cb33d4e9794ec0ce3eb5793eea"
+  },
+  {
+   "id": "fc:Saphiriance, T.K.",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Saphiriance,_T.K.",
+   "retrievedAt": "2026-11-28T15:26:29+01:00",
+   "snapshotSha256": "844f52f07f9f6ccc3a8ffc9a2282e9c05bcf3bc9a853456229bc8733edfecb81"
+  },
+  {
+   "id": "fc:Soimin-Oimin, C.C.",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Soimin-Oimin,_C.C.",
+   "retrievedAt": "2026-11-28T15:26:31+01:00",
+   "snapshotSha256": "817aa506ee2cfd651f5aa177ea6576f1a4509216292847e658c2c3de7e83de4c"
+  },
+  {
+   "id": "fc:Southern San d'Oria (S)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Southern_San_d'Oria_(S)",
+   "retrievedAt": "2026-11-28T14:58:11+01:00",
+   "snapshotSha256": "6253f7a7dc6a75d809961064e67d5b0725d0fc9ee24c675d393befa479bc87e1"
+  },
+  {
+   "id": "fc:Waldemar, I.M.",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Waldemar,_I.M.",
+   "retrievedAt": "2026-11-28T15:26:30+01:00",
+   "snapshotSha256": "cc0a53fca00bb39c40a2b844fd3869624da0f71b17d85aac1e1538d909b3e0ba"
+  },
+  {
+   "id": "fc:Windurst Waters (S)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Windurst_Waters_(S)",
+   "retrievedAt": "2026-11-28T14:58:25+01:00",
+   "snapshotSha256": "5ad39b1d36e9849289ee5909037e5a33441da4d445996a72b7687a042f9954f9"
+  },
+  {
+   "id": "ingame-waypoint-2026-11-28",
+   "kind": "ingame",
+   "ref": "in-game observation (2026-11-28): Waypoint menu 5005 in Western Adoulin; learned bits match LSB offsets (catalog_wp.lsbOffset)",
+   "retrievedAt": "2026-11-28"
+  },
+  {
+   "id": "lsb-waypoint",
+   "kind": "lsb-emulator",
+   "ref": "/workspace/ref/lsb/scripts/globals/waypoint.lua",
+   "fileSha256": "08be62f75e3756def55c9aed6d721d790401f476110f8be8318f61eba675e786",
+   "retrievedAt": "2026-11-27"
+  },
+  {
+   "id": "res-bags",
+   "kind": "windower-res",
+   "ref": "/workspace/ffxi/characterinfo/res/bags.lua",
+   "fileSha256": "dc827886a53d597ab7b7bdf36c4d22bf655c2b1b5f48ef00de91c301f68646ef",
+   "retrievedAt": "2026-02-16"
+  },
+  {
+   "id": "res-regions",
+   "kind": "windower-res",
+   "ref": "/workspace/ffxi/characterinfo/res/regions.lua",
+   "fileSha256": "84c5cec6e9367ae6cd136d4bad6b11b94904eba66231e9e7d203b584517f5d80",
+   "retrievedAt": "2026-01-01"
+  },
+  {
+   "id": "res-spells",
+   "kind": "windower-res",
+   "ref": "/workspace/ffxi/characterinfo/res/spells.lua",
+   "fileSha256": "472a8f7ba418aa0bce36eed0ac6993cc9bce776064d65d55051bdea00711d133",
+   "retrievedAt": "2026-11-10"
+  }
+ ],
+ "keyField": "id",
+ "records": [
+  {
+   "id": "regions",
+   "values": {
+    "0": "San d'Oria",
+    "1": "Bastok",
+    "2": "Windurst",
+    "3": "Jeuno",
+    "4": "Ronfaure",
+    "5": "Zulkheim",
+    "6": "Norvallen",
+    "7": "Gustaberg",
+    "8": "Derfland",
+    "9": "Sarutabaruta",
+    "10": "Kolshushu",
+    "11": "Aragoneu",
+    "12": "Fauregandi",
+    "13": "Valdeaunia",
+    "14": "Qufim",
+    "15": "Li'Telor",
+    "16": "Kuzotz",
+    "17": "Vollbow",
+    "18": "Elshimo Lowlands",
+    "19": "Elshimo Uplands",
+    "20": "Tu'Lia",
+    "21": "Dynamis",
+    "22": "Movalpolos",
+    "23": "Tavnazian Marquisate",
+    "24": "Tavnazian Archipelago",
+    "25": "Promyvion",
+    "26": "Lumoria",
+    "27": "Limbus",
+    "28": "Empire of Aht Urhgan",
+    "29": "West Aht Urhgan",
+    "30": "Mamool Ja Savagelands",
+    "31": "Halvung Territory",
+    "32": "Arrapago Islands",
+    "33": "Ruins of Alzadaal",
+    "34": "The Ronfaure Front",
+    "35": "The Norvallen Front",
+    "36": "The Gustaberg Front",
+    "37": "The Derfland Front",
+    "38": "The Sarutabaruta Front",
+    "39": "The Aragoneu Front",
+    "40": "The Fauregandi Front",
+    "41": "The Valdeaunia Front",
+    "42": "Orcish Hosts",
+    "43": "Quadav Shieldwarriors",
+    "44": "Yagudo Theomilitary",
+    "45": "Dark Kindred",
+    "46": "Abyssea",
+    "47": "The Threshold",
+    "48": "Abdhaljs",
+    "49": "The Sacred City of Adoulin",
+    "50": "The Adoulin Islands",
+    "51": "East Ulbuka Territory",
+    "52": "Ra'Kaznar",
+    "53": "Escha",
+    "54": "Far East"
+   },
+   "src": [
+    "res-regions"
+   ]
+  },
+  {
+   "id": "methods",
+   "values": [
+    "walk",
+    "maw",
+    "hp_teleport",
+    "sg",
+    "waypoint",
+    "proto_waypoint",
+    "unity",
+    "outpost",
+    "airship",
+    "ferry",
+    "manaclipper",
+    "barge",
+    "npc",
+    "cast",
+    "item"
+   ]
+  },
+  {
+   "id": "methodNotes",
+   "values": {
+    "npc": "NPC transport (Horst, Vincent, Domenic, Warp NPCs ...); cost may be gil, cruor or null",
+    "manaclipper": "Manaclipper dock-to-dock (Bibiki Bay <-> Purgonorgo Isle)",
+    "proto_waypoint": "Proto-Waypoint network (hub:proto), KU cost; destinations are other Proto-Waypoints and Geomagnetic Founts"
+   }
+  },
+  {
+   "id": "nationPastZones",
+   "values": {
+    "0": 80,
+    "1": 87,
+    "2": 94
+   },
+   "note": "Retrace destination by allegiance nation id (0 San d'Oria, 1 Bastok, 2 Windurst) -> zone id of the [S] city.",
+   "src": [
+    "res-spells",
+    "fc:Retrace",
+    "fc:Saphiriance, T.K.",
+    "fc:Southern San d'Oria (S)",
+    "fc:Waldemar, I.M.",
+    "fc:Bastok Markets (S)",
+    "fc:Soimin-Oimin, C.C.",
+    "fc:Windurst Waters (S)"
+   ]
+  },
+  {
+   "id": "equippableBags",
+   "values": [
+    0,
+    8,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "src": [
+    "res-bags"
+   ]
+  },
+  {
+   "id": "waypointJoin",
+   "values": {
+    "joinField": "lsbOffset",
+    "ignoredAuctionHouseOffsets": [
+     4,
+     20
+    ],
+    "nonRoutableEnigmaticDeviceOffsets": [
+     128,
+     129,
+     130,
+     131
+    ],
+    "lowerJeunoId": "wp:lower-jeuno"
+   },
+   "note": "registeredOffsets joins catalog_wp on lsbOffset, not wp:<n>. See rule:wp_join_lsbOffset.",
+   "src": [
+    "lsb-waypoint",
+    "ingame-waypoint-2026-11-28"
+   ]
+  }
+ ]
+}

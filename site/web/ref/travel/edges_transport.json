@@ -1,0 +1,3246 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "travel_transport",
+ "generatedAt": "2026-11-28T22:29:57+01:00",
+ "generator": {
+  "tool": "tools/build_catalogs.py",
+  "version": "0.1"
+ },
+ "precedence": [
+  "ffxiclopedia",
+  "ffxiclopedia-via-search",
+  "square-enix-forums",
+  "bg-wiki"
+ ],
+ "sources": [
+  {
+   "id": "bgw:Airship",
+   "kind": "bg-wiki",
+   "url": "https://www.bg-wiki.com/ffxi/Airship",
+   "retrievedAt": "2026-11-28T15:03:50+01:00",
+   "snapshotSha256": "392792988323da88417464a704839161364cb4cd397937a3001759fce0878dd3"
+  },
+  {
+   "id": "bgw:Dawn_of_Death",
+   "kind": "bg-wiki",
+   "url": "https://www.bg-wiki.com/ffxi/Dawn_of_Death",
+   "retrievedAt": "2026-11-28T20:59:28+01:00",
+   "snapshotSha256": "a92e5a1f34b9540bfcfd5fb15ed77a4beb0ff5853c2a01ada383838fa1c32c0b"
+  },
+  {
+   "id": "fc:Abdhaljs Isle-Purgonorgo",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Abdhaljs_Isle-Purgonorgo",
+   "retrievedAt": "2026-11-28T14:57:34+01:00",
+   "snapshotSha256": "28c0a251391c60bec797c2ed5661b3614951f7a2a661e98454abeff8dbc5647c"
+  },
+  {
+   "id": "fc:Afdeen",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Afdeen",
+   "retrievedAt": "2026-11-28T15:07:34+01:00",
+   "snapshotSha256": "eb49154cd0c29b82b4b055e04192c4e79ff0812e84f9c9ca862bc1b8ca4b2942"
+  },
+  {
+   "id": "fc:Aht Urhgan Mission 2: Immortal Sentries",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Aht_Urhgan_Mission_2:_Immortal_Sentries",
+   "retrievedAt": "2026-11-28T15:32:06+01:00",
+   "snapshotSha256": "78869c9540ad41725486f3299ac1f0425867c982529bccabfca1366cc49e855c"
+  },
+  {
+   "id": "fc:Ajithaam",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Ajithaam",
+   "retrievedAt": "2026-11-28T15:07:33+01:00",
+   "snapshotSha256": "8d72d4d39b22ef8303b661df63252273e38e3291a800b6be43f17918ce3b6176"
+  },
+  {
+   "id": "fc:Alib-Mufalib",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Alib-Mufalib",
+   "retrievedAt": "2026-11-28T15:07:25+01:00",
+   "snapshotSha256": "dc6d9351e48abd90e92aac4d49723f18272d9e44f726309f5d1b0859b2396dbe"
+  },
+  {
+   "id": "fc:Amutiyaal",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Amutiyaal",
+   "retrievedAt": "2026-11-28T15:07:23+01:00",
+   "snapshotSha256": "08bbe0a460bf859d4ac033301596db675dfd57f711c70dec297ff500d60c09eb"
+  },
+  {
+   "id": "fc:Balga's Dais",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Balga's_Dais",
+   "retrievedAt": "2026-11-28T14:59:19+01:00",
+   "snapshotSha256": "85d94538b831d4ceeafc7a9e8f1bf7ed11ddba1f502a560f8ce57ce36142c930"
+  },
+  {
+   "id": "fc:Bastok-Jeuno Airship",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Bastok-Jeuno_Airship",
+   "retrievedAt": "2026-11-28T15:00:34+01:00",
+   "snapshotSha256": "dbbe812e58d887f08ff77707f80a6052ea6066edb5d2fca35608a418e68e2c06"
+  },
+  {
+   "id": "fc:Bastok-Jeuno Airship/Schedule",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Bastok-Jeuno_Airship/Schedule",
+   "retrievedAt": "2026-11-28T15:03:12+01:00",
+   "snapshotSha256": "a964a22b2bacffe2a1acca7a570cd4f08a6c17dc30d7d4cb38a68ab8921a2fc9"
+  },
+  {
+   "id": "fc:Beyond Infinity",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Beyond_Infinity",
+   "retrievedAt": "2026-11-28T15:32:04+01:00",
+   "snapshotSha256": "236643d223de49c28bdadd3863df33b3418b7be0bfb02b85bddabc28fd4ca8c4"
+  },
+  {
+   "id": "fc:Castilchat",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Castilchat",
+   "retrievedAt": "2026-11-28T15:07:24+01:00",
+   "snapshotSha256": "8fe81d4bce59a0a94f0f36b62ec7a6d7409f718494658d9bf3ddbf35a310bf48"
+  },
+  {
+   "id": "fc:Cavernous Maw",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Cavernous_Maw",
+   "retrievedAt": "2026-11-28T15:02:57+01:00",
+   "snapshotSha256": "896411b7842a57caf23cecef845fbcd4fb9c8ed4070431d0974a80c0f3c06c46"
+  },
+  {
+   "id": "fc:Diorama Abdhaljs-Ghelsba",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Diorama_Abdhaljs-Ghelsba",
+   "retrievedAt": "2026-11-28T14:57:34+01:00",
+   "snapshotSha256": "fbea8c360da48cc00564038680bffbc96044ea2719786f9d8ccd800976bcdebd"
+  },
+  {
+   "id": "fc:Dodmos",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Dodmos",
+   "retrievedAt": "2026-11-28T15:07:38+01:00",
+   "snapshotSha256": "3de6ee1f101094f6eff1bd547e3c433e437f9425492adc1e66ef87b4d47be676"
+  },
+  {
+   "id": "fc:Domenic",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Domenic",
+   "retrievedAt": "2026-11-28T15:07:22+01:00",
+   "snapshotSha256": "9ea7b3e867db5d190acdd0e1818ce526943a63d46c21cb713f13de2fa3dc3f89"
+  },
+  {
+   "id": "fc:Eastern Adoulin",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Eastern_Adoulin",
+   "retrievedAt": "2026-11-28T15:01:06+01:00",
+   "snapshotSha256": "667ddd080af729127ee09ac13d722dc0327c9b0f1afb31ff7e49f1b663d517eb"
+  },
+  {
+   "id": "fc:Ferrol",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Ferrol",
+   "retrievedAt": "2026-11-28T15:07:26+01:00",
+   "snapshotSha256": "40bda6b759f884d11d54d56dd0cc7b23993623fb4f47f60d550ee741918411e8"
+  },
+  {
+   "id": "fc:Ghelsba Outpost",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Ghelsba_Outpost",
+   "retrievedAt": "2026-11-28T14:59:13+01:00",
+   "snapshotSha256": "79baf8fce71a5a86c1a0495a55dcb076e0ddddf9f922302bf3805c1a05ad3c39"
+  },
+  {
+   "id": "fc:Glowing Hearth",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Glowing_Hearth",
+   "retrievedAt": "2026-11-28T15:07:42+01:00",
+   "snapshotSha256": "690431570adfc998d5c6eeca22b65c480822c9c447d8761cc2cdacd01707c459"
+  },
+  {
+   "id": "fc:Gottna",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Gottna",
+   "retrievedAt": "2026-11-28T15:07:40+01:00",
+   "snapshotSha256": "0623fde8fb3d044ae7631e371b5bfc51c9d18aedf852579fd60ff98584ed74ea"
+  },
+  {
+   "id": "fc:Horlais Peak",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Horlais_Peak",
+   "retrievedAt": "2026-11-28T14:59:12+01:00",
+   "snapshotSha256": "97e67fdb8475ea50b4da8e4130e568941bdc4e006afcc8f1775c8dce97be5fc5"
+  },
+  {
+   "id": "fc:Horst",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Horst",
+   "retrievedAt": "2026-11-28T15:07:35+01:00",
+   "snapshotSha256": "21d74fba94d03a40664718dc032d5f224c4e7e3db81d39e581c29d5425da96aa"
+  },
+  {
+   "id": "fc:Ibwam",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Ibwam",
+   "retrievedAt": "2026-11-28T15:07:31+01:00",
+   "snapshotSha256": "336d05a2aabc49d18a8486f20e7b0c42b3fb5c26691ed317e4442b00b180b3e0"
+  },
+  {
+   "id": "fc:Javolio",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Javolio",
+   "retrievedAt": "2026-11-28T15:07:43+01:00",
+   "snapshotSha256": "3a0100e5c9490119a429ee0ce60fe35bad1a7884bdaae27683498b62acdfc5d4"
+  },
+  {
+   "id": "fc:Kazham",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Kazham",
+   "retrievedAt": "2026-11-28T15:00:58+01:00",
+   "snapshotSha256": "5128c17907ddec60d360724599f6b430faa8c559782120da107951b1e9c4ca42"
+  },
+  {
+   "id": "fc:Kazham-Jeuno Airship",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Kazham-Jeuno_Airship",
+   "retrievedAt": "2026-11-28T15:00:36+01:00",
+   "snapshotSha256": "091a5e357ab43df09e19b39d9b93158ebabc70c77961e4e1fa2bb81cf3f8fee0"
+  },
+  {
+   "id": "fc:Kazham-Jeuno Airship/Schedule",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Kazham-Jeuno_Airship/Schedule",
+   "retrievedAt": "2026-11-28T15:03:11+01:00",
+   "snapshotSha256": "6ac70db240dd36a5c9ddfa4dadafd41be08d13d9755b4a082df7451ca06425f8"
+  },
+  {
+   "id": "fc:Komulili",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Komulili",
+   "retrievedAt": "2026-11-28T15:07:28+01:00",
+   "snapshotSha256": "1c08b266316e81b626bdd41f648b0348d13022ab0ee383b37b01301134fa6f1e"
+  },
+  {
+   "id": "fc:Lacia",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Lacia",
+   "retrievedAt": "2026-11-28T15:07:37+01:00",
+   "snapshotSha256": "cc702b4870527a37d118bf919391d5f1200146fd99c6de0172c92b57ec5bf472"
+  },
+  {
+   "id": "fc:Lure of the Wildcat (Bastok)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Lure_of_the_Wildcat_(Bastok)",
+   "retrievedAt": "2026-11-28T15:32:07+01:00",
+   "snapshotSha256": "f3efbbd0bef536cabfcd6fe8f8d15c1687e8abefef351e35b87af15c3bc72650"
+  },
+  {
+   "id": "fc:Lure of the Wildcat (Jeuno)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Lure_of_the_Wildcat_(Jeuno)",
+   "retrievedAt": "2026-11-28T15:32:09+01:00",
+   "snapshotSha256": "9e920ddbbd260e6c4767a0ca074010be0638dad7d7d41999eac9834ceac6c970"
+  },
+  {
+   "id": "fc:Lure of the Wildcat (San d'Oria)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Lure_of_the_Wildcat_(San_d'Oria)",
+   "retrievedAt": "2026-11-28T15:32:05+01:00",
+   "snapshotSha256": "27f1adb23cf650ca3c725057f4d7e9a9015ac0b5025d2512d374fd4d6e0aeca7"
+  },
+  {
+   "id": "fc:Lure of the Wildcat (Windurst)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Lure_of_the_Wildcat_(Windurst)",
+   "retrievedAt": "2026-11-28T15:32:08+01:00",
+   "snapshotSha256": "45f07362f1c353ca693bf71cb84442e0c03b4a486959a931a1a596bbe163521f"
+  },
+  {
+   "id": "fc:Machu-Kuchu",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Machu-Kuchu",
+   "retrievedAt": "2026-11-28T15:07:29+01:00",
+   "snapshotSha256": "c44d4444048e07912f8eefde3dcb265e79bb72945e694865c52f6d7aa0d2f44b"
+  },
+  {
+   "id": "fc:Manaclipper",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Manaclipper",
+   "retrievedAt": "2026-11-28T14:56:55+01:00",
+   "snapshotSha256": "1014788190e68d4d70e79bbe4294669dc0fd6f135b225791dfa39fff28905f0f"
+  },
+  {
+   "id": "fc:Manaclipper/Schedule",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Manaclipper/Schedule",
+   "retrievedAt": "2026-11-28T15:03:14+01:00",
+   "snapshotSha256": "a39238d0e70507d86e2399782f3056fcad71f5d5f1fbae78f03283c34f64e61e"
+  },
+  {
+   "id": "fc:Mhaura",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Mhaura",
+   "retrievedAt": "2026-11-28T15:00:57+01:00",
+   "snapshotSha256": "7528baf79f327db65abd0ed4b6ffe00576d17d230bb24c6edcba2c988212187b"
+  },
+  {
+   "id": "fc:Norg",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Norg",
+   "retrievedAt": "2026-11-28T15:00:59+01:00",
+   "snapshotSha256": "a99532394a6fefc2966a0040aafeb9c7f1d8b42beb679b2fb01436df3e470003"
+  },
+  {
+   "id": "fc:Northern San d'Oria",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Northern_San_d'Oria",
+   "retrievedAt": "2026-11-28T15:00:39+01:00",
+   "snapshotSha256": "fba3af9728a984a6b5946851cd99d28fd96ec4a347718f0c354436a12339135e"
+  },
+  {
+   "id": "fc:Open sea route to Al Zahbi",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Open_sea_route_to_Al_Zahbi",
+   "retrievedAt": "2026-11-28T14:57:37+01:00",
+   "snapshotSha256": "4b067c400a6daf840541ec158b835653b10359bfebbb7ad3a801b669721c2e00"
+  },
+  {
+   "id": "fc:Open sea route to Al Zahbi/Schedule",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Open_sea_route_to_Al_Zahbi/Schedule",
+   "retrievedAt": "2026-11-28T15:03:18+01:00",
+   "snapshotSha256": "6a3e28035a8edeb1c53b8017a97c81d3b4356bfca37a026a38e8fae91e4eba72"
+  },
+  {
+   "id": "fc:Open sea route to Mhaura",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Open_sea_route_to_Mhaura",
+   "retrievedAt": "2026-11-28T14:57:38+01:00",
+   "snapshotSha256": "4b7fd5180d4959db95e5fd560d72455753574dd46062bc5d77b923d8599245a4"
+  },
+  {
+   "id": "fc:Open sea route to Mhaura/Schedule",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Open_sea_route_to_Mhaura/Schedule",
+   "retrievedAt": "2026-11-28T15:03:17+01:00",
+   "snapshotSha256": "6a3e28035a8edeb1c53b8017a97c81d3b4356bfca37a026a38e8fae91e4eba72"
+  },
+  {
+   "id": "fc:Pattsu-Yabittsu",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Pattsu-Yabittsu",
+   "retrievedAt": "2026-11-28T15:07:30+01:00",
+   "snapshotSha256": "4086fca735e3b71226a7dca1e0e5d868cfac277de8d383ff0466714cfecdb12d"
+  },
+  {
+   "id": "fc:Port Bastok",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Port_Bastok",
+   "retrievedAt": "2026-11-28T15:00:44+01:00",
+   "snapshotSha256": "b7fbe482f02e4c03051f5bcfc3b43261cde7ecbc4bf7ced12c6c4a42b9de3421"
+  },
+  {
+   "id": "fc:Port Jeuno",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Port_Jeuno",
+   "retrievedAt": "2026-11-28T15:00:54+01:00",
+   "snapshotSha256": "9d70b049bfd7cca42647900599bbe73ba345eee6a80bcb39539cd803ed306736"
+  },
+  {
+   "id": "fc:Port Windurst",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Port_Windurst",
+   "retrievedAt": "2026-11-28T15:00:48+01:00",
+   "snapshotSha256": "52946db4246f0794f30ca37adf60d74678eb227903b7154862da3a49bd55b29a"
+  },
+  {
+   "id": "fc:Pursuivant",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Pursuivant",
+   "retrievedAt": "2026-11-28T15:07:20+01:00",
+   "snapshotSha256": "c782b36ae70b9b0c2cf3675448410991d3ba07b64309d29e6acebb5120e1e4b4"
+  },
+  {
+   "id": "fc:Qu'Bia Arena",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Qu'Bia_Arena",
+   "retrievedAt": "2026-11-28T15:00:17+01:00",
+   "snapshotSha256": "af1628082abea6f3c71be4fb01e19ab094b32c9b149e2dab6d2aff865b7a786d"
+  },
+  {
+   "id": "fc:Rabao",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Rabao",
+   "retrievedAt": "2026-11-28T15:00:55+01:00",
+   "snapshotSha256": "8dda0c29edc41f2eb50c549cb0c009304cfe59330a119792c200f49671e46ab8"
+  },
+  {
+   "id": "fc:Rahi Fohlatti",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Rahi_Fohlatti",
+   "retrievedAt": "2026-11-28T15:07:36+01:00",
+   "snapshotSha256": "eb2bfc01cbe6c18d9511ed178bdf2f727c3af3c1b682ff0b9ea03bdac030968b"
+  },
+  {
+   "id": "fc:Ru'Lude Gardens",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Ru'Lude_Gardens",
+   "retrievedAt": "2026-11-28T15:00:51+01:00",
+   "snapshotSha256": "ab4dd9f69763613bce1ca3fc7da54d68f326d9eebdb64f119ff4f93fc36d690f"
+  },
+  {
+   "id": "fc:San d'Oria-Jeuno Airship",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/San_d'Oria-Jeuno_Airship",
+   "retrievedAt": "2026-11-28T15:00:34+01:00",
+   "snapshotSha256": "76caf0ca949274a64b349be6edaff442fe3c240036ed512934340d431196a0e9"
+  },
+  {
+   "id": "fc:San d'Oria-Jeuno Airship/Schedule",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/San_d'Oria-Jeuno_Airship/Schedule",
+   "retrievedAt": "2026-11-28T15:03:13+01:00",
+   "snapshotSha256": "5f80c1a5361f6c012a4abb0abc804d3a26d4ccc2a01308c7f05eec94a0dd04c2"
+  },
+  {
+   "id": "fc:Sealion's Den",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Sealion's_Den",
+   "retrievedAt": "2026-11-28T14:57:23+01:00",
+   "snapshotSha256": "613ebe9412aed8fcb46f187e0caca32ba04b1188e134ac5ffed4fafc9f53f8c7"
+  },
+  {
+   "id": "fc:Ship bound for Mhaura",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Ship_bound_for_Mhaura",
+   "retrievedAt": "2026-11-28T15:00:32+01:00",
+   "snapshotSha256": "1678053d2bb3633de615cf00cc68de93d67f8790bb10ea137cd111bef2d0ca4f"
+  },
+  {
+   "id": "fc:Ship bound for Selbina",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Ship_bound_for_Selbina",
+   "retrievedAt": "2026-11-28T15:00:31+01:00",
+   "snapshotSha256": "7bc361b7ff94db7ac249c8391f667d8fe7305c68c1d7f316c06bc89bb570c30d"
+  },
+  {
+   "id": "fc:Silver Sea route to Al Zahbi",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Silver_Sea_route_to_Al_Zahbi",
+   "retrievedAt": "2026-11-28T14:57:51+01:00",
+   "snapshotSha256": "3594ac5a00b897fb40c5329c6a4e5ec45b10d73d7ca2e962020dda8b781179ae"
+  },
+  {
+   "id": "fc:Silver Sea route to Al Zahbi/Schedule",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Silver_Sea_route_to_Al_Zahbi/Schedule",
+   "retrievedAt": "2026-11-28T15:03:20+01:00",
+   "snapshotSha256": "903d6ba1a7a3762ae8dbed28b1b90081d02adbdeaf5f11869e02213d3f545d76"
+  },
+  {
+   "id": "fc:Silver Sea route to Nashmau",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Silver_Sea_route_to_Nashmau",
+   "retrievedAt": "2026-11-28T14:57:50+01:00",
+   "snapshotSha256": "c19b7d46a7049150b3d96c8c0dee1e0cd90150ed2533f4ffe91c7c1d6de8f9f5"
+  },
+  {
+   "id": "fc:Silver Sea route to Nashmau/Schedule",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Silver_Sea_route_to_Nashmau/Schedule",
+   "retrievedAt": "2026-11-28T15:03:19+01:00",
+   "snapshotSha256": "903d6ba1a7a3762ae8dbed28b1b90081d02adbdeaf5f11869e02213d3f545d76"
+  },
+  {
+   "id": "fc:Southern San d'Oria",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Southern_San_d'Oria",
+   "retrievedAt": "2026-11-28T15:00:38+01:00",
+   "snapshotSha256": "261c30cd2a5ee8ce6fcc7e48e8a72f6188da927a887caf9bac81e8483ac5df05"
+  },
+  {
+   "id": "fc:Sueleen",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Sueleen",
+   "retrievedAt": "2026-11-28T15:07:19+01:00",
+   "snapshotSha256": "aedf13c27232f320b6f5d7e66d4c050fb8f16cdde8e3a954b47bfc14b65541c3"
+  },
+  {
+   "id": "fc:The Truth Beckons",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/The_Truth_Beckons",
+   "retrievedAt": "2026-11-28T20:57:57+01:00",
+   "snapshotSha256": "3bbcbc3ba4376abdb6322b3639da8b5f0e1fd6b7b22b9fab66446d014c200eb2"
+  },
+  {
+   "id": "fc:The Warrior's Path",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/The_Warrior's_Path",
+   "retrievedAt": "2026-11-28T15:24:56+01:00",
+   "snapshotSha256": "012d370375059c03c08721a78fdedb2c23d8ae2c8dd1be28410d5ec5f1e05eeb"
+  },
+  {
+   "id": "fc:Tonana",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Tonana",
+   "retrievedAt": "2026-11-28T15:07:27+01:00",
+   "snapshotSha256": "12a004a0d2135671b64d3892e9985451ba21bae1475ddc48992828c2866b493c"
+  },
+  {
+   "id": "fc:Upper Jeuno",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Upper_Jeuno",
+   "retrievedAt": "2026-11-28T15:00:52+01:00",
+   "snapshotSha256": "fafa3ceda265ca4a4657686ba694f17dafd656a62f384a52f312aa1b17148917"
+  },
+  {
+   "id": "fc:Verctissa",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Verctissa",
+   "retrievedAt": "2026-11-28T15:07:39+01:00",
+   "snapshotSha256": "86405caf632be16d64fd109a358066dc176072b7c21566cafb377909f9f940e5"
+  },
+  {
+   "id": "fc:Vincent",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Vincent",
+   "retrievedAt": "2026-11-28T15:07:32+01:00",
+   "snapshotSha256": "11a2c73c05a41f235bd7da73164c98fbf0979317e72ff5b5049575a7d8e51855"
+  },
+  {
+   "id": "fc:Waughroon Shrine",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Waughroon_Shrine",
+   "retrievedAt": "2026-11-28T14:59:17+01:00",
+   "snapshotSha256": "2b92fe4bb5b5bd4a7d854a2af5908b318459dbd1f6b57a9579a5764ab7312591"
+  },
+  {
+   "id": "fc:Windurst Walls",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Windurst_Walls",
+   "retrievedAt": "2026-11-28T15:00:47+01:00",
+   "snapshotSha256": "3631eb5ee69b8ddf0fbeffb953bebde280b5ea83c7027241e5b5ef168f6607b4"
+  },
+  {
+   "id": "fc:Windurst Waters",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Windurst_Waters",
+   "retrievedAt": "2026-11-28T15:00:46+01:00",
+   "snapshotSha256": "c6b1627e1e5d6950eced89eb3fe25725c947d0c33189105ac7e415cec29b91fa"
+  },
+  {
+   "id": "fc:Windurst Woods",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Windurst_Woods",
+   "retrievedAt": "2026-11-28T15:00:49+01:00",
+   "snapshotSha256": "981f7bf6061fcddab3287488ce6f658fdbcbe1a9ef66ccc9742eccb56ca596ff"
+  },
+  {
+   "id": "fc:Windurst-Jeuno Airship",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Windurst-Jeuno_Airship",
+   "retrievedAt": "2026-11-28T15:00:35+01:00",
+   "snapshotSha256": "0b83d38816e9845b701a511c0fbe20f73b98be99b8cdb3b5861ee5d4137f3686"
+  },
+  {
+   "id": "fc:Windurst-Jeuno Airship/Schedule",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Windurst-Jeuno_Airship/Schedule",
+   "retrievedAt": "2026-11-28T15:03:13+01:00",
+   "snapshotSha256": "c76c4126e06fa215787a21f5caae0748fa888742fe46a2b8157b169d3101b7f3"
+  },
+  {
+   "id": "fc:Yahse Hunting Grounds",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Yahse_Hunting_Grounds",
+   "retrievedAt": "2026-11-28T15:01:09+01:00",
+   "snapshotSha256": "30f5b0177139c181c77df75933fb220f1052267a34e9f99e86c51ae4920486fd"
+  }
+ ],
+ "keyField": "id",
+ "records": [
+  {
+   "id": "ship:4-4:purgonorgo-isle",
+   "from": 4,
+   "to": "4:purgonorgo-isle",
+   "method": "manaclipper",
+   "vehicleZoneId": 3,
+   "twoWay": true,
+   "requires": [
+    {
+     "type": "any",
+     "of": [
+      {
+       "type": "key_item",
+       "id": 617,
+       "name": "Manaclipper Ticket"
+      },
+      {
+       "type": "key_item",
+       "id": 653,
+       "name": "Manaclipper Multi-ticket"
+      }
+     ]
+    }
+   ],
+   "cost": {
+    "gil": null,
+    "seconds": null
+   },
+   "tags": [
+    "airship_ferry"
+   ],
+   "src": [
+    "fc:Manaclipper",
+    "fc:Manaclipper/Schedule"
+   ],
+   "unconfirmed": [
+    "cost.gil",
+    "schedule.clock"
+   ],
+   "note": "Docks from FFXIclopedia Manaclipper Connections.",
+   "schedule": {
+    "clock": "vanadiel",
+    "layout": "sections3",
+    "legs": [
+     {
+      "from": 4,
+      "to": "4:purgonorgo-isle",
+      "board": "4:50",
+      "dep": "5:30",
+      "arr": "8:30"
+     },
+     {
+      "from": 4,
+      "to": "4:purgonorgo-isle",
+      "board": "16:50",
+      "dep": "17:30",
+      "arr": "20:30"
+     },
+     {
+      "from": "4:purgonorgo-isle",
+      "to": 4,
+      "board": "8:40",
+      "dep": "9:15",
+      "arr": "12:10"
+     },
+     {
+      "from": "4:purgonorgo-isle",
+      "to": 4,
+      "board": "20:30",
+      "dep": "21:15",
+      "arr": "0:10"
+     }
+    ],
+    "periodHours": null
+   }
+  },
+  {
+   "id": "ship:249-50",
+   "from": 249,
+   "to": 50,
+   "method": "ferry",
+   "vehicleZoneId": 46,
+   "twoWay": false,
+   "requires": [
+    {
+     "type": "key_item",
+     "id": 781,
+     "name": "Boarding Permit"
+    }
+   ],
+   "cost": {
+    "gil": null,
+    "seconds": null
+   },
+   "tags": [
+    "airship_ferry"
+   ],
+   "src": [
+    "fc:Open sea route to Al Zahbi",
+    "fc:Open sea route to Al Zahbi/Schedule"
+   ],
+   "unconfirmed": [
+    "cost.gil",
+    "schedule.clock",
+    "schedule.legs"
+   ],
+   "note": "Docks from FFXIclopedia Open sea route to Al Zahbi Connections. Schedule page gives one departure/arrival column for both ports; legs are listed in both directions with the same times.",
+   "schedule": {
+    "clock": "vanadiel",
+    "layout": "ferry2",
+    "legs": [
+     {
+      "from": 249,
+      "to": 50,
+      "dep": "04:00",
+      "arr": "10:40"
+     },
+     {
+      "from": 249,
+      "to": 50,
+      "dep": "04:00",
+      "arr": "10:40"
+     },
+     {
+      "from": 50,
+      "to": 249,
+      "dep": "04:00",
+      "arr": "10:40"
+     },
+     {
+      "from": 50,
+      "to": 249,
+      "dep": "04:00",
+      "arr": "10:40"
+     },
+     {
+      "from": 249,
+      "to": 50,
+      "dep": "12:00",
+      "arr": "18:40"
+     },
+     {
+      "from": 249,
+      "to": 50,
+      "dep": "12:00",
+      "arr": "18:40"
+     },
+     {
+      "from": 50,
+      "to": 249,
+      "dep": "12:00",
+      "arr": "18:40"
+     },
+     {
+      "from": 50,
+      "to": 249,
+      "dep": "12:00",
+      "arr": "18:40"
+     },
+     {
+      "from": 249,
+      "to": 50,
+      "dep": "20:00",
+      "arr": "02:40"
+     },
+     {
+      "from": 249,
+      "to": 50,
+      "dep": "20:00",
+      "arr": "02:40"
+     },
+     {
+      "from": 50,
+      "to": 249,
+      "dep": "20:00",
+      "arr": "02:40"
+     },
+     {
+      "from": 50,
+      "to": 249,
+      "dep": "20:00",
+      "arr": "02:40"
+     }
+    ],
+    "periodHours": 8.0
+   },
+   "dockGrids": {
+    "249": "H-10"
+   }
+  },
+  {
+   "id": "ship:50-249",
+   "from": 50,
+   "to": 249,
+   "method": "ferry",
+   "vehicleZoneId": 47,
+   "twoWay": false,
+   "requires": [
+    {
+     "type": "key_item",
+     "id": 781,
+     "name": "Boarding Permit"
+    }
+   ],
+   "cost": {
+    "gil": null,
+    "seconds": null
+   },
+   "tags": [
+    "airship_ferry"
+   ],
+   "src": [
+    "fc:Open sea route to Mhaura",
+    "fc:Open sea route to Mhaura/Schedule"
+   ],
+   "unconfirmed": [
+    "cost.gil",
+    "schedule.clock",
+    "schedule.legs"
+   ],
+   "note": "Docks from FFXIclopedia Open sea route to Mhaura Connections. Schedule page gives one departure/arrival column for both ports; legs are listed in both directions with the same times.",
+   "schedule": {
+    "clock": "vanadiel",
+    "layout": "ferry2",
+    "legs": [
+     {
+      "from": 50,
+      "to": 249,
+      "dep": "04:00",
+      "arr": "10:40"
+     },
+     {
+      "from": 50,
+      "to": 249,
+      "dep": "04:00",
+      "arr": "10:40"
+     },
+     {
+      "from": 249,
+      "to": 50,
+      "dep": "04:00",
+      "arr": "10:40"
+     },
+     {
+      "from": 249,
+      "to": 50,
+      "dep": "04:00",
+      "arr": "10:40"
+     },
+     {
+      "from": 50,
+      "to": 249,
+      "dep": "12:00",
+      "arr": "18:40"
+     },
+     {
+      "from": 50,
+      "to": 249,
+      "dep": "12:00",
+      "arr": "18:40"
+     },
+     {
+      "from": 249,
+      "to": 50,
+      "dep": "12:00",
+      "arr": "18:40"
+     },
+     {
+      "from": 249,
+      "to": 50,
+      "dep": "12:00",
+      "arr": "18:40"
+     },
+     {
+      "from": 50,
+      "to": 249,
+      "dep": "20:00",
+      "arr": "02:40"
+     },
+     {
+      "from": 50,
+      "to": 249,
+      "dep": "20:00",
+      "arr": "02:40"
+     },
+     {
+      "from": 249,
+      "to": 50,
+      "dep": "20:00",
+      "arr": "02:40"
+     },
+     {
+      "from": 249,
+      "to": 50,
+      "dep": "20:00",
+      "arr": "02:40"
+     }
+    ],
+    "periodHours": 8.0
+   },
+   "dockGrids": {
+    "50": "H-12"
+   }
+  },
+  {
+   "id": "ship:50-53",
+   "from": 50,
+   "to": 53,
+   "method": "ferry",
+   "vehicleZoneId": 58,
+   "twoWay": false,
+   "requires": [
+    {
+     "type": "quest_completed",
+     "log": "jeuno",
+     "id": null,
+     "name": "The Road to Aht Urhgan"
+    }
+   ],
+   "cost": {
+    "gil": null,
+    "seconds": null
+   },
+   "tags": [
+    "airship_ferry"
+   ],
+   "src": [
+    "fc:Silver Sea route to Nashmau",
+    "fc:Silver Sea route to Nashmau/Schedule"
+   ],
+   "unconfirmed": [
+    "cost.gil",
+    "schedule.clock",
+    "schedule.legs"
+   ],
+   "note": "Docks from FFXIclopedia Silver Sea route to Nashmau Connections. Schedule page gives one departure/arrival column for both ports; legs are listed in both directions with the same times.",
+   "schedule": {
+    "clock": "vanadiel",
+    "layout": "ferry2",
+    "legs": [
+     {
+      "from": 50,
+      "to": 53,
+      "dep": "00:00",
+      "arr": "05:00"
+     },
+     {
+      "from": 50,
+      "to": 53,
+      "dep": "00:00",
+      "arr": "05:00"
+     },
+     {
+      "from": 53,
+      "to": 50,
+      "dep": "00:00",
+      "arr": "05:00"
+     },
+     {
+      "from": 53,
+      "to": 50,
+      "dep": "00:00",
+      "arr": "05:00"
+     },
+     {
+      "from": 50,
+      "to": 53,
+      "dep": "08:00",
+      "arr": "13:00"
+     },
+     {
+      "from": 50,
+      "to": 53,
+      "dep": "08:00",
+      "arr": "13:00"
+     },
+     {
+      "from": 53,
+      "to": 50,
+      "dep": "08:00",
+      "arr": "13:00"
+     },
+     {
+      "from": 53,
+      "to": 50,
+      "dep": "08:00",
+      "arr": "13:00"
+     },
+     {
+      "from": 50,
+      "to": 53,
+      "dep": "16:00",
+      "arr": "21:00"
+     },
+     {
+      "from": 50,
+      "to": 53,
+      "dep": "16:00",
+      "arr": "21:00"
+     },
+     {
+      "from": 53,
+      "to": 50,
+      "dep": "16:00",
+      "arr": "21:00"
+     },
+     {
+      "from": 53,
+      "to": 50,
+      "dep": "16:00",
+      "arr": "21:00"
+     }
+    ],
+    "periodHours": 8.0
+   },
+   "dockGrids": {
+    "50": "I-5"
+   }
+  },
+  {
+   "id": "ship:53-50",
+   "from": 53,
+   "to": 50,
+   "method": "ferry",
+   "vehicleZoneId": 59,
+   "twoWay": false,
+   "requires": [
+    {
+     "type": "quest_completed",
+     "log": "jeuno",
+     "id": null,
+     "name": "The Road to Aht Urhgan"
+    }
+   ],
+   "cost": {
+    "gil": null,
+    "seconds": null
+   },
+   "tags": [
+    "airship_ferry"
+   ],
+   "src": [
+    "fc:Silver Sea route to Al Zahbi",
+    "fc:Silver Sea route to Al Zahbi/Schedule"
+   ],
+   "unconfirmed": [
+    "cost.gil",
+    "schedule.clock",
+    "schedule.legs"
+   ],
+   "note": "Docks from FFXIclopedia Silver Sea route to Al Zahbi Connections. Schedule page gives one departure/arrival column for both ports; legs are listed in both directions with the same times.",
+   "schedule": {
+    "clock": "vanadiel",
+    "layout": "ferry2",
+    "legs": [
+     {
+      "from": 53,
+      "to": 50,
+      "dep": "00:00",
+      "arr": "05:00"
+     },
+     {
+      "from": 53,
+      "to": 50,
+      "dep": "00:00",
+      "arr": "05:00"
+     },
+     {
+      "from": 50,
+      "to": 53,
+      "dep": "00:00",
+      "arr": "05:00"
+     },
+     {
+      "from": 50,
+      "to": 53,
+      "dep": "00:00",
+      "arr": "05:00"
+     },
+     {
+      "from": 53,
+      "to": 50,
+      "dep": "08:00",
+      "arr": "13:00"
+     },
+     {
+      "from": 53,
+      "to": 50,
+      "dep": "08:00",
+      "arr": "13:00"
+     },
+     {
+      "from": 50,
+      "to": 53,
+      "dep": "08:00",
+      "arr": "13:00"
+     },
+     {
+      "from": 50,
+      "to": 53,
+      "dep": "08:00",
+      "arr": "13:00"
+     },
+     {
+      "from": 53,
+      "to": 50,
+      "dep": "16:00",
+      "arr": "21:00"
+     },
+     {
+      "from": 53,
+      "to": 50,
+      "dep": "16:00",
+      "arr": "21:00"
+     },
+     {
+      "from": 50,
+      "to": 53,
+      "dep": "16:00",
+      "arr": "21:00"
+     },
+     {
+      "from": 50,
+      "to": 53,
+      "dep": "16:00",
+      "arr": "21:00"
+     }
+    ],
+    "periodHours": 8.0
+   },
+   "dockGrids": {
+    "53": "I-5"
+   }
+  },
+  {
+   "id": "ship:249-248",
+   "from": 249,
+   "to": 248,
+   "method": "ferry",
+   "vehicleZoneId": 220,
+   "twoWay": false,
+   "requires": [],
+   "cost": {
+    "gil": null,
+    "seconds": null
+   },
+   "tags": [
+    "airship_ferry"
+   ],
+   "src": [
+    "fc:Ship bound for Selbina"
+   ],
+   "unconfirmed": [
+    "cost.gil"
+   ],
+   "note": "Docks from FFXIclopedia Ship bound for Selbina Connections."
+  },
+  {
+   "id": "ship:248-249",
+   "from": 248,
+   "to": 249,
+   "method": "ferry",
+   "vehicleZoneId": 221,
+   "twoWay": false,
+   "requires": [],
+   "cost": {
+    "gil": null,
+    "seconds": null
+   },
+   "tags": [
+    "airship_ferry"
+   ],
+   "src": [
+    "fc:Ship bound for Mhaura"
+   ],
+   "unconfirmed": [
+    "cost.gil"
+   ],
+   "note": "Docks from FFXIclopedia Ship bound for Mhaura Connections."
+  },
+  {
+   "id": "ship:246-232",
+   "from": 246,
+   "to": 232,
+   "method": "airship",
+   "vehicleZoneId": 223,
+   "twoWay": true,
+   "requires": [
+    {
+     "type": "key_item",
+     "id": 8,
+     "name": "Airship pass"
+    }
+   ],
+   "cost": {
+    "gil": 200,
+    "seconds": null
+   },
+   "tags": [
+    "airship_ferry",
+    "gil_fare"
+   ],
+   "src": [
+    "fc:San d'Oria-Jeuno Airship",
+    "bgw:Airship",
+    "fc:San d'Oria-Jeuno Airship/Schedule"
+   ],
+   "unconfirmed": [
+    "cost.seconds",
+    "schedule.clock"
+   ],
+   "note": "Docks from FFXIclopedia San d'Oria-Jeuno Airship Connections. Fare 200 gil from BG-Wiki Airship (FFXIclopedia is silent; Coordinator accepted BG-Wiki 2026-11-28). The fare may change.",
+   "schedule": {
+    "clock": "vanadiel",
+    "layout": "airship4",
+    "legs": [
+     {
+      "from": 232,
+      "to": 246,
+      "dep": "04:12",
+      "arr": "06:11"
+     },
+     {
+      "from": 246,
+      "to": 232,
+      "dep": "07:13",
+      "arr": "09:10"
+     },
+     {
+      "from": 232,
+      "to": 246,
+      "dep": "10:12",
+      "arr": "12:11"
+     },
+     {
+      "from": 246,
+      "to": 232,
+      "dep": "13:13",
+      "arr": "15:10"
+     },
+     {
+      "from": 232,
+      "to": 246,
+      "dep": "16:12",
+      "arr": "18:11"
+     },
+     {
+      "from": 246,
+      "to": 232,
+      "dep": "19:13",
+      "arr": "21:10"
+     },
+     {
+      "from": 232,
+      "to": 246,
+      "dep": "22:12",
+      "arr": "00:11"
+     },
+     {
+      "from": 246,
+      "to": 232,
+      "dep": "01:13",
+      "arr": "03:10"
+     }
+    ],
+    "periodHours": 6.0
+   },
+   "dockGrids": {
+    "232": "I-5",
+    "246": "G-5"
+   }
+  },
+  {
+   "id": "ship:246-236",
+   "from": 246,
+   "to": 236,
+   "method": "airship",
+   "vehicleZoneId": 224,
+   "twoWay": true,
+   "requires": [
+    {
+     "type": "key_item",
+     "id": 8,
+     "name": "Airship pass"
+    }
+   ],
+   "cost": {
+    "gil": 200,
+    "seconds": null
+   },
+   "tags": [
+    "airship_ferry",
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Bastok-Jeuno Airship",
+    "bgw:Airship",
+    "fc:Bastok-Jeuno Airship/Schedule"
+   ],
+   "unconfirmed": [
+    "cost.seconds",
+    "schedule.clock"
+   ],
+   "note": "Docks from FFXIclopedia Bastok-Jeuno Airship Connections. Fare 200 gil from BG-Wiki Airship (FFXIclopedia is silent; Coordinator accepted BG-Wiki 2026-11-28). The fare may change.",
+   "schedule": {
+    "clock": "vanadiel",
+    "layout": "airship4",
+    "legs": [
+     {
+      "from": 236,
+      "to": 246,
+      "dep": "01:12",
+      "arr": "03:11"
+     },
+     {
+      "from": 246,
+      "to": 236,
+      "dep": "04:14",
+      "arr": "06:13"
+     },
+     {
+      "from": 236,
+      "to": 246,
+      "dep": "07:12",
+      "arr": "09:11"
+     },
+     {
+      "from": 246,
+      "to": 236,
+      "dep": "10:14",
+      "arr": "12:13"
+     },
+     {
+      "from": 236,
+      "to": 246,
+      "dep": "13:12",
+      "arr": "15:11"
+     },
+     {
+      "from": 246,
+      "to": 236,
+      "dep": "16:14",
+      "arr": "18:13"
+     },
+     {
+      "from": 236,
+      "to": 246,
+      "dep": "19:12",
+      "arr": "21:11"
+     },
+     {
+      "from": 246,
+      "to": 236,
+      "dep": "22:14",
+      "arr": "00:13"
+     }
+    ],
+    "periodHours": 6.0
+   },
+   "dockGrids": {
+    "236": "H-8",
+    "246": "H-11"
+   }
+  },
+  {
+   "id": "ship:246-240",
+   "from": 246,
+   "to": 240,
+   "method": "airship",
+   "vehicleZoneId": 225,
+   "twoWay": true,
+   "requires": [
+    {
+     "type": "key_item",
+     "id": 8,
+     "name": "Airship pass"
+    }
+   ],
+   "cost": {
+    "gil": 200,
+    "seconds": null
+   },
+   "tags": [
+    "airship_ferry",
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Windurst-Jeuno Airship",
+    "bgw:Airship",
+    "fc:Windurst-Jeuno Airship/Schedule"
+   ],
+   "unconfirmed": [
+    "cost.seconds",
+    "schedule.clock"
+   ],
+   "note": "Docks from FFXIclopedia Windurst-Jeuno Airship Connections. Fare 200 gil from BG-Wiki Airship (FFXIclopedia is silent; Coordinator accepted BG-Wiki 2026-11-28). The fare may change.",
+   "schedule": {
+    "clock": "vanadiel",
+    "layout": "airship4",
+    "legs": [
+     {
+      "from": 240,
+      "to": 246,
+      "dep": "05:43",
+      "arr": "07:41"
+     },
+     {
+      "from": 246,
+      "to": 240,
+      "dep": "08:43",
+      "arr": "10:47"
+     },
+     {
+      "from": 240,
+      "to": 246,
+      "dep": "11:43",
+      "arr": "13:41"
+     },
+     {
+      "from": 246,
+      "to": 240,
+      "dep": "14:43",
+      "arr": "16:47"
+     },
+     {
+      "from": 240,
+      "to": 246,
+      "dep": "17:43",
+      "arr": "19:41"
+     },
+     {
+      "from": 246,
+      "to": 240,
+      "dep": "20:43",
+      "arr": "22:47"
+     },
+     {
+      "from": 240,
+      "to": 246,
+      "dep": "23:43",
+      "arr": "01:41"
+     },
+     {
+      "from": 246,
+      "to": 240,
+      "dep": "02:43",
+      "arr": "4:47"
+     }
+    ],
+    "periodHours": 6.0
+   },
+   "dockGrids": {
+    "240": "M-8",
+    "246": "J-11"
+   }
+  },
+  {
+   "id": "ship:246-250",
+   "from": 246,
+   "to": 250,
+   "method": "airship",
+   "vehicleZoneId": 226,
+   "twoWay": true,
+   "requires": [
+    {
+     "type": "key_item",
+     "id": 9,
+     "name": "Airship pass for Kazham"
+    }
+   ],
+   "cost": {
+    "gil": 200,
+    "seconds": null
+   },
+   "tags": [
+    "airship_ferry",
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Kazham-Jeuno Airship",
+    "bgw:Airship",
+    "fc:Kazham-Jeuno Airship/Schedule"
+   ],
+   "unconfirmed": [
+    "cost.seconds",
+    "schedule.clock"
+   ],
+   "note": "Docks from FFXIclopedia Kazham-Jeuno Airship Connections. Fare 200 gil from BG-Wiki Airship (FFXIclopedia is silent; Coordinator accepted BG-Wiki 2026-11-28). The fare may change.",
+   "schedule": {
+    "clock": "vanadiel",
+    "layout": "airship4",
+    "legs": [
+     {
+      "from": 250,
+      "to": 246,
+      "dep": "02:42",
+      "arr": "04:49"
+     },
+     {
+      "from": 246,
+      "to": 250,
+      "dep": "05:37",
+      "arr": "07:48"
+     },
+     {
+      "from": 250,
+      "to": 246,
+      "dep": "08:42",
+      "arr": "10:49"
+     },
+     {
+      "from": 246,
+      "to": 250,
+      "dep": "11:37",
+      "arr": "13:48"
+     },
+     {
+      "from": 250,
+      "to": 246,
+      "dep": "14:42",
+      "arr": "16:49"
+     },
+     {
+      "from": 246,
+      "to": 250,
+      "dep": "17:37",
+      "arr": "19:48"
+     },
+     {
+      "from": 250,
+      "to": 246,
+      "dep": "20:42",
+      "arr": "22:49"
+     },
+     {
+      "from": 246,
+      "to": 250,
+      "dep": "23:37",
+      "arr": "01:48"
+     }
+    ],
+    "periodHours": 6.0
+   },
+   "dockGrids": {
+    "246": "I-5",
+    "250": "G-6"
+   }
+  },
+  {
+   "id": "ship:249-248:2",
+   "from": 249,
+   "to": 248,
+   "method": "ferry",
+   "vehicleZoneId": 227,
+   "twoWay": false,
+   "requires": [],
+   "cost": {
+    "gil": null,
+    "seconds": null
+   },
+   "tags": [
+    "airship_ferry"
+   ],
+   "src": [
+    "fc:Ship bound for Selbina"
+   ],
+   "unconfirmed": [
+    "cost.gil"
+   ],
+   "note": "Docks from FFXIclopedia Ship bound for Selbina Connections."
+  },
+  {
+   "id": "ship:248-249:2",
+   "from": 248,
+   "to": 249,
+   "method": "ferry",
+   "vehicleZoneId": 228,
+   "twoWay": false,
+   "requires": [],
+   "cost": {
+    "gil": null,
+    "seconds": null
+   },
+   "tags": [
+    "airship_ferry"
+   ],
+   "src": [
+    "fc:Ship bound for Mhaura"
+   ],
+   "unconfirmed": [
+    "cost.gil"
+   ],
+   "note": "Docks from FFXIclopedia Ship bound for Mhaura Connections."
+  },
+  {
+   "id": "ship:257-260",
+   "from": 257,
+   "to": 260,
+   "method": "ferry",
+   "twoWay": false,
+   "requires": [],
+   "cost": {
+    "gil": null,
+    "seconds": null
+   },
+   "tags": [
+    "airship_ferry"
+   ],
+   "src": [
+    "fc:Eastern Adoulin"
+   ],
+   "unconfirmed": [
+    "cost",
+    "requires"
+   ],
+   "note": "Eastern Adoulin page: [[Yahse Hunting Grounds]]: (G-5) via Ferry",
+   "fromGrid": "G-5"
+  },
+  {
+   "id": "npc:32-33",
+   "from": 32,
+   "to": 33,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Sueleen",
+   "requires": [
+    {
+     "type": "mission_completed",
+     "log": "chains_of_promathia",
+     "id": null,
+     "name": "The Warrior's Path"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": null
+   },
+   "tags": [
+    "npc_teleport"
+   ],
+   "note": "Sealion's Den page: Al'Taieu via Sueleen at ((H-6)) (after access is obtained). Fee not stated on the NPC page; left null.",
+   "src": [
+    "fc:Sealion's Den",
+    "fc:Sueleen",
+    "fc:The Warrior's Path"
+   ],
+   "unconfirmed": [
+    "cost"
+   ],
+   "fromGrid": "H-6"
+  },
+  {
+   "id": "npc:43-243",
+   "from": 43,
+   "to": 243,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Pursuivant",
+   "requires": [
+    {
+     "type": "manual",
+     "text": "Talk to Pursuivant; requirements not stated on its page"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": null
+   },
+   "tags": [
+    "npc_teleport"
+   ],
+   "note": "Diorama Abdhaljs-Ghelsba page: Ru'Lude Gardens via Pursuivants at (F-7), (G-6), (G-10). Fee not stated on the NPC page; left null.",
+   "src": [
+    "fc:Diorama Abdhaljs-Ghelsba",
+    "fc:Pursuivant"
+   ],
+   "unconfirmed": [
+    "cost",
+    "requires"
+   ],
+   "fromGrid": "F-7"
+  },
+  {
+   "id": "npc:44-244",
+   "from": 44,
+   "to": 244,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Pursuivant",
+   "requires": [
+    {
+     "type": "manual",
+     "text": "Talk to Pursuivant; requirements not stated on its page"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": null
+   },
+   "tags": [
+    "npc_teleport"
+   ],
+   "note": "Abdhaljs Isle-Purgonorgo page: Upper Jeuno: via Pursuivant at (H-7). Fee not stated on the NPC page; left null.",
+   "src": [
+    "fc:Abdhaljs Isle-Purgonorgo",
+    "fc:Pursuivant"
+   ],
+   "unconfirmed": [
+    "cost",
+    "requires"
+   ],
+   "fromGrid": "H-7"
+  },
+  {
+   "id": "npc:245-139",
+   "from": 245,
+   "to": 139,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Domenic",
+   "requires": [
+    {
+     "type": "quest_completed",
+     "log": "jeuno",
+     "id": null,
+     "name": "Beyond Infinity"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": 750
+   },
+   "tags": [
+    "npc_teleport",
+    "gil_fare"
+   ],
+   "note": "Lower Jeuno page: From Lower Jeuno via Domenic. Fee from the Domenic page: \"750 gil\".",
+   "src": [
+    "fc:Horlais Peak",
+    "fc:Domenic",
+    "fc:Beyond Infinity"
+   ]
+  },
+  {
+   "id": "npc:245-140",
+   "from": 245,
+   "to": 140,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Domenic",
+   "requires": [
+    {
+     "type": "quest_completed",
+     "log": "jeuno",
+     "id": null,
+     "name": "Beyond Infinity"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": 750
+   },
+   "tags": [
+    "npc_teleport",
+    "gil_fare"
+   ],
+   "note": "Lower Jeuno page: From Lower Jeuno via Domenic. Fee from the Domenic page: \"750 gil\".",
+   "src": [
+    "fc:Ghelsba Outpost",
+    "fc:Domenic",
+    "fc:Beyond Infinity"
+   ]
+  },
+  {
+   "id": "npc:245-144",
+   "from": 245,
+   "to": 144,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Domenic",
+   "requires": [
+    {
+     "type": "quest_completed",
+     "log": "jeuno",
+     "id": null,
+     "name": "Beyond Infinity"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": 750
+   },
+   "tags": [
+    "npc_teleport",
+    "gil_fare"
+   ],
+   "note": "Lower Jeuno page: From Lower Jeuno via Domenic. Fee from the Domenic page: \"750 gil\".",
+   "src": [
+    "fc:Waughroon Shrine",
+    "fc:Domenic",
+    "fc:Beyond Infinity"
+   ]
+  },
+  {
+   "id": "npc:245-146",
+   "from": 245,
+   "to": 146,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Domenic",
+   "requires": [
+    {
+     "type": "quest_completed",
+     "log": "jeuno",
+     "id": null,
+     "name": "Beyond Infinity"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": 750
+   },
+   "tags": [
+    "npc_teleport",
+    "gil_fare"
+   ],
+   "note": "Lower Jeuno page: From Lower Jeuno via Domenic. Fee from the Domenic page: \"750 gil\".",
+   "src": [
+    "fc:Balga's Dais",
+    "fc:Domenic",
+    "fc:Beyond Infinity"
+   ]
+  },
+  {
+   "id": "npc:245-206",
+   "from": 245,
+   "to": 206,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Domenic",
+   "requires": [
+    {
+     "type": "quest_completed",
+     "log": "jeuno",
+     "id": null,
+     "name": "Beyond Infinity"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": 1000
+   },
+   "tags": [
+    "npc_teleport",
+    "gil_fare"
+   ],
+   "note": "Lower Jeuno page: From Lower Jeuno via Domenic. Fee from the Domenic page: \"except Qu'Bia Arena for 1000 gil\".",
+   "src": [
+    "fc:Qu'Bia Arena",
+    "fc:Domenic",
+    "fc:Beyond Infinity"
+   ]
+  },
+  {
+   "id": "npc:230-50",
+   "from": 230,
+   "to": 50,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Amutiyaal",
+   "requires": [
+    {
+     "type": "quest_completed",
+     "log": "san_d_oria",
+     "id": null,
+     "name": "Lure of the Wildcat (San d'Oria)"
+    },
+    {
+     "type": "mission_completed",
+     "log": "treasures_of_aht_urhgan",
+     "id": null,
+     "name": "Aht Urhgan Mission 2: Immortal Sentries"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": 300
+   },
+   "tags": [
+    "npc_teleport",
+    "gil_fare"
+   ],
+   "note": "Southern San d'Oria page: Aht Urhgan Whitegate: (L-6 via Amutiyaal after completion of Lure of the Wildcat (San d'Oria)). Fee from the Amutiyaal page: \"300g\".",
+   "src": [
+    "fc:Southern San d'Oria",
+    "fc:Amutiyaal",
+    "fc:Lure of the Wildcat (San d'Oria)",
+    "fc:Aht Urhgan Mission 2: Immortal Sentries"
+   ],
+   "fromGrid": "L-6"
+  },
+  {
+   "id": "npc:231-203",
+   "from": 231,
+   "to": 203,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Castilchat",
+   "requires": [
+    {
+     "type": "job_level",
+     "job": 15,
+     "min": 1,
+     "side": "main"
+    },
+    {
+     "type": "item_owned",
+     "id": 1545,
+     "name": "Mini Tuning Fork of Ice"
+    },
+    {
+     "type": "manual",
+     "text": "Trial-size trial quest for this fork must be open (FFXIclopedia: permanent warp while the quest is left uncompleted)"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": null
+   },
+   "tags": [
+    "npc_teleport"
+   ],
+   "note": "Northern San d'Oria page: Cloister of Frost : E-7 via Castilchat with Mini Tuning Fork of Ice. Fee not stated on the NPC page; left null.",
+   "src": [
+    "fc:Northern San d'Oria",
+    "fc:Castilchat"
+   ],
+   "unconfirmed": [
+    "cost",
+    "requires"
+   ],
+   "fromGrid": "E-7"
+  },
+  {
+   "id": "npc:236-50",
+   "from": 236,
+   "to": 50,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Alib-Mufalib",
+   "requires": [
+    {
+     "type": "quest_completed",
+     "log": "bastok",
+     "id": null,
+     "name": "Lure of the Wildcat (Bastok)"
+    },
+    {
+     "type": "mission_completed",
+     "log": "treasures_of_aht_urhgan",
+     "id": null,
+     "name": "Aht Urhgan Mission 2: Immortal Sentries"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": 300
+   },
+   "tags": [
+    "npc_teleport",
+    "gil_fare"
+   ],
+   "note": "Port Bastok page: Aht Urhgan Whitegate: (K-7 via Alib-Mufalib after completion of Lure of the Wildcat (Bastok)). Fee from the Alib-Mufalib page: \"300g\".",
+   "src": [
+    "fc:Port Bastok",
+    "fc:Alib-Mufalib",
+    "fc:Lure of the Wildcat (Bastok)",
+    "fc:Aht Urhgan Mission 2: Immortal Sentries"
+   ],
+   "fromGrid": "K-7"
+  },
+  {
+   "id": "npc:236-209",
+   "from": 236,
+   "to": 209,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Ferrol",
+   "requires": [
+    {
+     "type": "job_level",
+     "job": 15,
+     "min": 1,
+     "side": "main"
+    },
+    {
+     "type": "item_owned",
+     "id": 1547,
+     "name": "Mini Tuning Fork of Earth"
+    },
+    {
+     "type": "manual",
+     "text": "Trial-size trial quest for this fork must be open (FFXIclopedia: permanent warp while the quest is left uncompleted)"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": null
+   },
+   "tags": [
+    "npc_teleport"
+   ],
+   "note": "Port Bastok page: Cloister of Tremors : I-8 via Ferrol with Mini Tuning Fork of Earth. Fee not stated on the NPC page; left null.",
+   "src": [
+    "fc:Port Bastok",
+    "fc:Ferrol"
+   ],
+   "unconfirmed": [
+    "cost",
+    "requires"
+   ],
+   "fromGrid": "I-8"
+  },
+  {
+   "id": "npc:238-241",
+   "from": 238,
+   "to": 241,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Tonana",
+   "requires": [],
+   "cost": {
+    "steps": 1,
+    "gil": 0
+   },
+   "tags": [
+    "npc_teleport"
+   ],
+   "note": "Free warp NPC (NPC page: \"for free\"). Windurst Waters page: Windurst Woods: via Tonana: (G-8 North)",
+   "src": [
+    "fc:Windurst Waters",
+    "fc:Tonana"
+   ],
+   "fromGrid": "G-8"
+  },
+  {
+   "id": "npc:239-240",
+   "from": 239,
+   "to": 240,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Komulili",
+   "requires": [],
+   "cost": {
+    "steps": 1,
+    "gil": 0
+   },
+   "tags": [
+    "npc_teleport"
+   ],
+   "note": "Free warp NPC (NPC page: \"for free\"). Windurst Walls page: Port Windurst: via Komulili: (J-11)",
+   "src": [
+    "fc:Windurst Walls",
+    "fc:Komulili"
+   ],
+   "fromGrid": "J-11"
+  },
+  {
+   "id": "npc:240-239",
+   "from": 240,
+   "to": 239,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Machu-Kuchu",
+   "requires": [],
+   "cost": {
+    "steps": 1,
+    "gil": 0
+   },
+   "tags": [
+    "npc_teleport"
+   ],
+   "note": "Free warp NPC (NPC page: \"for free\"). Port Windurst page: Windurst Walls: via Machu-Kuchu: (E-7)",
+   "src": [
+    "fc:Port Windurst",
+    "fc:Machu-Kuchu"
+   ],
+   "fromGrid": "E-7"
+  },
+  {
+   "id": "npc:241-238",
+   "from": 241,
+   "to": 238,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Pattsu-Yabittsu",
+   "requires": [],
+   "cost": {
+    "steps": 1,
+    "gil": 0
+   },
+   "tags": [
+    "npc_teleport"
+   ],
+   "note": "Free warp NPC (NPC page: \"for free\"). Windurst Woods page: Windurst Waters via Pattsu-Yabittsu: (K-12)",
+   "src": [
+    "fc:Windurst Woods",
+    "fc:Pattsu-Yabittsu"
+   ],
+   "fromGrid": "K-12"
+  },
+  {
+   "id": "npc:241-50",
+   "from": 241,
+   "to": 50,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Ibwam",
+   "requires": [
+    {
+     "type": "quest_completed",
+     "log": "windurst",
+     "id": null,
+     "name": "Lure of the Wildcat (Windurst)"
+    },
+    {
+     "type": "mission_completed",
+     "log": "treasures_of_aht_urhgan",
+     "id": null,
+     "name": "Aht Urhgan Mission 2: Immortal Sentries"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": 300
+   },
+   "tags": [
+    "npc_teleport",
+    "gil_fare"
+   ],
+   "note": "Windurst Woods page: Aht Urhgan Whitegate via Ibwam after completion of Lure of the Wildcat (Windurst): (G-11). Fee from the Ibwam page: \"300g\".",
+   "src": [
+    "fc:Windurst Woods",
+    "fc:Ibwam",
+    "fc:Lure of the Wildcat (Windurst)",
+    "fc:Aht Urhgan Mission 2: Immortal Sentries"
+   ],
+   "fromGrid": "G-11"
+  },
+  {
+   "id": "npc:243-43",
+   "from": 243,
+   "to": 43,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Pursuivant",
+   "requires": [
+    {
+     "type": "manual",
+     "text": "Talk to Pursuivant; requirements not stated on its page"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": null
+   },
+   "tags": [
+    "npc_teleport"
+   ],
+   "note": "Ru'Lude Gardens page: Diorama Abdhaljs-Ghelsba via Pursuivant at (I-8). Fee not stated on the NPC page; left null.",
+   "src": [
+    "fc:Ru'Lude Gardens",
+    "fc:Pursuivant"
+   ],
+   "unconfirmed": [
+    "cost",
+    "requires"
+   ],
+   "fromGrid": "I-8"
+  },
+  {
+   "id": "npc:243-102",
+   "from": 243,
+   "to": 102,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Vincent",
+   "requires": [
+    {
+     "type": "feature_registered",
+     "kind": "maw",
+     "id": "maw:abyssea:132"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "currency": {
+     "cruor": 200
+    }
+   },
+   "tags": [
+    "npc_teleport",
+    "special_currency",
+    "abyssea"
+   ],
+   "note": "Ru'Lude Gardens page: La Theine Plateau: via Vincent H-10. Maw option appears only after the first-examine cutscene for that Cavernous Maw (NPC page); destination is the maw in the field zone. Fee from the Vincent page: \"200 Cruor\". Requires feature_registered maw:abyssea:132, joined to travel.json maws.abysseaOpenedIds (Abyssea destination zone id 132); do not use maws.openedZoneIds or presentZoneId. FFXIclopedia Horst: \"Will only give you the option to teleport to a maw if you have watched the cutscene triggered upon examining it for the first time.\" A Traverser Stone is needed to receive that cutscene, and after the first Scars of Abyssea maw you must talk to Joachim or later maws give no cutscene and no Horst option (you can still walk in). FFXIclopedia Vincent: cutscene and \"flagged the associated quest\"; 200 Cruor. BG-Wiki Dawn of Death: examining the maw flags the zone quest and unlocks teleport to that maw for 200 Cruor. BG-Wiki Horst/Vincent: \"if you have initiated the zone's quest.\"",
+   "src": [
+    "fc:Ru'Lude Gardens",
+    "fc:Vincent",
+    "fc:Horst",
+    "fc:The Truth Beckons",
+    "bgw:Dawn_of_Death",
+    "fc:Cavernous Maw"
+   ],
+   "fromGrid": "H-10",
+   "maw": "maw:abyssea:132"
+  },
+  {
+   "id": "npc:243-108",
+   "from": 243,
+   "to": 108,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Vincent",
+   "requires": [
+    {
+     "type": "feature_registered",
+     "kind": "maw",
+     "id": "maw:abyssea:15"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "currency": {
+     "cruor": 200
+    }
+   },
+   "tags": [
+    "npc_teleport",
+    "special_currency",
+    "abyssea"
+   ],
+   "note": "Ru'Lude Gardens page: Konschtat Highlands: via Vincent H-10. Maw option appears only after the first-examine cutscene for that Cavernous Maw (NPC page); destination is the maw in the field zone. Fee from the Vincent page: \"200 Cruor\". Requires feature_registered maw:abyssea:15, joined to travel.json maws.abysseaOpenedIds (Abyssea destination zone id 15); do not use maws.openedZoneIds or presentZoneId. FFXIclopedia Horst: \"Will only give you the option to teleport to a maw if you have watched the cutscene triggered upon examining it for the first time.\" A Traverser Stone is needed to receive that cutscene, and after the first Scars of Abyssea maw you must talk to Joachim or later maws give no cutscene and no Horst option (you can still walk in). FFXIclopedia Vincent: cutscene and \"flagged the associated quest\"; 200 Cruor. BG-Wiki Dawn of Death: examining the maw flags the zone quest and unlocks teleport to that maw for 200 Cruor. BG-Wiki Horst/Vincent: \"if you have initiated the zone's quest.\"",
+   "src": [
+    "fc:Ru'Lude Gardens",
+    "fc:Vincent",
+    "fc:Horst",
+    "fc:The Truth Beckons",
+    "bgw:Dawn_of_Death",
+    "fc:Cavernous Maw"
+   ],
+   "fromGrid": "H-10",
+   "maw": "maw:abyssea:15"
+  },
+  {
+   "id": "npc:243-117",
+   "from": 243,
+   "to": 117,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Vincent",
+   "requires": [
+    {
+     "type": "feature_registered",
+     "kind": "maw",
+     "id": "maw:abyssea:45"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "currency": {
+     "cruor": 200
+    }
+   },
+   "tags": [
+    "npc_teleport",
+    "special_currency",
+    "abyssea"
+   ],
+   "note": "Ru'Lude Gardens page: Tahrongi Canyon: via Vincent H-10. Maw option appears only after the first-examine cutscene for that Cavernous Maw (NPC page); destination is the maw in the field zone. Fee from the Vincent page: \"200 Cruor\". Requires feature_registered maw:abyssea:45, joined to travel.json maws.abysseaOpenedIds (Abyssea destination zone id 45); do not use maws.openedZoneIds or presentZoneId. FFXIclopedia Horst: \"Will only give you the option to teleport to a maw if you have watched the cutscene triggered upon examining it for the first time.\" A Traverser Stone is needed to receive that cutscene, and after the first Scars of Abyssea maw you must talk to Joachim or later maws give no cutscene and no Horst option (you can still walk in). FFXIclopedia Vincent: cutscene and \"flagged the associated quest\"; 200 Cruor. BG-Wiki Dawn of Death: examining the maw flags the zone quest and unlocks teleport to that maw for 200 Cruor. BG-Wiki Horst/Vincent: \"if you have initiated the zone's quest.\"",
+   "src": [
+    "fc:Ru'Lude Gardens",
+    "fc:Vincent",
+    "fc:Horst",
+    "fc:The Truth Beckons",
+    "bgw:Dawn_of_Death",
+    "fc:Cavernous Maw"
+   ],
+   "fromGrid": "H-10",
+   "maw": "maw:abyssea:45"
+  },
+  {
+   "id": "npc:243-103",
+   "from": 243,
+   "to": 103,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Vincent",
+   "requires": [
+    {
+     "type": "feature_registered",
+     "kind": "maw",
+     "id": "maw:abyssea:216"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "currency": {
+     "cruor": 200
+    }
+   },
+   "tags": [
+    "npc_teleport",
+    "special_currency",
+    "abyssea"
+   ],
+   "note": "Ru'Lude Gardens page: Valkurm Dunes: via Vincent H-10. Maw option appears only after the first-examine cutscene for that Cavernous Maw (NPC page); destination is the maw in the field zone. Fee from the Vincent page: \"200 Cruor\". Requires feature_registered maw:abyssea:216, joined to travel.json maws.abysseaOpenedIds (Abyssea destination zone id 216); do not use maws.openedZoneIds or presentZoneId. FFXIclopedia Horst: \"Will only give you the option to teleport to a maw if you have watched the cutscene triggered upon examining it for the first time.\" A Traverser Stone is needed to receive that cutscene, and after the first Scars of Abyssea maw you must talk to Joachim or later maws give no cutscene and no Horst option (you can still walk in). FFXIclopedia Vincent: cutscene and \"flagged the associated quest\"; 200 Cruor. BG-Wiki Dawn of Death: examining the maw flags the zone quest and unlocks teleport to that maw for 200 Cruor. BG-Wiki Horst/Vincent: \"if you have initiated the zone's quest.\"",
+   "src": [
+    "fc:Ru'Lude Gardens",
+    "fc:Vincent",
+    "fc:Horst",
+    "fc:The Truth Beckons",
+    "bgw:Dawn_of_Death",
+    "fc:Cavernous Maw"
+   ],
+   "fromGrid": "H-10",
+   "maw": "maw:abyssea:216"
+  },
+  {
+   "id": "npc:243-118",
+   "from": 243,
+   "to": 118,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Vincent",
+   "requires": [
+    {
+     "type": "feature_registered",
+     "kind": "maw",
+     "id": "maw:abyssea:215"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "currency": {
+     "cruor": 200
+    }
+   },
+   "tags": [
+    "npc_teleport",
+    "special_currency",
+    "abyssea"
+   ],
+   "note": "Ru'Lude Gardens page: Buburimu Peninsula: via Vincent H-10. Maw option appears only after the first-examine cutscene for that Cavernous Maw (NPC page); destination is the maw in the field zone. Fee from the Vincent page: \"200 Cruor\". Requires feature_registered maw:abyssea:215, joined to travel.json maws.abysseaOpenedIds (Abyssea destination zone id 215); do not use maws.openedZoneIds or presentZoneId. FFXIclopedia Horst: \"Will only give you the option to teleport to a maw if you have watched the cutscene triggered upon examining it for the first time.\" A Traverser Stone is needed to receive that cutscene, and after the first Scars of Abyssea maw you must talk to Joachim or later maws give no cutscene and no Horst option (you can still walk in). FFXIclopedia Vincent: cutscene and \"flagged the associated quest\"; 200 Cruor. BG-Wiki Dawn of Death: examining the maw flags the zone quest and unlocks teleport to that maw for 200 Cruor. BG-Wiki Horst/Vincent: \"if you have initiated the zone's quest.\"",
+   "src": [
+    "fc:Ru'Lude Gardens",
+    "fc:Vincent",
+    "fc:Horst",
+    "fc:The Truth Beckons",
+    "bgw:Dawn_of_Death",
+    "fc:Cavernous Maw"
+   ],
+   "fromGrid": "H-10",
+   "maw": "maw:abyssea:215"
+  },
+  {
+   "id": "npc:243-104",
+   "from": 243,
+   "to": 104,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Vincent",
+   "requires": [
+    {
+     "type": "feature_registered",
+     "kind": "maw",
+     "id": "maw:abyssea:217"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "currency": {
+     "cruor": 200
+    }
+   },
+   "tags": [
+    "npc_teleport",
+    "special_currency",
+    "abyssea"
+   ],
+   "note": "Ru'Lude Gardens page: Jugner Forest: via Vincent H-10. Maw option appears only after the first-examine cutscene for that Cavernous Maw (NPC page); destination is the maw in the field zone. Fee from the Vincent page: \"200 Cruor\". Requires feature_registered maw:abyssea:217, joined to travel.json maws.abysseaOpenedIds (Abyssea destination zone id 217); do not use maws.openedZoneIds or presentZoneId. FFXIclopedia Horst: \"Will only give you the option to teleport to a maw if you have watched the cutscene triggered upon examining it for the first time.\" A Traverser Stone is needed to receive that cutscene, and after the first Scars of Abyssea maw you must talk to Joachim or later maws give no cutscene and no Horst option (you can still walk in). FFXIclopedia Vincent: cutscene and \"flagged the associated quest\"; 200 Cruor. BG-Wiki Dawn of Death: examining the maw flags the zone quest and unlocks teleport to that maw for 200 Cruor. BG-Wiki Horst/Vincent: \"if you have initiated the zone's quest.\"",
+   "src": [
+    "fc:Ru'Lude Gardens",
+    "fc:Vincent",
+    "fc:Horst",
+    "fc:The Truth Beckons",
+    "bgw:Dawn_of_Death",
+    "fc:Cavernous Maw"
+   ],
+   "fromGrid": "H-10",
+   "maw": "maw:abyssea:217"
+  },
+  {
+   "id": "npc:243-106",
+   "from": 243,
+   "to": 106,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Vincent",
+   "requires": [
+    {
+     "type": "feature_registered",
+     "kind": "maw",
+     "id": "maw:abyssea:254"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "currency": {
+     "cruor": 200
+    }
+   },
+   "tags": [
+    "npc_teleport",
+    "special_currency",
+    "abyssea"
+   ],
+   "note": "Ru'Lude Gardens page: North Gustaberg: via Vincent H-10. Maw option appears only after the first-examine cutscene for that Cavernous Maw (NPC page); destination is the maw in the field zone. Fee from the Vincent page: \"200 Cruor\". Requires feature_registered maw:abyssea:254, joined to travel.json maws.abysseaOpenedIds (Abyssea destination zone id 254); do not use maws.openedZoneIds or presentZoneId. FFXIclopedia Horst: \"Will only give you the option to teleport to a maw if you have watched the cutscene triggered upon examining it for the first time.\" A Traverser Stone is needed to receive that cutscene, and after the first Scars of Abyssea maw you must talk to Joachim or later maws give no cutscene and no Horst option (you can still walk in). FFXIclopedia Vincent: cutscene and \"flagged the associated quest\"; 200 Cruor. BG-Wiki Dawn of Death: examining the maw flags the zone quest and unlocks teleport to that maw for 200 Cruor. BG-Wiki Horst/Vincent: \"if you have initiated the zone's quest.\"",
+   "src": [
+    "fc:Ru'Lude Gardens",
+    "fc:Vincent",
+    "fc:Horst",
+    "fc:The Truth Beckons",
+    "bgw:Dawn_of_Death",
+    "fc:Cavernous Maw"
+   ],
+   "fromGrid": "H-10",
+   "maw": "maw:abyssea:254"
+  },
+  {
+   "id": "npc:243-107",
+   "from": 243,
+   "to": 107,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Vincent",
+   "requires": [
+    {
+     "type": "feature_registered",
+     "kind": "maw",
+     "id": "maw:abyssea:218"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "currency": {
+     "cruor": 200
+    }
+   },
+   "tags": [
+    "npc_teleport",
+    "special_currency",
+    "abyssea"
+   ],
+   "note": "Ru'Lude Gardens page: South Gustaberg: via Vincent H-10. Maw option appears only after the first-examine cutscene for that Cavernous Maw (NPC page); destination is the maw in the field zone. Fee from the Vincent page: \"200 Cruor\". Requires feature_registered maw:abyssea:218, joined to travel.json maws.abysseaOpenedIds (Abyssea destination zone id 218); do not use maws.openedZoneIds or presentZoneId. FFXIclopedia Horst: \"Will only give you the option to teleport to a maw if you have watched the cutscene triggered upon examining it for the first time.\" A Traverser Stone is needed to receive that cutscene, and after the first Scars of Abyssea maw you must talk to Joachim or later maws give no cutscene and no Horst option (you can still walk in). FFXIclopedia Vincent: cutscene and \"flagged the associated quest\"; 200 Cruor. BG-Wiki Dawn of Death: examining the maw flags the zone quest and unlocks teleport to that maw for 200 Cruor. BG-Wiki Horst/Vincent: \"if you have initiated the zone's quest.\"",
+   "src": [
+    "fc:Ru'Lude Gardens",
+    "fc:Vincent",
+    "fc:Horst",
+    "fc:The Truth Beckons",
+    "bgw:Dawn_of_Death",
+    "fc:Cavernous Maw"
+   ],
+   "fromGrid": "H-10",
+   "maw": "maw:abyssea:218"
+  },
+  {
+   "id": "npc:243-112",
+   "from": 243,
+   "to": 112,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Vincent",
+   "requires": [
+    {
+     "type": "feature_registered",
+     "kind": "maw",
+     "id": "maw:abyssea:253"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "currency": {
+     "cruor": 200
+    }
+   },
+   "tags": [
+    "npc_teleport",
+    "special_currency",
+    "abyssea"
+   ],
+   "note": "Ru'Lude Gardens page: Xarcabard: via Vincent H-10. Maw option appears only after the first-examine cutscene for that Cavernous Maw (NPC page); destination is the maw in the field zone. Fee from the Vincent page: \"200 Cruor\". Requires feature_registered maw:abyssea:253, joined to travel.json maws.abysseaOpenedIds (Abyssea destination zone id 253); do not use maws.openedZoneIds or presentZoneId. FFXIclopedia Horst: \"Will only give you the option to teleport to a maw if you have watched the cutscene triggered upon examining it for the first time.\" A Traverser Stone is needed to receive that cutscene, and after the first Scars of Abyssea maw you must talk to Joachim or later maws give no cutscene and no Horst option (you can still walk in). FFXIclopedia Vincent: cutscene and \"flagged the associated quest\"; 200 Cruor. BG-Wiki Dawn of Death: examining the maw flags the zone quest and unlocks teleport to that maw for 200 Cruor. BG-Wiki Horst/Vincent: \"if you have initiated the zone's quest.\"",
+   "src": [
+    "fc:Ru'Lude Gardens",
+    "fc:Vincent",
+    "fc:Horst",
+    "fc:The Truth Beckons",
+    "bgw:Dawn_of_Death",
+    "fc:Cavernous Maw"
+   ],
+   "fromGrid": "H-10",
+   "maw": "maw:abyssea:253"
+  },
+  {
+   "id": "npc:244-50",
+   "from": 244,
+   "to": 50,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Ajithaam",
+   "requires": [
+    {
+     "type": "quest_completed",
+     "log": "jeuno",
+     "id": null,
+     "name": "Lure of the Wildcat (Jeuno)"
+    },
+    {
+     "type": "mission_completed",
+     "log": "treasures_of_aht_urhgan",
+     "id": null,
+     "name": "Aht Urhgan Mission 2: Immortal Sentries"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": 300
+   },
+   "tags": [
+    "npc_teleport",
+    "gil_fare"
+   ],
+   "note": "Upper Jeuno page: Aht Urhgan Whitegate: (G-5 via Ajithaam after completion of Lure of the Wildcat (Jeuno)). Fee from the Ajithaam page: \"300g\".",
+   "src": [
+    "fc:Upper Jeuno",
+    "fc:Ajithaam",
+    "fc:Lure of the Wildcat (Jeuno)",
+    "fc:Aht Urhgan Mission 2: Immortal Sentries"
+   ],
+   "fromGrid": "G-5"
+  },
+  {
+   "id": "npc:244-44",
+   "from": 244,
+   "to": 44,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Afdeen",
+   "requires": [
+    {
+     "type": "manual",
+     "text": "Talk to Afdeen; requirements not stated on its page"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": null
+   },
+   "tags": [
+    "npc_teleport"
+   ],
+   "note": "Upper Jeuno page: Abdhaljs Isle-Purgonorgo: via Afdeen at (H-9). Fee not stated on the NPC page; left null.",
+   "src": [
+    "fc:Upper Jeuno",
+    "fc:Afdeen"
+   ],
+   "unconfirmed": [
+    "cost",
+    "requires"
+   ],
+   "fromGrid": "H-9"
+  },
+  {
+   "id": "npc:246-102",
+   "from": 246,
+   "to": 102,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Horst",
+   "requires": [
+    {
+     "type": "feature_registered",
+     "kind": "maw",
+     "id": "maw:abyssea:132"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "currency": {
+     "cruor": null
+    }
+   },
+   "tags": [
+    "npc_teleport",
+    "special_currency",
+    "abyssea"
+   ],
+   "note": "Port Jeuno page: La Theine Plateau, Konschtat Highlands, Tahrongi Canyon, Valkurm Dunes, Buburimu Peninsula, Jugner Forest, North Gustaberg, South Gustaberg, and Xarcabard: via Horst H-8. Maw option appears only after the first-examine cutscene for that Cavernous Maw (NPC page); destination is the maw in the field zone. Fee not stated on the NPC page; left null. Requires feature_registered maw:abyssea:132, joined to travel.json maws.abysseaOpenedIds (Abyssea destination zone id 132); do not use maws.openedZoneIds or presentZoneId. FFXIclopedia Horst: \"Will only give you the option to teleport to a maw if you have watched the cutscene triggered upon examining it for the first time.\" A Traverser Stone is needed to receive that cutscene, and after the first Scars of Abyssea maw you must talk to Joachim or later maws give no cutscene and no Horst option (you can still walk in). FFXIclopedia Vincent: cutscene and \"flagged the associated quest\"; 200 Cruor. BG-Wiki Dawn of Death: examining the maw flags the zone quest and unlocks teleport to that maw for 200 Cruor. BG-Wiki Horst/Vincent: \"if you have initiated the zone's quest.\"",
+   "src": [
+    "fc:Port Jeuno",
+    "fc:Horst",
+    "fc:Vincent",
+    "fc:The Truth Beckons",
+    "bgw:Dawn_of_Death",
+    "fc:Cavernous Maw"
+   ],
+   "unconfirmed": [
+    "cost"
+   ],
+   "fromGrid": "H-8",
+   "maw": "maw:abyssea:132"
+  },
+  {
+   "id": "npc:246-108",
+   "from": 246,
+   "to": 108,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Horst",
+   "requires": [
+    {
+     "type": "feature_registered",
+     "kind": "maw",
+     "id": "maw:abyssea:15"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "currency": {
+     "cruor": null
+    }
+   },
+   "tags": [
+    "npc_teleport",
+    "special_currency",
+    "abyssea"
+   ],
+   "note": "Port Jeuno page: La Theine Plateau, Konschtat Highlands, Tahrongi Canyon, Valkurm Dunes, Buburimu Peninsula, Jugner Forest, North Gustaberg, South Gustaberg, and Xarcabard: via Horst H-8. Maw option appears only after the first-examine cutscene for that Cavernous Maw (NPC page); destination is the maw in the field zone. Fee not stated on the NPC page; left null. Requires feature_registered maw:abyssea:15, joined to travel.json maws.abysseaOpenedIds (Abyssea destination zone id 15); do not use maws.openedZoneIds or presentZoneId. FFXIclopedia Horst: \"Will only give you the option to teleport to a maw if you have watched the cutscene triggered upon examining it for the first time.\" A Traverser Stone is needed to receive that cutscene, and after the first Scars of Abyssea maw you must talk to Joachim or later maws give no cutscene and no Horst option (you can still walk in). FFXIclopedia Vincent: cutscene and \"flagged the associated quest\"; 200 Cruor. BG-Wiki Dawn of Death: examining the maw flags the zone quest and unlocks teleport to that maw for 200 Cruor. BG-Wiki Horst/Vincent: \"if you have initiated the zone's quest.\"",
+   "src": [
+    "fc:Port Jeuno",
+    "fc:Horst",
+    "fc:Vincent",
+    "fc:The Truth Beckons",
+    "bgw:Dawn_of_Death",
+    "fc:Cavernous Maw"
+   ],
+   "unconfirmed": [
+    "cost"
+   ],
+   "fromGrid": "H-8",
+   "maw": "maw:abyssea:15"
+  },
+  {
+   "id": "npc:246-117",
+   "from": 246,
+   "to": 117,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Horst",
+   "requires": [
+    {
+     "type": "feature_registered",
+     "kind": "maw",
+     "id": "maw:abyssea:45"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "currency": {
+     "cruor": null
+    }
+   },
+   "tags": [
+    "npc_teleport",
+    "special_currency",
+    "abyssea"
+   ],
+   "note": "Port Jeuno page: La Theine Plateau, Konschtat Highlands, Tahrongi Canyon, Valkurm Dunes, Buburimu Peninsula, Jugner Forest, North Gustaberg, South Gustaberg, and Xarcabard: via Horst H-8. Maw option appears only after the first-examine cutscene for that Cavernous Maw (NPC page); destination is the maw in the field zone. Fee not stated on the NPC page; left null. Requires feature_registered maw:abyssea:45, joined to travel.json maws.abysseaOpenedIds (Abyssea destination zone id 45); do not use maws.openedZoneIds or presentZoneId. FFXIclopedia Horst: \"Will only give you the option to teleport to a maw if you have watched the cutscene triggered upon examining it for the first time.\" A Traverser Stone is needed to receive that cutscene, and after the first Scars of Abyssea maw you must talk to Joachim or later maws give no cutscene and no Horst option (you can still walk in). FFXIclopedia Vincent: cutscene and \"flagged the associated quest\"; 200 Cruor. BG-Wiki Dawn of Death: examining the maw flags the zone quest and unlocks teleport to that maw for 200 Cruor. BG-Wiki Horst/Vincent: \"if you have initiated the zone's quest.\"",
+   "src": [
+    "fc:Port Jeuno",
+    "fc:Horst",
+    "fc:Vincent",
+    "fc:The Truth Beckons",
+    "bgw:Dawn_of_Death",
+    "fc:Cavernous Maw"
+   ],
+   "unconfirmed": [
+    "cost"
+   ],
+   "fromGrid": "H-8",
+   "maw": "maw:abyssea:45"
+  },
+  {
+   "id": "npc:246-103",
+   "from": 246,
+   "to": 103,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Horst",
+   "requires": [
+    {
+     "type": "feature_registered",
+     "kind": "maw",
+     "id": "maw:abyssea:216"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "currency": {
+     "cruor": null
+    }
+   },
+   "tags": [
+    "npc_teleport",
+    "special_currency",
+    "abyssea"
+   ],
+   "note": "Port Jeuno page: La Theine Plateau, Konschtat Highlands, Tahrongi Canyon, Valkurm Dunes, Buburimu Peninsula, Jugner Forest, North Gustaberg, South Gustaberg, and Xarcabard: via Horst H-8. Maw option appears only after the first-examine cutscene for that Cavernous Maw (NPC page); destination is the maw in the field zone. Fee not stated on the NPC page; left null. Requires feature_registered maw:abyssea:216, joined to travel.json maws.abysseaOpenedIds (Abyssea destination zone id 216); do not use maws.openedZoneIds or presentZoneId. FFXIclopedia Horst: \"Will only give you the option to teleport to a maw if you have watched the cutscene triggered upon examining it for the first time.\" A Traverser Stone is needed to receive that cutscene, and after the first Scars of Abyssea maw you must talk to Joachim or later maws give no cutscene and no Horst option (you can still walk in). FFXIclopedia Vincent: cutscene and \"flagged the associated quest\"; 200 Cruor. BG-Wiki Dawn of Death: examining the maw flags the zone quest and unlocks teleport to that maw for 200 Cruor. BG-Wiki Horst/Vincent: \"if you have initiated the zone's quest.\"",
+   "src": [
+    "fc:Port Jeuno",
+    "fc:Horst",
+    "fc:Vincent",
+    "fc:The Truth Beckons",
+    "bgw:Dawn_of_Death",
+    "fc:Cavernous Maw"
+   ],
+   "unconfirmed": [
+    "cost"
+   ],
+   "fromGrid": "H-8",
+   "maw": "maw:abyssea:216"
+  },
+  {
+   "id": "npc:246-118",
+   "from": 246,
+   "to": 118,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Horst",
+   "requires": [
+    {
+     "type": "feature_registered",
+     "kind": "maw",
+     "id": "maw:abyssea:215"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "currency": {
+     "cruor": null
+    }
+   },
+   "tags": [
+    "npc_teleport",
+    "special_currency",
+    "abyssea"
+   ],
+   "note": "Port Jeuno page: La Theine Plateau, Konschtat Highlands, Tahrongi Canyon, Valkurm Dunes, Buburimu Peninsula, Jugner Forest, North Gustaberg, South Gustaberg, and Xarcabard: via Horst H-8. Maw option appears only after the first-examine cutscene for that Cavernous Maw (NPC page); destination is the maw in the field zone. Fee not stated on the NPC page; left null. Requires feature_registered maw:abyssea:215, joined to travel.json maws.abysseaOpenedIds (Abyssea destination zone id 215); do not use maws.openedZoneIds or presentZoneId. FFXIclopedia Horst: \"Will only give you the option to teleport to a maw if you have watched the cutscene triggered upon examining it for the first time.\" A Traverser Stone is needed to receive that cutscene, and after the first Scars of Abyssea maw you must talk to Joachim or later maws give no cutscene and no Horst option (you can still walk in). FFXIclopedia Vincent: cutscene and \"flagged the associated quest\"; 200 Cruor. BG-Wiki Dawn of Death: examining the maw flags the zone quest and unlocks teleport to that maw for 200 Cruor. BG-Wiki Horst/Vincent: \"if you have initiated the zone's quest.\"",
+   "src": [
+    "fc:Port Jeuno",
+    "fc:Horst",
+    "fc:Vincent",
+    "fc:The Truth Beckons",
+    "bgw:Dawn_of_Death",
+    "fc:Cavernous Maw"
+   ],
+   "unconfirmed": [
+    "cost"
+   ],
+   "fromGrid": "H-8",
+   "maw": "maw:abyssea:215"
+  },
+  {
+   "id": "npc:246-104",
+   "from": 246,
+   "to": 104,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Horst",
+   "requires": [
+    {
+     "type": "feature_registered",
+     "kind": "maw",
+     "id": "maw:abyssea:217"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "currency": {
+     "cruor": null
+    }
+   },
+   "tags": [
+    "npc_teleport",
+    "special_currency",
+    "abyssea"
+   ],
+   "note": "Port Jeuno page: La Theine Plateau, Konschtat Highlands, Tahrongi Canyon, Valkurm Dunes, Buburimu Peninsula, Jugner Forest, North Gustaberg, South Gustaberg, and Xarcabard: via Horst H-8. Maw option appears only after the first-examine cutscene for that Cavernous Maw (NPC page); destination is the maw in the field zone. Fee not stated on the NPC page; left null. Requires feature_registered maw:abyssea:217, joined to travel.json maws.abysseaOpenedIds (Abyssea destination zone id 217); do not use maws.openedZoneIds or presentZoneId. FFXIclopedia Horst: \"Will only give you the option to teleport to a maw if you have watched the cutscene triggered upon examining it for the first time.\" A Traverser Stone is needed to receive that cutscene, and after the first Scars of Abyssea maw you must talk to Joachim or later maws give no cutscene and no Horst option (you can still walk in). FFXIclopedia Vincent: cutscene and \"flagged the associated quest\"; 200 Cruor. BG-Wiki Dawn of Death: examining the maw flags the zone quest and unlocks teleport to that maw for 200 Cruor. BG-Wiki Horst/Vincent: \"if you have initiated the zone's quest.\"",
+   "src": [
+    "fc:Port Jeuno",
+    "fc:Horst",
+    "fc:Vincent",
+    "fc:The Truth Beckons",
+    "bgw:Dawn_of_Death",
+    "fc:Cavernous Maw"
+   ],
+   "unconfirmed": [
+    "cost"
+   ],
+   "fromGrid": "H-8",
+   "maw": "maw:abyssea:217"
+  },
+  {
+   "id": "npc:246-106",
+   "from": 246,
+   "to": 106,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Horst",
+   "requires": [
+    {
+     "type": "feature_registered",
+     "kind": "maw",
+     "id": "maw:abyssea:254"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "currency": {
+     "cruor": null
+    }
+   },
+   "tags": [
+    "npc_teleport",
+    "special_currency",
+    "abyssea"
+   ],
+   "note": "Port Jeuno page: La Theine Plateau, Konschtat Highlands, Tahrongi Canyon, Valkurm Dunes, Buburimu Peninsula, Jugner Forest, North Gustaberg, South Gustaberg, and Xarcabard: via Horst H-8. Maw option appears only after the first-examine cutscene for that Cavernous Maw (NPC page); destination is the maw in the field zone. Fee not stated on the NPC page; left null. Requires feature_registered maw:abyssea:254, joined to travel.json maws.abysseaOpenedIds (Abyssea destination zone id 254); do not use maws.openedZoneIds or presentZoneId. FFXIclopedia Horst: \"Will only give you the option to teleport to a maw if you have watched the cutscene triggered upon examining it for the first time.\" A Traverser Stone is needed to receive that cutscene, and after the first Scars of Abyssea maw you must talk to Joachim or later maws give no cutscene and no Horst option (you can still walk in). FFXIclopedia Vincent: cutscene and \"flagged the associated quest\"; 200 Cruor. BG-Wiki Dawn of Death: examining the maw flags the zone quest and unlocks teleport to that maw for 200 Cruor. BG-Wiki Horst/Vincent: \"if you have initiated the zone's quest.\"",
+   "src": [
+    "fc:Port Jeuno",
+    "fc:Horst",
+    "fc:Vincent",
+    "fc:The Truth Beckons",
+    "bgw:Dawn_of_Death",
+    "fc:Cavernous Maw"
+   ],
+   "unconfirmed": [
+    "cost"
+   ],
+   "fromGrid": "H-8",
+   "maw": "maw:abyssea:254"
+  },
+  {
+   "id": "npc:246-107",
+   "from": 246,
+   "to": 107,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Horst",
+   "requires": [
+    {
+     "type": "feature_registered",
+     "kind": "maw",
+     "id": "maw:abyssea:218"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "currency": {
+     "cruor": null
+    }
+   },
+   "tags": [
+    "npc_teleport",
+    "special_currency",
+    "abyssea"
+   ],
+   "note": "Port Jeuno page: La Theine Plateau, Konschtat Highlands, Tahrongi Canyon, Valkurm Dunes, Buburimu Peninsula, Jugner Forest, North Gustaberg, South Gustaberg, and Xarcabard: via Horst H-8. Maw option appears only after the first-examine cutscene for that Cavernous Maw (NPC page); destination is the maw in the field zone. Fee not stated on the NPC page; left null. Requires feature_registered maw:abyssea:218, joined to travel.json maws.abysseaOpenedIds (Abyssea destination zone id 218); do not use maws.openedZoneIds or presentZoneId. FFXIclopedia Horst: \"Will only give you the option to teleport to a maw if you have watched the cutscene triggered upon examining it for the first time.\" A Traverser Stone is needed to receive that cutscene, and after the first Scars of Abyssea maw you must talk to Joachim or later maws give no cutscene and no Horst option (you can still walk in). FFXIclopedia Vincent: cutscene and \"flagged the associated quest\"; 200 Cruor. BG-Wiki Dawn of Death: examining the maw flags the zone quest and unlocks teleport to that maw for 200 Cruor. BG-Wiki Horst/Vincent: \"if you have initiated the zone's quest.\"",
+   "src": [
+    "fc:Port Jeuno",
+    "fc:Horst",
+    "fc:Vincent",
+    "fc:The Truth Beckons",
+    "bgw:Dawn_of_Death",
+    "fc:Cavernous Maw"
+   ],
+   "unconfirmed": [
+    "cost"
+   ],
+   "fromGrid": "H-8",
+   "maw": "maw:abyssea:218"
+  },
+  {
+   "id": "npc:246-112",
+   "from": 246,
+   "to": 112,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Horst",
+   "requires": [
+    {
+     "type": "feature_registered",
+     "kind": "maw",
+     "id": "maw:abyssea:253"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "currency": {
+     "cruor": null
+    }
+   },
+   "tags": [
+    "npc_teleport",
+    "special_currency",
+    "abyssea"
+   ],
+   "note": "Port Jeuno page: La Theine Plateau, Konschtat Highlands, Tahrongi Canyon, Valkurm Dunes, Buburimu Peninsula, Jugner Forest, North Gustaberg, South Gustaberg, and Xarcabard: via Horst H-8. Maw option appears only after the first-examine cutscene for that Cavernous Maw (NPC page); destination is the maw in the field zone. Fee not stated on the NPC page; left null. Requires feature_registered maw:abyssea:253, joined to travel.json maws.abysseaOpenedIds (Abyssea destination zone id 253); do not use maws.openedZoneIds or presentZoneId. FFXIclopedia Horst: \"Will only give you the option to teleport to a maw if you have watched the cutscene triggered upon examining it for the first time.\" A Traverser Stone is needed to receive that cutscene, and after the first Scars of Abyssea maw you must talk to Joachim or later maws give no cutscene and no Horst option (you can still walk in). FFXIclopedia Vincent: cutscene and \"flagged the associated quest\"; 200 Cruor. BG-Wiki Dawn of Death: examining the maw flags the zone quest and unlocks teleport to that maw for 200 Cruor. BG-Wiki Horst/Vincent: \"if you have initiated the zone's quest.\"",
+   "src": [
+    "fc:Port Jeuno",
+    "fc:Horst",
+    "fc:Vincent",
+    "fc:The Truth Beckons",
+    "bgw:Dawn_of_Death",
+    "fc:Cavernous Maw"
+   ],
+   "unconfirmed": [
+    "cost"
+   ],
+   "fromGrid": "H-8",
+   "maw": "maw:abyssea:253"
+  },
+  {
+   "id": "npc:247-201",
+   "from": 247,
+   "to": 201,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Rahi Fohlatti",
+   "requires": [
+    {
+     "type": "job_level",
+     "job": 15,
+     "min": 1,
+     "side": "main"
+    },
+    {
+     "type": "item_owned",
+     "id": 1546,
+     "name": "Mini Tuning Fork of Wind"
+    },
+    {
+     "type": "manual",
+     "text": "Trial-size trial quest for this fork must be open (FFXIclopedia: permanent warp while the quest is left uncompleted)"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": null
+   },
+   "tags": [
+    "npc_teleport"
+   ],
+   "note": "Rabao page: Cloister of Gales : G-9 via Rahi Fohlatti (Quest). Fee not stated on the NPC page; left null.",
+   "src": [
+    "fc:Rabao",
+    "fc:Rahi Fohlatti"
+   ],
+   "unconfirmed": [
+    "cost",
+    "requires"
+   ],
+   "fromGrid": "G-9"
+  },
+  {
+   "id": "npc:249-202",
+   "from": 249,
+   "to": 202,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Lacia",
+   "requires": [
+    {
+     "type": "job_level",
+     "job": 15,
+     "min": 1,
+     "side": "main"
+    },
+    {
+     "type": "item_owned",
+     "id": 1548,
+     "name": "Mini Tuning Fork of Lightning"
+    },
+    {
+     "type": "manual",
+     "text": "Trial-size trial quest for this fork must be open (FFXIclopedia: permanent warp while the quest is left uncompleted)"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": null
+   },
+   "tags": [
+    "npc_teleport"
+   ],
+   "note": "Mhaura page: Cloister of Storms via Lacia with Mini Tuning Fork of Lightning : I-9. Fee not stated on the NPC page; left null.",
+   "src": [
+    "fc:Mhaura",
+    "fc:Lacia"
+   ],
+   "unconfirmed": [
+    "cost",
+    "requires"
+   ],
+   "fromGrid": "I-9"
+  },
+  {
+   "id": "npc:250-207",
+   "from": 250,
+   "to": 207,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Dodmos",
+   "requires": [
+    {
+     "type": "job_level",
+     "job": 15,
+     "min": 1,
+     "side": "main"
+    },
+    {
+     "type": "item_owned",
+     "id": 1544,
+     "name": "Mini Tuning Fork of Fire"
+    },
+    {
+     "type": "manual",
+     "text": "Trial-size trial quest for this fork must be open (FFXIclopedia: permanent warp while the quest is left uncompleted)"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": null
+   },
+   "tags": [
+    "npc_teleport"
+   ],
+   "note": "Kazham page: Cloister of Flames : J-9 via Dodmos with Mini Tuning Fork of Fire. Fee not stated on the NPC page; left null.",
+   "src": [
+    "fc:Kazham",
+    "fc:Dodmos"
+   ],
+   "unconfirmed": [
+    "cost",
+    "requires"
+   ],
+   "fromGrid": "J-9"
+  },
+  {
+   "id": "npc:252-211",
+   "from": 252,
+   "to": 211,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Verctissa",
+   "requires": [
+    {
+     "type": "job_level",
+     "job": 15,
+     "min": 1,
+     "side": "main"
+    },
+    {
+     "type": "item_owned",
+     "id": 1549,
+     "name": "Mini Tuning Fork of Water"
+    },
+    {
+     "type": "manual",
+     "text": "Trial-size trial quest for this fork must be open (FFXIclopedia: permanent warp while the quest is left uncompleted)"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": null
+   },
+   "tags": [
+    "npc_teleport"
+   ],
+   "note": "Norg page: Cloister of Tides: ((H-9)) via Verctissa with Mini Tuning Fork of Water. Fee not stated on the NPC page; left null.",
+   "src": [
+    "fc:Norg",
+    "fc:Verctissa"
+   ],
+   "unconfirmed": [
+    "cost",
+    "requires"
+   ],
+   "fromGrid": "H-9"
+  },
+  {
+   "id": "npc:252-248",
+   "from": 252,
+   "to": 248,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Gottna",
+   "requires": [
+    {
+     "type": "manual",
+     "text": "Talk to Gottna; requirements not stated on its page"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": null
+   },
+   "tags": [
+    "npc_teleport"
+   ],
+   "note": "Norg page: Selbina, Mhaura: ((G-7)) via Gottna. Fee not stated on the NPC page; left null.",
+   "src": [
+    "fc:Norg",
+    "fc:Gottna"
+   ],
+   "unconfirmed": [
+    "cost",
+    "requires"
+   ],
+   "fromGrid": "G-7"
+  },
+  {
+   "id": "npc:252-249",
+   "from": 252,
+   "to": 249,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Gottna",
+   "requires": [
+    {
+     "type": "manual",
+     "text": "Talk to Gottna; requirements not stated on its page"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": null
+   },
+   "tags": [
+    "npc_teleport"
+   ],
+   "note": "Norg page: Selbina, Mhaura: ((G-7)) via Gottna. Fee not stated on the NPC page; left null.",
+   "src": [
+    "fc:Norg",
+    "fc:Gottna"
+   ],
+   "unconfirmed": [
+    "cost",
+    "requires"
+   ],
+   "fromGrid": "G-7"
+  },
+  {
+   "id": "npc:257-283",
+   "from": 257,
+   "to": 283,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Glowing Hearth",
+   "requires": [
+    {
+     "type": "manual",
+     "text": "Talk to Glowing Hearth; requirements not stated on its page"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": null
+   },
+   "tags": [
+    "npc_teleport"
+   ],
+   "note": "Eastern Adoulin page: Silver Knife: (H-6) via Glowing Hearth or Krepol. Fee not stated on the NPC page; left null.",
+   "src": [
+    "fc:Eastern Adoulin",
+    "fc:Glowing Hearth"
+   ],
+   "unconfirmed": [
+    "cost",
+    "requires"
+   ],
+   "fromGrid": "H-6"
+  },
+  {
+   "id": "npc:260-257",
+   "from": 260,
+   "to": 257,
+   "method": "npc",
+   "twoWay": false,
+   "kind": "npc_teleport",
+   "via": "Javolio",
+   "requires": [
+    {
+     "type": "manual",
+     "text": "Talk to Javolio; requirements not stated on its page"
+    }
+   ],
+   "cost": {
+    "steps": 1,
+    "gil": null
+   },
+   "tags": [
+    "npc_teleport"
+   ],
+   "note": "Yahse Hunting Grounds page: This zone exits to Eastern Adoulin at (K-9) via Javolio. Fee not stated on the NPC page; left null.",
+   "src": [
+    "fc:Yahse Hunting Grounds",
+    "fc:Javolio"
+   ],
+   "unconfirmed": [
+    "cost",
+    "requires"
+   ],
+   "fromGrid": "K-9"
+  }
+ ]
+}

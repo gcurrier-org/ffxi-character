@@ -1,0 +1,1413 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "travel_cast",
+ "generatedAt": "2026-11-28T22:29:57+01:00",
+ "generator": {
+  "tool": "tools/build_catalogs.py",
+  "version": "0.1"
+ },
+ "precedence": [
+  "ffxiclopedia",
+  "ffxiclopedia-via-search",
+  "square-enix-forums",
+  "bg-wiki"
+ ],
+ "sources": [
+  {
+   "id": "fc:Altar Room",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Altar_Room",
+   "retrievedAt": "2026-11-28T14:59:25+01:00",
+   "snapshotSha256": "812b3e799a2575ad615060d5042556ba362c8650a091bddaebd44ab91a0b3ee5"
+  },
+  {
+   "id": "fc:Balga's Dais",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Balga's_Dais",
+   "retrievedAt": "2026-11-28T14:59:19+01:00",
+   "snapshotSha256": "85d94538b831d4ceeafc7a9e8f1bf7ed11ddba1f502a560f8ce57ce36142c930"
+  },
+  {
+   "id": "fc:Bastok Markets (S)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Bastok_Markets_(S)",
+   "retrievedAt": "2026-11-28T14:58:18+01:00",
+   "snapshotSha256": "2da94b7de84051d101559f3ee01f7aec39d927f452436a0e5cadd6e4a6ff9dc7"
+  },
+  {
+   "id": "fc:Beadeaux",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Beadeaux",
+   "retrievedAt": "2026-11-28T14:59:20+01:00",
+   "snapshotSha256": "1e07b490b58fa111c1e988cdb87fc0e8796a35d97d8907f75f5e1d5a82e477dc"
+  },
+  {
+   "id": "fc:Castle Oztroja",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Castle_Oztroja",
+   "retrievedAt": "2026-11-28T14:59:24+01:00",
+   "snapshotSha256": "8f51f4264221ddb893226f0a57129d324b4ed8350205585e923675430029e5d7"
+  },
+  {
+   "id": "fc:Davoi",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Davoi",
+   "retrievedAt": "2026-11-28T14:59:22+01:00",
+   "snapshotSha256": "ab11ee87b54baa8c0301ae8ca582de6d82ec320f28d9fdca174b7a950acfc556"
+  },
+  {
+   "id": "fc:Escape",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Escape",
+   "retrievedAt": "2026-11-28T15:03:38+01:00",
+   "snapshotSha256": "5724f19318da46bfc9a77071ff763f5d85aa38e51cb8f59ccf99a249697fb15d"
+  },
+  {
+   "id": "fc:Full Moon Fountain",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Full_Moon_Fountain",
+   "retrievedAt": "2026-11-28T14:59:42+01:00",
+   "snapshotSha256": "dfe16d65a34db295827eddb37600ae0c310e2f22efe12a9d719ce01f6198f757"
+  },
+  {
+   "id": "fc:Garlaige Citadel",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Garlaige_Citadel",
+   "retrievedAt": "2026-11-28T15:00:12+01:00",
+   "snapshotSha256": "f8f9ef83d89b15f0e2a2de43a0126f82c07565c78288ccaff0d44fdd70da540c"
+  },
+  {
+   "id": "fc:Garlaige Citadel (S)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Garlaige_Citadel_(S)",
+   "retrievedAt": "2026-11-28T14:59:37+01:00",
+   "snapshotSha256": "7b63091f54f5f0eecda554311042ea32dda860e29aec96f1a7fdbec8d5a1366a"
+  },
+  {
+   "id": "fc:Giddeus",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Giddeus",
+   "retrievedAt": "2026-11-28T14:59:18+01:00",
+   "snapshotSha256": "4a2094ea769304c042c1a4426d9c9d07f59a0a8a3c1318b8488f2ef92a3aecf4"
+  },
+  {
+   "id": "fc:Inner Horutoto Ruins",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Inner_Horutoto_Ruins",
+   "retrievedAt": "2026-11-28T15:00:04+01:00",
+   "snapshotSha256": "efe03c243ea6f2aa3c7a5eab162e07a743e430e2eee9c01c62ff913440a8bab9"
+  },
+  {
+   "id": "fc:La Vaule (S)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/La_Vaule_(S)",
+   "retrievedAt": "2026-11-28T14:58:16+01:00",
+   "snapshotSha256": "d6b0b097265f3592a3b540634ff8d473dc9c2c8e8dba13f5b5533add1793ae1e"
+  },
+  {
+   "id": "fc:Newton Movalpolos",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Newton_Movalpolos",
+   "retrievedAt": "2026-11-28T14:57:03+01:00",
+   "snapshotSha256": "0055f530a68a209f96ac3a0cb8bf7162dbbb847796b5c0477cb37d707decf547"
+  },
+  {
+   "id": "fc:Oldton Movalpolos",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Oldton_Movalpolos",
+   "retrievedAt": "2026-11-28T14:57:02+01:00",
+   "snapshotSha256": "c12120b8dd5fa8a7e3e5db0d44f6c542cf051f596ae5f82dc559ff17e1dcdc5e"
+  },
+  {
+   "id": "fc:Outer Horutoto Ruins",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Outer_Horutoto_Ruins",
+   "retrievedAt": "2026-11-28T15:00:06+01:00",
+   "snapshotSha256": "f43f505f117484dcf1c0919d96e06fcb1fc728c6dee2aaab9988e15b0d7d4a3e"
+  },
+  {
+   "id": "fc:Palborough Mines",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Palborough_Mines",
+   "retrievedAt": "2026-11-28T14:59:16+01:00",
+   "snapshotSha256": "1ffd8b0850f494a03e3fe3926fd668e79a7c28458f62b81c49481ce43a3c7487"
+  },
+  {
+   "id": "fc:Pso'Xja",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Pso'Xja",
+   "retrievedAt": "2026-11-28T14:57:00+01:00",
+   "snapshotSha256": "d39095c93b6bcb308cda1206b1a6a2540baf2c1b5044f7c241e33604faddd3b7"
+  },
+  {
+   "id": "fc:Qulun Dome",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Qulun_Dome",
+   "retrievedAt": "2026-11-28T14:59:21+01:00",
+   "snapshotSha256": "26b08b330cc0cddcedfa763f8957f157071ed21d5a1d2c569d9a16ffe78967e0"
+  },
+  {
+   "id": "fc:Ranguemont Pass",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Ranguemont_Pass",
+   "retrievedAt": "2026-11-28T14:59:39+01:00",
+   "snapshotSha256": "e13e85b85c5c0fa381f18df64ebc3046698594e580927ff094634facd4c37c6e"
+  },
+  {
+   "id": "fc:Recall-Jugner",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Recall-Jugner",
+   "retrievedAt": "2026-11-28T15:03:32+01:00",
+   "snapshotSha256": "e6ad01747442a95d8e6144fbb44a47a9513d07d3c04e9a56819d149d638281f7"
+  },
+  {
+   "id": "fc:Recall-Meriph",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Recall-Meriph",
+   "retrievedAt": "2026-11-28T15:03:34+01:00",
+   "snapshotSha256": "67885d42746b8fe65f9948977edaff91e406be0bea47a12313d82bfbbd2dd3be"
+  },
+  {
+   "id": "fc:Recall-Pashh",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Recall-Pashh",
+   "retrievedAt": "2026-11-28T15:03:33+01:00",
+   "snapshotSha256": "bb737713b0d7fd6cc6732f62b7f3e012a7d80b83a56f7a7bf3d6f0d20b1ae0cc"
+  },
+  {
+   "id": "fc:Retrace",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Retrace",
+   "retrievedAt": "2026-11-28T15:03:37+01:00",
+   "snapshotSha256": "aa4ede0b0214b3d9af651d725645fb15be8662cb33d4e9794ec0ce3eb5793eea"
+  },
+  {
+   "id": "fc:Saphiriance, T.K.",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Saphiriance,_T.K.",
+   "retrievedAt": "2026-11-28T15:26:29+01:00",
+   "snapshotSha256": "844f52f07f9f6ccc3a8ffc9a2282e9c05bcf3bc9a853456229bc8733edfecb81"
+  },
+  {
+   "id": "fc:Soimin-Oimin, C.C.",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Soimin-Oimin,_C.C.",
+   "retrievedAt": "2026-11-28T15:26:31+01:00",
+   "snapshotSha256": "817aa506ee2cfd651f5aa177ea6576f1a4509216292847e658c2c3de7e83de4c"
+  },
+  {
+   "id": "fc:Southern San d'Oria (S)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Southern_San_d'Oria_(S)",
+   "retrievedAt": "2026-11-28T14:58:11+01:00",
+   "snapshotSha256": "6253f7a7dc6a75d809961064e67d5b0725d0fc9ee24c675d393befa479bc87e1"
+  },
+  {
+   "id": "fc:Teleport-Altep",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Teleport-Altep",
+   "retrievedAt": "2026-11-28T15:03:29+01:00",
+   "snapshotSha256": "6f588cb8d156145a0bc15eccaecf1a590ce77ea468d412c3ae14fac22e29a8f1"
+  },
+  {
+   "id": "fc:Teleport-Dem",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Teleport-Dem",
+   "retrievedAt": "2026-11-28T15:03:26+01:00",
+   "snapshotSha256": "a24560961c12846f784c3abe1bc0bc35ea6d2e073888798417755d3e53c8add7"
+  },
+  {
+   "id": "fc:Teleport-Holla",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Teleport-Holla",
+   "retrievedAt": "2026-11-28T15:03:25+01:00",
+   "snapshotSha256": "11167c759375b2420399e4b822eceadb7208c2e80d564d4d1bc2fe8df0178305"
+  },
+  {
+   "id": "fc:Teleport-Mea",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Teleport-Mea",
+   "retrievedAt": "2026-11-28T15:03:27+01:00",
+   "snapshotSha256": "4e1cbf767de6833fe2a493ddd23a3bdf0640bf53e73da864ff78d16b64aadf76"
+  },
+  {
+   "id": "fc:Teleport-Vahzl",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Teleport-Vahzl",
+   "retrievedAt": "2026-11-28T15:03:31+01:00",
+   "snapshotSha256": "31f1706ec3daae44c64c391dea87042df42e8a7a1cb8544f775afb710d63dce2"
+  },
+  {
+   "id": "fc:Teleport-Yhoat",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Teleport-Yhoat",
+   "retrievedAt": "2026-11-28T15:03:30+01:00",
+   "snapshotSha256": "43f42091a3788d1486e1b10d9758f69d46c3918325cc8944deacf3c715f20372"
+  },
+  {
+   "id": "fc:Toraimarai Canal",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Toraimarai_Canal",
+   "retrievedAt": "2026-11-28T14:59:42+01:00",
+   "snapshotSha256": "18b6278fa6d0ca807ea8cc78f90dcbe03a253dfdb25e9433bd214b8c6d0a4a09"
+  },
+  {
+   "id": "fc:Waldemar, I.M.",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Waldemar,_I.M.",
+   "retrievedAt": "2026-11-28T15:26:30+01:00",
+   "snapshotSha256": "cc0a53fca00bb39c40a2b844fd3869624da0f71b17d85aac1e1538d909b3e0ba"
+  },
+  {
+   "id": "fc:Warp",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Warp",
+   "retrievedAt": "2026-11-28T15:03:35+01:00",
+   "snapshotSha256": "4482e705b8e0c0eb63be3d2a274c0369b47ef335de969e1c00c7d8385b9fc709"
+  },
+  {
+   "id": "fc:Warp II",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Warp_II",
+   "retrievedAt": "2026-11-28T15:03:36+01:00",
+   "snapshotSha256": "17ca49f29f5424b723dea930b6d9080e4bb8aec72843e978a67edd09768935e4"
+  },
+  {
+   "id": "fc:Waughroon Shrine",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Waughroon_Shrine",
+   "retrievedAt": "2026-11-28T14:59:17+01:00",
+   "snapshotSha256": "2b92fe4bb5b5bd4a7d854a2af5908b318459dbd1f6b57a9579a5764ab7312591"
+  },
+  {
+   "id": "fc:Windurst Waters (S)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Windurst_Waters_(S)",
+   "retrievedAt": "2026-11-28T14:58:25+01:00",
+   "snapshotSha256": "5ad39b1d36e9849289ee5909037e5a33441da4d445996a72b7687a042f9954f9"
+  },
+  {
+   "id": "fc:Woh Gates",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Woh_Gates",
+   "retrievedAt": "2026-11-28T15:01:25+01:00",
+   "snapshotSha256": "4e1e8973950a83fa035597506247f622f81eacd420b49174a2c50825fcc61557"
+  },
+  {
+   "id": "res-key_items",
+   "kind": "windower-res",
+   "ref": "/workspace/ffxi/characterinfo/res/key_items.lua",
+   "fileSha256": "96f06f2d5b0be36fc1fe732574b54a6aae63fc6fc904cdaf69a46c3b99fc966c",
+   "retrievedAt": "2026-11-10"
+  },
+  {
+   "id": "res-spells",
+   "kind": "windower-res",
+   "ref": "/workspace/ffxi/characterinfo/res/spells.lua",
+   "fileSha256": "472a8f7ba418aa0bce36eed0ac6993cc9bce776064d65d55051bdea00711d133",
+   "retrievedAt": "2026-11-10"
+  }
+ ],
+ "keyField": "id",
+ "records": [
+  {
+   "id": "cast:122",
+   "from": "*",
+   "to": 102,
+   "method": "cast",
+   "spell": 122,
+   "label": "Teleport-Holla",
+   "toGrid": "K-8",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 122
+    },
+    {
+     "type": "key_item",
+     "id": 352
+    },
+    {
+     "type": "job_level",
+     "job": 3,
+     "min": 36,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 20,
+    "mp": 75
+   },
+   "tags": [
+    "party_member_required_may_apply"
+   ],
+   "src": [
+    "res-spells",
+    "res-key_items",
+    "fc:Teleport-Holla"
+   ],
+   "note": "Destination grid from FFXIclopedia Teleport-Holla."
+  },
+  {
+   "id": "cast:123",
+   "from": "*",
+   "to": 108,
+   "method": "cast",
+   "spell": 123,
+   "label": "Teleport-Dem",
+   "toGrid": "I-6",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 123
+    },
+    {
+     "type": "key_item",
+     "id": 353
+    },
+    {
+     "type": "job_level",
+     "job": 3,
+     "min": 36,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 20,
+    "mp": 75
+   },
+   "tags": [
+    "party_member_required_may_apply"
+   ],
+   "src": [
+    "res-spells",
+    "res-key_items",
+    "fc:Teleport-Dem"
+   ],
+   "note": "Destination grid from FFXIclopedia Teleport-Dem."
+  },
+  {
+   "id": "cast:124",
+   "from": "*",
+   "to": 117,
+   "method": "cast",
+   "spell": 124,
+   "label": "Teleport-Mea",
+   "toGrid": "I-6",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 124
+    },
+    {
+     "type": "key_item",
+     "id": 354
+    },
+    {
+     "type": "job_level",
+     "job": 3,
+     "min": 36,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 20,
+    "mp": 75
+   },
+   "tags": [
+    "party_member_required_may_apply"
+   ],
+   "src": [
+    "res-spells",
+    "res-key_items",
+    "fc:Teleport-Mea"
+   ],
+   "note": "Destination grid from FFXIclopedia Teleport-Mea."
+  },
+  {
+   "id": "cast:121",
+   "from": "*",
+   "to": 114,
+   "method": "cast",
+   "spell": 121,
+   "label": "Teleport-Altep",
+   "toGrid": "G-7",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 121
+    },
+    {
+     "type": "key_item",
+     "id": 357
+    },
+    {
+     "type": "job_level",
+     "job": 3,
+     "min": 38,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 20,
+    "mp": 100
+   },
+   "tags": [
+    "party_member_required_may_apply"
+   ],
+   "src": [
+    "res-spells",
+    "res-key_items",
+    "fc:Teleport-Altep"
+   ],
+   "note": "Destination grid from FFXIclopedia Teleport-Altep."
+  },
+  {
+   "id": "cast:120",
+   "from": "*",
+   "to": 124,
+   "method": "cast",
+   "spell": 120,
+   "label": "Teleport-Yhoat",
+   "toGrid": "F-9",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 120
+    },
+    {
+     "type": "key_item",
+     "id": 356
+    },
+    {
+     "type": "job_level",
+     "job": 3,
+     "min": 38,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 20,
+    "mp": 100
+   },
+   "tags": [
+    "party_member_required_may_apply"
+   ],
+   "src": [
+    "res-spells",
+    "res-key_items",
+    "fc:Teleport-Yhoat"
+   ],
+   "note": "Destination grid from FFXIclopedia Teleport-Yhoat."
+  },
+  {
+   "id": "cast:139",
+   "from": "*",
+   "to": 112,
+   "method": "cast",
+   "spell": 139,
+   "label": "Teleport-Vahzl",
+   "toGrid": "H-8",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 139
+    },
+    {
+     "type": "key_item",
+     "id": 355
+    },
+    {
+     "type": "job_level",
+     "job": 3,
+     "min": 42,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 20,
+    "mp": 100
+   },
+   "tags": [
+    "party_member_required_may_apply"
+   ],
+   "src": [
+    "res-spells",
+    "res-key_items",
+    "fc:Teleport-Vahzl"
+   ],
+   "note": "Destination grid from FFXIclopedia Teleport-Vahzl."
+  },
+  {
+   "id": "cast:81",
+   "from": "*",
+   "to": 82,
+   "method": "cast",
+   "spell": 81,
+   "label": "Recall-Jugner",
+   "toGrid": "H-9",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 81
+    },
+    {
+     "type": "key_item",
+     "id": 963
+    },
+    {
+     "type": "job_level",
+     "job": 3,
+     "min": 53,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 20,
+    "mp": 125
+   },
+   "tags": [
+    "party_member_required_may_apply"
+   ],
+   "src": [
+    "res-spells",
+    "res-key_items",
+    "fc:Recall-Jugner"
+   ],
+   "note": "Destination grid from FFXIclopedia Recall-Jugner."
+  },
+  {
+   "id": "cast:82",
+   "from": "*",
+   "to": 90,
+   "method": "cast",
+   "spell": 82,
+   "label": "Recall-Pashh",
+   "toGrid": "J-9",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 82
+    },
+    {
+     "type": "key_item",
+     "id": 964
+    },
+    {
+     "type": "job_level",
+     "job": 3,
+     "min": 53,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 20,
+    "mp": 125
+   },
+   "tags": [
+    "party_member_required_may_apply"
+   ],
+   "src": [
+    "res-spells",
+    "res-key_items",
+    "fc:Recall-Pashh"
+   ],
+   "note": "Destination grid from FFXIclopedia Recall-Pashh."
+  },
+  {
+   "id": "cast:83",
+   "from": "*",
+   "to": 97,
+   "method": "cast",
+   "spell": 83,
+   "label": "Recall-Meriph",
+   "toGrid": "I-8",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 83
+    },
+    {
+     "type": "key_item",
+     "id": 965
+    },
+    {
+     "type": "job_level",
+     "job": 3,
+     "min": 53,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 20,
+    "mp": 125
+   },
+   "tags": [
+    "party_member_required_may_apply"
+   ],
+   "src": [
+    "res-spells",
+    "res-key_items",
+    "fc:Recall-Meriph"
+   ],
+   "note": "Destination grid from FFXIclopedia Recall-Meriph."
+  },
+  {
+   "id": "cast:261",
+   "from": "*",
+   "to": "@homePointSet",
+   "method": "cast",
+   "spell": 261,
+   "label": "Warp",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 261
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 17,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 4,
+    "mp": 100
+   },
+   "tags": [
+    "dynamic_endpoint"
+   ],
+   "src": [
+    "res-spells",
+    "fc:Warp"
+   ],
+   "note": "Ends at the set Home Point (travel.json homePointSet; 0x061)."
+  },
+  {
+   "id": "cast:262",
+   "from": "*",
+   "to": "@homePointSet",
+   "method": "cast",
+   "spell": 262,
+   "label": "Warp II",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 262
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 40,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 5,
+    "mp": 150
+   },
+   "tags": [
+    "dynamic_endpoint"
+   ],
+   "src": [
+    "res-spells",
+    "fc:Warp II"
+   ],
+   "note": "Ends at the set Home Point; effect on party members not verified."
+  },
+  {
+   "id": "cast:241",
+   "from": "*",
+   "to": "@nationPast",
+   "method": "cast",
+   "spell": 241,
+   "label": "Retrace",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 241
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 55,
+     "side": "any"
+    },
+    {
+     "type": "expansion_installed",
+     "id": "wotg"
+    }
+   ],
+   "cost": {
+    "seconds": 5,
+    "mp": 150
+   },
+   "tags": [
+    "dynamic_endpoint"
+   ],
+   "src": [
+    "res-spells",
+    "fc:Retrace",
+    "fc:Saphiriance, T.K.",
+    "fc:Southern San d'Oria (S)",
+    "fc:Waldemar, I.M.",
+    "fc:Bastok Markets (S)",
+    "fc:Soimin-Oimin, C.C.",
+    "fc:Windurst Waters (S)"
+   ],
+   "note": "To your nation in the past (WotG); destination zone depends on nation. Destination = the [S] city of the character's allegiance nation (toByNation: 0 San d'Oria, 1 Bastok, 2 Windurst). FFXIclopedia Retrace: \"nation of affiliation in the past\"; the three [S]-city Retrace NPC pages (Saphiriance, T.K.; Waldemar, I.M.; Soimin-Oimin, C.C.) say they Retrace you to your nation of allegiance in the past. No page states the nation-to-[S]-city pairing in one sentence; it is read from these NPC locations. Listed for an in-game check.",
+   "toByNation": {
+    "0": 80,
+    "1": 87,
+    "2": 94
+   }
+  },
+  {
+   "id": "cast:9-111:escape",
+   "from": 9,
+   "to": 111,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Pso'Xja",
+    "fc:Escape"
+   ],
+   "note": "Escape destination from the Pso'Xja page Connections: [[Beaucedine Glacier]] at multiple entrances (see maps),  [[Escape]]"
+  },
+  {
+   "id": "cast:12-106:escape",
+   "from": 12,
+   "to": 106,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Newton Movalpolos",
+    "fc:Escape"
+   ],
+   "note": "Escape destination from the Newton Movalpolos page Connections: [[North Gustaberg]]: [[Escape]]"
+  },
+  {
+   "id": "cast:144-106:escape",
+   "from": 144,
+   "to": 106,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Waughroon Shrine",
+    "fc:Escape"
+   ],
+   "note": "Escape destination from the Waughroon Shrine page Connections: [[North Gustaberg]]: [[Escape]]"
+  },
+  {
+   "id": "cast:146-115:escape",
+   "from": 146,
+   "to": 115,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Balga's Dais",
+    "fc:Escape"
+   ],
+   "note": "Escape destination from the Balga's Dais page Connections: [[West Sarutabaruta]] ('''only''' by using [[Escape]]  or completing the BCNM)"
+  },
+  {
+   "id": "cast:148-109:escape",
+   "from": 148,
+   "to": 109,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Qulun Dome",
+    "fc:Escape"
+   ],
+   "note": "Escape destination from the Qulun Dome page Connections: [[Pashhow Marshlands]]: [[Escape]]"
+  },
+  {
+   "id": "cast:152-119:escape",
+   "from": 152,
+   "to": 119,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Altar Room",
+    "fc:Escape"
+   ],
+   "note": "Escape destination from the Altar Room page Connections: [[Meriphataud Mountains]]: [[Escape]]"
+  },
+  {
+   "id": "cast:170-116:escape",
+   "from": 170,
+   "to": 116,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Full Moon Fountain",
+    "fc:Escape"
+   ],
+   "note": "Escape destination from the Full Moon Fountain page Connections: [[East Sarutabaruta]]: [[Escape]]"
+  },
+  {
+   "id": "cast:169-116:escape",
+   "from": 169,
+   "to": 116,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Toraimarai Canal",
+    "fc:Escape"
+   ],
+   "note": "Escape destination from the Toraimarai Canal page Connections: East Sarutabaruta at ((J-7)): Escape"
+  },
+  {
+   "id": "cast:11-106:escape",
+   "from": 11,
+   "to": 106,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Oldton Movalpolos"
+   ],
+   "note": "Escape listed with this connection on the Oldton Movalpolos page."
+  },
+  {
+   "id": "cast:85-82:escape",
+   "from": 85,
+   "to": 82,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:La Vaule (S)"
+   ],
+   "note": "Escape listed with this connection on the La Vaule [S] page."
+  },
+  {
+   "id": "cast:143-106:escape",
+   "from": 143,
+   "to": 106,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Palborough Mines"
+   ],
+   "note": "Escape listed with this connection on the Palborough Mines page."
+  },
+  {
+   "id": "cast:145-115:escape",
+   "from": 145,
+   "to": 115,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Giddeus"
+   ],
+   "note": "Escape listed with this connection on the Giddeus page."
+  },
+  {
+   "id": "cast:147-109:escape",
+   "from": 147,
+   "to": 109,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Beadeaux"
+   ],
+   "note": "Escape listed with this connection on the Beadeaux page."
+  },
+  {
+   "id": "cast:149-104:escape",
+   "from": 149,
+   "to": 104,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Davoi"
+   ],
+   "note": "Escape listed with this connection on the Davoi page."
+  },
+  {
+   "id": "cast:151-119:escape",
+   "from": 151,
+   "to": 119,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Castle Oztroja"
+   ],
+   "note": "Escape listed with this connection on the Castle Oztroja page."
+  },
+  {
+   "id": "cast:164-98:escape",
+   "from": 164,
+   "to": 98,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Garlaige Citadel (S)"
+   ],
+   "note": "Escape listed with this connection on the Garlaige Citadel [S] page."
+  },
+  {
+   "id": "cast:166-101:escape",
+   "from": 166,
+   "to": 101,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Ranguemont Pass"
+   ],
+   "note": "Escape listed with this connection on the Ranguemont Pass page."
+  },
+  {
+   "id": "cast:192-116:escape",
+   "from": 192,
+   "to": 116,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Inner Horutoto Ruins"
+   ],
+   "note": "Escape listed with this connection on the Inner Horutoto Ruins page."
+  },
+  {
+   "id": "cast:194-116:escape",
+   "from": 194,
+   "to": 116,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Outer Horutoto Ruins"
+   ],
+   "note": "Escape listed with this connection on the Outer Horutoto Ruins page."
+  },
+  {
+   "id": "cast:200-120:escape",
+   "from": 200,
+   "to": 120,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Garlaige Citadel"
+   ],
+   "note": "Escape listed with this connection on the Garlaige Citadel page."
+  },
+  {
+   "id": "cast:273-263:escape",
+   "from": 273,
+   "to": 263,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Woh Gates"
+   ],
+   "note": "Escape listed with this connection on the Woh Gates page."
+  },
+  {
+   "id": "cast:273-267:escape",
+   "from": 273,
+   "to": 267,
+   "method": "cast",
+   "spell": 263,
+   "label": "Escape",
+   "requires": [
+    {
+     "type": "spell_learned",
+     "id": 263
+    },
+    {
+     "type": "job_level",
+     "job": 4,
+     "min": 29,
+     "side": "any"
+    }
+   ],
+   "cost": {
+    "seconds": 15
+   },
+   "tags": [],
+   "src": [
+    "res-spells",
+    "fc:Woh Gates"
+   ],
+   "note": "Escape listed with this connection on the Woh Gates page."
+  }
+ ]
+}

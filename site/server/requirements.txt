@@ -1,0 +1,15 @@
+# Pinned for the site venv at site/.venv (Python 3.14 on Windows).
+# Install:  .venv\Scripts\python -m pip install -r server\requirements.txt
+# uvloop is Unix-only and is not required on Windows.
+starlette==1.10.0
+uvicorn[standard]==0.55.0
+anyio==4.16.0
+click==8.5.1
+h11==0.16.0
+httptools==0.9.0
+idna==3.20
+python-dotenv==1.2.4
+PyYAML==6.0.4
+typing_extensions==4.16.0
+watchfiles==1.3.0
+websockets==17.4

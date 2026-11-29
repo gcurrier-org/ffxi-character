@@ -1,0 +1,516 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "enums",
+ "generatedAt": "2026-11-28T21:29:26+01:00",
+ "generator": {
+  "tool": "tools/build_ref.py",
+  "version": "0.3"
+ },
+ "precedence": [
+  "ffxiclopedia",
+  "ffxiclopedia-via-search",
+  "bg-wiki"
+ ],
+ "sources": [
+  {
+   "id": "res-jobs",
+   "kind": "windower-res",
+   "ref": "Windower4/res/jobs.lua",
+   "fileSha256": "88d1561636a15e03337a5c704b06491faf35e965965822ca9ca4da26606c1585",
+   "retrievedAt": "2026-01-01"
+  },
+  {
+   "id": "res-skills",
+   "kind": "windower-res",
+   "ref": "Windower4/res/skills.lua",
+   "fileSha256": "968e212ddfe488b348a1d59e2ea219335e79e7651e635a940f36034c8198920f",
+   "retrievedAt": "2026-01-01"
+  },
+  {
+   "id": "res-bags",
+   "kind": "windower-res",
+   "ref": "Windower4/res/bags.lua",
+   "fileSha256": "dc827886a53d597ab7b7bdf36c4d22bf655c2b1b5f48ef00de91c301f68646ef",
+   "retrievedAt": "2026-02-16"
+  },
+  {
+   "id": "res-slots",
+   "kind": "windower-res",
+   "ref": "Windower4/res/slots.lua",
+   "fileSha256": "c9bb6f808680c2a838d7b320d518d2cf5de5024d0105d366e60c9eebe52fc94c",
+   "retrievedAt": "2026-01-01"
+  },
+  {
+   "id": "res-elements",
+   "kind": "windower-res",
+   "ref": "Windower4/res/elements.lua",
+   "fileSha256": "29bd9098b660dfe9e7c5ec85415b2cb916418b7fa199de5cf3e51b26de661edc",
+   "retrievedAt": "2026-01-01"
+  }
+ ],
+ "keyField": null,
+ "records": {
+  "jobs": {
+   "0": {
+    "en": "None",
+    "abbr": "NON"
+   },
+   "1": {
+    "en": "Warrior",
+    "abbr": "WAR"
+   },
+   "2": {
+    "en": "Monk",
+    "abbr": "MNK"
+   },
+   "3": {
+    "en": "White Mage",
+    "abbr": "WHM"
+   },
+   "4": {
+    "en": "Black Mage",
+    "abbr": "BLM"
+   },
+   "5": {
+    "en": "Red Mage",
+    "abbr": "RDM"
+   },
+   "6": {
+    "en": "Thief",
+    "abbr": "THF"
+   },
+   "7": {
+    "en": "Paladin",
+    "abbr": "PLD"
+   },
+   "8": {
+    "en": "Dark Knight",
+    "abbr": "DRK"
+   },
+   "9": {
+    "en": "Beastmaster",
+    "abbr": "BST"
+   },
+   "10": {
+    "en": "Bard",
+    "abbr": "BRD"
+   },
+   "11": {
+    "en": "Ranger",
+    "abbr": "RNG"
+   },
+   "12": {
+    "en": "Samurai",
+    "abbr": "SAM"
+   },
+   "13": {
+    "en": "Ninja",
+    "abbr": "NIN"
+   },
+   "14": {
+    "en": "Dragoon",
+    "abbr": "DRG"
+   },
+   "15": {
+    "en": "Summoner",
+    "abbr": "SMN"
+   },
+   "16": {
+    "en": "Blue Mage",
+    "abbr": "BLU"
+   },
+   "17": {
+    "en": "Corsair",
+    "abbr": "COR"
+   },
+   "18": {
+    "en": "Puppetmaster",
+    "abbr": "PUP"
+   },
+   "19": {
+    "en": "Dancer",
+    "abbr": "DNC"
+   },
+   "20": {
+    "en": "Scholar",
+    "abbr": "SCH"
+   },
+   "21": {
+    "en": "Geomancer",
+    "abbr": "GEO"
+   },
+   "22": {
+    "en": "Rune Fencer",
+    "abbr": "RUN"
+   },
+   "23": {
+    "en": "Monipulator",
+    "abbr": "MON"
+   }
+  },
+  "skills": {
+   "0": {
+    "en": "(N/A)",
+    "category": "None"
+   },
+   "1": {
+    "en": "Hand-to-Hand",
+    "category": "Combat"
+   },
+   "2": {
+    "en": "Dagger",
+    "category": "Combat"
+   },
+   "3": {
+    "en": "Sword",
+    "category": "Combat"
+   },
+   "4": {
+    "en": "Great Sword",
+    "category": "Combat"
+   },
+   "5": {
+    "en": "Axe",
+    "category": "Combat"
+   },
+   "6": {
+    "en": "Great Axe",
+    "category": "Combat"
+   },
+   "7": {
+    "en": "Scythe",
+    "category": "Combat"
+   },
+   "8": {
+    "en": "Polearm",
+    "category": "Combat"
+   },
+   "9": {
+    "en": "Katana",
+    "category": "Combat"
+   },
+   "10": {
+    "en": "Great Katana",
+    "category": "Combat"
+   },
+   "11": {
+    "en": "Club",
+    "category": "Combat"
+   },
+   "12": {
+    "en": "Staff",
+    "category": "Combat"
+   },
+   "22": {
+    "en": "Automaton Melee",
+    "category": "Puppet"
+   },
+   "23": {
+    "en": "Automaton Archery",
+    "category": "Puppet"
+   },
+   "24": {
+    "en": "Automaton Magic",
+    "category": "Puppet"
+   },
+   "25": {
+    "en": "Archery",
+    "category": "Combat"
+   },
+   "26": {
+    "en": "Marksmanship",
+    "category": "Combat"
+   },
+   "27": {
+    "en": "Throwing",
+    "category": "Combat"
+   },
+   "28": {
+    "en": "Guard",
+    "category": "Combat"
+   },
+   "29": {
+    "en": "Evasion",
+    "category": "Combat"
+   },
+   "30": {
+    "en": "Shield",
+    "category": "Combat"
+   },
+   "31": {
+    "en": "Parrying",
+    "category": "Combat"
+   },
+   "32": {
+    "en": "Divine Magic",
+    "category": "Magic"
+   },
+   "33": {
+    "en": "Healing Magic",
+    "category": "Magic"
+   },
+   "34": {
+    "en": "Enhancing Magic",
+    "category": "Magic"
+   },
+   "35": {
+    "en": "Enfeebling Magic",
+    "category": "Magic"
+   },
+   "36": {
+    "en": "Elemental Magic",
+    "category": "Magic"
+   },
+   "37": {
+    "en": "Dark Magic",
+    "category": "Magic"
+   },
+   "38": {
+    "en": "Summoning Magic",
+    "category": "Magic"
+   },
+   "39": {
+    "en": "Ninjutsu",
+    "category": "Magic"
+   },
+   "40": {
+    "en": "Singing",
+    "category": "Magic"
+   },
+   "41": {
+    "en": "Stringed Instrument",
+    "category": "Magic"
+   },
+   "42": {
+    "en": "Wind Instrument",
+    "category": "Magic"
+   },
+   "43": {
+    "en": "Blue Magic",
+    "category": "Magic"
+   },
+   "44": {
+    "en": "Geomancy",
+    "category": "Magic"
+   },
+   "45": {
+    "en": "Handbell",
+    "category": "Magic"
+   },
+   "48": {
+    "en": "Fishing",
+    "category": "Synthesis"
+   },
+   "49": {
+    "en": "Woodworking",
+    "category": "Synthesis"
+   },
+   "50": {
+    "en": "Smithing",
+    "category": "Synthesis"
+   },
+   "51": {
+    "en": "Goldsmithing",
+    "category": "Synthesis"
+   },
+   "52": {
+    "en": "Clothcraft",
+    "category": "Synthesis"
+   },
+   "53": {
+    "en": "Leathercraft",
+    "category": "Synthesis"
+   },
+   "54": {
+    "en": "Bonecraft",
+    "category": "Synthesis"
+   },
+   "55": {
+    "en": "Alchemy",
+    "category": "Synthesis"
+   },
+   "56": {
+    "en": "Cooking",
+    "category": "Synthesis"
+   },
+   "57": {
+    "en": "Synergy",
+    "category": "Synthesis"
+   }
+  },
+  "bags": {
+   "0": {
+    "en": "Inventory",
+    "api": "inventory",
+    "access": "Everywhere"
+   },
+   "1": {
+    "en": "Safe",
+    "api": "safe",
+    "access": "Mog House"
+   },
+   "2": {
+    "en": "Storage",
+    "api": "storage",
+    "access": "Mog House"
+   },
+   "3": {
+    "en": "Temporary",
+    "api": "temporary",
+    "access": "Situational"
+   },
+   "4": {
+    "en": "Locker",
+    "api": "locker",
+    "access": "Mog House"
+   },
+   "5": {
+    "en": "Satchel",
+    "api": "satchel",
+    "access": "Everywhere"
+   },
+   "6": {
+    "en": "Sack",
+    "api": "sack",
+    "access": "Everywhere"
+   },
+   "7": {
+    "en": "Case",
+    "api": "case",
+    "access": "Everywhere"
+   },
+   "8": {
+    "en": "Wardrobe",
+    "api": "wardrobe",
+    "access": "Everywhere"
+   },
+   "9": {
+    "en": "Safe 2",
+    "api": "safe2",
+    "access": "Mog House"
+   },
+   "10": {
+    "en": "Wardrobe 2",
+    "api": "wardrobe2",
+    "access": "Everywhere"
+   },
+   "11": {
+    "en": "Wardrobe 3",
+    "api": "wardrobe3",
+    "access": "Everywhere"
+   },
+   "12": {
+    "en": "Wardrobe 4",
+    "api": "wardrobe4",
+    "access": "Everywhere"
+   },
+   "13": {
+    "en": "Wardrobe 5",
+    "api": "wardrobe5",
+    "access": "Everywhere"
+   },
+   "14": {
+    "en": "Wardrobe 6",
+    "api": "wardrobe6",
+    "access": "Everywhere"
+   },
+   "15": {
+    "en": "Wardrobe 7",
+    "api": "wardrobe7",
+    "access": "Everywhere"
+   },
+   "16": {
+    "en": "Wardrobe 8",
+    "api": "wardrobe8",
+    "access": "Everywhere"
+   },
+   "17": {
+    "en": "Recycle",
+    "api": "recycle",
+    "access": "Everywhere"
+   }
+  },
+  "slots": {
+   "0": {
+    "en": "Main"
+   },
+   "1": {
+    "en": "Sub"
+   },
+   "2": {
+    "en": "Range"
+   },
+   "3": {
+    "en": "Ammo"
+   },
+   "4": {
+    "en": "Head"
+   },
+   "5": {
+    "en": "Body"
+   },
+   "6": {
+    "en": "Hands"
+   },
+   "7": {
+    "en": "Legs"
+   },
+   "8": {
+    "en": "Feet"
+   },
+   "9": {
+    "en": "Neck"
+   },
+   "10": {
+    "en": "Waist"
+   },
+   "11": {
+    "en": "Left Ear"
+   },
+   "12": {
+    "en": "Right Ear"
+   },
+   "13": {
+    "en": "Left Ring"
+   },
+   "14": {
+    "en": "Right Ring"
+   },
+   "15": {
+    "en": "Back"
+   }
+  },
+  "elements": {
+   "-1": {
+    "en": "Physical"
+   },
+   "0": {
+    "en": "Fire"
+   },
+   "1": {
+    "en": "Ice"
+   },
+   "2": {
+    "en": "Wind"
+   },
+   "3": {
+    "en": "Earth"
+   },
+   "4": {
+    "en": "Lightning"
+   },
+   "5": {
+    "en": "Water"
+   },
+   "6": {
+    "en": "Light"
+   },
+   "7": {
+    "en": "Dark"
+   },
+   "15": {
+    "en": "None"
+   }
+  }
+ }
+}

@@ -1,0 +1,254 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "travel_rules",
+ "generatedAt": "2026-11-28T22:29:57+01:00",
+ "generator": {
+  "tool": "tools/build_catalogs.py",
+  "version": "0.1"
+ },
+ "precedence": [
+  "ffxiclopedia",
+  "ffxiclopedia-via-search",
+  "square-enix-forums",
+  "bg-wiki"
+ ],
+ "sources": [
+  {
+   "id": "ingame-mount-2026-11-28",
+   "kind": "ingame",
+   "ref": "in-game observation (2026-11-28): mounts were used in the listed zones",
+   "retrievedAt": "2026-11-28"
+  },
+  {
+   "id": "ingame-waypoint-2026-11-28",
+   "kind": "ingame",
+   "ref": "in-game observation (2026-11-28): Waypoint menu 5005 in Western Adoulin; learned bits match LSB offsets (catalog_wp.lsbOffset)",
+   "retrievedAt": "2026-11-28"
+  },
+  {
+   "id": "lsb-waypoint",
+   "kind": "lsb-emulator",
+   "ref": "/workspace/ref/lsb/scripts/globals/waypoint.lua",
+   "fileSha256": "08be62f75e3756def55c9aed6d721d790401f476110f8be8318f61eba675e786",
+   "retrievedAt": "2026-11-27"
+  }
+ ],
+ "keyField": "id",
+ "records": [
+  {
+   "id": "tag:special_currency",
+   "kind": "tag",
+   "hard": false,
+   "defaultPrimaryAvoid": true,
+   "toggle": null,
+   "meaning": "Cost uses Unity Accolades, Kinetic Units, Bayld, Allied Notes, Imperial Standing, Escha Silt, Conquest Points or Tabs-only payment. Shown as Paid shortcuts."
+  },
+  {
+   "id": "tag:unity_accolades",
+   "kind": "tag",
+   "hard": false,
+   "defaultPrimaryAvoid": true,
+   "toggle": "unityAccolades"
+  },
+  {
+   "id": "tag:waypoint_currency",
+   "kind": "tag",
+   "hard": false,
+   "defaultPrimaryAvoid": true,
+   "toggle": "waypointCurrency"
+  },
+  {
+   "id": "tag:gil_fare",
+   "kind": "tag",
+   "hard": false,
+   "defaultPrimaryAvoid": true,
+   "toggle": "gilFares",
+   "meaning": "Gil costs other than Survival Guides and Home Point teleports (outposts, airships, Explorer Moogle, other gil fares)."
+  },
+  {
+   "id": "tag:airship_ferry",
+   "kind": "tag",
+   "hard": false,
+   "defaultPrimaryAvoid": true,
+   "toggle": "airshipFerry",
+   "meaning": "Airships, ferries, Manaclipper, Silver Sea, barge."
+  },
+  {
+   "id": "tag:never:jugner_s_maw",
+   "kind": "tag",
+   "hard": true,
+   "appliesTo": [
+    "routes",
+    "alternatives"
+   ],
+   "meaning": "Jugner Forest [S] Cavernous Maw, both directions. Hard never-route, not a toggle."
+  },
+  {
+   "id": "tag:mog_garden",
+   "kind": "tag",
+   "hard": true,
+   "appliesTo": [
+    "routes",
+    "alternatives"
+   ],
+   "meaning": "Mog Garden (zone 280) and edges into it. Never suggested."
+  },
+  {
+   "id": "rule:auction_house",
+   "kind": "rule",
+   "hard": true,
+   "meaning": "The Auction House is never a node, step or destination (Adoulin AH waypoints omitted)."
+  },
+  {
+   "id": "tag:one_way",
+   "kind": "tag",
+   "hard": false,
+   "informational": true,
+   "meaning": "Show \"one-way / exit only\" on the step."
+  },
+  {
+   "id": "tag:device",
+   "kind": "tag",
+   "hard": false,
+   "informational": true,
+   "meaning": "Connection through an in-world device (vortex, portal, telepoint, door, elevator); usually gated by the destination zone entryRequires."
+  },
+  {
+   "id": "tag:npc_teleport",
+   "kind": "tag",
+   "hard": false,
+   "informational": true,
+   "meaning": "NPC transport listed in zone Connections; non-free ones carry a manual requirement (unverified)."
+  },
+  {
+   "id": "tag:abyssea",
+   "kind": "tag",
+   "hard": false,
+   "informational": true
+  },
+  {
+   "id": "tag:vehicle",
+   "kind": "tag",
+   "hard": false,
+   "informational": true,
+   "meaning": "On-board zone of an airship/ferry; not a routing destination."
+  },
+  {
+   "id": "profile:default",
+   "kind": "profile",
+   "toggles": {
+    "useHomePoints": true,
+    "useSurvivalGuides": true,
+    "unityAccolades": false,
+    "waypointCurrency": false,
+    "gilFares": false,
+    "airshipFerry": false,
+    "preferMount": true,
+    "allowUnverified": false
+   },
+   "primaryAvoid": [
+    "special_currency",
+    "gil_fare",
+    "airship_ferry",
+    "never:jugner_s_maw",
+    "mog_garden"
+   ],
+   "alternativesAvoid": [
+    "never:jugner_s_maw",
+    "mog_garden"
+   ],
+   "note": "Coordinator 2026-11-28 / website.md v0.3 §3.5. Paid shortcuts are returned in alternatives, never hidden. Hub methods: hp_teleport (hub:hp), sg (hub:sg)."
+  },
+  {
+   "id": "node:entryRequires",
+   "kind": "rule",
+   "meaning": "nodes.json entryRequires: predicates the engine applies whenever a route enters that zone (any method). Zone-level requirements from FFXIclopedia infobox Requirements. Predicates use the website.md section 4.6 vocabulary; entryRequiresText is display text only."
+  },
+  {
+   "id": "rule:registered_hp_sg_proves_zone_access",
+   "kind": "rule",
+   "hard": false,
+   "meaning": "A registered Home Point or Survival Guide in a zone is proof that the character can enter that zone. nodes.json entryRequires is therefore written as any(home_point_registered / survival_guide_registered for every catalog entry in the zone, <original requirement>); entryRequiresProof lists those ids. Applied to every zone node that has an entryRequires and at least one HP/SG.",
+   "src": []
+  },
+  {
+   "id": "predicate:job_level.any",
+   "kind": "predicate",
+   "meaning": "job_level with side \"any\" uses status.jobLevels for that job when the table is captured; when jobLevels is null, it uses the current main job level (Coordinator, 2026-11-28). The route step is labelled so the player can judge whether they qualify.",
+   "src": []
+  },
+  {
+   "id": "predicate:quest_completed|mission_completed",
+   "kind": "predicate",
+   "meaning": "Written from FFXIclopedia mission/quest pages (name, log = snake_case of the page category, e.g. chains_of_promathia, jeuno). id is null because the 0x056 id mapping is not available on the box, so the engine evaluates them as unknown until an id is supplied.",
+   "src": []
+  },
+  {
+   "id": "endpoint:@homePointSet",
+   "kind": "endpoint",
+   "resolvesFrom": "travel.json homePointSet (packet 0x061): the zone id of the Home Point the character has set (home_point_set.zone)",
+   "meaning": "Warp and Warp II end in the set Home Point zone. Resolves to that zone id.",
+   "unusableWhen": "homePointSet is null/not captured: the edge is unusable (excluded, reason \"set Home Point not captured yet\").",
+   "src": []
+  },
+  {
+   "id": "endpoint:@nationPast",
+   "kind": "endpoint",
+   "resolvesFrom": "status.nation.id (0 San d'Oria, 1 Bastok, 2 Windurst) mapped through enums.json record \"nationPastZones\" (also on the Retrace edge as toByNation)",
+   "meaning": "Retrace ends in the [S] city of the character's allegiance nation: Southern San d'Oria [S], Bastok Markets [S], Windurst Waters [S].",
+   "unusableWhen": "the nation is unknown, or the character has no allegiance nation in the past (FFXIclopedia: Retrace has no effect without it): the edge is unusable.",
+   "src": []
+  },
+  {
+   "id": "endpoint:@outpostCurrentRegion",
+   "kind": "endpoint",
+   "resolvesFrom": "the character's current zone id -> nodes.json region of that zone -> edges_outpost.json record with the same region -> its zoneId",
+   "meaning": "Outpost Warp-style edges to the outpost of the region the character is standing in.",
+   "unusableWhen": "the current zone is unknown, the zone has no region, or no outpost record exists for that region: the edge is unusable.",
+   "src": []
+  },
+  {
+   "id": "rule:unconfirmed_schedule",
+   "kind": "rule",
+   "meaning": "Any schedule that is not confirmed on a wiki carries \"schedule\" (or schedule.<field>) in the edge unconfirmed list.",
+   "src": []
+  },
+  {
+   "id": "rule:mount_conflict",
+   "kind": "rule",
+   "meaning": "Where res.zones can_mount and the FFXIclopedia {{Chocobo}} flag disagree, the node keeps mountConflict {res, ffxiclopedia, fcType, zoneClass, kept, resolved?, observedAt?} and the tag conflict:mount so the two source values remain visible for history. For the 14 zones observed in game on 2026-11-28 (mounts were used there), mount is allowed, mountBasis is ingame_observation, mountObservedAt is 2026-11-28, kept/resolved point at that observation, a source of kind ingame is cited, and mount is not unconfirmed. This is an in-game observation, not a classification rule. A disagreement with no observation keeps the res value and stays flagged/unconfirmed.",
+   "src": [
+    "ingame-mount-2026-11-28"
+   ]
+  },
+  {
+   "id": "rule:wp_join_lsbOffset",
+   "kind": "rule",
+   "meaning": "travel.json waypoints.registeredOffsets joins to catalog_wp on lsbOffset, not on the number in the catalog id wp:<n> (e.g. wp:9 has lsbOffset 15). feature_registered for kind=waypoint and id wp:* is true when registeredOffsets contains that record's lsbOffset. Offset 4 (Western Adoulin Auction House) has no catalog row and is ignored (the Auction House is never a node). Offset 20 (Eastern Adoulin Auction House) is omitted for the same reason. Offsets 128-131 are enigmatic devices (LSB: Rala Waterways, Cirdas Caverns, Yorcia Weald, Outer Ra'Kaznar; navrouter labelled them Augural Conveyors) and are not routable waypoints: they have no catalog_wp row and must not satisfy feature_registered for wp:*. wp:<n> is a stable catalog id (emulator unlockTablePos). Lower Jeuno is wp:lower-jeuno, always active in the emulator, with no lsbOffset, so it is not joined through registeredOffsets.",
+   "src": [
+    "ingame-waypoint-2026-11-28",
+    "lsb-waypoint"
+   ]
+  },
+  {
+   "id": "rule:maw_id_split",
+   "kind": "rule",
+   "meaning": "Past/present (WotG) Cavernous Maws use catalog id maw:<presentZoneId> and join feature_registered kind=maw to travel.json maws.openedZoneIds (present-zone ids), with manual add/remove. Abyssea maws use catalog id maw:abyssea:<abysseaZoneId> and join to maws.abysseaOpenedIds (sorted unique Abyssea destination zone ids, e.g. 217 for Abyssea - Vunkerl), with manual abysseaAdd / abysseaRemove. maws.status is shared. null or missing abysseaOpenedIds means never set (all Abyssea registrations unknown). An id not in the list is unknown, not closed. catalog_maw.kind is \"past\" or \"abyssea\". Do not resolve maw:abyssea:* to presentZoneId when testing registration: Jugner Forest (104) is both a past-side maw and the field zone for Abyssea - Vunkerl (217). Abyssea openings are set with //ci maw abyssea add|remove|list <zone>.",
+   "capture": {
+    "block": "maws",
+    "pastField": "openedZoneIds",
+    "abysseaField": "abysseaOpenedIds",
+    "manualPast": [
+     "add",
+     "remove"
+    ],
+    "manualAbyssea": [
+     "abysseaAdd",
+     "abysseaRemove"
+    ],
+    "command": "//ci maw abyssea add|remove|list <zone>"
+   },
+   "src": []
+  }
+ ]
+}

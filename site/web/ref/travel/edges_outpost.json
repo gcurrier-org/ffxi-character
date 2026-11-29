@@ -1,0 +1,1063 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "travel_outpost",
+ "generatedAt": "2026-11-28T22:29:57+01:00",
+ "generator": {
+  "tool": "tools/build_catalogs.py",
+  "version": "0.1"
+ },
+ "precedence": [
+  "ffxiclopedia",
+  "ffxiclopedia-via-search",
+  "square-enix-forums",
+  "bg-wiki"
+ ],
+ "sources": [
+  {
+   "id": "fc:Outpost Teleportation",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Outpost_Teleportation",
+   "retrievedAt": "2026-11-28T15:03:07+01:00",
+   "snapshotSha256": "88af19fb2708725daad923d7b3083d172aa4504fc258091dd23ec5740b4b8c9a"
+  },
+  {
+   "id": "res-regions",
+   "kind": "windower-res",
+   "ref": "/workspace/ffxi/characterinfo/res/regions.lua",
+   "fileSha256": "84c5cec6e9367ae6cd136d4bad6b11b94904eba66231e9e7d203b584517f5d80",
+   "retrievedAt": "2026-01-01"
+  }
+ ],
+ "keyField": "id",
+ "records": [
+  {
+   "id": "outpost:10",
+   "regionId": 10,
+   "region": "Kolshushu",
+   "zoneId": 118,
+   "toGrid": "E-7",
+   "minLevel": 10,
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 10
+    },
+    {
+     "type": "manual",
+     "text": "Supply Run Mission completed for Kolshushu"
+    }
+   ],
+   "cost": {
+    "payOptions": [
+     {
+      "gil": 100
+     },
+     {
+      "currency": {
+       "conquest_points": 10
+      }
+     }
+    ],
+    "byControl": {
+     "ownNation": {
+      "gil": 100
+     },
+     "otherOrBeastmen": {
+      "gil": 300
+     }
+    },
+    "discounts": [
+     {
+      "when": [
+       {
+        "type": "world_state",
+        "key": "thrifty_transit"
+       }
+      ],
+      "payOptions": [
+       {
+        "gil": 0
+       }
+      ]
+     }
+    ]
+   },
+   "tags": [
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Outpost Teleportation",
+    "res-regions"
+   ]
+  },
+  {
+   "id": "outpost:7",
+   "regionId": 7,
+   "region": "Gustaberg",
+   "zoneId": 106,
+   "toGrid": "D-10",
+   "minLevel": 10,
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 10
+    },
+    {
+     "type": "manual",
+     "text": "Supply Run Mission completed for Gustaberg"
+    }
+   ],
+   "cost": {
+    "payOptions": [
+     {
+      "gil": 100
+     },
+     {
+      "currency": {
+       "conquest_points": 10
+      }
+     }
+    ],
+    "byControl": {
+     "ownNation": {
+      "gil": 100
+     },
+     "otherOrBeastmen": {
+      "gil": 300
+     }
+    },
+    "discounts": [
+     {
+      "when": [
+       {
+        "type": "world_state",
+        "key": "thrifty_transit"
+       }
+      ],
+      "payOptions": [
+       {
+        "gil": 0
+       }
+      ]
+     }
+    ]
+   },
+   "tags": [
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Outpost Teleportation",
+    "res-regions"
+   ]
+  },
+  {
+   "id": "outpost:4",
+   "regionId": 4,
+   "region": "Ronfaure",
+   "zoneId": 100,
+   "toGrid": "G-9",
+   "minLevel": 10,
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 10
+    },
+    {
+     "type": "manual",
+     "text": "Supply Run Mission completed for Ronfaure"
+    }
+   ],
+   "cost": {
+    "payOptions": [
+     {
+      "gil": 100
+     },
+     {
+      "currency": {
+       "conquest_points": 10
+      }
+     }
+    ],
+    "byControl": {
+     "ownNation": {
+      "gil": 100
+     },
+     "otherOrBeastmen": {
+      "gil": 300
+     }
+    },
+    "discounts": [
+     {
+      "when": [
+       {
+        "type": "world_state",
+        "key": "thrifty_transit"
+       }
+      ],
+      "payOptions": [
+       {
+        "gil": 0
+       }
+      ]
+     }
+    ]
+   },
+   "tags": [
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Outpost Teleportation",
+    "res-regions"
+   ]
+  },
+  {
+   "id": "outpost:9",
+   "regionId": 9,
+   "region": "Sarutabaruta",
+   "zoneId": 115,
+   "toGrid": "H-6",
+   "minLevel": 10,
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 10
+    },
+    {
+     "type": "manual",
+     "text": "Supply Run Mission completed for Sarutabaruta"
+    }
+   ],
+   "cost": {
+    "payOptions": [
+     {
+      "gil": 100
+     },
+     {
+      "currency": {
+       "conquest_points": 10
+      }
+     }
+    ],
+    "byControl": {
+     "ownNation": {
+      "gil": 100
+     },
+     "otherOrBeastmen": {
+      "gil": 300
+     }
+    },
+    "discounts": [
+     {
+      "when": [
+       {
+        "type": "world_state",
+        "key": "thrifty_transit"
+       }
+      ],
+      "payOptions": [
+       {
+        "gil": 0
+       }
+      ]
+     }
+    ]
+   },
+   "tags": [
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Outpost Teleportation",
+    "res-regions"
+   ]
+  },
+  {
+   "id": "outpost:5",
+   "regionId": 5,
+   "region": "Zulkheim",
+   "zoneId": 103,
+   "toGrid": "H-7",
+   "minLevel": 10,
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 10
+    },
+    {
+     "type": "manual",
+     "text": "Supply Run Mission completed for Zulkheim"
+    }
+   ],
+   "cost": {
+    "payOptions": [
+     {
+      "gil": 100
+     },
+     {
+      "currency": {
+       "conquest_points": 10
+      }
+     }
+    ],
+    "byControl": {
+     "ownNation": {
+      "gil": 100
+     },
+     "otherOrBeastmen": {
+      "gil": 300
+     }
+    },
+    "discounts": [
+     {
+      "when": [
+       {
+        "type": "world_state",
+        "key": "thrifty_transit"
+       }
+      ],
+      "payOptions": [
+       {
+        "gil": 0
+       }
+      ]
+     }
+    ]
+   },
+   "tags": [
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Outpost Teleportation",
+    "res-regions"
+   ]
+  },
+  {
+   "id": "outpost:11",
+   "regionId": 11,
+   "region": "Aragoneu",
+   "zoneId": 119,
+   "toGrid": "E-5",
+   "minLevel": 15,
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 15
+    },
+    {
+     "type": "manual",
+     "text": "Supply Run Mission completed for Aragoneu"
+    }
+   ],
+   "cost": {
+    "payOptions": [
+     {
+      "gil": 150
+     },
+     {
+      "currency": {
+       "conquest_points": 15
+      }
+     }
+    ],
+    "byControl": {
+     "ownNation": {
+      "gil": 150
+     },
+     "otherOrBeastmen": {
+      "gil": 450
+     }
+    },
+    "discounts": [
+     {
+      "when": [
+       {
+        "type": "world_state",
+        "key": "thrifty_transit"
+       }
+      ],
+      "payOptions": [
+       {
+        "gil": 0
+       }
+      ]
+     }
+    ]
+   },
+   "tags": [
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Outpost Teleportation",
+    "res-regions"
+   ]
+  },
+  {
+   "id": "outpost:6",
+   "regionId": 6,
+   "region": "Norvallen",
+   "zoneId": 104,
+   "toGrid": "I-8",
+   "minLevel": 15,
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 15
+    },
+    {
+     "type": "manual",
+     "text": "Supply Run Mission completed for Norvallen"
+    }
+   ],
+   "cost": {
+    "payOptions": [
+     {
+      "gil": 150
+     },
+     {
+      "currency": {
+       "conquest_points": 15
+      }
+     }
+    ],
+    "byControl": {
+     "ownNation": {
+      "gil": 150
+     },
+     "otherOrBeastmen": {
+      "gil": 450
+     }
+    },
+    "discounts": [
+     {
+      "when": [
+       {
+        "type": "world_state",
+        "key": "thrifty_transit"
+       }
+      ],
+      "payOptions": [
+       {
+        "gil": 0
+       }
+      ]
+     }
+    ]
+   },
+   "tags": [
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Outpost Teleportation",
+    "res-regions"
+   ]
+  },
+  {
+   "id": "outpost:8",
+   "regionId": 8,
+   "region": "Derfland",
+   "zoneId": 109,
+   "toGrid": "K-6",
+   "minLevel": 15,
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 15
+    },
+    {
+     "type": "manual",
+     "text": "Supply Run Mission completed for Derfland"
+    }
+   ],
+   "cost": {
+    "payOptions": [
+     {
+      "gil": 150
+     },
+     {
+      "currency": {
+       "conquest_points": 15
+      }
+     }
+    ],
+    "byControl": {
+     "ownNation": {
+      "gil": 150
+     },
+     "otherOrBeastmen": {
+      "gil": 450
+     }
+    },
+    "discounts": [
+     {
+      "when": [
+       {
+        "type": "world_state",
+        "key": "thrifty_transit"
+       }
+      ],
+      "payOptions": [
+       {
+        "gil": 0
+       }
+      ]
+     }
+    ]
+   },
+   "tags": [
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Outpost Teleportation",
+    "res-regions"
+   ]
+  },
+  {
+   "id": "outpost:14",
+   "regionId": 14,
+   "region": "Qufim",
+   "zoneId": 126,
+   "toGrid": "F-6",
+   "minLevel": 15,
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 15
+    },
+    {
+     "type": "manual",
+     "text": "Supply Run Mission completed for Qufim"
+    }
+   ],
+   "cost": {
+    "payOptions": [
+     {
+      "gil": 150
+     },
+     {
+      "currency": {
+       "conquest_points": 15
+      }
+     }
+    ],
+    "byControl": {
+     "ownNation": {
+      "gil": 150
+     },
+     "otherOrBeastmen": {
+      "gil": 450
+     }
+    },
+    "discounts": [
+     {
+      "when": [
+       {
+        "type": "world_state",
+        "key": "thrifty_transit"
+       }
+      ],
+      "payOptions": [
+       {
+        "gil": 0
+       }
+      ]
+     }
+    ]
+   },
+   "tags": [
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Outpost Teleportation",
+    "res-regions"
+   ]
+  },
+  {
+   "id": "outpost:15",
+   "regionId": 15,
+   "region": "Li'Telor",
+   "zoneId": 121,
+   "toGrid": "H-9",
+   "minLevel": 25,
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 25
+    },
+    {
+     "type": "manual",
+     "text": "Supply Run Mission completed for Li'Telor"
+    }
+   ],
+   "cost": {
+    "payOptions": [
+     {
+      "gil": 250
+     },
+     {
+      "currency": {
+       "conquest_points": 25
+      }
+     }
+    ],
+    "byControl": {
+     "ownNation": {
+      "gil": 250
+     },
+     "otherOrBeastmen": {
+      "gil": 750
+     }
+    },
+    "discounts": [
+     {
+      "when": [
+       {
+        "type": "world_state",
+        "key": "thrifty_transit"
+       }
+      ],
+      "payOptions": [
+       {
+        "gil": 0
+       }
+      ]
+     }
+    ]
+   },
+   "tags": [
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Outpost Teleportation",
+    "res-regions"
+   ]
+  },
+  {
+   "id": "outpost:18",
+   "regionId": 18,
+   "region": "Elshimo Lowlands",
+   "zoneId": 123,
+   "toGrid": "G-11",
+   "minLevel": 25,
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 25
+    },
+    {
+     "type": "manual",
+     "text": "Supply Run Mission completed for Elshimo Lowlands"
+    }
+   ],
+   "cost": {
+    "payOptions": [
+     {
+      "gil": 250
+     },
+     {
+      "currency": {
+       "conquest_points": 25
+      }
+     }
+    ],
+    "byControl": {
+     "ownNation": {
+      "gil": 250
+     },
+     "otherOrBeastmen": {
+      "gil": 750
+     }
+    },
+    "discounts": [
+     {
+      "when": [
+       {
+        "type": "world_state",
+        "key": "thrifty_transit"
+       }
+      ],
+      "payOptions": [
+       {
+        "gil": 0
+       }
+      ]
+     }
+    ]
+   },
+   "tags": [
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Outpost Teleportation",
+    "res-regions"
+   ]
+  },
+  {
+   "id": "outpost:16",
+   "regionId": 16,
+   "region": "Kuzotz",
+   "zoneId": 114,
+   "toGrid": "F-10",
+   "minLevel": 30,
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 30
+    },
+    {
+     "type": "manual",
+     "text": "Supply Run Mission completed for Kuzotz"
+    }
+   ],
+   "cost": {
+    "payOptions": [
+     {
+      "gil": 300
+     },
+     {
+      "currency": {
+       "conquest_points": 30
+      }
+     }
+    ],
+    "byControl": {
+     "ownNation": {
+      "gil": 300
+     },
+     "otherOrBeastmen": {
+      "gil": 900
+     }
+    },
+    "discounts": [
+     {
+      "when": [
+       {
+        "type": "world_state",
+        "key": "thrifty_transit"
+       }
+      ],
+      "payOptions": [
+       {
+        "gil": 0
+       }
+      ]
+     }
+    ]
+   },
+   "tags": [
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Outpost Teleportation",
+    "res-regions"
+   ]
+  },
+  {
+   "id": "outpost:24",
+   "regionId": 24,
+   "region": "Tavnazian Archipelago",
+   "zoneId": 24,
+   "toGrid": "E-8",
+   "minLevel": 30,
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 30
+    },
+    {
+     "type": "manual",
+     "text": "Supply Run Mission completed for Tavnazian Archipelago"
+    },
+    {
+     "type": "mission_completed",
+     "log": null,
+     "id": null,
+     "name": "Sheltering Doubt"
+    }
+   ],
+   "cost": {
+    "payOptions": [
+     {
+      "gil": 300
+     },
+     {
+      "currency": {
+       "conquest_points": 30
+      }
+     }
+    ],
+    "byControl": {
+     "ownNation": {
+      "gil": 300
+     },
+     "otherOrBeastmen": {
+      "gil": 900
+     }
+    },
+    "discounts": [
+     {
+      "when": [
+       {
+        "type": "world_state",
+        "key": "thrifty_transit"
+       }
+      ],
+      "payOptions": [
+       {
+        "gil": 0
+       }
+      ]
+     }
+    ]
+   },
+   "tags": [
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Outpost Teleportation",
+    "res-regions"
+   ],
+   "unconfirmed": [
+    "requires"
+   ]
+  },
+  {
+   "id": "outpost:12",
+   "regionId": 12,
+   "region": "Fauregandi",
+   "zoneId": 111,
+   "toGrid": "H-9",
+   "minLevel": 35,
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 35
+    },
+    {
+     "type": "manual",
+     "text": "Supply Run Mission completed for Fauregandi"
+    }
+   ],
+   "cost": {
+    "payOptions": [
+     {
+      "gil": 350
+     },
+     {
+      "currency": {
+       "conquest_points": 35
+      }
+     }
+    ],
+    "byControl": {
+     "ownNation": {
+      "gil": 350
+     },
+     "otherOrBeastmen": {
+      "gil": 1050
+     }
+    },
+    "discounts": [
+     {
+      "when": [
+       {
+        "type": "world_state",
+        "key": "thrifty_transit"
+       }
+      ],
+      "payOptions": [
+       {
+        "gil": 0
+       }
+      ]
+     }
+    ]
+   },
+   "tags": [
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Outpost Teleportation",
+    "res-regions"
+   ]
+  },
+  {
+   "id": "outpost:19",
+   "regionId": 19,
+   "region": "Elshimo Uplands",
+   "zoneId": 124,
+   "toGrid": "I-8",
+   "minLevel": 35,
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 35
+    },
+    {
+     "type": "manual",
+     "text": "Supply Run Mission completed for Elshimo Uplands"
+    }
+   ],
+   "cost": {
+    "payOptions": [
+     {
+      "gil": 350
+     },
+     {
+      "currency": {
+       "conquest_points": 35
+      }
+     }
+    ],
+    "byControl": {
+     "ownNation": {
+      "gil": 350
+     },
+     "otherOrBeastmen": {
+      "gil": 1050
+     }
+    },
+    "discounts": [
+     {
+      "when": [
+       {
+        "type": "world_state",
+        "key": "thrifty_transit"
+       }
+      ],
+      "payOptions": [
+       {
+        "gil": 0
+       }
+      ]
+     }
+    ]
+   },
+   "tags": [
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Outpost Teleportation",
+    "res-regions"
+   ]
+  },
+  {
+   "id": "outpost:13",
+   "regionId": 13,
+   "region": "Valdeaunia",
+   "zoneId": 112,
+   "toGrid": "H-9",
+   "minLevel": 40,
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 40
+    },
+    {
+     "type": "manual",
+     "text": "Supply Run Mission completed for Valdeaunia"
+    }
+   ],
+   "cost": {
+    "payOptions": [
+     {
+      "gil": 400
+     },
+     {
+      "currency": {
+       "conquest_points": 40
+      }
+     }
+    ],
+    "byControl": {
+     "ownNation": {
+      "gil": 400
+     },
+     "otherOrBeastmen": {
+      "gil": 1200
+     }
+    },
+    "discounts": [
+     {
+      "when": [
+       {
+        "type": "world_state",
+        "key": "thrifty_transit"
+       }
+      ],
+      "payOptions": [
+       {
+        "gil": 0
+       }
+      ]
+     }
+    ]
+   },
+   "tags": [
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Outpost Teleportation",
+    "res-regions"
+   ]
+  },
+  {
+   "id": "outpost:17",
+   "regionId": 17,
+   "region": "Vollbow",
+   "zoneId": 113,
+   "toGrid": "G-8",
+   "minLevel": 50,
+   "requires": [
+    {
+     "type": "main_level",
+     "min": 50
+    },
+    {
+     "type": "manual",
+     "text": "Supply Run Mission completed for Vollbow"
+    }
+   ],
+   "cost": {
+    "payOptions": [
+     {
+      "gil": 500
+     },
+     {
+      "currency": {
+       "conquest_points": 50
+      }
+     }
+    ],
+    "byControl": {
+     "ownNation": {
+      "gil": 500
+     },
+     "otherOrBeastmen": {
+      "gil": 1500
+     }
+    },
+    "discounts": [
+     {
+      "when": [
+       {
+        "type": "world_state",
+        "key": "thrifty_transit"
+       }
+      ],
+      "payOptions": [
+       {
+        "gil": 0
+       }
+      ]
+     }
+    ]
+   },
+   "tags": [
+    "gil_fare"
+   ],
+   "src": [
+    "fc:Outpost Teleportation",
+    "res-regions"
+   ]
+  }
+ ]
+}

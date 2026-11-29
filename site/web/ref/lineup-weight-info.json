@@ -1,0 +1,167 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "lineup-weight-info",
+ "note": "Labels, plain-English explanations and allowed ranges for the Scoring page and the weights PUT. Not game data. Keys must match scoring_weights.json.",
+ "groups": {
+  "role": "Role fit",
+  "traits": "Situation traits",
+  "gap": "Job gap coverage",
+  "redundancy": "Redundancy penalty",
+  "synergy": "Synergy pairs",
+  "derived": "Party-level synergy"
+ },
+ "weights": {
+  "role_fit": {
+   "group": "role",
+   "label": "Trust in the right slot",
+   "min": 0,
+   "max": 30,
+   "step": 1,
+   "explain": "Points for each trust whose role fits the slot it fills (tank in the tank slot, healer in the healer slot, and so on)."
+  },
+  "slot_tag_match": {
+   "group": "role",
+   "label": "Slot needs a specific skill",
+   "min": 0,
+   "max": 20,
+   "step": 1,
+   "explain": "Extra points when the trust also has a skill the slot asks for, such as a strong cure for the healer slot."
+  },
+  "required_slot_missing": {
+   "group": "role",
+   "label": "Required slot left empty",
+   "min": -100,
+   "max": 0,
+   "step": 1,
+   "explain": "Penalty when a required slot (the healer, or the tank unless you tank) has no fitting trust. Keep it strongly negative."
+  },
+  "trait_first_provider": {
+   "group": "traits",
+   "label": "First trust with a wanted trait",
+   "min": 0,
+   "max": 5,
+   "step": 0.05,
+   "explain": "Multiplier on a situation's trait weight for the first party member who has that trait. If your own job has it, you count as that member."
+  },
+  "trait_extra_provider": {
+   "group": "traits",
+   "label": "Each further trust with it",
+   "min": 0,
+   "max": 5,
+   "step": 0.05,
+   "explain": "Multiplier for every additional member with the same trait. Low on purpose: a second copy helps less."
+  },
+  "gap_full": {
+   "group": "gap",
+   "label": "Fills something your job lacks",
+   "min": 0,
+   "max": 20,
+   "step": 0.5,
+   "explain": "Points (times the situation's need weight) when a trust covers a need your job has no answer for, such as healing for a damage job."
+  },
+  "gap_partial_job": {
+   "group": "gap",
+   "label": "Tops up a partial answer",
+   "min": 0,
+   "max": 20,
+   "step": 0.5,
+   "explain": "Points (times the need weight) when your job covers a need only partly and a trust adds to it."
+  },
+  "partial_provider_factor": {
+   "group": "gap",
+   "label": "Credit for a partial provider",
+   "min": 0,
+   "max": 1,
+   "step": 0.05,
+   "explain": "Share of the credit a trust gets when it meets a need only partly. 1 means the same as a full provider."
+  },
+  "redundant_exclusive_buff": {
+   "group": "redundancy",
+   "label": "Same buff from two sources",
+   "min": -20,
+   "max": 0,
+   "step": 0.5,
+   "explain": "Penalty per extra source of a buff that does not stack, such as Haste II, Refresh II or the same song, counting your own job."
+  },
+  "extra_tank": {
+   "group": "redundancy",
+   "label": "More than one tank",
+   "min": -30,
+   "max": 0,
+   "step": 0.5,
+   "explain": "Penalty per extra tank, counting you if your job tanks."
+  },
+  "extra_healer_beyond_2": {
+   "group": "redundancy",
+   "label": "More than two healers",
+   "min": -30,
+   "max": 0,
+   "step": 0.5,
+   "explain": "Penalty per healer trust beyond the second."
+  },
+  "synergy_base": {
+   "group": "synergy",
+   "label": "Documented trust pair",
+   "min": 0,
+   "max": 20,
+   "step": 0.5,
+   "explain": "Points for a pair of trusts the wikis say work better together, multiplied by the pair's strength and by the multiplier for how well sourced it is."
+  },
+  "synergy_sourced_multiplier": {
+   "group": "synergy",
+   "label": "Pair stated as game behaviour",
+   "min": 0,
+   "max": 2,
+   "step": 0.05,
+   "explain": "Multiplier for pairs where a wiki or forum post states the interaction as fact."
+  },
+  "synergy_community_multiplier": {
+   "group": "synergy",
+   "label": "Pair from community practice",
+   "min": 0,
+   "max": 2,
+   "step": 0.05,
+   "explain": "Multiplier for pairs that are only a recommendation or habit. Must stay at or below the sourced multiplier."
+  },
+  "job_synergy_base": {
+   "group": "synergy",
+   "label": "Trust reacts to your job",
+   "min": 0,
+   "max": 20,
+   "step": 0.5,
+   "explain": "Points when a trust has a documented reaction to your main job, such as Koru-Moru's Haste II list. Uses the same multipliers."
+  },
+  "refresh_per_mp_user": {
+   "group": "derived",
+   "label": "Refresh for each MP user",
+   "min": 0,
+   "max": 10,
+   "step": 0.5,
+   "explain": "Points per MP-using party member when the party has a refresh source."
+  },
+  "refresh_mp_user_cap": {
+   "group": "derived",
+   "label": "MP users counted for refresh",
+   "min": 0,
+   "max": 6,
+   "step": 1,
+   "explain": "The most MP users that count for the refresh bonus."
+  },
+  "sc_pair_bonus": {
+   "group": "derived",
+   "label": "Two skillchain partners",
+   "min": 0,
+   "max": 20,
+   "step": 0.5,
+   "explain": "Bonus (times the situation's skillchain need) when at least two trusts can chain together."
+  },
+  "mb_with_chain_bonus": {
+   "group": "derived",
+   "label": "Burst on a chain",
+   "min": 0,
+   "max": 20,
+   "step": 0.5,
+   "explain": "Bonus when a magic-burst trust joins at least two skillchain partners."
+  }
+ }
+}

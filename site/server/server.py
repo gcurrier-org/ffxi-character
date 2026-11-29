@@ -1,0 +1,1225 @@
+#!/usr/bin/env python3
+"""FFXI Character site - local ASGI server (Starlette + uvicorn).
+
+Serves site/web/ and the CharacterInfo JSON read-only, plus the Notes upload API
+and the Scoring weights PUT. Binds 127.0.0.1 only.
+Nothing here talks to the game or the network beyond localhost.
+"""
+import argparse
+import io
+import json
+import logging
+import os
+import re
+import socket
+import sys
+import threading
+import time
+import traceback
+import unicodedata
+import urllib.parse
+from logging.handlers import RotatingFileHandler
+
+from starlette.applications import Starlette
+from starlette.responses import Response
+from starlette.routing import Route
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+CSP = ("default-src 'self'; img-src 'self' data:; object-src 'self'; frame-src 'self'; "
+       "script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'self'")
+
+STATIC_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".ico": "image/x-icon",
+    ".md": "text/plain; charset=utf-8",
+    ".txt": "text/plain; charset=utf-8",
+}
+NOTE_TYPES = {
+    ".md": "text/plain; charset=utf-8",
+    ".txt": "text/plain; charset=utf-8",
+    ".pdf": "application/pdf",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".gif": "image/gif",
+    ".webp": "image/webp",
+}
+MAGIC = {
+    ".pdf": [b"%PDF-"],
+    ".png": [b"\x89PNG\r\n\x1a\n"],
+    ".jpg": [b"\xff\xd8\xff"],
+    ".jpeg": [b"\xff\xd8\xff"],
+    ".gif": [b"GIF87a", b"GIF89a"],
+    ".webp": [b"RIFF"],  # plus "WEBP" at offset 8, checked below
+}
+RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
+BAD_CHARS = set('/\\:*?"<>|')
+DATA_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
+SITE_VERSION = "0.5.9"
+MAX_NAME = 100
+MAX_PATH_DEPTH = 8
+MAX_REL_PATH = 200
+# The one file besides notes the site may write: the Lineups scoring weights (edited on the Scoring page).
+WEIGHTS_PATH = "/ref/lineups/weights.json"
+WEIGHTS_SCHEMA = "ffxi-lineups-weights/1"
+MAX_WEIGHTS_BYTES = 64 * 1024
+
+
+def validate_weights(doc, defaults, limits=None):
+    """Return an error string, or None when `doc` is an acceptable weights document.
+    doc: {"schema": WEIGHTS_SCHEMA, "weights": {key: number}}. The keys must be exactly the keys of scoring_weights.json > weights
+    (`defaults`); `limits` is lineup-weight-info.json > weights ({key: {min, max}}), applied when present."""
+    if not isinstance(doc, dict) or doc.get("schema") != WEIGHTS_SCHEMA or set(doc) - {"schema", "weights"}:
+        return "wrong schema"
+    w = doc.get("weights")
+    if not isinstance(w, dict) or set(w) != set(defaults):
+        return "weights must have exactly the keys of the defaults"
+    for k, v in w.items():
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or abs(v) > 1000:
+            return "bad value for " + k
+        lim = (limits or {}).get(k) or {}
+        lo, hi = lim.get("min"), lim.get("max")
+        if lo is not None and v < lo or hi is not None and v > hi:
+            return "value out of range for " + k
+    if w["refresh_mp_user_cap"] != int(w["refresh_mp_user_cap"]):
+        return "refresh_mp_user_cap must be a whole number"
+    if w["synergy_community_multiplier"] > w["synergy_sourced_multiplier"]:
+        return "community-practice synergy cannot count for more than sourced synergy"
+    return None
+
+
+def load_config(path=None):
+    path = path or os.path.join(HERE, "config.json")
+    with open(path, encoding="utf-8") as f:
+        cfg = json.load(f)
+    base = os.path.dirname(os.path.abspath(path))
+    cfg["dataRoot"] = os.path.realpath(os.path.join(base, cfg.get("dataRoot", "../..")))
+    cfg["webRoot"] = os.path.realpath(os.path.join(base, cfg.get("webRoot", "../web")))
+    # Route Navigator's travel datasets: served read-only at /ref/travel/ from <webRoot>/ref/travel.
+    # Optional override: "travelRefDir" in config.json, relative to the config file.
+    trd = cfg.get("travelRefDir")
+    cfg["travelRefDir"] = os.path.realpath(os.path.join(base, trd)) if trd else os.path.join(cfg["webRoot"], "ref", "travel")
+    cfg["allowedNoteExtensions"] = [e.lower() for e in cfg.get("allowedNoteExtensions", list(NOTE_TYPES))]
+    cfg.setdefault("maxUploadBytes", 25 * 1024 * 1024)
+    cfg.setdefault("checkMagicBytes", True)
+    cfg.setdefault("host", "127.0.0.1")
+    cfg.setdefault("port", 8765)
+    cfg.setdefault("logDir", default_log_dir(cfg))
+    return cfg
+
+
+
+LOG_MAX_BYTES = 1 * 1024 * 1024
+LOG_BACKUP_COUNT = 2  # site-requests.log + .1 + .2  (about 1 MB x 3 files)
+LOG_SAFE_HEADERS = ("Origin", "Host", "Referer", "Sec-Fetch-Site", "User-Agent")
+LOG_REDACT = ("cookie", "authorization", "password", "set-cookie")
+
+_request_logger = None
+_request_log_path = None
+_log_lock = threading.Lock()
+
+
+def default_log_dir(cfg):
+    """site/logs, next to web/ and server/."""
+    return os.path.realpath(os.path.join(cfg["webRoot"], "..", "logs"))
+
+
+def setup_request_logger(cfg):
+    """Create site/logs if needed and attach a rotating file handler. Idempotent per path."""
+    global _request_logger, _request_log_path
+    log_dir = os.path.realpath(cfg.get("logDir") or default_log_dir(cfg))
+    os.makedirs(log_dir, exist_ok=True)
+    path = os.path.join(log_dir, "site-requests.log")
+    with _log_lock:
+        if _request_logger is not None and _request_log_path == path:
+            return path
+        logger = logging.getLogger("ffxi.site.requests")
+        logger.setLevel(logging.INFO)
+        logger.propagate = False
+        for h in list(logger.handlers):
+            logger.removeHandler(h)
+            try:
+                h.close()
+            except OSError:
+                pass
+        fh = RotatingFileHandler(
+            path, maxBytes=LOG_MAX_BYTES, backupCount=LOG_BACKUP_COUNT, encoding="utf-8",
+        )
+        fh.setFormatter(logging.Formatter("%(message)s"))
+        logger.addHandler(fh)
+        _request_logger = logger
+        _request_log_path = path
+    return path
+
+
+def _log_now():
+    return time.strftime("%Y-%m-%d %H:%M:%S %z")
+
+
+def _safe_hdr(headers, name):
+    want = name.lower()
+    if any(tok in want for tok in LOG_REDACT):
+        return "-"
+    if headers is None:
+        return "-"
+    get = getattr(headers, "get", None)
+    val = get(name) if get else None
+    if val is None or val == "":
+        return "-"
+    return " ".join(str(val).split())
+
+
+def redact_traceback(text):
+    out = []
+    for line in (text or "").splitlines():
+        low = line.lower()
+        if any(tok in low for tok in LOG_REDACT):
+            out.append("    [redacted]")
+        else:
+            out.append(line)
+        if len(out) >= 25:
+            break
+    return "\n".join(out)
+
+
+def format_request_log(status, reason, method, path, headers, extra=""):
+    bits = [
+        _log_now(),
+        method,
+        path,
+        str(status),
+        reason or "-",
+        "Origin=%s" % _safe_hdr(headers, "Origin"),
+        "Host=%s" % _safe_hdr(headers, "Host"),
+        "Referer=%s" % _safe_hdr(headers, "Referer"),
+        "Sec-Fetch-Site=%s" % _safe_hdr(headers, "Sec-Fetch-Site"),
+        "User-Agent=%s" % _safe_hdr(headers, "User-Agent"),
+    ]
+    if extra:
+        bits.append(extra)
+    return " ".join(bits)
+
+
+def write_request_log(line):
+    log = _request_logger
+    if log is None:
+        return
+    log.info(line)
+    for h in list(log.handlers):
+        try:
+            h.flush()
+        except OSError:
+            pass
+
+
+def log_startup(cfg):
+    host = "127.0.0.1"
+    port = cfg.get("port")
+    line = "%s startup version=%s port=%s bind=%s:%s web=%s data=%s" % (
+        _log_now(), SITE_VERSION, port, host, port,
+        cfg.get("webRoot") or "-",
+        cfg.get("dataRoot") or "-",
+    )
+    write_request_log(line)
+    return line
+
+
+def reason_from_response(resp):
+    try:
+        body = getattr(resp, "body", b"") or b""
+        if not body:
+            return ""
+        obj = json.loads(body.decode("utf-8"))
+        err = obj.get("error") or ""
+        if "expected" in obj and "found" in obj:
+            err = "%s expected=%s found=%s" % (err, obj["expected"], obj["found"])
+        return err
+    except Exception:
+        return ""
+
+
+def within(root, path):
+    """True if real path `path` is root itself or inside root (both already realpath'd)."""
+    try:
+        return os.path.commonpath([root, path]) == root
+    except ValueError:  # different drives on Windows
+        return False
+
+
+FILE_ATTRIBUTE_REPARSE_POINT = 0x400
+
+
+def is_link_or_reparse(path):
+    """True for symlinks and, on Windows, other reparse points (junctions, mount points)."""
+    if os.path.islink(path):
+        return True
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return False
+    attrs = getattr(st, "st_file_attributes", 0)
+    return bool(attrs & FILE_ATTRIBUTE_REPARSE_POINT)
+
+
+
+def clean_note_name(raw):
+    """Validate a notes filename (already URL-decoded once). Return NFC name or None."""
+    if raw is None:
+        return None
+    name = unicodedata.normalize("NFC", raw)
+    # basename only: any separator makes it invalid rather than silently stripped
+    if not name or len(name) > MAX_NAME:
+        return None
+    if any(c in BAD_CHARS for c in name) or any(ord(c) < 32 or ord(c) == 127 for c in name):
+        return None
+    if ".." in name or name.startswith(".") or name.endswith((".", " ")) or name.startswith(" "):
+        return None
+    stem = name.split(".")[0].strip().upper()
+    if stem in RESERVED:
+        return None
+    if name.lower().endswith((".part", ".tmp", ".old")):
+        return None
+    return name
+
+
+def clean_note_path(raw, *, as_dir=False):
+    """Validate a relative notes path (already URL-decoded once).
+
+    Returns a tuple of NFC segments, or None. Each segment uses the same
+    rules as clean_note_name. Rejects absolute paths, drive letters, backslashes,
+    empty/dot/parent segments, and paths that are too long or too deep.
+    """
+    if not isinstance(raw, str) or not raw:
+        return None
+    if "\\" in raw or "\x00" in raw:
+        return None
+    if raw.startswith("/") or raw.startswith("\\") or raw.startswith("//"):
+        return None
+    # Windows drive letter ("C:foo" or "C:/foo")
+    if len(raw) >= 2 and raw[1] == ":":
+        return None
+    path = unicodedata.normalize("NFC", raw)
+    if as_dir:
+        path = path.rstrip("/")
+    if not path or path.startswith("/") or path.endswith("/"):
+        return None
+    if len(path) > MAX_REL_PATH:
+        return None
+    segs = path.split("/")
+    if not segs or len(segs) > MAX_PATH_DEPTH:
+        return None
+    out = []
+    for seg in segs:
+        if seg in ("", ".", ".."):
+            return None
+        name = clean_note_name(seg)
+        if not name:
+            return None
+        out.append(name)
+    return tuple(out)
+
+
+
+class Handler:
+    """One request. Methods return a Starlette Response via send_bytes/fail."""
+
+    def __init__(self, cfg, port, method, path, headers, body):
+        self._cfg = cfg
+        self.port = int(port)
+        self.command = method
+        self.path = path
+        self.headers = headers
+        self.rfile = io.BytesIO(body if body is not None else b"")
+        self._result = None
+        self.close_connection = False
+        self._error_tb = None
+
+    @property
+    def cfg(self):
+        return self._cfg
+
+    def allowed_hosts(self):
+        p = self.port
+        return {f"127.0.0.1:{p}", f"localhost:{p}"}
+
+    def allowed_origins(self):
+        # Port-qualified loopback, plus the port-less forms some browsers send
+        # (http://127.0.0.1, http://localhost, http://[::1]) when Host is loopback:port.
+        p = self.port
+        hosts = (
+            f"127.0.0.1:{p}", f"localhost:{p}", f"[::1]:{p}",
+            "127.0.0.1", "localhost", "[::1]",
+        )
+        return {f"http://{h}" for h in hosts}
+
+    @staticmethod
+    def _hdr(value):
+        return (value or "").strip().lower()
+
+    def origin_ok(self):
+        # Missing Origin is allowed (curl, same-site tools). "null" and any
+        # address not in the loopback set are refused, compared case-insensitively.
+        origin = self.headers.get("Origin")
+        if origin is None:
+            return True
+        return self._hdr(origin) in {o.lower() for o in self.allowed_origins()}
+
+    def send_bytes(self, status, body, ctype, extra=None):
+        headers = {
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": CSP,
+            "X-Frame-Options": "SAMEORIGIN",
+            "Referrer-Policy": "no-referrer",
+            "Cross-Origin-Resource-Policy": "same-origin",
+            "X-Site-Version": SITE_VERSION,
+            "Content-Length": str(len(body)),
+        }
+        if extra:
+            headers.update(extra)
+        content = b"" if self.command == "HEAD" else body
+        self._result = Response(content=content, status_code=status, media_type=ctype, headers=headers)
+        # Keep the would-be length on HEAD (Starlette would otherwise report 0).
+        if self.command == "HEAD":
+            self._result.headers["content-length"] = str(len(body))
+        return self._result
+
+    def send_json(self, status, obj, extra=None):
+        h = {"Cache-Control": "no-store"}
+        h.update(extra or {})
+        self.send_bytes(status, json.dumps(obj).encode("utf-8"), "application/json; charset=utf-8", h)
+
+    def fail(self, status, msg):
+        # messages are fixed strings: never include filesystem paths
+        self.close_connection = True
+        if status == 500:
+            info = sys.exc_info()
+            if info[0] is not None:
+                self._error_tb = redact_traceback("".join(traceback.format_exception(*info)))
+        self.send_json(status, {"error": msg})
+
+    def send_file(self, path, ctype, extra=None):
+        try:
+            with open(path, "rb") as f:
+                body = f.read()
+        except OSError:
+            return self.fail(404, "not found")
+        self.send_bytes(200, body, ctype, extra)
+
+    def host_ok(self):
+        return self._hdr(self.headers.get("Host", "")) in {h.lower() for h in self.allowed_hosts()}
+
+    def check_write(self):
+        """Host / Origin / X-FFXI-Site for PUT and DELETE. Sends the 403 and returns False if refused."""
+        if not self.host_ok():
+            self.fail(403, "bad host")
+            return False
+        if not self.origin_ok():
+            self.fail(403, "bad origin")
+            return False
+        if self.headers.get("X-FFXI-Site") != "1":
+            self.fail(403, "missing site header")
+            return False
+        return True
+
+    def characters(self):
+        p = os.path.join(self.cfg["dataRoot"], "characters.json")
+        try:
+            with open(p, encoding="utf-8") as f:
+                doc = json.load(f)
+            return [c for c in doc.get("characters", []) if isinstance(c, dict)]
+        except (OSError, ValueError):
+            return []
+
+    def data_dir(self, ddir):
+        """Real path of a characters.json dataDir, or None."""
+        if not isinstance(ddir, str) or not ddir or "/" in ddir or "\\" in ddir or ".." in ddir:
+            return None
+        root = self.cfg["dataRoot"]
+        real = os.path.realpath(os.path.join(root, ddir))
+        if not within(root, real) or real == root:
+            return None
+        return real
+
+    def char_by_key(self, key):
+        if not isinstance(key, str) or not key:
+            return None
+        want = key.casefold()
+        for c in self.characters():
+            k = c.get("key")
+            if isinstance(k, str) and k.casefold() == want:
+                return c
+        return None
+
+    # ------------------------------------------------------------ dispatch
+    def do_HEAD(self):
+        self.do_GET()
+
+    def do_GET(self):
+        if not self.host_ok():
+            return self.fail(403, "bad host")
+        raw = urllib.parse.urlsplit(self.path).path
+        if "\\" in raw or "%5c" in raw.lower() or "\x00" in raw or "%00" in raw:
+            return self.fail(400, "bad path")
+        path = urllib.parse.unquote(raw)
+        segs = path.split("/")
+        if any(s in ("..", ".") for s in segs) or "\\" in path or "\x00" in path:
+            return self.fail(400, "bad path")
+        if path == "/data/characters.json":
+            return self.send_file(os.path.join(self.cfg["dataRoot"], "characters.json"),
+                                  STATIC_TYPES[".json"], {"Cache-Control": "no-store"})
+        if path.startswith("/data/"):
+            return self.get_data(path[len("/data/"):])
+        if path.startswith("/api/notes/"):
+            return self.list_notes(path[len("/api/notes/"):])
+        if path.startswith("/notes/"):
+            return self.get_note(raw[len("/notes/"):])
+        if path.startswith("/ref/travel/"):
+            return self.get_travel(path[len("/ref/travel/"):])
+        return self.get_static(path)
+
+    def get_travel(self, name):
+        root = os.path.realpath(self.cfg["travelRefDir"])
+        if not re.match(r"^[A-Za-z0-9_][A-Za-z0-9_.-]*\.json$", name) or ".." in name:
+            return self.fail(404, "not found")
+        real = os.path.realpath(os.path.join(root, name))
+        if not within(root, real) or real == root or not os.path.isfile(real):
+            return self.fail(404, "not found")
+        return self.send_file(real, STATIC_TYPES[".json"], {"Cache-Control": "no-store"})
+
+    def do_PUT(self):
+        if not self.check_write():
+            return
+        parts = urllib.parse.urlsplit(self.path)
+        raw = parts.path
+        if raw == WEIGHTS_PATH:
+            return self.put_weights()
+        if not raw.startswith("/api/notes/"):
+            return self.fail(405, "method not allowed")
+        mkdir = urllib.parse.parse_qs(parts.query).get("mkdir", ["0"])[0].lower() in ("1", "true", "yes")
+        return self.put_note(raw[len("/api/notes/"):], mkdir=mkdir)
+
+    def do_DELETE(self):
+        if not self.check_write():
+            return
+        parts = urllib.parse.urlsplit(self.path)
+        raw = parts.path
+        if not raw.startswith("/api/notes/"):
+            return self.fail(405, "method not allowed")
+        qs = urllib.parse.parse_qs(parts.query)
+        expect = None
+        if "expect" in qs and qs["expect"]:
+            raw_exp = qs["expect"][0]
+            if not raw_exp.isdigit():
+                return self.fail(400, "bad expect count")
+            expect = int(raw_exp)
+        return self.delete_note(raw[len("/api/notes/"):], expect=expect)
+
+    def _not_allowed(self):
+        self.fail(405, "method not allowed")
+
+    do_POST = do_PATCH = do_OPTIONS = do_TRACE = do_CONNECT = _not_allowed
+
+    # ------------------------------------------------------------ static
+    def get_static(self, path):
+        root = self.cfg["webRoot"]
+        if path in ("", "/"):
+            path = "/index.html"
+        if path.endswith("/"):
+            return self.fail(404, "not found")  # no directory listing
+        rel = path.lstrip("/")
+        ext = os.path.splitext(rel)[1].lower()
+        if ext not in STATIC_TYPES or any(s.startswith(".") for s in rel.split("/")):
+            return self.fail(404, "not found")
+        real = os.path.realpath(os.path.join(root, *rel.split("/")))
+        if not within(root, real) or not os.path.isfile(real):
+            return self.fail(404, "not found")
+        extra = {"Cache-Control": "no-store"} if ext == ".json" else {"Cache-Control": "no-cache"}
+        return self.send_file(real, STATIC_TYPES[ext], extra)
+
+    # ------------------------------------------------------------ character data (read-only allowlist)
+    def get_data(self, rest):
+        if "/" not in rest:
+            return self.fail(404, "not found")
+        ddir_name, rel = rest.split("/", 1)
+        char = next((c for c in self.characters() if c.get("dataDir") == ddir_name), None)
+        ddir = self.data_dir(ddir_name) if char else None
+        if not ddir:
+            return self.fail(404, "not found")
+        if (not DATA_PATH_RE.match(rel) or ".." in rel or rel.startswith("/")
+                or rel.endswith((".tmp", ".old")) or not rel.endswith(".json")):
+            return self.fail(404, "not found")
+        allowed = {"manifest.json"}
+        man = char.get("manifest")
+        if isinstance(man, str) and man.startswith(ddir_name + "/"):
+            allowed.add(man[len(ddir_name) + 1:])
+        try:
+            with open(os.path.join(ddir, "manifest.json"), encoding="utf-8") as f:
+                for entry in json.load(f).get("files", []):
+                    p = entry.get("path") if isinstance(entry, dict) else None
+                    if isinstance(p, str):
+                        allowed.add(p)
+        except (OSError, ValueError):
+            pass  # manifest mid-write or missing: only manifest itself is allowed
+        if rel not in allowed:
+            return self.fail(404, "not found")
+        real = os.path.realpath(os.path.join(ddir, *rel.split("/")))
+        if not within(ddir, real):
+            return self.fail(404, "not found")
+        return self.send_file(real, STATIC_TYPES[".json"], {"Cache-Control": "no-store"})
+
+    # ------------------------------------------------------------ notes
+    def notes_dir(self, key, create=False):
+        char = self.char_by_key(key)
+        if not char:
+            return None
+        ddir = self.data_dir(char.get("dataDir"))
+        if not ddir:
+            return None
+        nd = os.path.join(ddir, "notes")
+        if os.path.islink(nd):
+            return None
+        if not os.path.isdir(nd):
+            if not create:
+                return ""
+            os.makedirs(nd, exist_ok=True)
+        real = os.path.realpath(nd)
+        if not within(ddir, real) or real == ddir:
+            return None
+        return real
+
+    def list_notes(self, key):
+        if "/" in key:
+            return self.fail(404, "not found")
+        nd = self.notes_dir(key)
+        if nd is None:
+            return self.fail(404, "unknown character")
+        out = []
+        if nd:
+            self._collect_notes(nd, nd, "", out)
+        out.sort(key=lambda x: x["path"].lower())
+        return self.send_json(200, out)
+
+    def _collect_notes(self, root, cur, rel, out):
+        try:
+            names = os.listdir(cur)
+        except OSError:
+            return
+        for n in names:
+            if clean_note_name(n) is None:
+                continue
+            p = os.path.join(cur, n)
+            if os.path.islink(p):
+                continue
+            path = n if not rel else rel + "/" + n
+            if os.path.isdir(p):
+                real = os.path.realpath(p)
+                if not within(root, real) or real == root:
+                    continue
+                out.append({"name": n, "path": path, "kind": "dir"})
+                self._collect_notes(root, real, path, out)
+            elif os.path.isfile(p):
+                ext = os.path.splitext(n)[1].lower()
+                if ext not in self.cfg["allowedNoteExtensions"]:
+                    continue
+                real = os.path.realpath(p)
+                if not within(root, real):
+                    continue
+                st = os.stat(p)
+                out.append({"name": n, "path": path, "kind": "file",
+                            "size": st.st_size, "mtime": int(st.st_mtime), "type": ext[1:]})
+
+    def _path_under_notes(self, nd, segs):
+        """Join segs under nd. None if a symlink is in the way or the real path would escape."""
+        cur = nd
+        for i, seg in enumerate(segs):
+            p = os.path.join(cur, seg)
+            if os.path.islink(p):
+                return None
+            if os.path.exists(p):
+                real = os.path.realpath(p)
+                if not within(nd, real) or real == nd:
+                    return None
+                cur = real
+            else:
+                # remainder doesn't exist yet; keep joining without following anything
+                cur = p
+                if os.path.islink(cur) or (os.path.exists(cur) and not within(nd, os.path.realpath(cur))):
+                    return None
+        return cur
+
+    def _ensure_dirs(self, nd, dir_segs):
+        """Create each directory in dir_segs under nd. Return the real parent path, or None."""
+        cur = nd
+        for seg in dir_segs:
+            nxt = os.path.join(cur, seg)
+            if os.path.islink(nxt):
+                return None
+            if os.path.isfile(nxt):
+                return None
+            if not os.path.isdir(nxt):
+                try:
+                    os.mkdir(nxt)
+                except FileExistsError:
+                    if not os.path.isdir(nxt) or os.path.islink(nxt):
+                        return None
+                except OSError:
+                    return None
+            real = os.path.realpath(nxt)
+            if not within(nd, real) or real == nd:
+                return None
+            cur = real
+        return cur
+
+    def get_note(self, raw_rest):
+        if "/" not in raw_rest:
+            return self.fail(404, "not found")
+        key, raw_path = raw_rest.split("/", 1)
+        segs = clean_note_path(urllib.parse.unquote(raw_path))
+        if not segs:
+            return self.fail(400, "bad filename")
+        name = segs[-1]
+        ext = os.path.splitext(name)[1].lower()
+        if ext not in self.cfg["allowedNoteExtensions"]:
+            return self.fail(404, "not found")
+        nd = self.notes_dir(key)
+        if not nd:
+            return self.fail(404, "not found")
+        p = self._path_under_notes(nd, segs)
+        if not p or os.path.islink(p):
+            return self.fail(404, "not found")
+        real = os.path.realpath(p)
+        if not within(nd, real) or not os.path.isfile(real):
+            return self.fail(404, "not found")
+        return self.send_file(real, NOTE_TYPES[ext], {
+            "Cache-Control": "no-store",
+            "Content-Disposition": "inline; filename*=UTF-8''" + urllib.parse.quote(name)})
+
+    def put_note(self, rest, mkdir=False):
+        if self.headers.get("Transfer-Encoding"):
+            return self.fail(411, "Content-Length required")
+        if "/" not in rest:
+            return self.fail(400, "bad path")
+        key, raw_path = rest.split("/", 1)
+        segs = clean_note_path(urllib.parse.unquote(raw_path), as_dir=mkdir)
+        if not segs:
+            return self.fail(400, "bad filename")
+        cl = self.headers.get("Content-Length")
+        if cl is None or not cl.isdigit():
+            return self.fail(411, "Content-Length required")
+        length = int(cl)
+        if self.char_by_key(key) is None:
+            return self.fail(404, "unknown character")
+        nd = self.notes_dir(key, create=True)
+        if not nd:
+            return self.fail(404, "unknown character")
+        if mkdir:
+            if length != 0:
+                return self.fail(400, "empty body required")
+            # drain nothing; length is 0
+            dest = os.path.join(nd, *segs)
+            if os.path.lexists(dest):
+                return self.fail(409, "already exists")
+            parent = self._ensure_dirs(nd, segs[:-1])
+            if parent is None:
+                return self.fail(409, "already exists")
+            made = self._ensure_dirs(nd, segs)
+            if made is None:
+                return self.fail(409, "already exists")
+            rel = "/".join(segs)
+            return self.send_json(201, {"name": segs[-1], "path": rel, "kind": "dir"})
+        name = segs[-1]
+        ext = os.path.splitext(name)[1].lower()
+        if ext not in self.cfg["allowedNoteExtensions"]:
+            return self.fail(415, "file type not allowed")
+        if length > self.cfg["maxUploadBytes"]:
+            return self.fail(413, "file too large")
+        parent = self._ensure_dirs(nd, segs[:-1])
+        if parent is None:
+            return self.fail(409, "already exists")
+        dest_probe = os.path.join(parent, name)
+        if os.path.isdir(dest_probe) or os.path.islink(dest_probe):
+            return self.fail(409, "already exists")
+        part = os.path.join(parent, name + ".part")
+        try:
+            fd = os.open(part, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o644)
+        except FileExistsError:
+            return self.fail(409, "upload in progress")
+        except OSError:
+            return self.fail(500, "could not store file")
+        ok = False
+        try:
+            remaining, head = length, b""
+            with os.fdopen(fd, "wb") as f:
+                while remaining > 0:
+                    chunk = self.rfile.read(min(65536, remaining))
+                    if not chunk:
+                        break
+                    if len(head) < 16:
+                        head += chunk[:16 - len(head)]
+                    f.write(chunk)
+                    remaining -= len(chunk)
+            if remaining:
+                return self.fail(400, "incomplete upload")
+            if self.cfg["checkMagicBytes"] and ext in MAGIC:
+                if not any(head.startswith(m) for m in MAGIC[ext]) or (ext == ".webp" and head[8:12] != b"WEBP"):
+                    return self.fail(415, "file content does not match its extension")
+            stored = self._finalize(part, parent, name)
+            if stored is None:
+                return self.fail(500, "could not store file")
+            ok = True
+            rel = "/".join(segs[:-1] + (stored,)) if segs[:-1] else stored
+            return self.send_json(201, {"name": stored, "path": rel})
+        finally:
+            if not ok and os.path.exists(part):
+                try:
+                    os.remove(part)
+                except OSError:
+                    pass
+
+
+    def _lexically_inside(self, nd, path):
+        """True if the abspath of `path` is strictly inside notes dir `nd` (does not follow links)."""
+        try:
+            nd_abs = os.path.abspath(nd)
+            p_abs = os.path.abspath(path)
+            return os.path.commonpath([nd_abs, p_abs]) == nd_abs and p_abs != nd_abs
+        except ValueError:
+            return False
+
+    def _count_delete(self, nd, path):
+        """(files, folders) that would be removed, not following symlinks/reparse points."""
+        if not self._lexically_inside(nd, path):
+            return None
+        if is_link_or_reparse(path):
+            # unlink the link itself only: a dir junction counts as a folder, a file link as a file
+            try:
+                st = os.lstat(path)
+            except OSError:
+                return None
+            if os.path.isdir(path) and not os.path.islink(path):
+                return (0, 1)
+            # islink: file or dir symlink
+            return (0, 1) if os.path.isdir(path) else (1, 0)
+        if os.path.isfile(path):
+            real = os.path.realpath(path)
+            if not within(nd, real) or real == nd:
+                return None
+            return (1, 0)
+        if not os.path.isdir(path):
+            return None
+        real = os.path.realpath(path)
+        if not within(nd, real) or real == nd:
+            return None
+        files = folders = 0
+        try:
+            names = os.listdir(path)
+        except OSError:
+            return None
+        for n in names:
+            child = os.path.join(path, n)
+            sub = self._count_delete(nd, child)
+            if sub is None:
+                return None
+            files += sub[0]
+            folders += sub[1]
+        return (files, folders + 1)
+
+    def _remove_entry(self, nd, path):
+        """Remove path. Links and reparse points are unlinked, never followed. Returns (files, folders)."""
+        if not self._lexically_inside(nd, path):
+            return None
+        if is_link_or_reparse(path):
+            try:
+                st = os.lstat(path)
+                is_dir_link = os.path.isdir(path)
+                # rmdir removes a Windows junction; unlink removes a symlink (file or dir)
+                if is_dir_link and not os.path.islink(path):
+                    os.rmdir(path)
+                else:
+                    try:
+                        os.unlink(path)
+                    except IsADirectoryError:
+                        os.rmdir(path)
+            except OSError:
+                return None
+            return (0, 1) if is_dir_link else (1, 0)
+        if os.path.isfile(path):
+            real = os.path.realpath(path)
+            if not within(nd, real) or real == nd:
+                return None
+            try:
+                os.remove(path)
+            except OSError:
+                return None
+            return (1, 0)
+        if not os.path.isdir(path):
+            return None
+        real = os.path.realpath(path)
+        if not within(nd, real) or real == nd:
+            return None
+        files = folders = 0
+        try:
+            names = os.listdir(path)
+        except OSError:
+            return None
+        for n in names:
+            sub = self._remove_entry(nd, os.path.join(path, n))
+            if sub is None:
+                return None
+            files += sub[0]
+            folders += sub[1]
+        try:
+            os.rmdir(path)
+        except OSError:
+            return None
+        return (files, folders + 1)
+
+    def delete_note(self, rest, expect=None):
+        if not rest or "/" not in rest:
+            return self.fail(400, "empty path")
+        key, raw_path = rest.split("/", 1)
+        raw_path = urllib.parse.unquote(raw_path)
+        if not raw_path or raw_path.strip("/") == "":
+            return self.fail(400, "empty path")
+        segs = clean_note_path(raw_path, as_dir=True)
+        if not segs:
+            return self.fail(400, "bad filename")
+        if self.char_by_key(key) is None:
+            return self.fail(404, "unknown character")
+        nd = self.notes_dir(key)
+        if not nd:
+            return self.fail(404, "not found")
+        # Resolve parents without following a final link, so a link at the leaf can be unlinked.
+        parent_segs, leaf = segs[:-1], segs[-1]
+        parent = nd
+        if parent_segs:
+            parent = self._path_under_notes(nd, parent_segs)
+            if not parent or is_link_or_reparse(parent):
+                return self.fail(404, "not found")
+            parent_real = os.path.realpath(parent)
+            if not within(nd, parent_real) or parent_real == nd:
+                return self.fail(404, "not found")
+        target = os.path.join(parent, leaf)
+        if not os.path.lexists(target):
+            return self.fail(404, "not found")
+        if not self._lexically_inside(nd, target):
+            return self.fail(400, "empty path")
+        # never delete the notes root, even if a path somehow resolved to it
+        try:
+            if os.path.abspath(target) == os.path.abspath(nd) or (
+                not is_link_or_reparse(target) and os.path.realpath(target) == os.path.realpath(nd)
+            ):
+                return self.fail(400, "cannot delete notes root")
+        except OSError:
+            return self.fail(400, "cannot delete notes root")
+        counts = self._count_delete(nd, target)
+        if counts is None:
+            return self.fail(404, "not found")
+        files, folders = counts
+        total = files + folders
+        if expect is not None and expect != total:
+            return self.send_json(409, {"error": "count mismatch", "expected": expect, "found": total})
+        removed = self._remove_entry(nd, target)
+        if removed is None:
+            return self.fail(500, "could not delete")
+        return self.send_json(200, {"ok": True, "path": "/".join(segs), "files": removed[0], "folders": removed[1]})
+
+    def put_weights(self):
+        """PUT /ref/lineups/weights.json: validate, then replace the file in place (atomic rename, no backup)."""
+        if self.headers.get("Transfer-Encoding"):
+            return self.fail(411, "Content-Length required")
+        cl = self.headers.get("Content-Length")
+        if cl is None or not cl.isdigit():
+            return self.fail(411, "Content-Length required")
+        length = int(cl)
+        if length > MAX_WEIGHTS_BYTES:
+            return self.fail(413, "file too large")
+        ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        if ctype not in ("application/json", "text/plain", ""):
+            return self.fail(415, "file type not allowed")
+        root = os.path.realpath(os.path.join(self.cfg["webRoot"], "ref", "lineups"))
+        default = os.path.join(root, "scoring_weights.json")
+        info = os.path.join(os.path.realpath(self.cfg["webRoot"]), "ref", "lineup-weight-info.json")
+        target = os.path.join(root, "weights.json")
+        if not os.path.isdir(root) or not os.path.isfile(default):
+            return self.fail(404, "not found")
+        body = self.rfile.read(length)
+        if len(body) != length:
+            return self.fail(400, "incomplete upload")
+        try:
+            doc = json.loads(body.decode("utf-8"))
+        except ValueError:
+            return self.fail(400, "not valid JSON")
+        try:
+            with open(default, encoding="utf-8") as f:
+                defaults = json.load(f)["weights"]
+            limits = None
+            if os.path.isfile(info):
+                with open(info, encoding="utf-8") as f:
+                    limits = json.load(f).get("weights")
+        except (ValueError, KeyError, OSError):
+            return self.fail(500, "lineup defaults unreadable")
+        err = validate_weights(doc, defaults, limits)
+        if err:
+            return self.fail(422, err)
+        tmp = target + ".part"
+        try:
+            with open(tmp, "wb") as f:
+                f.write((json.dumps(doc, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
+            os.replace(tmp, target)
+        except OSError:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+            return self.fail(500, "could not store file")
+        return self.send_json(200, {"ok": True})
+
+    @staticmethod
+    def _finalize(part, nd, name):
+        stem, ext = os.path.splitext(name)
+        for n in range(1, 1000):
+            cand = name if n == 1 else f"{stem} ({n}){ext}"
+            if len(cand) > MAX_NAME:
+                return None
+            dest = os.path.join(nd, cand)
+            if not within(nd, os.path.realpath(dest)):
+                return None
+            try:
+                os.link(part, dest)  # fails if dest exists: never overwrite
+                os.remove(part)
+                return cand
+            except FileExistsError:
+                continue
+            except (OSError, NotImplementedError, AttributeError):
+                if os.path.lexists(dest):
+                    continue
+                try:
+                    # no hard links (e.g. FAT/exFAT): Windows rename refuses to overwrite;
+                    # on POSIX the lexists() check above guards (single local user)
+                    os.rename(part, dest)
+                    return cand
+                except FileExistsError:
+                    continue
+                except OSError:
+                    return None
+        return None
+
+
+def _port_taken(host, port):
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        s.settimeout(0.3)
+        return s.connect_ex((host, int(port))) == 0
+    finally:
+        s.close()
+
+
+async def _asgi_app(scope, receive, send):
+    app = scope.get("app")
+    if scope["type"] != "http":
+        # uvicorn lifespan
+        if scope["type"] == "lifespan":
+            while True:
+                message = await receive()
+                if message["type"] == "lifespan.startup":
+                    await send({"type": "lifespan.startup.complete"})
+                elif message["type"] == "lifespan.shutdown":
+                    await send({"type": "lifespan.shutdown.complete"})
+                    return
+        return
+    assert app is not None
+    cfg = app.state.cfg
+    port = app.state.port
+    method = scope["method"]
+    raw_path = scope.get("path") or "/"
+    qs = scope.get("query_string") or b""
+    path = raw_path + (("?" + qs.decode("latin1")) if qs else "")
+    # Collect headers: last-wins, preserve Host as sent
+    headers = {}
+    for k, v in scope.get("headers") or []:
+        headers[k.decode("latin1")] = v.decode("latin1")
+    # Headers object that is case-insensitive like BaseHTTPRequestHandler
+    class H(dict):
+        def get(self, key, default=None):
+            want = key.lower()
+            for k, v in self.items():
+                if k.lower() == want:
+                    return v
+            return default
+    hdrs = H(headers)
+    # The old stdlib server inspected Content-Length / Transfer-Encoding
+    # before reading the body. Do the same so a declared 1 GB upload is
+    # refused with 413 instead of hanging, and chunked PUTs get 411.
+    if method == "PUT":
+        if hdrs.get("Transfer-Encoding"):
+            early = Handler(cfg, port, method, path, hdrs, b"")
+            early.fail(411, "Content-Length required")
+            sys.stderr.write("%s %s %s\n" % (method, raw_path, early._result.status_code))
+            await early._result(scope, receive, send)
+            return
+        cl = hdrs.get("Content-Length")
+        if cl is not None and str(cl).isdigit():
+            limit = MAX_WEIGHTS_BYTES if raw_path == WEIGHTS_PATH else int(cfg.get("maxUploadBytes") or 25 * 1024 * 1024)
+            if int(cl) > limit:
+                early = Handler(cfg, port, method, path, hdrs, b"")
+                early.fail(413, "file too large")
+                sys.stderr.write("%s %s %s\n" % (method, raw_path, early._result.status_code))
+                await early._result(scope, receive, send)
+                return
+    body = b""
+    while True:
+        event = await receive()
+        body += event.get("body") or b""
+        if not event.get("more_body"):
+            break
+    h = Handler(cfg, port, method, path, hdrs, body)
+    try:
+        if method == "HEAD":
+            h.do_HEAD()
+        elif method == "GET":
+            h.do_GET()
+        elif method == "PUT":
+            h.do_PUT()
+        elif method == "DELETE":
+            h.do_DELETE()
+        elif method in ("POST", "PATCH", "OPTIONS", "TRACE", "CONNECT"):
+            h._not_allowed()
+        else:
+            h._not_allowed()
+    except Exception as exc:
+        h._error_tb = redact_traceback(traceback.format_exc())
+        h.send_json(500, {"error": "internal error"})
+        # exception type is recorded in the file log; never put it on the wire
+        if h._error_tb is not None and type(exc).__name__ not in h._error_tb:
+            h._error_tb = "%s\n%s" % (type(exc).__name__, h._error_tb)
+    resp = h._result
+    if resp is None:
+        resp = Response(b'{"error": "not found"}', status_code=404, media_type="application/json; charset=utf-8")
+    path_only = urllib.parse.urlsplit(path).path
+    reason = reason_from_response(resp) if resp.status_code in (403, 409, 500) else ""
+    # Every 403 (and 409) on the terminal includes its reason. 200s stay "METHOD path status".
+    if resp.status_code in (403, 409) and reason:
+        sys.stderr.write("%s %s %s %s\n" % (method, path_only, resp.status_code, reason))
+    else:
+        sys.stderr.write("%s %s %s\n" % (method, path_only, resp.status_code))
+    if resp.status_code in (403, 409, 500):
+        line = format_request_log(resp.status_code, reason, method, path_only, hdrs)
+        if resp.status_code == 500 and getattr(h, "_error_tb", None):
+            line = line + "\n" + h._error_tb
+        write_request_log(line)
+    await resp(scope, receive, send)
+
+
+def make_app(cfg):
+    """ASGI app. Host/Origin checks use cfg['port'] (the listen port)."""
+    if cfg["host"] not in ("127.0.0.1", "localhost"):
+        raise ValueError("config host must be 127.0.0.1")
+
+    setup_request_logger(cfg)
+    log_startup(cfg)
+
+    class SiteApp:
+        def __init__(self, cfg):
+            self.state = type("S", (), {})()
+            self.state.cfg = cfg
+            self.state.port = int(cfg["port"])
+
+        async def __call__(self, scope, receive, send):
+            scope = dict(scope)
+            scope["app"] = self
+            await _asgi_app(scope, receive, send)
+
+    return SiteApp(cfg)
+
+
+class UvicornHandle:
+    """Drop-in for the old ThreadingHTTPServer: .port, .cfg, serve_forever, shutdown, server_close."""
+
+    def __init__(self, cfg):
+        import uvicorn
+        host = cfg["host"]
+        if host not in ("127.0.0.1", "localhost"):
+            raise ValueError("config host must be 127.0.0.1")
+        port = int(cfg["port"])
+        if port == 0:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.bind((host, 0))
+            port = sock.getsockname()[1]
+            sock.close()
+        self.port = port
+        self.cfg = dict(cfg)
+        self.cfg["port"] = port
+        self.app = make_app(self.cfg)
+        self._uv_config = uvicorn.Config(
+            self.app, host=host, port=port, log_level="error", access_log=False, lifespan="on",
+        )
+        self._uv = uvicorn.Server(self._uv_config)
+        self._thread = None
+
+    def serve_forever(self):
+        self._uv.run()
+
+    def wait_ready(self, timeout=5):
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if getattr(self._uv, "started", False):
+                return True
+            time.sleep(0.02)
+        return getattr(self._uv, "started", False)
+
+    def shutdown(self):
+        self._uv.should_exit = True
+
+    def server_close(self):
+        pass
+
+
+def make_server(cfg):
+    return UvicornHandle(cfg)
+
+
+def _resolve_port(cfg, argv):
+    env = os.environ.get("FFXI_SITE_PORT")
+    parser = argparse.ArgumentParser(description="FFXI Character site (local only).")
+    parser.add_argument("--port", type=int, default=None, help="Listen port (default 8765; or FFXI_SITE_PORT).")
+    parser.add_argument("--host", default=None, help="Must be 127.0.0.1 (the default).")
+    args, _ = parser.parse_known_args(argv)
+    if args.port is not None:
+        return args.port
+    if env:
+        return int(env)
+    return int(cfg.get("port") or 8765)
+
+
+def main(argv=None):
+    import uvicorn
+    cfg = load_config()
+    if cfg["host"] not in ("127.0.0.1", "localhost"):
+        sys.exit("config host must be 127.0.0.1")
+    host = "127.0.0.1"
+    if argv and any(a.startswith("--host") for a in argv):
+        # only 127.0.0.1 / localhost are allowed
+        pass
+    cfg["port"] = _resolve_port(cfg, argv if argv is not None else sys.argv[1:])
+    if cfg["port"] <= 0 or cfg["port"] > 65535:
+        sys.exit("port must be between 1 and 65535")
+    if _port_taken(host, cfg["port"]):
+        sys.stderr.write(
+            "Port %s is already in use. Is the site already running? "
+            "Open http://127.0.0.1:%s/ or close the other window.\n" % (cfg["port"], cfg["port"])
+        )
+        sys.exit(1)
+    app = make_app(cfg)
+    sys.stderr.write("FFXI Character site on http://127.0.0.1:%s/  (Ctrl+C to stop)\n" % cfg["port"])
+    uvicorn.run(app, host=host, port=cfg["port"], log_level="error", access_log=False)
+
+
+if __name__ == "__main__":
+    main()

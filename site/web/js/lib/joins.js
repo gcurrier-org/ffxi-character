@@ -1,0 +1,267 @@
+// Pure joins between CharacterInfo files and ref datasets. Joins use Windower resource ids only.
+
+export const ATTRS = [["str", "STR"], ["dex", "DEX"], ["vit", "VIT"], ["agi", "AGI"], ["int", "INT"], ["mnd", "MND"], ["chr", "CHR"]];
+export const NOT_PROVIDED_LABELS = {
+  accuracy: "Accuracy", rangedAccuracy: "Ranged accuracy", attackSecondary: "Secondary attack", rangedAttack: "Ranged attack",
+  evasion: "Evasion", magicAccuracy: "Magic accuracy", magicEvasion: "Magic evasion", magicDefenseBonus: "Magic defense bonus",
+  haste: "Haste", storeTp: "Store TP",
+};
+export const RESISTS = ["fire", "ice", "wind", "earth", "lightning", "water", "light", "dark"];
+
+/** Attribute rows: display total is a simple base+added display sum, never a game-stat computation. */
+export function attributeRows(profile) {
+  const a = profile?.attributes || {};
+  return ATTRS.map(([k, label]) => {
+    const v = a[k] || {};
+    const base = typeof v.base === "number" ? v.base : null;
+    const added = typeof v.added === "number" ? v.added : null;
+    return { key: k, label, base, added, total: base !== null && added !== null ? base + added : null };
+  });
+}
+
+/** The always-"not available" list. acc/eva/macc/meva are never computed. */
+export function notAvailableRows(profile) {
+  const list = Array.isArray(profile?.notProvided) ? profile.notProvided : Object.keys(NOT_PROVIDED_LABELS);
+  return list.map((k) => ({ key: k, label: NOT_PROVIDED_LABELS[k] || k }));
+}
+
+const CAT_ORDER = ["Combat", "Magic", "Puppet", "Synthesis"];
+export function skillsByCategory(skills, enums) {
+  const cat = enums?.records?.skills || {};
+  const groups = new Map();
+  for (const s of skills?.skills || []) {
+    const c = cat[String(s.id)]?.category || "Unknown";
+    if (!groups.has(c)) groups.set(c, []);
+    groups.get(c).push({ ...s, name: s.name || cat[String(s.id)]?.en || `Unknown (id ${s.id})` });
+  }
+  return [...groups.entries()].sort((a, b) => (CAT_ORDER.indexOf(a[0]) + 99) % 99 - (CAT_ORDER.indexOf(b[0]) + 99) % 99 || a[0].localeCompare(b[0]))
+    .map(([category, list]) => ({ category: category === "Synthesis" ? "Crafting (Synthesis)" : category, list: list.sort((x, y) => x.id - y.id) }));
+}
+
+export function currencyDisplayName(c) {
+  return c.key === "valor_points" ? "Tabs" : c.label || c.key;
+}
+
+/** Resolve a key or alias to the canonical currencies.json entry. */
+export function resolveCurrency(currencies, keyOrAlias) {
+  const list = currencies?.currencies || [];
+  return list.find((c) => c.key === keyOrAlias) || list.find((c) => (c.aliases || []).includes(keyOrAlias)) || null;
+}
+
+export function currencyGroups(currencies) {
+  const groups = { gil: [], "0x113": [], "0x118": [], other: [] };
+  for (const c of currencies?.currencies || []) {
+    const g = c.packet === null || c.packet === undefined ? "gil" : groups[c.packet] ? c.packet : "other";
+    groups[g].push({ ...c, display: currencyDisplayName(c), shown: c.status === "not_received" || c.value === null ? "not received" : c.value });
+  }
+  const label = { gil: "Gil", "0x113": "Currencies I (0x113)", "0x118": "Currencies II (0x118)", other: "Other" };
+  return Object.entries(groups).filter(([, v]) => v.length).map(([k, list]) => ({ id: k, label: label[k], capturedAt: currencies?.packets?.[k] || null, list }));
+}
+
+/** Enchantment badge text per website.md §3.3; null when absent. */
+export function enchantmentBadge(ench) {
+  if (!ench || typeof ench !== "object") return null;
+  const n = ench.chargesRemaining;
+  const charges = typeof n === "number" ? `${n} charge${n === 1 ? "" : "s"}` : "charges unknown";
+  const ready = ench.usable === true ? "ready" : ench.nextUseAt ? `ready at ${ench.nextUseAt}` : "not ready";
+  return { charges, ready, text: `${charges} · ${ready}`, usable: ench.usable === true };
+}
+
+/** Learned trusts: trustIds joined to ref spells (type Trust) and ref trusts enrichment, by spell id. */
+export function joinTrusts(trustIds, spellsRef, trustsRef) {
+  const learned = new Set(trustIds || []);
+  const enrich = new Map();
+  for (const r of trustsRef?.records || []) if (typeof r.id === "number") enrich.set(r.id, r);
+  const all = (spellsRef?.records || []).filter((s) => s.type === "Trust");
+  const known = new Set(all.map((s) => s.id));
+  const rows = all.map((s) => ({ id: s.id, name: s.en, learned: learned.has(s.id), info: learned.has(s.id) ? enrich.get(s.id) || null : null }));
+  for (const id of learned) if (!known.has(id)) rows.push({ id, name: `Unknown (id ${id})`, learned: true, info: null });
+  return { rows, learnedCount: [...learned].length, total: all.length };
+}
+
+/** Bag summary + global search rows. */
+export function bagRows(bagDocs) {
+  const rows = [];
+  for (const b of bagDocs) {
+    for (const it of b?.items || []) rows.push({ bagKey: b.bag?.key, bagName: b.bag?.name || b.bag?.key, slot: it.slot, id: it.id,
+      name: it.name || `Unknown item id ${it.id}`, count: it.count ?? 1, enchantment: it.enchantment || null });
+  }
+  return rows;
+}
+
+export function stackTotals(rows) {
+  const m = new Map();
+  for (const r of rows) {
+    const t = m.get(r.id) || { id: r.id, name: r.name, count: 0, bags: new Set() };
+    t.count += r.count;
+    t.bags.add(r.bagName);
+    m.set(r.id, t);
+  }
+  return m;
+}
+
+/** Registered HP/SG joined to catalogs by typed id. SG joins on OFFSET (sg:<offset>), never table index. */
+export function registeredTravel(travel, catHp, catSg, zonesRef) {
+  const zn = new Map((zonesRef?.records || []).map((z) => [z.id, z.en]));
+  const build = (block, field, prefix, cat) => {
+    if (!block || block.status !== "ok" || !Array.isArray(block[field])) return { status: block?.status || "missing", rows: null, total: (cat?.records || []).length };
+    const reg = new Set(block[field].map((n) => `${prefix}:${n}`));
+    const rows = (cat?.records || []).map((r) => ({ ...r, zoneName: zn.get(r.zoneId) || `Unknown (id ${r.zoneId})`, registered: reg.has(r.id) }));
+    const known = new Set(rows.map((r) => r.id));
+    const orphans = [...reg].filter((id) => !known.has(id));
+    return { status: "ok", capturedAt: block.capturedAt, rows, registered: rows.filter((r) => r.registered).length, total: rows.length, orphans };
+  };
+  return { hp: build(travel?.homePoints, "registeredIndexes", "hp", catHp), sg: build(travel?.survivalGuides, "registeredOffsets", "sg", catSg) };
+}
+
+/**
+ * Cavernous Maws, split by rule:maw_id_split.
+ * Past / [S] maws (catalog id maw:<presentZoneId>, kind "past"): registered when presentZoneId is in
+ *   (openedZoneIds ∪ manual.add) − manual.remove.
+ * Abyssea maws (catalog id maw:abyssea:<abysseaZoneId>, kind "abyssea"): registered when abysseaZoneId is in
+ *   (abysseaOpenedIds ∪ manual.abysseaAdd) − manual.abysseaRemove.
+ * Never resolve an Abyssea maw through presentZoneId / openedZoneIds (Jugner Forest 104 is both a past-side
+ * maw and the field zone for Abyssea - Vunkerl 217). Missing or null abysseaOpenedIds means never set: every
+ * Abyssea row is "unknown", not "closed". Unlisted ids are "unknown". The Jugner Forest [S] maw is flagged
+ * "excluded" (listed, never used in routes) when opened.
+ */
+export function registeredMaws(block, catalog, zonesRef) {
+  const zn = new Map((zonesRef?.records || []).map((z) => [z.id, z.en]));
+  const cat = Array.isArray(catalog) ? catalog : catalog?.records || [];
+  if (!block || block.status !== "ok") return { status: block?.status || "missing", rows: null, catalog: cat.length > 0, abysseaCaptured: false, abysseaListed: false };
+  const zoneSet = (list, add, remove) => {
+    const out = new Set((Array.isArray(list) ? list : []).filter(Number.isInteger));
+    for (const z of add || []) if (Number.isInteger(z)) out.add(z);
+    for (const z of remove || []) out.delete(z);
+    return out;
+  };
+  const pastCaptured = Array.isArray(block.openedZoneIds);
+  const abyssCaptured = Array.isArray(block.abysseaOpenedIds);
+  const past = pastCaptured ? zoneSet(block.openedZoneIds, block.manual?.add, block.manual?.remove) : null;
+  const abyss = abyssCaptured ? zoneSet(block.abysseaOpenedIds, block.manual?.abysseaAdd, block.manual?.abysseaRemove) : null;
+  const add = Array.isArray(block.manual?.add) ? block.manual.add.filter(Number.isInteger) : [];
+  const remove = Array.isArray(block.manual?.remove) ? block.manual.remove.filter(Number.isInteger) : [];
+  const abysseaAdd = Array.isArray(block.manual?.abysseaAdd) ? block.manual.abysseaAdd.filter(Number.isInteger) : [];
+  const abysseaRemove = Array.isArray(block.manual?.abysseaRemove) ? block.manual.abysseaRemove.filter(Number.isInteger) : [];
+  const rows = cat.map((r) => {
+    const abyssKind = r.kind === "abyssea";
+    const destId = abyssKind ? r.abysseaZoneId : r.presentZoneId;
+    const set = abyssKind ? abyss : past;
+    const yes = set != null && Number.isInteger(destId) && set.has(destId);
+    const never = (r.tags || []).includes("never:jugner_s_maw");
+    const zoneId = abyssKind ? r.abysseaZoneId : r.presentZoneId;
+    const fieldId = r.presentZoneId;
+    return {
+      id: r.id, kind: r.kind || (abyssKind ? "abyssea" : "past"),
+      zoneId, fieldId,
+      zoneName: abyssKind
+        ? (zn.get(r.abysseaZoneId) || `Unknown (id ${r.abysseaZoneId})`)
+        : (zn.get(r.presentZoneId) || `Unknown (id ${r.presentZoneId})`),
+      fieldName: zn.get(r.presentZoneId) || (r.presentZoneId != null ? `Unknown (id ${r.presentZoneId})` : null),
+      pastName: r.pastZoneId != null ? zn.get(r.pastZoneId) || `Unknown (id ${r.pastZoneId})` : null,
+      state: yes ? (never ? "excluded" : "yes") : "unknown",
+      rank: yes ? 0 : 1, unconfirmed: r.unconfirmed || [],
+    };
+  });
+  const knownPast = new Set(cat.filter((r) => r.kind !== "abyssea").map((r) => r.presentZoneId));
+  const knownAbyss = new Set(cat.filter((r) => r.kind === "abyssea").map((r) => r.abysseaZoneId));
+  const pastRows = rows.filter((r) => r.kind !== "abyssea");
+  const abyssRows = rows.filter((r) => r.kind === "abyssea");
+  return {
+    status: "ok", capturedAt: block.capturedAt || null, source: block.source || null, rows,
+    pastRows, abyssRows,
+    opened: pastRows.filter((r) => r.state !== "unknown").length,
+    abysseaOpened: abyssRows.filter((r) => r.state !== "unknown").length,
+    abysseaCaptured: abyssCaptured, abysseaListed: Object.prototype.hasOwnProperty.call(block, "abysseaOpenedIds"), pastCaptured,
+    orphans: past ? [...past].filter((z) => !knownPast.has(z)) : [],
+    abysseaOrphans: abyss ? [...abyss].filter((z) => !knownAbyss.has(z)) : [],
+    manual: { add, remove, abysseaAdd, abysseaRemove },
+    effective: past, abysseaEffective: abyss,
+    catalog: cat.length > 0,
+  };
+}
+
+/** Auction House bits in the Waypoint menu (enum waypointJoin.ignoredAuctionHouseOffsets). Never routable. */
+export const WP_AUCTION_OFFSETS = new Set([4, 20]);
+/** @deprecated use WP_AUCTION_OFFSETS; kept as the Western Adoulin AH offset. */
+export const WP_AUCTION_OFFSET = 4;
+/** Enigmatic devices (enum waypointJoin.nonRoutableEnigmaticDeviceOffsets): captured in the same bitfield, not used as routes. */
+export const WP_ENIGMATIC_OFFSETS = new Set([128, 129, 130, 131]);
+/** Always-active Waypoint with no lsbOffset. Never joined through registeredOffsets; always usable for routing. */
+export const WP_LOWER_JEUNO_ID = "wp:lower-jeuno";
+
+function catalogRecords(catalog) {
+  return Array.isArray(catalog) ? catalog : catalog?.records || [];
+}
+
+function ignoredWpOffset(off) {
+  return WP_AUCTION_OFFSETS.has(off) || WP_ENIGMATIC_OFFSETS.has(off);
+}
+
+/** Effective learned offsets: (registeredOffsets ∪ manual.add) − manual.remove, with Auction House and enigmatic offsets dropped.
+ *  null when the block is missing, status is not ok, or registeredOffsets is not an array (unknown, not "none"). */
+export function waypointOffsetSet(block) {
+  if (!block || block.status !== "ok" || !Array.isArray(block.registeredOffsets)) return null;
+  const out = new Set(block.registeredOffsets.filter(Number.isInteger));
+  for (const z of block.manual?.add || []) if (Number.isInteger(z)) out.add(z);
+  for (const z of block.manual?.remove || []) out.delete(z);
+  for (const o of [...out]) if (ignoredWpOffset(o)) out.delete(o);
+  return out;
+}
+
+/** Catalog ids the engine can use as attuned waypoints. Join is by lsbOffset only (rule:wp_join_lsbOffset).
+ *  Rows with no lsbOffset, including Lower Jeuno, are never joined and never given a guessed offset. */
+export function waypointAttunedIds(offsets, catalog) {
+  if (offsets == null) return null;
+  const ids = new Set();
+  for (const r of catalogRecords(catalog)) {
+    const off = r.lsbOffset;
+    if (!Number.isInteger(off)) continue; // never join, never guess (wp:lower-jeuno is always-active in the engine)
+    if (ignoredWpOffset(off)) continue;
+    if (offsets.has(off)) ids.add(r.id);
+  }
+  return ids;
+}
+
+/** Waypoint catalog joined to travel.json waypoints.registeredOffsets by lsbOffset, never by the wp:<n> id number. */
+export function registeredWaypoints(block, catalog, zonesRef) {
+  const zn = new Map((zonesRef?.records || []).map((z) => [z.id, z.en]));
+  const cat = catalogRecords(catalog);
+  const missingOffset = cat.filter((r) => !Number.isInteger(r.lsbOffset)).map((r) => r.id);
+  const routableCat = cat.filter((r) => Number.isInteger(r.lsbOffset) ? !ignoredWpOffset(r.lsbOffset) : (r.id === WP_LOWER_JEUNO_ID));
+  const knownOff = new Set(cat.map((r) => r.lsbOffset).filter(Number.isInteger));
+  if (!block || block.status !== "ok" || !Array.isArray(block.registeredOffsets)) {
+    return {
+      status: !block ? "missing" : (block.status && block.status !== "ok" ? block.status : "not_received"),
+      rows: null, enigmatic: [], registered: null, total: routableCat.length,
+      attuned: null, missingOffset, capturedAt: block?.capturedAt || null, menuId: block?.menuId ?? null,
+      catalog: cat.length > 0, orphans: [],
+    };
+  }
+  const captured = new Set(block.registeredOffsets.filter(Number.isInteger));
+  for (const z of block.manual?.add || []) if (Number.isInteger(z)) captured.add(z);
+  for (const z of block.manual?.remove || []) captured.delete(z);
+  const offsets = waypointOffsetSet(block);
+  const attuned = waypointAttunedIds(offsets, cat);
+  const rows = routableCat.map((r) => {
+    const always = r.id === WP_LOWER_JEUNO_ID || !Number.isInteger(r.lsbOffset);
+    return {
+      ...r,
+      zoneName: zn.get(r.zoneId) || `Unknown (id ${r.zoneId})`,
+      registered: always || (Number.isInteger(r.lsbOffset) && offsets.has(r.lsbOffset)),
+      alwaysAvailable: always,
+    };
+  });
+  // catalog_wp has no enigmatic rows; list captured 128-131 by offset only
+  const enigmatic = [...captured].filter((o) => WP_ENIGMATIC_OFFSETS.has(o)).sort((a, b) => a - b).map((lsbOffset) => ({ lsbOffset, registered: true }));
+  const orphans = [...captured].filter((o) => !knownOff.has(o) && !ignoredWpOffset(o));
+  return {
+    status: "ok", capturedAt: block.capturedAt || null, menuId: block.menuId ?? null, source: block.source || null,
+    rows, enigmatic, registered: rows.filter((r) => r.registered).length, total: rows.length,
+    attuned, missingOffset, orphans, catalog: cat.length > 0,
+    manual: {
+      add: Array.isArray(block.manual?.add) ? block.manual.add.filter(Number.isInteger) : [],
+      remove: Array.isArray(block.manual?.remove) ? block.manual.remove.filter(Number.isInteger) : [],
+    },
+  };
+}

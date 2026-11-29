@@ -1,0 +1,70 @@
+{
+ "schema": "ffxi-ref-index/1",
+ "generatedAt": "2026-11-28T21:29:26+01:00",
+ "generator": {
+  "tool": "tools/build_ref.py",
+  "version": "0.3"
+ },
+ "resCopy": {
+  "dir": "/workspace/ffxi/characterinfo/res",
+  "spellsSha256": "472a8f7ba418aa0bce36eed0ac6993cc9bce776064d65d55051bdea00711d133",
+  "spellsDate": "2026-11-10"
+ },
+ "datasets": [
+  {
+   "file": "enums.json",
+   "dataset": "enums",
+   "records": 5,
+   "sha256": "d33d1c61c3ac64fc405e53cfa71f31a60e6c48cf4d5b91c49245dcb76dec9a25"
+  },
+  {
+   "file": "spells.json",
+   "dataset": "spells",
+   "records": 957,
+   "sha256": "74e9a4b4aaeabe3517385811b01fd750d02ab81afabc0550d1ce1339c5c68f66"
+  },
+  {
+   "file": "trusts.json",
+   "dataset": "trusts",
+   "records": 77,
+   "sha256": "2ca072dfd13931e0a3d3cc5b9fb54f606946a637f345bd5f9f3d425776852262"
+  },
+  {
+   "file": "trust_notes.json",
+   "dataset": "trust_notes",
+   "records": 77,
+   "sha256": "fa9689785e52f284592c4f266215f236fca0bab373ff59b4b2fd109ad241be35"
+  },
+  {
+   "file": "key_items.json",
+   "dataset": "key_items",
+   "records": 3232,
+   "sha256": "0595f97030b5397297e9272b18611690fc1aa6b9afcaa6141d404e0b1575df30"
+  },
+  {
+   "file": "job_abilities.json",
+   "dataset": "job_abilities",
+   "records": 626,
+   "sha256": "b11e46f73e012aaf42c0fee6b7951b993ab82a6ab04b56f56735ea617583dedc"
+  },
+  {
+   "file": "job_traits.json",
+   "dataset": "job_traits",
+   "records": 124,
+   "sha256": "16d67b64c8b49c668fdaaec0a986a8e6c3efd141d8c3b66b90302a5a23a4d156"
+  },
+  {
+   "file": "weapon_skills.json",
+   "dataset": "weapon_skills",
+   "records": 241,
+   "sha256": "de6c340599dd35a107478a0e2345535c64387571c0aaf92437b75aaa2d23c2fe"
+  },
+  {
+   "file": "zones.json",
+   "dataset": "zones",
+   "records": 294,
+   "sha256": "16259afb2c03714bd758a2ea158e078739b98eaaf156dd0e07be76a18e8b2af2"
+  }
+ ],
+ "report": []
+}

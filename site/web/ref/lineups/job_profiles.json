@@ -1,0 +1,2060 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "lineup-job-profiles",
+ "generatedAt": "2026-11-28T21:52:34+01:00",
+ "generator": {
+  "tool": "tools/lineups/build_jobs.py",
+  "version": "1.0"
+ },
+ "note": "What each main job (Lv99) brings itself and the gaps trusts should fill. Spell tags come from job learn levels (levels >99 are job-point gifts, marked). Job-ability tags are checked against the BG-Wiki job page. Archetype is common practice, not game data. Support jobs are not modeled.",
+ "needs": {
+  "healing": {
+   "full": [
+    "cure_tier_5",
+    "cure_tier_6",
+    "curaga"
+   ],
+   "partial": [
+    "cure_tier_3",
+    "cure_tier_4",
+    "waltz_heal"
+   ],
+   "def": "HP recovery for the party"
+  },
+  "tank": {
+   "full": [
+    "enmity_tools+tank_defensive",
+    "enmity_tools+shadows",
+    "tank_defensive+shadows"
+   ],
+   "partial": [],
+   "def": "Holding enmity and mitigating damage (for trusts: role Tank plus enmity tools)"
+  },
+  "haste_supply": {
+   "full": [
+    "haste_ii",
+    "song_march",
+    "haste"
+   ],
+   "partial": [
+    "aoe_haste_buff"
+   ],
+   "def": "Party haste"
+  },
+  "refresh_supply": {
+   "full": [
+    "refresh_ii",
+    "refresh",
+    "song_ballad",
+    "roll_evoker"
+   ],
+   "partial": [
+    "mp_give"
+   ],
+   "def": "MP recovery for MP users"
+  },
+  "status_removal": {
+   "full": [
+    "na_spells",
+    "erase"
+   ],
+   "partial": [
+    "cursna"
+   ],
+   "def": "Removing status ailments"
+  },
+  "dispel": {
+   "full": [
+    "dispel"
+   ],
+   "partial": [
+    "dispel_ws"
+   ],
+   "def": "Removing enemy buffs"
+  },
+  "enfeebles": {
+   "full": [
+    "slow",
+    "paralyze",
+    "distract",
+    "frazzle",
+    "addle",
+    "dia",
+    "song_elegy"
+   ],
+   "partial": [
+    "step_debuff",
+    "silence",
+    "gravity",
+    "blind"
+   ],
+   "def": "Enemy debuffs"
+  },
+  "acc_att_buffs": {
+   "full": [
+    "song_madrigal",
+    "song_minuet",
+    "roll_chaos",
+    "roll_hunter",
+    "roll_fighter",
+    "indi_precision"
+   ],
+   "partial": [
+    "song_prelude"
+   ],
+   "def": "Accuracy/attack party buffs"
+  },
+  "sc_support": {
+   "full": [
+    "sc_partner"
+   ],
+   "partial": [
+    "sc_ws"
+   ],
+   "def": "Weapon-skill partners for skillchains"
+  },
+  "mb_damage": {
+   "full": [
+    "magic_burst"
+   ],
+   "partial": [
+    "nuke"
+   ],
+   "def": "Magic damage that can burst skillchains"
+  },
+  "raise": {
+   "full": [
+    "raise"
+   ],
+   "partial": [],
+   "def": "Raising KO'd members"
+  }
+ },
+ "jobs": [
+  {
+   "job": "WAR",
+   "name": "Warrior",
+   "archetype": {
+    "value": "melee",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": false,
+    "basis": "derived: 0 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {},
+   "gaps": [
+    "healing",
+    "tank",
+    "haste_supply",
+    "status_removal",
+    "dispel",
+    "enfeebles",
+    "acc_att_buffs",
+    "sc_support",
+    "mb_damage",
+    "raise"
+   ],
+   "partial": [],
+   "ability_tags": {
+    "enmity_tools": {
+     "via": [
+      "Provoke"
+     ],
+     "basis": "bg-wiki job page"
+    }
+   },
+   "unconfirmed_or_unmodeled": [],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Warrior",
+     "revid": 678043,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "MNK",
+   "name": "Monk",
+   "archetype": {
+    "value": "melee",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": false,
+    "basis": "derived: 0 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {},
+   "gaps": [
+    "healing",
+    "tank",
+    "haste_supply",
+    "status_removal",
+    "dispel",
+    "enfeebles",
+    "acc_att_buffs",
+    "sc_support",
+    "mb_damage",
+    "raise"
+   ],
+   "partial": [],
+   "ability_tags": {},
+   "unconfirmed_or_unmodeled": [],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Monk",
+     "revid": 766024,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "WHM",
+   "name": "White Mage",
+   "archetype": {
+    "value": "healer",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": true,
+    "basis": "derived: 119 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {
+    "healing": {
+     "level": "full",
+     "by": [
+      "cure_tier_6",
+      "curaga"
+     ]
+    },
+    "haste_supply": {
+     "level": "full",
+     "by": [
+      "haste"
+     ]
+    },
+    "refresh_supply": {
+     "level": "partial",
+     "by": [
+      "mp_give"
+     ]
+    },
+    "status_removal": {
+     "level": "full",
+     "by": [
+      "na_spells",
+      "erase"
+     ]
+    },
+    "enfeebles": {
+     "level": "full",
+     "by": [
+      "slow",
+      "paralyze",
+      "addle",
+      "dia"
+     ]
+    },
+    "raise": {
+     "level": "full",
+     "by": [
+      "raise"
+     ]
+    }
+   },
+   "gaps": [
+    "tank",
+    "dispel",
+    "acc_att_buffs",
+    "sc_support",
+    "mb_damage"
+   ],
+   "partial": [
+    "refresh_supply"
+   ],
+   "ability_tags": {
+    "addle": {
+     "via": [
+      "Addle (Lv93)"
+     ],
+     "basis": "res-spells"
+    },
+    "banish": {
+     "via": [
+      "Banish (Lv5)",
+      "Banish II (Lv30)",
+      "Banish III (Lv65)",
+      "Banish IV (Lv90)"
+     ],
+     "basis": "res-spells"
+    },
+    "barspell": {
+     "via": [
+      "Barfira (Lv17)",
+      "Baraera (Lv13)",
+      "Barstonra (Lv5)",
+      "Barthundra (Lv25)"
+     ],
+     "basis": "res-spells"
+    },
+    "curaga": {
+     "via": [
+      "Curaga (Lv16)",
+      "Curaga II (Lv31)",
+      "Curaga III (Lv51)",
+      "Curaga IV (Lv71)"
+     ],
+     "basis": "res-spells"
+    },
+    "cure_tier_6": {
+     "via": [
+      "Cure VI"
+     ],
+     "basis": "res-spells"
+    },
+    "cursna": {
+     "via": [
+      "Cursna (Lv29)"
+     ],
+     "basis": "res-spells"
+    },
+    "dia": {
+     "via": [
+      "Dia (Lv3)",
+      "Dia II (Lv36)"
+     ],
+     "basis": "res-spells"
+    },
+    "enmity_tools": {
+     "via": [
+      "Flash (Lv45)"
+     ],
+     "basis": "res-spells"
+    },
+    "erase": {
+     "via": [
+      "Erase (Lv32)"
+     ],
+     "basis": "res-spells"
+    },
+    "haste": {
+     "via": [
+      "Haste (Lv40)"
+     ],
+     "basis": "res-spells"
+    },
+    "mp_give": {
+     "via": [
+      "Devotion"
+     ],
+     "basis": "bg-wiki job page"
+    },
+    "na_spells": {
+     "via": [
+      "Poisona (Lv6)",
+      "Paralyna (Lv9)",
+      "Blindna (Lv14)",
+      "Silena (Lv19)"
+     ],
+     "basis": "res-spells"
+    },
+    "paralyze": {
+     "via": [
+      "Paralyze (Lv4)"
+     ],
+     "basis": "res-spells"
+    },
+    "protect": {
+     "via": [
+      "Protect (Lv7)",
+      "Protect II (Lv27)",
+      "Protect III (Lv47)",
+      "Protect IV (Lv63)"
+     ],
+     "basis": "res-spells"
+    },
+    "raise": {
+     "via": [
+      "Raise (Lv25)",
+      "Raise II (Lv56)",
+      "Raise III (Lv70)"
+     ],
+     "basis": "res-spells"
+    },
+    "regen": {
+     "via": [
+      "Regen (Lv21)",
+      "Regen II (Lv44)",
+      "Regen III (Lv66)",
+      "Regen IV (Lv86)"
+     ],
+     "basis": "res-spells"
+    },
+    "shell": {
+     "via": [
+      "Shell (Lv17)",
+      "Shell II (Lv37)",
+      "Shell III (Lv57)",
+      "Shell IV (Lv68)"
+     ],
+     "basis": "res-spells"
+    },
+    "silence": {
+     "via": [
+      "Silence (Lv15)"
+     ],
+     "basis": "res-spells"
+    },
+    "sleep": {
+     "via": [
+      "Repose (Lv48)"
+     ],
+     "basis": "res-spells"
+    },
+    "slow": {
+     "via": [
+      "Slow (Lv13)"
+     ],
+     "basis": "res-spells"
+    }
+   },
+   "unconfirmed_or_unmodeled": [],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/White_Mage",
+     "revid": 724188,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "BLM",
+   "name": "Black Mage",
+   "archetype": {
+    "value": "nuker",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": true,
+    "basis": "derived: 109 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {
+    "enfeebles": {
+     "level": "partial",
+     "by": [
+      "blind"
+     ]
+    },
+    "mb_damage": {
+     "level": "full",
+     "by": [
+      "nuke"
+     ]
+    }
+   },
+   "gaps": [
+    "healing",
+    "tank",
+    "haste_supply",
+    "refresh_supply",
+    "status_removal",
+    "dispel",
+    "acc_att_buffs",
+    "sc_support",
+    "raise"
+   ],
+   "partial": [
+    "enfeebles"
+   ],
+   "ability_tags": {
+    "bind": {
+     "via": [
+      "Bind (Lv7)"
+     ],
+     "basis": "res-spells"
+    },
+    "blind": {
+     "via": [
+      "Blind (Lv4)"
+     ],
+     "basis": "res-spells"
+    },
+    "nuke": {
+     "via": [
+      "Fire (Lv13)",
+      "Fire II (Lv38)",
+      "Fire III (Lv62)",
+      "Fire IV (Lv73)"
+     ],
+     "basis": "res-spells"
+    },
+    "nuke_aoe": {
+     "via": [
+      "Firaga (Lv28)",
+      "Firaga II (Lv53)",
+      "Firaga III (Lv69)",
+      "Blizzaga (Lv32)"
+     ],
+     "basis": "res-spells"
+    },
+    "sleep": {
+     "via": [
+      "Sleep (Lv20)",
+      "Sleep II (Lv41)",
+      "Sleepga (Lv31)",
+      "Sleepga II (Lv56)"
+     ],
+     "basis": "res-spells"
+    },
+    "stun": {
+     "via": [
+      "Stun (Lv45)"
+     ],
+     "basis": "res-spells"
+    }
+   },
+   "unconfirmed_or_unmodeled": [],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Black_Mage",
+     "revid": 780104,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "RDM",
+   "name": "Red Mage",
+   "archetype": {
+    "value": "hybrid_support",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": true,
+    "basis": "derived: 133 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {
+    "healing": {
+     "level": "partial",
+     "by": [
+      "cure_tier_4"
+     ]
+    },
+    "haste_supply": {
+     "level": "full",
+     "by": [
+      "haste_ii",
+      "haste"
+     ]
+    },
+    "refresh_supply": {
+     "level": "full",
+     "by": [
+      "refresh_ii",
+      "refresh"
+     ]
+    },
+    "dispel": {
+     "level": "full",
+     "by": [
+      "dispel"
+     ]
+    },
+    "enfeebles": {
+     "level": "full",
+     "by": [
+      "slow",
+      "paralyze",
+      "distract",
+      "frazzle",
+      "addle",
+      "dia"
+     ]
+    },
+    "mb_damage": {
+     "level": "full",
+     "by": [
+      "nuke"
+     ]
+    },
+    "raise": {
+     "level": "full",
+     "by": [
+      "raise"
+     ]
+    }
+   },
+   "gaps": [
+    "tank",
+    "status_removal",
+    "acc_att_buffs",
+    "sc_support"
+   ],
+   "partial": [
+    "healing"
+   ],
+   "ability_tags": {
+    "addle": {
+     "via": [
+      "Addle (Lv83)",
+      "Addle II (job-point gift 550)"
+     ],
+     "basis": "res-spells"
+    },
+    "bind": {
+     "via": [
+      "Bind (Lv11)"
+     ],
+     "basis": "res-spells"
+    },
+    "blind": {
+     "via": [
+      "Blind (Lv8)",
+      "Blind II (Lv75)"
+     ],
+     "basis": "res-spells"
+    },
+    "cure_tier_4": {
+     "via": [
+      "Cure IV"
+     ],
+     "basis": "res-spells"
+    },
+    "dia": {
+     "via": [
+      "Dia (Lv1)",
+      "Dia II (Lv31)",
+      "Dia III (Lv75)"
+     ],
+     "basis": "res-spells"
+    },
+    "dispel": {
+     "via": [
+      "Dispel (Lv32)"
+     ],
+     "basis": "res-spells"
+    },
+    "distract": {
+     "via": [
+      "Distract (Lv35)",
+      "Distract II (Lv85)",
+      "Distract III (job-point gift 550)"
+     ],
+     "basis": "res-spells"
+    },
+    "flurry": {
+     "via": [
+      "Flurry (Lv48)",
+      "Flurry II (Lv96)"
+     ],
+     "basis": "res-spells"
+    },
+    "frazzle": {
+     "via": [
+      "Frazzle (Lv42)",
+      "Frazzle II (Lv92)",
+      "Frazzle III (job-point gift 550)"
+     ],
+     "basis": "res-spells"
+    },
+    "gravity": {
+     "via": [
+      "Gravity (Lv21)",
+      "Gravity II (Lv98)"
+     ],
+     "basis": "res-spells"
+    },
+    "haste": {
+     "via": [
+      "Haste (Lv48)"
+     ],
+     "basis": "res-spells"
+    },
+    "haste_ii": {
+     "via": [
+      "Haste II (Lv96)"
+     ],
+     "basis": "res-spells"
+    },
+    "nuke": {
+     "via": [
+      "Fire (Lv19)",
+      "Fire II (Lv50)",
+      "Fire III (Lv71)",
+      "Fire IV (Lv86)"
+     ],
+     "basis": "res-spells"
+    },
+    "paralyze": {
+     "via": [
+      "Paralyze (Lv6)",
+      "Paralyze II (Lv75)"
+     ],
+     "basis": "res-spells"
+    },
+    "phalanx": {
+     "via": [
+      "Phalanx (Lv33)"
+     ],
+     "basis": "res-spells"
+    },
+    "phalanx_ii": {
+     "via": [
+      "Phalanx II (Lv75)"
+     ],
+     "basis": "res-spells"
+    },
+    "protect": {
+     "via": [
+      "Protect (Lv7)",
+      "Protect II (Lv27)",
+      "Protect III (Lv47)",
+      "Protect IV (Lv63)"
+     ],
+     "basis": "res-spells"
+    },
+    "raise": {
+     "via": [
+      "Raise (Lv38)",
+      "Raise II (Lv95)"
+     ],
+     "basis": "res-spells"
+    },
+    "refresh": {
+     "via": [
+      "Refresh (Lv41)"
+     ],
+     "basis": "res-spells"
+    },
+    "refresh_ii": {
+     "via": [
+      "Refresh II (Lv82)",
+      "Refresh III (job-point gift 1200)"
+     ],
+     "basis": "res-spells"
+    },
+    "regen": {
+     "via": [
+      "Regen (Lv21)",
+      "Regen II (Lv76)"
+     ],
+     "basis": "res-spells"
+    },
+    "shell": {
+     "via": [
+      "Shell (Lv17)",
+      "Shell II (Lv37)",
+      "Shell III (Lv57)",
+      "Shell IV (Lv68)"
+     ],
+     "basis": "res-spells"
+    },
+    "silence": {
+     "via": [
+      "Silence (Lv18)"
+     ],
+     "basis": "res-spells"
+    },
+    "sleep": {
+     "via": [
+      "Sleep (Lv25)",
+      "Sleep II (Lv46)"
+     ],
+     "basis": "res-spells"
+    },
+    "slow": {
+     "via": [
+      "Slow (Lv13)",
+      "Slow II (Lv75)"
+     ],
+     "basis": "res-spells"
+    }
+   },
+   "unconfirmed_or_unmodeled": [],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Red_Mage",
+     "revid": 752314,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "THF",
+   "name": "Thief",
+   "archetype": {
+    "value": "melee",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": false,
+    "basis": "derived: 0 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {},
+   "gaps": [
+    "healing",
+    "tank",
+    "haste_supply",
+    "status_removal",
+    "dispel",
+    "enfeebles",
+    "acc_att_buffs",
+    "sc_support",
+    "mb_damage",
+    "raise"
+   ],
+   "partial": [],
+   "ability_tags": {
+    "treasure_hunter": {
+     "via": [
+      "Treasure Hunter"
+     ],
+     "basis": "bg-wiki job page"
+    }
+   },
+   "unconfirmed_or_unmodeled": [],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Thief",
+     "revid": 749527,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "PLD",
+   "name": "Paladin",
+   "archetype": {
+    "value": "tank",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": true,
+    "basis": "derived: 24 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {
+    "healing": {
+     "level": "partial",
+     "by": [
+      "cure_tier_4"
+     ]
+    },
+    "tank": {
+     "level": "full",
+     "by": [
+      "enmity_tools+tank_defensive"
+     ]
+    },
+    "raise": {
+     "level": "full",
+     "by": [
+      "raise"
+     ]
+    }
+   },
+   "gaps": [
+    "haste_supply",
+    "refresh_supply",
+    "status_removal",
+    "dispel",
+    "enfeebles",
+    "acc_att_buffs",
+    "sc_support",
+    "mb_damage"
+   ],
+   "partial": [
+    "healing"
+   ],
+   "ability_tags": {
+    "banish": {
+     "via": [
+      "Banish (Lv7)",
+      "Banish II (Lv34)",
+      "Banishga (Lv30)"
+     ],
+     "basis": "res-spells"
+    },
+    "cure_tier_4": {
+     "via": [
+      "Cure IV"
+     ],
+     "basis": "res-spells"
+    },
+    "enmity_tools": {
+     "via": [
+      "Flash (Lv37)"
+     ],
+     "basis": "res-spells"
+    },
+    "phalanx": {
+     "via": [
+      "Phalanx (Lv77)"
+     ],
+     "basis": "res-spells"
+    },
+    "protect": {
+     "via": [
+      "Protect (Lv10)",
+      "Protect II (Lv30)",
+      "Protect III (Lv50)",
+      "Protect IV (Lv70)"
+     ],
+     "basis": "res-spells"
+    },
+    "raise": {
+     "via": [
+      "Raise (Lv50)"
+     ],
+     "basis": "res-spells"
+    },
+    "shell": {
+     "via": [
+      "Shell (Lv20)",
+      "Shell II (Lv40)",
+      "Shell III (Lv60)",
+      "Shell IV (Lv80)"
+     ],
+     "basis": "res-spells"
+    },
+    "tank_defensive": {
+     "via": [
+      "Sentinel",
+      "Rampart",
+      "Palisade"
+     ],
+     "basis": "bg-wiki job page"
+    }
+   },
+   "unconfirmed_or_unmodeled": [],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Paladin",
+     "revid": 750720,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "DRK",
+   "name": "Dark Knight",
+   "archetype": {
+    "value": "melee",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": true,
+    "basis": "derived: 47 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {
+    "mb_damage": {
+     "level": "full",
+     "by": [
+      "nuke"
+     ]
+    }
+   },
+   "gaps": [
+    "healing",
+    "tank",
+    "haste_supply",
+    "refresh_supply",
+    "status_removal",
+    "dispel",
+    "enfeebles",
+    "acc_att_buffs",
+    "sc_support",
+    "raise"
+   ],
+   "partial": [],
+   "ability_tags": {
+    "bind": {
+     "via": [
+      "Bind (Lv20)"
+     ],
+     "basis": "res-spells"
+    },
+    "nuke": {
+     "via": [
+      "Fire (Lv23)",
+      "Fire II (Lv60)",
+      "Fire III (Lv88)",
+      "Blizzard (Lv29)"
+     ],
+     "basis": "res-spells"
+    },
+    "sleep": {
+     "via": [
+      "Sleep (Lv30)",
+      "Sleep II (Lv56)"
+     ],
+     "basis": "res-spells"
+    },
+    "stun": {
+     "via": [
+      "Stun (Lv37)"
+     ],
+     "basis": "res-spells"
+    }
+   },
+   "unconfirmed_or_unmodeled": [],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Dark_Knight",
+     "revid": 750654,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "BST",
+   "name": "Beastmaster",
+   "archetype": {
+    "value": "pet_melee",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": false,
+    "basis": "derived: 0 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {},
+   "gaps": [
+    "healing",
+    "tank",
+    "haste_supply",
+    "status_removal",
+    "dispel",
+    "enfeebles",
+    "acc_att_buffs",
+    "sc_support",
+    "mb_damage",
+    "raise"
+   ],
+   "partial": [],
+   "ability_tags": {},
+   "unconfirmed_or_unmodeled": [
+    "Pet abilities not modeled."
+   ],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Beastmaster",
+     "revid": 777211,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "BRD",
+   "name": "Bard",
+   "archetype": {
+    "value": "support",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": false,
+    "basis": "derived: 1 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {
+    "haste_supply": {
+     "level": "full",
+     "by": [
+      "song_march"
+     ]
+    },
+    "enfeebles": {
+     "level": "full",
+     "by": [
+      "song_elegy"
+     ]
+    },
+    "acc_att_buffs": {
+     "level": "full",
+     "by": [
+      "song_madrigal",
+      "song_minuet"
+     ]
+    }
+   },
+   "gaps": [
+    "healing",
+    "tank",
+    "status_removal",
+    "dispel",
+    "sc_support",
+    "mb_damage",
+    "raise"
+   ],
+   "partial": [],
+   "ability_tags": {
+    "song_ballad": {
+     "via": [
+      "Mage's Ballad (Lv25)",
+      "Mage's Ballad II (Lv55)",
+      "Mage's Ballad III (Lv85)"
+     ],
+     "basis": "res-spells"
+    },
+    "song_elegy": {
+     "via": [
+      "Battlefield Elegy (Lv39)",
+      "Carnage Elegy (Lv59)"
+     ],
+     "basis": "res-spells"
+    },
+    "song_madrigal": {
+     "via": [
+      "Sword Madrigal (Lv11)",
+      "Blade Madrigal (Lv51)"
+     ],
+     "basis": "res-spells"
+    },
+    "song_march": {
+     "via": [
+      "Honor March (Lv99)",
+      "Advancing March (Lv29)",
+      "Victory March (Lv60)"
+     ],
+     "basis": "res-spells"
+    },
+    "song_minne": {
+     "via": [
+      "Knight's Minne (Lv1)",
+      "Knight's Minne II (Lv21)",
+      "Knight's Minne III (Lv41)",
+      "Knight's Minne IV (Lv61)"
+     ],
+     "basis": "res-spells"
+    },
+    "song_minuet": {
+     "via": [
+      "Valor Minuet (Lv3)",
+      "Valor Minuet II (Lv23)",
+      "Valor Minuet III (Lv43)",
+      "Valor Minuet IV (Lv63)"
+     ],
+     "basis": "res-spells"
+    },
+    "song_paeon": {
+     "via": [
+      "Army's Paeon (Lv5)",
+      "Army's Paeon II (Lv15)",
+      "Army's Paeon III (Lv35)",
+      "Army's Paeon IV (Lv45)"
+     ],
+     "basis": "res-spells"
+    },
+    "song_prelude": {
+     "via": [
+      "Hunter's Prelude (Lv31)",
+      "Archer's Prelude (Lv71)"
+     ],
+     "basis": "res-spells"
+    },
+    "song_scherzo": {
+     "via": [
+      "Sentinel's Scherzo (Lv82)"
+     ],
+     "basis": "res-spells"
+    }
+   },
+   "unconfirmed_or_unmodeled": [],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Bard",
+     "revid": 777303,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "RNG",
+   "name": "Ranger",
+   "archetype": {
+    "value": "ranged",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": false,
+    "basis": "derived: 0 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {},
+   "gaps": [
+    "healing",
+    "tank",
+    "haste_supply",
+    "status_removal",
+    "dispel",
+    "enfeebles",
+    "acc_att_buffs",
+    "sc_support",
+    "mb_damage",
+    "raise"
+   ],
+   "partial": [],
+   "ability_tags": {},
+   "unconfirmed_or_unmodeled": [],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Ranger",
+     "revid": 752364,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "SAM",
+   "name": "Samurai",
+   "archetype": {
+    "value": "melee",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": false,
+    "basis": "derived: 0 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {},
+   "gaps": [
+    "healing",
+    "tank",
+    "haste_supply",
+    "status_removal",
+    "dispel",
+    "enfeebles",
+    "acc_att_buffs",
+    "sc_support",
+    "mb_damage",
+    "raise"
+   ],
+   "partial": [],
+   "ability_tags": {},
+   "unconfirmed_or_unmodeled": [],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Samurai",
+     "revid": 696531,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "NIN",
+   "name": "Ninja",
+   "archetype": {
+    "value": "tank_or_melee",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": false,
+    "basis": "derived: 0 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {
+    "tank": {
+     "level": "full",
+     "by": [
+      "tank_defensive+shadows"
+     ]
+    }
+   },
+   "gaps": [
+    "healing",
+    "haste_supply",
+    "status_removal",
+    "dispel",
+    "enfeebles",
+    "acc_att_buffs",
+    "sc_support",
+    "mb_damage",
+    "raise"
+   ],
+   "partial": [],
+   "ability_tags": {
+    "shadows": {
+     "via": [
+      "Utsusemi: Ichi (Lv12)",
+      "Utsusemi: Ni (Lv37)",
+      "Utsusemi: San (job-point gift 100)"
+     ],
+     "basis": "res-spells"
+    },
+    "tank_defensive": {
+     "via": [
+      "Yonin"
+     ],
+     "basis": "bg-wiki job page"
+    }
+   },
+   "unconfirmed_or_unmodeled": [],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Ninja",
+     "revid": 697034,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "DRG",
+   "name": "Dragoon",
+   "archetype": {
+    "value": "melee",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": false,
+    "basis": "derived: 0 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {},
+   "gaps": [
+    "healing",
+    "tank",
+    "haste_supply",
+    "status_removal",
+    "dispel",
+    "enfeebles",
+    "acc_att_buffs",
+    "sc_support",
+    "mb_damage",
+    "raise"
+   ],
+   "partial": [],
+   "ability_tags": {},
+   "unconfirmed_or_unmodeled": [],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Dragoon",
+     "revid": 703552,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "SMN",
+   "name": "Summoner",
+   "archetype": {
+    "value": "pet_caster",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": true,
+    "basis": "derived: 22 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {},
+   "gaps": [
+    "healing",
+    "tank",
+    "haste_supply",
+    "refresh_supply",
+    "status_removal",
+    "dispel",
+    "enfeebles",
+    "acc_att_buffs",
+    "sc_support",
+    "mb_damage",
+    "raise"
+   ],
+   "partial": [],
+   "ability_tags": {},
+   "unconfirmed_or_unmodeled": [
+    "Blood Pact (avatar) support not modeled."
+   ],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Summoner",
+     "revid": 735375,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "BLU",
+   "name": "Blue Mage",
+   "archetype": {
+    "value": "melee_caster",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": true,
+    "basis": "derived: 196 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {},
+   "gaps": [
+    "healing",
+    "tank",
+    "haste_supply",
+    "refresh_supply",
+    "status_removal",
+    "dispel",
+    "enfeebles",
+    "acc_att_buffs",
+    "sc_support",
+    "mb_damage",
+    "raise"
+   ],
+   "partial": [],
+   "ability_tags": {
+    "treasure_hunter": {
+     "via": [
+      "Treasure Hunter"
+     ],
+     "basis": "bg-wiki job page"
+    }
+   },
+   "unconfirmed_or_unmodeled": [
+    "Blue Magic coverage depends on set spells; not modeled."
+   ],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Blue_Mage",
+     "revid": 699561,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "COR",
+   "name": "Corsair",
+   "archetype": {
+    "value": "support_ranged",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": false,
+    "basis": "derived: 0 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {
+    "acc_att_buffs": {
+     "level": "full",
+     "by": [
+      "roll_chaos",
+      "roll_hunter",
+      "roll_fighter"
+     ]
+    }
+   },
+   "gaps": [
+    "healing",
+    "tank",
+    "haste_supply",
+    "status_removal",
+    "dispel",
+    "enfeebles",
+    "sc_support",
+    "mb_damage",
+    "raise"
+   ],
+   "partial": [],
+   "ability_tags": {
+    "roll_chaos": {
+     "via": [
+      "Chaos Roll"
+     ],
+     "basis": "bg-wiki job page"
+    },
+    "roll_corsair": {
+     "via": [
+      "Corsair's Roll"
+     ],
+     "basis": "bg-wiki job page"
+    },
+    "roll_evoker": {
+     "via": [
+      "Evoker's Roll"
+     ],
+     "basis": "bg-wiki job page"
+    },
+    "roll_fighter": {
+     "via": [
+      "Fighter's Roll"
+     ],
+     "basis": "bg-wiki job page"
+    },
+    "roll_hunter": {
+     "via": [
+      "Hunter's Roll"
+     ],
+     "basis": "bg-wiki job page"
+    },
+    "rolls": {
+     "via": [
+      "Phantom Roll"
+     ],
+     "basis": "bg-wiki job page"
+    }
+   },
+   "unconfirmed_or_unmodeled": [],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Corsair",
+     "revid": 732437,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "PUP",
+   "name": "Puppetmaster",
+   "archetype": {
+    "value": "pet_melee",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": false,
+    "basis": "derived: 0 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {},
+   "gaps": [
+    "healing",
+    "tank",
+    "haste_supply",
+    "status_removal",
+    "dispel",
+    "enfeebles",
+    "acc_att_buffs",
+    "sc_support",
+    "mb_damage",
+    "raise"
+   ],
+   "partial": [],
+   "ability_tags": {},
+   "unconfirmed_or_unmodeled": [
+    "Automaton abilities not modeled."
+   ],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Puppetmaster",
+     "revid": 782856,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "DNC",
+   "name": "Dancer",
+   "archetype": {
+    "value": "melee_support",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": false,
+    "basis": "derived: 0 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {
+    "healing": {
+     "level": "partial",
+     "by": [
+      "waltz_heal"
+     ]
+    },
+    "haste_supply": {
+     "level": "partial",
+     "by": [
+      "aoe_haste_buff"
+     ]
+    },
+    "enfeebles": {
+     "level": "partial",
+     "by": [
+      "step_debuff"
+     ]
+    }
+   },
+   "gaps": [
+    "tank",
+    "status_removal",
+    "dispel",
+    "acc_att_buffs",
+    "sc_support",
+    "mb_damage",
+    "raise"
+   ],
+   "partial": [
+    "healing",
+    "haste_supply",
+    "enfeebles"
+   ],
+   "ability_tags": {
+    "aoe_haste_buff": {
+     "via": [
+      "Haste Samba"
+     ],
+     "basis": "bg-wiki job page"
+    },
+    "enmity_tools": {
+     "via": [
+      "Animated Flourish"
+     ],
+     "basis": "bg-wiki job page"
+    },
+    "step_debuff": {
+     "via": [
+      "Box Step",
+      "Quickstep"
+     ],
+     "basis": "bg-wiki job page"
+    },
+    "waltz_heal": {
+     "via": [
+      "Curing Waltz",
+      "Divine Waltz"
+     ],
+     "basis": "bg-wiki job page"
+    }
+   },
+   "unconfirmed_or_unmodeled": [],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Dancer",
+     "revid": 780982,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "SCH",
+   "name": "Scholar",
+   "archetype": {
+    "value": "caster_support",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": true,
+    "basis": "derived: 103 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {
+    "healing": {
+     "level": "partial",
+     "by": [
+      "cure_tier_4"
+     ]
+    },
+    "status_removal": {
+     "level": "full",
+     "by": [
+      "na_spells",
+      "erase"
+     ]
+    },
+    "dispel": {
+     "level": "full",
+     "by": [
+      "dispel"
+     ]
+    },
+    "mb_damage": {
+     "level": "full",
+     "by": [
+      "nuke"
+     ]
+    },
+    "raise": {
+     "level": "full",
+     "by": [
+      "raise"
+     ]
+    }
+   },
+   "gaps": [
+    "tank",
+    "haste_supply",
+    "refresh_supply",
+    "enfeebles",
+    "acc_att_buffs",
+    "sc_support"
+   ],
+   "partial": [
+    "healing"
+   ],
+   "ability_tags": {
+    "cure_tier_4": {
+     "via": [
+      "Cure IV"
+     ],
+     "basis": "res-spells"
+    },
+    "cursna": {
+     "via": [
+      "Cursna (Lv32)"
+     ],
+     "basis": "res-spells"
+    },
+    "dispel": {
+     "via": [
+      "Dispel (Lv32)"
+     ],
+     "basis": "res-spells"
+    },
+    "erase": {
+     "via": [
+      "Erase (Lv39)"
+     ],
+     "basis": "res-spells"
+    },
+    "na_spells": {
+     "via": [
+      "Poisona (Lv10)",
+      "Paralyna (Lv12)",
+      "Blindna (Lv17)",
+      "Silena (Lv22)"
+     ],
+     "basis": "res-spells"
+    },
+    "nuke": {
+     "via": [
+      "Fire (Lv16)",
+      "Fire II (Lv42)",
+      "Fire III (Lv63)",
+      "Fire IV (Lv73)"
+     ],
+     "basis": "res-spells"
+    },
+    "protect": {
+     "via": [
+      "Protect (Lv10)",
+      "Protect II (Lv30)",
+      "Protect III (Lv50)",
+      "Protect IV (Lv66)"
+     ],
+     "basis": "res-spells"
+    },
+    "raise": {
+     "via": [
+      "Raise (Lv35)",
+      "Raise II (Lv70)",
+      "Raise III (Lv91)"
+     ],
+     "basis": "res-spells"
+    },
+    "regen": {
+     "via": [
+      "Regen (Lv18)",
+      "Regen II (Lv37)",
+      "Regen III (Lv59)",
+      "Regen IV (Lv79)"
+     ],
+     "basis": "res-spells"
+    },
+    "shell": {
+     "via": [
+      "Shell (Lv20)",
+      "Shell II (Lv40)",
+      "Shell III (Lv60)",
+      "Shell IV (Lv71)"
+     ],
+     "basis": "res-spells"
+    },
+    "sleep": {
+     "via": [
+      "Sleep (Lv30)",
+      "Sleep II (Lv65)"
+     ],
+     "basis": "res-spells"
+    }
+   },
+   "unconfirmed_or_unmodeled": [],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Scholar",
+     "revid": 780254,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "GEO",
+   "name": "Geomancer",
+   "archetype": {
+    "value": "support_caster",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": true,
+    "basis": "derived: 103 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {
+    "acc_att_buffs": {
+     "level": "full",
+     "by": [
+      "indi_precision"
+     ]
+    },
+    "mb_damage": {
+     "level": "full",
+     "by": [
+      "nuke"
+     ]
+    }
+   },
+   "gaps": [
+    "healing",
+    "tank",
+    "haste_supply",
+    "refresh_supply",
+    "status_removal",
+    "dispel",
+    "enfeebles",
+    "sc_support",
+    "raise"
+   ],
+   "partial": [],
+   "ability_tags": {
+    "indi_acumen": {
+     "via": [
+      "Indi-Acumen (Lv46)"
+     ],
+     "basis": "res-spells"
+    },
+    "indi_precision": {
+     "via": [
+      "Indi-Precision (Lv10)"
+     ],
+     "basis": "res-spells"
+    },
+    "indi_regen": {
+     "via": [
+      "Indi-Regen (Lv15)"
+     ],
+     "basis": "res-spells"
+    },
+    "nuke": {
+     "via": [
+      "Fire (Lv19)",
+      "Fire II (Lv46)",
+      "Fire III (Lv67)",
+      "Fire IV (Lv85)"
+     ],
+     "basis": "res-spells"
+    },
+    "sleep": {
+     "via": [
+      "Sleep (Lv35)",
+      "Sleep II (Lv70)"
+     ],
+     "basis": "res-spells"
+    }
+   },
+   "unconfirmed_or_unmodeled": [],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Geomancer",
+     "revid": 754412,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  },
+  {
+   "job": "RUN",
+   "name": "Rune Fencer",
+   "archetype": {
+    "value": "tank",
+    "basis": "community_practice"
+   },
+   "mp_user": {
+    "value": true,
+    "basis": "derived: 38 MP-cost spells learnable by Lv99 (res spells)"
+   },
+   "covers": {
+    "tank": {
+     "level": "full",
+     "by": [
+      "enmity_tools+tank_defensive"
+     ]
+    },
+    "refresh_supply": {
+     "level": "full",
+     "by": [
+      "refresh"
+     ],
+     "confirmed": false,
+     "note": "RUN learns Refresh (res spells); whether it can target others was not confirmed. Treat as self-only until verified."
+    }
+   },
+   "gaps": [
+    "healing",
+    "haste_supply",
+    "status_removal",
+    "dispel",
+    "enfeebles",
+    "acc_att_buffs",
+    "sc_support",
+    "mb_damage",
+    "raise"
+   ],
+   "partial": [],
+   "ability_tags": {
+    "enmity_tools": {
+     "via": [
+      "Flash (Lv45)",
+      "Foil (Lv58)",
+      "Foil"
+     ],
+     "basis": "res-spells"
+    },
+    "phalanx": {
+     "via": [
+      "Phalanx (Lv68)"
+     ],
+     "basis": "res-spells"
+    },
+    "protect": {
+     "via": [
+      "Protect (Lv20)",
+      "Protect II (Lv40)",
+      "Protect III (Lv60)",
+      "Protect IV (Lv80)"
+     ],
+     "basis": "res-spells"
+    },
+    "refresh": {
+     "via": [
+      "Refresh (Lv62)"
+     ],
+     "basis": "res-spells"
+    },
+    "regen": {
+     "via": [
+      "Regen (Lv23)",
+      "Regen II (Lv48)",
+      "Regen III (Lv70)",
+      "Regen IV (Lv99)"
+     ],
+     "basis": "res-spells"
+    },
+    "shell": {
+     "via": [
+      "Shell (Lv10)",
+      "Shell II (Lv30)",
+      "Shell III (Lv50)",
+      "Shell IV (Lv70)"
+     ],
+     "basis": "res-spells"
+    },
+    "tank_defensive": {
+     "via": [
+      "Vallation",
+      "Valiance"
+     ],
+     "basis": "bg-wiki job page"
+    }
+   },
+   "unconfirmed_or_unmodeled": [
+    "RUN Refresh target scope unconfirmed"
+   ],
+   "sources": [
+    {
+     "wiki": "windower-res",
+     "ref": "Windower4/res/spells.lua via site/web/ref/spells.json (job learn levels)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Rune_Fencer",
+     "revid": 735331,
+     "used_for": "job abilities/traits presence"
+    }
+   ]
+  }
+ ]
+}
