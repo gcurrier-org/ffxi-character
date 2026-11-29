@@ -30,7 +30,7 @@ With the SignPath Foundation certificate (the certificate is issued to SignPath 
   may be included unsigned but must not be signed with the project's certificate. Our artifact configuration signs
   only `ffxi-character-site.exe`.
 - No hacking tools (scanning or exploiting vulnerabilities, or circumventing security measures).
-- Respect privacy. Announce system changes. Provide uninstall instructions (docs/site/DEPLOY.md has them).
+- Respect privacy. Announce system changes. Provide uninstall instructions (the wiki Updating page has them).
 - Every team member uses MFA on GitHub and SignPath.
 - Define roles: Authors (committers), Reviewers (review outside changes), Approvers (approve every signing request).
 - The project home page must have a section or link titled **"Code signing policy"**, stating "Free code signing

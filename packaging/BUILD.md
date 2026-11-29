@@ -9,7 +9,7 @@ does not create a GitHub Release. A tag `v*` builds the release and opens a draf
 set up (`packaging/SIGNPATH.md`).
 
 Download the `release-zip` or `test-build` artifact, check it against `SHA256SUMS.txt`, extract it into a scratch folder
-and run it. Install and checksum steps are in `docs/site/DEPLOY.md`.
+and run it. Install and checksum steps are on the wiki ([Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Updating](https://github.com/gcurrier-org/ffxi-character/wiki/Updating)).
 
 ## Antivirus and SmartScreen with unsigned builds
 
