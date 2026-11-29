@@ -26,7 +26,7 @@
    "file": "networks.json",
    "dataset": "travel_networks",
    "records": 6,
-   "sha256": "e542aa2a043c791ec7664993c74680ddc49f5333c3dd14cc2d3f42b7b35e3a6d",
+   "sha256": "faa1cac6f1434c82fafce001af20e67efa212c8c174bbac5ee6e7ea0034a34c6",
    "generatedAt": "2026-11-28T22:29:57+01:00"
   },
   {
@@ -47,7 +47,7 @@
    "file": "catalog_wp.json",
    "dataset": "travel_catalog_wp",
    "records": 50,
-   "sha256": "62764c2e8a24fdff7d0e347c09652c1e6bbc0b1ff07c7b02c8a12003db3dfad0",
+   "sha256": "3fafadfc8cbc142971f154a0e5a324e4cf50e999402ba9fcd729282f22f3e564",
    "generatedAt": "2026-11-28T22:29:57+01:00"
   },
   {
@@ -82,7 +82,7 @@
    "file": "edges_unity.json",
    "dataset": "travel_unity",
    "records": 49,
-   "sha256": "28235e18e625d8282aea9d5671d8073fca2fc58aa8cc98e1c774486b45ec2adb",
+   "sha256": "99d8f0ed972e7daad46319529e8ef472a88596bf5e98e499e9c2c41ea651dd5d",
    "generatedAt": "2026-11-28T22:29:57+01:00"
   },
   {

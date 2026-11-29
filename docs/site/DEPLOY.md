@@ -15,6 +15,7 @@
       _internal\                     runtime files the exe needs - keep next to the exe
       start-site.bat                 starts the exe
       web\                           pages, scripts, and all of web\ref (including weights.json)
+      tools\                         build_ref.py and make_trust_notes.py (rebuild reference data, including trust links)
       server\config.default.json     default settings (used while server\config.json does not exist)
       server\config.json             your settings, if you create them (not in the zip)
       logs\                          empty in the zip; the site creates site-requests.log on first start

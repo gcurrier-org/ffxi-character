@@ -25,7 +25,7 @@ FFXI-Character\
     server\server.py         the local server (Starlette + uvicorn)
     server\config.json       your settings, if you create them (config.default.json ships instead)
     web\                     the pages, styles, scripts, vendored libraries, reference data
-    tools\build_ref.py       developer tool: rebuilds web\ref from the game resource files
+    tools\                   build_ref.py and make_trust_notes.py (in the release zip; rebuild web\ref)
     tests\                   developer tests (not needed to run the site)
 ```
 

@@ -16,7 +16,7 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 ## Repository layout
 
 ```
-site/            the web app: server/server.py (Starlette + uvicorn), web/ (pages), start-site.bat
+site/            the web app: server/server.py (Starlette + uvicorn), web/ (pages), tools/, start-site.bat
 characterinfo/   the CharacterInfo Windower 4 addon (Lua). The release zip places a copy at addon/characterinfo/
 packaging/       PyInstaller spec, hash-pinned requirements, license collector, release assembler, checksums
 .github/         release workflow (Windows x64 build, optional SignPath signing, draft GitHub Release)

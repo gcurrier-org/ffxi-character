@@ -10,7 +10,7 @@ No automation: the only packets it ever sends are the client's own menu-style in
 and it never exports the server id, account data or the character's entity id.
 ]]
 _addon.name = 'CharacterInfo'
-_addon.author = 'Glen'
+_addon.author = 'FFXI Character Site contributors'
 _addon.version = '0.2.0'
 _addon.commands = {'ci', 'characterinfo'}
 
@@ -34,7 +34,7 @@ local defaults = {
   zone_debounce_seconds = 3, zone_fallback_seconds = 12, job_change_delay_seconds = 4, packet_debounce_seconds = 4,
   bag_retry_count = 3, bag_retry_delay_seconds = 3,
   pretty_print = true,
-  allow_packet_requests = true,           -- Glen 2026-11-28: menu-style requests allowed, default ON (spec draft said false)
+  allow_packet_requests = true,           -- 2026-11-28: menu-style requests allowed, default ON (spec draft said false)
   currency_request_minutes = 30,          -- zone-change currency request throttle (0 = never on zone change)
   request_wait_seconds = 2,               -- //ci update: wait for the requested packets before writing
   capture_minutes = 30,                   -- //ci capture on: auto-off after this many minutes
