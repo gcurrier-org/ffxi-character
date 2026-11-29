@@ -1,0 +1,42 @@
+<?xml version="1.1" ?>
+<settings>
+    <global>
+        <allow_packet_requests>true</allow_packet_requests>
+        <auto_update_job_change>true</auto_update_job_change>
+        <auto_update_login>true</auto_update_login>
+        <auto_update_zone>true</auto_update_zone>
+        <bag_retry_count>3</bag_retry_count>
+        <bag_retry_delay_seconds>3</bag_retry_delay_seconds>
+        <capture_minutes>30</capture_minutes>
+        <currency_request_minutes>30</currency_request_minutes>
+        <debug>false</debug>
+        <job_change_delay_seconds>4</job_change_delay_seconds>
+        <maw_inference>true</maw_inference>
+        <output_root>../FFXI-Character</output_root>
+        <packet_debounce_seconds>4</packet_debounce_seconds>
+        <pretty_print>true</pretty_print>
+        <request_wait_seconds>2</request_wait_seconds>
+        <sections>
+            <abilities>true</abilities>
+            <bags>true</bags>
+            <currencies>true</currencies>
+            <equipment>true</equipment>
+            <job_points>true</job_points>
+            <key_items>true</key_items>
+            <merits>true</merits>
+            <missions>true</missions>
+            <profile_stats>true</profile_stats>
+            <quests>true</quests>
+            <skills>true</skills>
+            <spells>true</spells>
+            <status>true</status>
+            <travel>true</travel>
+            <trusts>true</trusts>
+            <weaponskills>true</weaponskills>
+        </sections>
+        <visited_zones_verified>false</visited_zones_verified>
+        <waypoint_menu_ids />
+        <zone_debounce_seconds>3</zone_debounce_seconds>
+        <zone_fallback_seconds>12</zone_fallback_seconds>
+    </global>
+</settings>

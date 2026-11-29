@@ -5,6 +5,7 @@
 /Scratcht-data/bags/
 /Scratcht-data/notes/
 /characterinfo/data/
+!/characterinfo/data/settings.xml
 /site/logs/
 
 # Python
