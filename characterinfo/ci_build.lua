@@ -45,6 +45,10 @@ end
 M.jobref = jobref
 local NATIONS = {[0] = "San d'Oria", [1] = 'Bastok', [2] = 'Windurst'}
 
+local SLOT_KEYS = {[0] = 'main', 'sub', 'range', 'ammo', 'head', 'body', 'hands', 'legs', 'feet', 'neck', 'waist',
+  'left_ear', 'right_ear', 'left_ring', 'right_ring', 'back'}
+M.SLOT_KEYS = SLOT_KEYS
+
 local function p061(ctx) local c = ctx.state.p061; if c then return D.p061(D.unhex(c.hex)), c.t end end
 
 ---------------------------------------------------------------- status
@@ -81,20 +85,55 @@ function M.status(ctx)
   return d, 'ok'
 end
 
----------------------------------------------------------------- profile_stats (0x061 only)
-local NOT_PROVIDED = {'accuracy', 'rangedAccuracy', 'attackSecondary', 'rangedAttack', 'evasion', 'magicAccuracy',
-  'magicEvasion', 'magicDefenseBonus', 'haste', 'storeTp'}
+---------------------------------------------------------------- profile_stats (0x061 + /checkparam snapshot)
+-- Never sent by the game (no packet, no /checkparam line), so never written as values and never estimated.
+local NOT_PROVIDED = {'magicAccuracy', 'magicEvasion', 'magicDefenseBonus', 'haste', 'storeTp'}
+local CP_FIELDS = {'itemLevel', 'accuracy', 'attack', 'accuracySecondary', 'attackSecondary', 'rangedAccuracy', 'rangedAttack', 'evasion', 'defense'}
+M.CP_FIELDS = CP_FIELDS
+-- equipped item id per slotId 0..15 (0 = empty); stored with each /checkparam snapshot so the site can tell gear changes
+function M.gear_ids(ctx)
+  local eq = ctx.items('equipment')
+  if type(eq) ~= 'table' then return nil end
+  local ids = {}
+  for sid = 0, 15 do
+    local k = SLOT_KEYS[sid]
+    local slot, bag, id = eq[k], eq[k .. '_bag'], 0
+    if type(slot) == 'number' and slot > 0 and type(bag) == 'number' then
+      local it = ctx.items(bag, slot)
+      if type(it) == 'table' and type(it.id) == 'number' and it.id > 0 then id = it.id end
+    end
+    ids[sid + 1] = id
+  end
+  return ids
+end
+local function combat_block(ctx, cp)
+  local J = ctx.J
+  local c = {source = 'checkparam', packet = '0x029', capturedAt = ctx.iso(cp.t), trigger = cp.trigger or J.null}
+  for _, k in ipairs(CP_FIELDS) do c[k] = nul(J, cp[k]) end
+  c.mainJob = cp.main and {abbr = cp.main, level = cp.mainLv or J.null} or J.null
+  c.subJob = cp.sub and {abbr = cp.sub, level = cp.subLv or J.null} or J.null
+  if type(cp.gear) == 'table' and #cp.gear == 16 then c.gearItemIds = J.array({unpack(cp.gear)}) else c.gearItemIds = J.null end
+  return c
+end
 function M.profile_stats(ctx)
   local J = ctx.J
   local s, t = p061(ctx)
   if not s then return nil end
-  local d = header(ctx, 'profile_stats', ctx.iso(t))
+  local cp, fail = ctx.state.checkparam, ctx.state.checkparam_fail
+  local newest = t
+  if type(cp) == 'table' and type(cp.t) == 'number' and cp.t > newest then newest = cp.t end
+  local d = header(ctx, 'profile_stats', ctx.iso(newest))
   d.source, d.packet, d.capturedAt = 'profile-packet', '0x061', ctx.iso(t)
   d.attributes = {}
   for k, b in pairs(s.base) do d.attributes[k] = {base = b, added = s.added[k]} end
   d.attack, d.defense = s.attack, s.defense
   d.resistances = {}
   for k, r in pairs(s.resist) do d.resistances[k] = r end
+  d.combat = (type(cp) == 'table' and type(cp.t) == 'number') and combat_block(ctx, cp) or J.null
+  -- only a real failure: /checkparam was sent and no result line came back (newer than the last good snapshot)
+  if type(fail) == 'table' and type(fail.t) == 'number' and (type(cp) ~= 'table' or (cp.t or 0) < fail.t) then
+    d.combatCheck = {status = 'no_reply', at = ctx.iso(fail.t)}
+  else d.combatCheck = J.null end
   d.notProvided = J.array({unpack(NOT_PROVIDED)})
   return d, 'ok'
 end
@@ -130,9 +169,6 @@ end
 M.enchantment = enchantment
 
 ---------------------------------------------------------------- equipment
-local SLOT_KEYS = {[0] = 'main', 'sub', 'range', 'ammo', 'head', 'body', 'hands', 'legs', 'feet', 'neck', 'waist',
-  'left_ear', 'right_ear', 'left_ring', 'right_ring', 'back'}
-M.SLOT_KEYS = SLOT_KEYS
 function M.equipment(ctx)
   local J = ctx.J
   local eq = ctx.items('equipment')

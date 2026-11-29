@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 import test from "node:test";
 import assert from "node:assert/strict";
-import { attributeRows, notAvailableRows, currencyGroups, resolveCurrency, currencyDisplayName, skillsByCategory, enchantmentBadge } from "../web/js/lib/joins.js";
+import { attributeRows, combatRows, gearChangedSince, notSentRows, magicSkills, currencyGroups, resolveCurrency, currencyDisplayName, skillsByCategory, enchantmentBadge } from "../web/js/lib/joins.js";
 import { data, ref } from "./helpers.mjs";
 
 test("attributes: base, added and display sum from the example", () => {
@@ -19,11 +19,43 @@ test("attributes: missing half -> total null (never guessed)", () => {
   assert.equal(rows[1].base, null);
 });
 
-test("acc/eva/macc/meva listed as not available, not computed", () => {
+test("checkparam snapshot rows: values as captured, missing lines stay null", () => {
   const p = data("profile_stats.json");
-  const keys = notAvailableRows(p).map((r) => r.key);
-  for (const k of ["accuracy", "evasion", "magicAccuracy", "magicEvasion"]) assert.ok(keys.includes(k), k);
-  assert.ok(!("accuracy" in p) && !("evasion" in p));
+  const rows = combatRows(p);
+  assert.deepEqual(rows.map((r) => r.key), ["itemLevel", "accuracy", "accuracySecondary", "rangedAccuracy", "evasion"]);
+  const main = rows.find((r) => r.key === "accuracy");
+  assert.deepEqual([main.a, main.b], [268, 251]);
+  const sub = rows.find((r) => r.key === "accuracySecondary");
+  assert.deepEqual([sub.a, sub.b], [null, null]);
+  assert.equal(rows[0].b, undefined);
+  assert.equal(combatRows({ combat: null }), null);
+  assert.equal(combatRows({}), null);
+});
+
+test("magic stats and haste/STP are never computed; old notProvided lists are filtered", () => {
+  const p = data("profile_stats.json");
+  assert.deepEqual(notSentRows(p).map((r) => r.key), ["magicAccuracy", "magicEvasion", "magicDefenseBonus", "haste", "storeTp"]);
+  assert.equal(notSentRows(p)[0].text, "Varies by magic category");
+  assert.equal(notSentRows(p)[1].text, "Varies by element");
+  const old = notSentRows({ notProvided: ["accuracy", "evasion", "magicAccuracy", "haste"] });
+  assert.deepEqual(old.map((r) => r.key), ["magicAccuracy", "haste"]);
+  assert.ok(!("magicAccuracy" in p) && !("haste" in p));
+});
+
+test("gear changed since snapshot: only when equipment.json is newer and differs", () => {
+  const ids = new Array(16).fill(0); ids[0] = 500;
+  const p = { combat: { capturedAt: "2000-01-01T12:00:00+00:00", gearItemIds: ids } };
+  const eq = (id) => ({ slots: [{ slotId: 0, item: id ? { id } : null }, { slotId: 1, item: null }] });
+  assert.equal(gearChangedSince(p, eq(500), "2000-01-01T12:05:00+00:00"), false);
+  assert.equal(gearChangedSince(p, eq(501), "2000-01-01T12:05:00+00:00"), true);
+  assert.equal(gearChangedSince(p, eq(501), "2000-01-01T11:00:00+00:00"), null);   // equipment older than snapshot
+  assert.equal(gearChangedSince({ combat: { capturedAt: "2000-01-01T12:00:00+00:00", gearItemIds: null } }, eq(1), "2000-01-02T00:00:00+00:00"), null);
+});
+
+test("magic skills: Magic category only, level above 0", () => {
+  const enums = { records: { skills: { 1: { en: "Hand-to-Hand", category: "Combat" }, 35: { en: "Enfeebling Magic", category: "Magic" }, 36: { en: "Elemental Magic", category: "Magic" }, 39: { en: "Ninjutsu", category: "Magic" } } } };
+  const sk = { skills: [{ id: 36, name: "Elemental Magic", level: 214 }, { id: 1, name: "Hand-to-Hand", level: 50 }, { id: 35, name: "Enfeebling Magic", level: 187 }, { id: 39, name: "Ninjutsu", level: 0 }] };
+  assert.deepEqual(magicSkills(sk, enums).map((m) => `${m.name} ${m.level}`), ["Enfeebling Magic 187", "Elemental Magic 214"]);
 });
 
 test("currencies grouped by packet, valor_points shown as Tabs, alias resolves", () => {

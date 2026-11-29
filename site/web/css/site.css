@@ -190,6 +190,7 @@ table.data tr.dim td { color: var(--ink-mute); }
 .kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 14px; margin: 0; }
 .kv dt { color: var(--ink-mute); }
 .kv dd { margin: 0; }
+.kv.kv4 { grid-template-columns: max-content 1fr max-content 1fr; }
 .big { font-family: var(--serif); font-size: 22px; color: var(--gold); }
 .na { color: var(--ink-mute); font-style: italic; }
 .attr-total { font-family: var(--serif); font-size: 18px; color: var(--gold); }

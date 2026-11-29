@@ -47,6 +47,7 @@ Status: **running on retail (2026-11-29).** Login, zone and job-change updates a
 | `load` (logged in) / `login` | recover files and read caches at once, then wait `login_delay` (15 s). During the wait nothing active happens: no folders, writes, flushes or packet requests; incoming packets are only cached. When it ends: create missing folders (see below), then, with `auto_update_login`, seed packets the client already has (`windower.packets.last_incoming`), request 0x061 + currencies (if allowed) and write everything; without it, write whatever arrived during the wait. |
 | `zone change` | all sections. Written `zone_debounce_seconds` (3) after the first 0x056 of the zone-in burst, or after `zone_fallback_seconds` (12). Currencies are requested at most every `currency_request_minutes` (30). Maw inference (below). |
 | `job change` | status, profile_stats, abilities, skills, job_points, weaponskills, equipment after `job_change_delay_seconds` (4) |
+| login delay over / `job change` (with `auto_checkparam`) | one `/checkparam <me>` snapshot (see below): 3 s after the login delay ends, or `job_change_delay_seconds` + 2 s after the last job change (repeated job changes restart the wait). Skipped while zoning, in a cutscene/event or KO; then retried up to 3 times, 10 s apart. |
 | incoming 0x061 / 0x113 / 0x118 / 0x063 / 0x056 / 0x055 / 0x008 / 0x034 (HP/SG menus) | cache the packet, then rewrite only the affected sections after `packet_debounce_seconds` (4) |
 | `logout` / `unload` | save caches |
 
@@ -63,6 +64,32 @@ when the login delay ends. That briefly flashes a console window and blocks the 
 when a folder is actually missing, so normally once per new character. Each folder is tried at most once per
 session. If it still does not exist afterwards, one red chat line names the folder(s) to create by hand (then
 `//lua r characterinfo`), and writes that need it are skipped.
+
+## /checkparam snapshot (combat values)
+
+The profile packet (0x061) has attack and defense, but no accuracy or evasion. Those come only from the game's own
+`/checkparam <me>` command. CharacterInfo types that command (`windower.send_command('input /checkparam <me>')`, the
+same as typing it; no packet is injected) once after the login delay and once after a job change (`auto_checkparam`),
+and on `//ci checkparam` (alias `//ci cp`).
+
+* The result lines are read from incoming **0x029** (Action Message), by message id, so the game language does not
+  matter: 733 `<name>:`, 731 average item level, 712 main accuracy/attack, 713 sub accuracy/attack, 714 ranged
+  accuracy/attack, 715 evasion/defense (ids from Windower resources `action_messages`; numbers in Param 1 / Param 2).
+  Only lines for your own character inside the capture window count.
+* Those lines are **blocked from the chat log only inside our own capture window** (6 s after sending, closed 1 s after
+  the last line). A `/checkparam` you type yourself still shows normally.
+* Stored in `profile_stats.json` as `combat`: `source:"checkparam"`, `packet:"0x029"`, `capturedAt`, `trigger`,
+  `itemLevel`, `accuracy`/`attack`, `accuracySecondary`/`attackSecondary`, `rangedAccuracy`/`rangedAttack`,
+  `evasion`/`defense`, `mainJob`/`subJob` at capture time and `gearItemIds` (equipped item id per slot 0-15, 0 = empty).
+  A line that did not arrive is `null`, never `0`.
+* The only failure flag: no result line at all inside the window. Then `combatCheck` is
+  `{status:"no_reply", at}` and the previous snapshot is kept. It clears with the next good snapshot.
+* Never during the login delay, while zoning (0x00B until the zone change event), in a cutscene/event (status 4) or KO.
+* `notProvided` lists what the game never sends anywhere: `magicAccuracy`, `magicEvasion`, `magicDefenseBonus`,
+  `haste`, `storeTp`. They are not estimated.
+* Debug: with `debug = true`, `trace.log` gets one line per 0x029 with a checkparam message id (and every 0x029 inside
+  the window): `0x029 raw msg=… actor=… target=… p1=… p2=…`, plus any chat text seen inside the window. If the results
+  ever stop arriving as 0x029, the trace shows it.
 
 ## Debug trace
 
@@ -81,6 +108,7 @@ capped at 5000 lines. Lines from before the settings are loaded are buffered and
 | `//ci auto [zone\|login\|jobchange] [on\|off]` | show/toggle the auto-update switches |
 | `//ci set <setting> <value>` · `//ci set sections.<name> on\|off` · `//ci settings` | change/list settings (saved to `data/settings.xml`) |
 | `//ci path` | output root and this character's data folder |
+| `//ci checkparam` / `//ci cp` | `/checkparam <me>` snapshot now; prints one line with the values saved (the game's own lines are hidden). Says why when it cannot run (login delay, zoning, cutscene). |
 | `//ci reindex` | rebuild `manifest.json` + `characters.json` from the files on disk (deletes nothing) |
 | `//ci request <stats\|currencies>` | send the client's own info request once (only with `allow_packet_requests`) |
 | `//ci capture <on\|off\|note text>` | one-time layout capture: logs incoming 0x032/0x033/0x034/0x05C menu id + parameter bytes (no NPC id) to `data/_capture/menus-YYYYMMDD.jsonl`. Turns itself off after `capture_minutes`. |
@@ -93,6 +121,7 @@ capped at 5000 lines. Lines from before the settings are loaded are buffered and
 |---|---|---|
 | `output_root` | `../FFXI-Character` | relative to the Windower folder, or absolute |
 | `auto_update_zone` / `auto_update_login` / `auto_update_job_change` | `true` | |
+| `auto_checkparam` | `true` | `/checkparam <me>` snapshot after the login delay and after a job change (see /checkparam snapshot) |
 | `login_delay` | `15` | seconds after login (or a load while logged in) before the addon does anything active; `//ci update` and `//ci reindex` say "try again in a moment" until then |
 | `zone_debounce_seconds` / `zone_fallback_seconds` | `3` / `12` | |
 | `job_change_delay_seconds` / `packet_debounce_seconds` | `4` / `4` | |
@@ -127,20 +156,25 @@ capped at 5000 lines. Lines from before the settings are loaded are buffered and
   * 0x034: menus 8700–8704 give Home Points (index = bit − 32). Menus 8500/8501 give Survival Guides
     (offset = bit − 96; Rhapsody in White = p1 & 0x2000). All 8 raw words are kept.
   * 0x008: visited zones (raw only).
-* **Not available** (2026-11-28): Accuracy, Evasion, Magic Accuracy, Magic Evasion and the rest of
-  `profile_stats.notProvided`. No /checkparam parsing.
+* **/checkparam** (0x029 messages 731, 712-715): item level, accuracy/attack per hand, ranged accuracy/attack,
+  evasion/defense, as a timestamped snapshot (`profile_stats.combat`).
+* **Never sent by the game:** magic accuracy, magic evasion, magic defense bonus, haste, Store TP
+  (`profile_stats.notProvided`). Magic accuracy depends on the spell's magic skill, and magic evasion on the element,
+  so there is no single in-game value; the site lists the magic skill levels instead.
 * Maws: a zone change between a past (S) zone and its present twin marks the present zone opened. Manual
   add/remove is applied by the site (`(opened + add) − remove`).
 
 ## What is live-verified and what is not
 
-Nothing in this addon has run in game yet. The table below says how far each source is proven.
+The addon runs on retail. The table below says how far each data source is proven.
 
 | Item | Status |
 |---|---|
 | 0x034 HP/SG bit decoding | layout proven by NavRouter on a retail client (121/121 HP, 98/98 SG); CharacterInfo's own decoder is tested offline only |
 | 0x113/0x118 currencies, 0x061 attributes/attack/defense, 0x063 merits, 0x056 bitfields | same layouts as fullcurrdump/fullstatdump/NavRouter, which work on PC1. Offline test: quest/mission counts and hex match the spec examples taken from the old outputs. |
-| 0x061 resistances, master level (0x65), home point field meaning, Unity bit order | **unverified** (fields.lua only) |
+| 0x061 attack, defense, 8 resistances | **verified** on retail (2026-11-29): equal to the in-game equipment menu (all resistances 0, defense 777) |
+| 0x061 master level (0x65), home point field meaning, Unity bit order | **unverified** (fields.lua only) |
+| /checkparam results as 0x029 messages 731/712-715 | **unverified** until the first in-game run with `debug = true` (message ids from Windower resources) |
 | 0x063 order 5 (JP/CP per job) | **unverified** (fields.lua only) |
 | Enchanted-item charges (extdata) | **unverified**: no real enchanted-item capture yet |
 | HP-menu Rhapsody in White | not decoded (`null`) |

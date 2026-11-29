@@ -4,6 +4,7 @@
 <settings>
     <global>
         <allow_packet_requests>true</allow_packet_requests>
+        <auto_checkparam>true</auto_checkparam>
         <auto_update_job_change>true</auto_update_job_change>
         <auto_update_login>true</auto_update_login>
         <auto_update_zone>true</auto_update_zone>

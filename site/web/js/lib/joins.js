@@ -3,10 +3,21 @@
 // Pure joins between CharacterInfo files and ref datasets. Joins use Windower resource ids only.
 
 export const ATTRS = [["str", "STR"], ["dex", "DEX"], ["vit", "VIT"], ["agi", "AGI"], ["int", "INT"], ["mnd", "MND"], ["chr", "CHR"]];
-export const NOT_PROVIDED_LABELS = {
-  accuracy: "Accuracy", rangedAccuracy: "Ranged accuracy", attackSecondary: "Secondary attack", rangedAttack: "Ranged attack",
-  evasion: "Evasion", magicAccuracy: "Magic accuracy", magicEvasion: "Magic evasion", magicDefenseBonus: "Magic defense bonus",
-  haste: "Haste", storeTp: "Store TP",
+/** /checkparam snapshot rows (profile_stats.combat). Values come from the game; null = line not received. */
+export const CHECKPARAM_ROWS = [
+  ["itemLevel", null, "Item level"],
+  ["accuracy", "attack", "Accuracy / Attack (main)"],
+  ["accuracySecondary", "attackSecondary", "Accuracy / Attack (sub)"],
+  ["rangedAccuracy", "rangedAttack", "Ranged accuracy / attack"],
+  ["evasion", "defense", "Evasion / Defense"],
+];
+/** Fields the game never sends (neither the profile packet nor /checkparam). Never estimated. */
+export const NOT_SENT = {
+  magicAccuracy: { label: "Magic accuracy", text: "Varies by magic category" },
+  magicEvasion: { label: "Magic evasion", text: "Varies by element" },
+  magicDefenseBonus: { label: "Magic defense bonus", text: "Not sent by the game; not estimated" },
+  haste: { label: "Haste", text: "Not sent by the game; not estimated" },
+  storeTp: { label: "Store TP", text: "Not sent by the game; not estimated" },
 };
 export const RESISTS = ["fire", "ice", "wind", "earth", "lightning", "water", "light", "dark"];
 
@@ -21,10 +32,37 @@ export function attributeRows(profile) {
   });
 }
 
-/** The always-"not available" list. acc/eva/macc/meva are never computed. */
-export function notAvailableRows(profile) {
-  const list = Array.isArray(profile?.notProvided) ? profile.notProvided : Object.keys(NOT_PROVIDED_LABELS);
-  return list.map((k) => ({ key: k, label: NOT_PROVIDED_LABELS[k] || k }));
+/** Snapshot rows from profile_stats.combat, or null when no /checkparam snapshot exists yet. */
+export function combatRows(profile) {
+  const c = profile?.combat;
+  if (!c || typeof c !== "object") return null;
+  const v = (k) => (typeof c[k] === "number" ? c[k] : null);
+  return CHECKPARAM_ROWS.map(([a, b, label]) => ({ key: a, label, a: v(a), b: b ? v(b) : undefined }));
+}
+
+/** true when equipment.json (written at or after the snapshot) shows different gear; null when it cannot be told. */
+export function gearChangedSince(profile, equipment, equipmentUpdatedAt) {
+  const c = profile?.combat;
+  const ids = c?.gearItemIds;
+  if (!Array.isArray(ids) || ids.length !== 16 || !Array.isArray(equipment?.slots)) return null;
+  const tc = Date.parse(c.capturedAt), te = Date.parse(equipmentUpdatedAt || equipment.updatedAt);
+  if (isNaN(tc) || isNaN(te) || te < tc) return null;
+  const now = new Array(16).fill(0);
+  for (const sl of equipment.slots) if (sl.slotId >= 0 && sl.slotId < 16) now[sl.slotId] = sl.item?.id || 0;
+  return now.some((id, i) => id !== ids[i]);
+}
+
+/** Rows for fields the game never sends. Old files may still list checkparam fields in notProvided; those are skipped. */
+export function notSentRows(profile) {
+  const list = Array.isArray(profile?.notProvided) ? profile.notProvided.filter((k) => k in NOT_SENT) : Object.keys(NOT_SENT);
+  return list.map((k) => ({ key: k, ...NOT_SENT[k] }));
+}
+
+/** Magic skills with a level above 0 (skills.json, category Magic in enums). */
+export function magicSkills(skills, enums) {
+  const cat = enums?.records?.skills || {};
+  return (skills?.skills || []).filter((s) => cat[String(s.id)]?.category === "Magic" && s.level > 0)
+    .map((s) => ({ id: s.id, name: s.name || cat[String(s.id)]?.en, level: s.level })).sort((a, b) => a.id - b.id);
 }
 
 const CAT_ORDER = ["Combat", "Magic", "Puppet", "Synthesis"];

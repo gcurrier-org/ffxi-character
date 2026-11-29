@@ -3,7 +3,7 @@
 import { el, initPage, card, srcLine, callout, badge, na, statusBadge } from "../ui.js";
 import { loadRef } from "../lib/data.js";
 import { fmtNum, fmtTime, age } from "../lib/format.js";
-import { attributeRows, notAvailableRows, RESISTS, skillsByCategory, currencyGroups, enchantmentBadge } from "../lib/joins.js";
+import { attributeRows, combatRows, gearChangedSince, notSentRows, magicSkills, RESISTS, skillsByCategory, currencyGroups, enchantmentBadge } from "../lib/joins.js";
 import { dataTable } from "../table.js";
 import { makeTabs, mountTabs } from "../tabs.js";
 
@@ -51,15 +51,13 @@ initPage("stats", async ({ main, data, char }) => {
         el("td", { class: "num", text: r.added === null ? "—" : "+" + fmtNum(r.added) }), el("td", { class: "num" }, el("span", { class: "attr-total", text: fmtNum(r.total) }))))));
     grid.append(card("Attributes", el("span", {}, fileStatus(profile), " ", srcLine(`${p.source} ${p.packet || ""}`.trim(), p.capturedAt || profile.entry?.updatedAt, p.capturedAt ? null : "packet capture time not recorded")),
       t, el("p", { class: "small", text: "Added = bonus from gear and effects as reported by the game. Shown total = base + added, a display sum only." })));
-    const combat = el("dl", { class: "kv" },
+    const combat = el("dl", { class: "kv kv4" },
       el("dt", { text: "Attack" }), el("dd", {}, p.attack != null ? el("span", { class: "big", text: fmtNum(p.attack) }) : na("not yet captured")),
       el("dt", { text: "Defense" }), el("dd", {}, p.defense != null ? el("span", { class: "big", text: fmtNum(p.defense) }) : na("not yet captured")));
-    const res = el("dl", { class: "kv" }, RESISTS.flatMap((k) => [el("dt", { text: pretty(k) }), el("dd", {}, p.resistances?.[k] != null ? fmtNum(p.resistances[k]) : na("not yet captured"))]));
-    const nap = el("ul", { class: "traits" }, notAvailableRows(p).map((r) => el("li", {}, `${r.label}: `, na("not available"))));
+    const res = el("dl", { class: "kv kv4" }, RESISTS.flatMap((k) => [el("dt", { text: pretty(k) }), el("dd", {}, p.resistances?.[k] != null ? fmtNum(p.resistances[k]) : na("not yet captured"))]));
     grid.append(card("Combat", srcLine(`${p.source} ${p.packet || ""}`.trim(), p.capturedAt || profile.entry?.updatedAt), combat,
-      el("h3", { text: "Resistances" }), res,
-      el("h3", { text: "Not available" }), nap,
-      el("p", { class: "small", text: "The game does not send these in the profile packet; this site never estimates them." })));
+      ...snapshotBlock(p, status.data, equipment), el("h3", { text: "Resistances" }), res,
+      el("h3", { text: "Not sent by the game" }), notSentList(p, magicSkills(skills.data, enums))));
   } else grid.append(card("Attributes", null, missing(profile, "Profile stats")));
   overview.append(grid);
 
@@ -140,6 +138,36 @@ initPage("stats", async ({ main, data, char }) => {
     { key: "currencies", label: "Currencies", build: () => T.currencies },
   ] }));
 });
+
+// /checkparam snapshot (profile_stats.combat): values exactly as the game reported them at capture time
+function snapshotBlock(p, st, equipment) {
+  const c = p.combat;
+  const out = [el("h3", { text: "Snapshot (/checkparam)" })];
+  if (p.combatCheck?.status === "no_reply") out.push(el("p", {}, badge(`last /checkparam got no reply (${fmtTime(p.combatCheck.at)})`, "warn")));
+  const rows = combatRows(p);
+  if (!rows) {
+    out.push(el("p", { class: "empty", text: "No snapshot yet. Type //ci checkparam in game (it also runs after login and after a job change)." }));
+    return out;
+  }
+  const job = (j) => (j && j !== null ? `${j.abbr} ${j.level ?? "?"}` : "—");
+  out.push(el("p", {}, srcLine(`${c.source} ${c.packet || ""}`.trim(), c.capturedAt, `${job(c.mainJob)} / ${job(c.subJob)}`)));
+  const val = (x) => (x === null ? na("not received") : fmtNum(x));
+  out.push(el("dl", { class: "kv" }, rows.flatMap((r) => [el("dt", { text: r.label }),
+    el("dd", {}, r.b === undefined ? val(r.a) : [val(r.a), " / ", val(r.b)])])));
+  const notes = [];
+  if (gearChangedSince(p, equipment.data, equipment.entry?.updatedAt) === true) notes.push(`Gear changed since this snapshot (equipment captured ${fmtTime(equipment.entry?.updatedAt || equipment.data.updatedAt)}).`);
+  if (st?.mainJob && c.mainJob && (st.mainJob.abbr !== c.mainJob.abbr || st.subJob?.abbr !== c.subJob?.abbr)) notes.push("Job changed since this snapshot.");
+  for (const n of notes) out.push(el("p", {}, badge(n, "warn")));
+  return out;
+}
+
+function notSentList(p, magic) {
+  return el("ul", { class: "traits" }, notSentRows(p).map((r) => {
+    if (r.key !== "magicAccuracy") return el("li", {}, `${r.label}: `, na(r.text));
+    const skills = magic.length ? magic.map((m) => `${m.name} ${m.level}`).join(" · ") : "no magic skill above 0";
+    return el("li", {}, `${r.label}: `, na(r.text), el("div", { class: "small", text: `Skill: ${skills}` }), el("div", { class: "small", text: "Food, gear and buffs add to it." }));
+  }));
+}
 
 function metric(val, label, detail) {
   return el("div", { class: "metric" }, el("div", { class: "metric-val", text: String(val) }), el("div", { class: "metric-label", text: label }), el("div", { class: "metric-detail", text: detail || "" }));

@@ -74,8 +74,13 @@ def f_profile_stats():
     a = {"str": (41, 12), "dex": (52, 19), "vit": (44, 16), "agi": (47, 20), "int": (96, 71), "mnd": (63, 33), "chr": (39, 5)}
     return head("profile_stats", source="profile-packet", packet="0x061", capturedAt=None, attack=402, defense=318,
                 attributes={k: {"base": b, "added": ad} for k, (b, ad) in a.items()},
-                notProvided=["accuracy", "rangedAccuracy", "attackSecondary", "rangedAttack", "evasion", "magicAccuracy", "magicEvasion",
-                             "magicDefenseBonus", "haste", "storeTp"],
+                combat={"source": "checkparam", "packet": "0x029", "capturedAt": T0, "trigger": "login", "itemLevel": None,
+                        "accuracy": 268, "attack": 251, "accuracySecondary": None, "attackSecondary": None,
+                        "rangedAccuracy": 0, "rangedAttack": 0, "evasion": 233, "defense": 318,
+                        "mainJob": {"abbr": MAIN["abbr"], "level": MAIN["level"]}, "subJob": {"abbr": SUB["abbr"], "level": SUB["level"]},
+                        "gearItemIds": None},
+                combatCheck=None,
+                notProvided=["magicAccuracy", "magicEvasion", "magicDefenseBonus", "haste", "storeTp"],
                 resistances={k: None for k in ("dark", "earth", "fire", "ice", "light", "lightning", "water", "wind")})
 
 

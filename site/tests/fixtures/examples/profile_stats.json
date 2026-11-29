@@ -35,17 +35,37 @@
     "key": "testchar",
     "name": "Testchar"
   },
+  "combat": {
+    "accuracy": 268,
+    "accuracySecondary": null,
+    "attack": 251,
+    "attackSecondary": null,
+    "capturedAt": "2000-01-01T12:00:00+00:00",
+    "defense": 318,
+    "evasion": 233,
+    "gearItemIds": null,
+    "itemLevel": null,
+    "mainJob": {
+      "abbr": "BLM",
+      "level": 75
+    },
+    "packet": "0x029",
+    "rangedAccuracy": 0,
+    "rangedAttack": 0,
+    "source": "checkparam",
+    "subJob": {
+      "abbr": "RDM",
+      "level": 37
+    },
+    "trigger": "login"
+  },
+  "combatCheck": null,
   "defense": 318,
   "generator": {
     "addon": "CharacterInfo",
     "version": "0.2.0-spec"
   },
   "notProvided": [
-    "accuracy",
-    "rangedAccuracy",
-    "attackSecondary",
-    "rangedAttack",
-    "evasion",
     "magicAccuracy",
     "magicEvasion",
     "magicDefenseBonus",

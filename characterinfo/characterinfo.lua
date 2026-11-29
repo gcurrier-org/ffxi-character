@@ -8,7 +8,9 @@ plus its own settings/caches under this addon's data/ folder (and data/trace.log
 empty <Name>-data/notes/ for the site but never writes in it; never touches site/, never deletes data files.
 Missing folders are made with one Windows mkdir via os.execute (windower.create_dir hangs the client for these paths).
 No automation: the only packets it ever sends are the client's own menu-style info requests (0x061 char stats,
-0x10F/0x115 currency lists) and only while allow_packet_requests = true. It never reads or logs credentials,
+0x10F/0x115 currency lists) and only while allow_packet_requests = true. With auto_checkparam (or //ci checkparam) it
+types the game's own "/checkparam <me>" command once after the login delay and after a job change; its result lines are
+read from incoming 0x029 and hidden from the chat log. It never reads or logs credentials,
 and it never exports the server id, account data or the character's entity id.
 ]]
 _addon.name = 'CharacterInfo'
@@ -163,6 +165,7 @@ local defaults = {
   maw_inference = true,
   import_fullstatdump_cache = true,       -- fill missing 0x056 mission/quest parts from FullStatDump's own cache file (read-only, never overrides live data)
   announce_auto_updates = false,          -- true: one summary line after automatic updates too
+  auto_checkparam = true,                 -- send /checkparam <me> once after the login delay and after a job change (debounced); result lines hidden from chat
   login_delay = 15,                       -- seconds after login / load while logged in before ANY active work (dirs, writes, flushes, requests); packets are buffered meanwhile
   debug = false,
   sections = {bags = true},
@@ -637,6 +640,104 @@ local function request(what)
   return true
 end
 
+---------------------------------------------------------------- /checkparam snapshot (normal client command, no packet injection)
+-- Sends the game's own "/checkparam <me>" text command and reads the result lines from incoming 0x029 (Action Message):
+-- 733 "<name>:", 731 item level, 712 main acc/att, 713 sub acc/att, 714 ranged acc/att, 715 evasion/defense
+-- (message ids from Windower resources action_messages; numbers in Param 1 / Param 2). Language independent.
+-- The result lines are blocked from the chat log only inside our own capture window. Missing lines stay null.
+-- No reply at all inside the window = the only failure (profile_stats.combatCheck = no_reply).
+local CP_MSG = {[733] = true, [731] = true, [712] = true, [713] = true, [714] = true, [715] = true}
+local CP_WAIT, CP_GRACE, CP_AUTO_GAP, CP_RETRIES = 6, 1, 10, 3
+local cp = {open = false, token = 0, got = nil, trigger = nil, last_auto = 0, auto_token = 0}
+local zoning = false                       -- set on zone-out (0x00B), cleared on the zone change event
+local function cp_blocked_reason()
+  if not active then return 'login delay not over' end
+  if zoning or zone_wait then return 'zoning' end
+  local p = windower.ffxi.get_player()
+  if not p then return 'not logged in' end
+  local st = tonumber(p.status) or 0
+  if st == 4 then return 'in a cutscene or event' end      -- res.statuses 4 = Event
+  if st == 2 or st == 3 then return 'KO' end
+  return nil
+end
+local function cp_finish(tok)
+  if not cp.open or tok ~= cp.token then return end
+  cp.open = false
+  local got = cp.got or {}
+  crumb('checkparam window closed lines=' .. tostring(got.n or 0))
+  if not ch then return end
+  if (got.n or 0) == 0 then
+    ch.state.checkparam_fail = {t = os.time(), trigger = cp.trigger}
+    if cp.trigger == 'manual' then chat('checkparam: no reply from the game (nothing saved)', 123) end
+  else
+    local p = windower.ffxi.get_player() or {}
+    local rec = {t = os.time(), trigger = cp.trigger, itemLevel = got.itemLevel, accuracy = got.accuracy, attack = got.attack,
+      accuracySecondary = got.accuracySecondary, attackSecondary = got.attackSecondary, rangedAccuracy = got.rangedAccuracy,
+      rangedAttack = got.rangedAttack, evasion = got.evasion, defense = got.defense,
+      main = p.main_job, mainLv = p.main_job_level, sub = p.sub_job, subLv = p.sub_job_level}
+    local okg, gear = pcall(B.gear_ids, {items = function(a, b) if b == nil then return windower.ffxi.get_items(a) end return windower.ffxi.get_items(a, b) end})
+    if okg and type(gear) == 'table' then rec.gear = gear end
+    ch.state.checkparam = rec; ch.state.checkparam_fail = nil
+    if cp.trigger == 'manual' then
+      local function v(x) return x == nil and '-' or tostring(x) end
+      chat(string.format('checkparam saved: IL %s  Acc %s / Att %s  Sub %s / %s  Ranged %s / %s  Eva %s / Def %s', v(rec.itemLevel),
+        v(rec.accuracy), v(rec.attack), v(rec.accuracySecondary), v(rec.attackSecondary), v(rec.rangedAccuracy), v(rec.rangedAttack), v(rec.evasion), v(rec.defense)))
+    end
+  end
+  mark({'profile_stats'})
+  schedule_flush(0, cp.trigger == 'manual' and 'manual' or 'packet')
+end
+local function checkparam_send(trigger)
+  local why = cp_blocked_reason()
+  if why then crumb('checkparam ' .. trigger .. ' skipped: ' .. why); return false, why end
+  if cp.open then return false, 'already waiting for a result' end
+  cp.token = cp.token + 1
+  local tok = cp.token
+  cp.open, cp.got, cp.trigger = true, {n = 0}, trigger
+  crumb('checkparam send (' .. trigger .. ')')
+  windower.send_command('input /checkparam <me>')
+  later(CP_WAIT, function() cp_finish(tok) end)
+  return true
+end
+-- automatic snapshot (after the login delay, after a job change): debounced, retried a few times while blocked
+local function checkparam_auto(trigger, delay)
+  if not settings.auto_checkparam then return end
+  cp.auto_token = cp.auto_token + 1
+  local tok = cp.auto_token
+  local tries = 0
+  local function attempt()
+    if tok ~= cp.auto_token then return end
+    tries = tries + 1
+    if os.time() - cp.last_auto < CP_AUTO_GAP then later(CP_AUTO_GAP, attempt); return end
+    local ok, why = checkparam_send(trigger)
+    if ok then cp.last_auto = os.time()
+    elseif tries < CP_RETRIES and why ~= 'not logged in' then later(CP_AUTO_GAP, attempt) end
+  end
+  later(delay or 0, attempt)
+end
+-- returns true to block the packet (our own result lines, inside our window only)
+local function cp_on_029(d)
+  if not D.size_ok(d, 0x1C) then return false end
+  local actor, target, p1, p2, msg = D.u32(d, 0x04), D.u32(d, 0x08), D.u32(d, 0x0C), D.u32(d, 0x10), D.u16(d, 0x18)
+  if not CP_MSG[msg] and not cp.open then return false end
+  crumb(string.format('0x029 raw msg=%d actor=%d target=%d p1=%d p2=%d window=%s', msg, actor, target, p1, p2, tostring(cp.open)))
+  if not cp.open or not CP_MSG[msg] then return false end
+  local me = windower.ffxi.get_player()
+  local id = me and me.id
+  if id and actor ~= id and target ~= id then return false end
+  local g = cp.got
+  g.n = g.n + 1
+  if msg == 731 then g.itemLevel = p1
+  elseif msg == 712 then g.accuracy, g.attack = p1, p2
+  elseif msg == 713 then g.accuracySecondary, g.attackSecondary = p1, p2
+  elseif msg == 714 then g.rangedAccuracy, g.rangedAttack = p1, p2
+  elseif msg == 715 then g.evasion, g.defense = p1, p2 end
+  local tok = cp.token
+  later(CP_GRACE, function() if cp.open and tok == cp.token and cp.got == g and g.last == g.n then cp_finish(tok) end end)
+  g.last = g.n
+  return true
+end
+
 ---------------------------------------------------------------- capture logger (one-time menu captures, JSON Lines)
 local capture = {on = false, token = 0, file = nil}
 local function capture_write(rec)
@@ -842,6 +943,16 @@ windower.register_event('incoming chunk', function(id, original)
   end
 end)
 
+windower.register_event('incoming chunk', function(id, original)
+  if id == 0x029 then
+    local ok, block = pcall(cp_on_029, original)
+    if ok and block then return true end
+  elseif id == 0x00B then zoning = true end
+end)
+windower.register_event('incoming text', function(original)
+  if cp.open and settings.debug then crumb('text in checkparam window: ' .. tostring(original):sub(1, 120)) end
+end)
+
 ---------------------------------------------------------------- lifecycle events
 local function seed_last_packets()   -- packets the client already received before the addon was loaded
   if not (windower.packets and windower.packets.last_incoming) then return end
@@ -887,6 +998,7 @@ local function begin_window(trigger)
     ensure_dirs()
     if settings.auto_update_login then start_capture_all(trigger)
     elseif next(dirty) ~= nil or next(dirty_bags) ~= nil then schedule_flush(0, 'packet') end
+    checkparam_auto('login', 3)
   end)
 end
 windower.register_event('load', function()
@@ -899,10 +1011,11 @@ windower.register_event('login', function(name)
   init_char(name)
   begin_window('login')
 end)
-windower.register_event('logout', function() active = false; window_token = window_token + 1; save_cache(); ch = nil; zone_wait = nil end)
+windower.register_event('logout', function() active = false; zoning = false; cp.open = false; cp.auto_token = cp.auto_token + 1; window_token = window_token + 1; save_cache(); ch = nil; zone_wait = nil end)
 windower.register_event('unload', function() save_cache() end)
 windower.register_event('zone change', function(new_id, old_id)
   crumb('zone change handler body ' .. tostring(old_id) .. '->' .. tostring(new_id))
+  zoning = false
   if not ensure_char() then return end
   infer_maw(new_id, old_id)
   if not settings.auto_update_zone then if ch.state.travel and ch.state.travel.maws then mark({'travel'}); schedule_flush(2, 'zone') end return end
@@ -916,6 +1029,7 @@ windower.register_event('zone change', function(new_id, old_id)
 end)
 windower.register_event('job change', function()
   crumb('job change handler body')
+  if ensure_char() then checkparam_auto('job_change', (settings.job_change_delay_seconds or 4) + 2) end
   if not settings.auto_update_job_change or not ensure_char() then return end
   request('stats')
   mark({'status', 'profile_stats', 'abilities', 'skills', 'job_points', 'weaponskills', 'equipment'})
@@ -930,6 +1044,7 @@ local HELP = {
   '//ci set <setting> <value> | //ci set sections.<name> on|off | //ci settings  - change/list settings',
   '//ci path  - output folder and data folder',
   '//ci reindex  - rebuild manifest.json + characters.json from files on disk',
+  '//ci checkparam (cp)  - snapshot accuracy/attack/evasion/defense via /checkparam <me> now (result lines hidden from chat)',
   '//ci request <stats|currencies>  - send the client\'s own info request once (needs allow_packet_requests)',
   '//ci capture <on|off|note text>  - log menu packets (0x032/0x033/0x034/0x05C) to data/_capture for layout checks',
   '//ci maw <add|remove|list> [zone]  - manual Cavernous Maw overrides (present-day / [S])',
@@ -976,9 +1091,9 @@ local function cmd_update(args)
 end
 local function cmd_status()
   chat('output: ' .. output_root() .. (ch and ('  data: ' .. ch.name .. '-data') or '  (no character)'))
-  chat(string.format('auto zone=%s login=%s jobchange=%s  packet requests=%s  capture=%s',
+  chat(string.format('auto zone=%s login=%s jobchange=%s checkparam=%s  packet requests=%s  capture=%s',
     tostring(settings.auto_update_zone), tostring(settings.auto_update_login), tostring(settings.auto_update_job_change),
-    tostring(settings.allow_packet_requests), capture.on and 'on' or 'off'))
+    tostring(settings.auto_checkparam), tostring(settings.allow_packet_requests), capture.on and 'on' or 'off'))
   if not ch then return end
   local tdoc = J.decode(read_file(ch.dir .. '/travel.json') or '')
   for _, k in ipairs(SECTION_ORDER) do
@@ -1138,6 +1253,9 @@ windower.register_event('addon command', function(cmd, ...)
     elseif cmd == 'settings' then cmd_settings()
     elseif cmd == 'path' then chat('output root: ' .. output_root()); if ensure_char() then chat('data folder: ' .. ch.dir) end
     elseif cmd == 'reindex' then cmd_reindex()
+    elseif cmd == 'checkparam' or cmd == 'cp' then
+      if not ensure_char() then chat('not logged in', 123)
+      else local ok, why = checkparam_send('manual'); if not ok then chat('checkparam not sent: ' .. tostring(why), 160) end end
     elseif cmd == 'request' then
       local w = args[1] and args[1]:lower()
       if not settings.allow_packet_requests then chat('allow_packet_requests is off', 123)
