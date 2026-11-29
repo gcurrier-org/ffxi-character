@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 // Test helper: loads the real spec files from web/ref/lineups.
 import fs from "node:fs";
 import path from "node:path";

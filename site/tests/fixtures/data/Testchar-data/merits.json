@@ -1,0 +1,40 @@
+{
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "invested": {
+    "critical_hit_rate": 0,
+    "dark": 1,
+    "dex": 2,
+    "divine": 2,
+    "elemental": 3,
+    "enfeebling": 2,
+    "enfeebling_magic_duration": 2,
+    "enhancing": 3,
+    "healing": 2,
+    "ice_magic_accuracy": 1,
+    "int": 2,
+    "magic_accuracy": 1,
+    "max_hp": 0,
+    "max_mp": 1,
+    "maximum_merit_points": 1,
+    "mnd": 3,
+    "spell_interruption_rate": 0,
+    "str": 2,
+    "sword": 3,
+    "wind_magic_accuracy": 2
+  },
+  "limitPoints": 412,
+  "max": 10,
+  "schemaVersion": "0.2",
+  "section": "merits",
+  "source": "windower-api",
+  "trigger": "manual",
+  "unspent": 2,
+  "updatedAt": "2000-01-01T12:00:00+00:00"
+}

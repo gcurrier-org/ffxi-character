@@ -1,0 +1,39 @@
+{
+  "bag": {
+    "access": "Everywhere",
+    "id": 7,
+    "key": "case",
+    "name": "Case"
+  },
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "enabled": true,
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "items": [
+    {
+      "count": 55,
+      "id": 65004,
+      "name": "Test Crest",
+      "slot": 1
+    },
+    {
+      "count": 99,
+      "id": 65005,
+      "name": "Test Seal",
+      "slot": 2
+    }
+  ],
+  "max": 80,
+  "mogHouse": true,
+  "schemaVersion": "0.2",
+  "section": "bag",
+  "source": "windower-api",
+  "trigger": "manual",
+  "updatedAt": "2000-01-01T12:00:00+00:00",
+  "used": 2
+}

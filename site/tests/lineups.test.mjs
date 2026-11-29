@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 // Lineups engine tests: the JS port must reproduce the Expert's reference scorer exactly (validation_results.json), the hard rules must hold
 // for every job and situation sampled, and the weights must drive the result.
 import test from "node:test";
@@ -137,9 +139,9 @@ test("exec script names are the exact res spell names of a real lineup", () => {
   assert.equal(execScript(lineups[0].picks.map((p) => p.trust)).split("\n").filter((l) => l.startsWith("input")).length, 5);
 });
 test("filename: <character>-<mainjob>-<situation>.txt, lowercase, hyphens", () => {
-  assert.equal(scriptFilename("Scratcht", "RDM", "Ambuscade"), "scratcht-rdm-ambuscade.txt");
-  assert.equal(scriptFilename("Scratcht", "WHM", "Domain Invasion"), "scratcht-whm-domain-invasion.txt");
-  assert.equal(scriptFilename("Scratcht", "RDM", "Ambuscade (Very Easy)", 2), "scratcht-rdm-ambuscade-very-easy-2.txt");
+  assert.equal(scriptFilename("Testchar", "RDM", "Ambuscade"), "testchar-rdm-ambuscade.txt");
+  assert.equal(scriptFilename("Testchar", "WHM", "Domain Invasion"), "testchar-whm-domain-invasion.txt");
+  assert.equal(scriptFilename("Testchar", "RDM", "Ambuscade (Very Easy)", 2), "testchar-rdm-ambuscade-very-easy-2.txt");
 });
 
 // ---- data ----

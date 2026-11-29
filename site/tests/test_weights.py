@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 """PUT /ref/lineups/weights.json: the one narrow write besides notes. Same Host/Origin/X-FFXI-Site checks, JSON validation, no backups.
 Runs against a temp copy of web/ (the real web/ref/lineups spec files are copied, never written)."""
 import hashlib

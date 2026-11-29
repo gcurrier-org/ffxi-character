@@ -1,0 +1,7 @@
+# SPDX headers and fixture checks compare text. Keep LF for source and generated JSON.
+site/tests/fixtures/** text eol=lf
+*.json text eol=lf
+*.lua text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf

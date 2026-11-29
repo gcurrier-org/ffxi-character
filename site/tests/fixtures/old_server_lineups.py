@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 """FFXI Character site - local server (Python standard library only).
 
 Serves site/web/ and the CharacterInfo JSON read-only, plus the Notes upload API.

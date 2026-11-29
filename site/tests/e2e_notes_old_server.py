@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 """Folder upload / mkdir against a copy of the pre-folder server (lineups-era, 22:29).
 The new Notes JS must tell the user to restart start-site.bat, not claim the page address is wrong."""
 import importlib.util, json, os, shutil, sys, tempfile, threading

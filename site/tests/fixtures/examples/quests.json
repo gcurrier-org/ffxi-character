@@ -1,0 +1,421 @@
+{
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "logs": [
+    {
+      "completedCount": 3,
+      "completedHex": "0812000000000000000000000000000000000000000000000000000000000000",
+      "currentCount": 0,
+      "key": "san_d_oria",
+      "logId": 0,
+      "name": "San d'Oria",
+      "offerHex": "0812000000000000000000000000000000000000000000000000000000000000",
+      "quests": [
+        {
+          "id": 3,
+          "name": "Test San d'Oria Quest 3",
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "name": "Test San d'Oria Quest 9",
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "name": "Test San d'Oria Quest 12",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completedCount": 9,
+      "completedHex": "66c9040000000000000000000000000000000000000000000000000000000000",
+      "currentCount": 2,
+      "key": "bastok",
+      "logId": 1,
+      "name": "Bastok",
+      "offerHex": "76c9140000000000000000000000000000000000000000000000000000000000",
+      "quests": [
+        {
+          "id": 1,
+          "name": "Test Bastok Quest 1",
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "name": "Test Bastok Quest 2",
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "name": "Test Bastok Quest 4",
+          "status": "current"
+        },
+        {
+          "id": 5,
+          "name": "Test Bastok Quest 5",
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "name": "Test Bastok Quest 6",
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "name": "Test Bastok Quest 8",
+          "status": "completed"
+        },
+        {
+          "id": 11,
+          "name": "Test Bastok Quest 11",
+          "status": "completed"
+        },
+        {
+          "id": 14,
+          "name": "Test Bastok Quest 14",
+          "status": "completed"
+        },
+        {
+          "id": 15,
+          "name": "Test Bastok Quest 15",
+          "status": "completed"
+        },
+        {
+          "id": 18,
+          "name": "Test Bastok Quest 18",
+          "status": "completed"
+        },
+        {
+          "id": 20,
+          "name": "Test Bastok Quest 20",
+          "status": "current"
+        }
+      ]
+    },
+    {
+      "completedCount": 5,
+      "completedHex": "9122000000000000000000000000000000000000000000000000000000000000",
+      "currentCount": 1,
+      "key": "windurst",
+      "logId": 2,
+      "name": "Windurst",
+      "offerHex": "9126000000000000000000000000000000000000000000000000000000000000",
+      "quests": [
+        {
+          "id": 0,
+          "name": "Test Windurst Quest 0",
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "name": "Test Windurst Quest 4",
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "name": "Test Windurst Quest 7",
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "name": "Test Windurst Quest 9",
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "name": "Test Windurst Quest 10",
+          "status": "current"
+        },
+        {
+          "id": 13,
+          "name": "Test Windurst Quest 13",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completedCount": 12,
+      "completedHex": "2c43604002020000000000002000000000000000000000000000000000000000",
+      "currentCount": 4,
+      "key": "jeuno",
+      "logId": 3,
+      "name": "Jeuno",
+      "offerHex": "6c43604002121000000000002000000000000100000000000000000000000000",
+      "quests": [
+        {
+          "id": 2,
+          "name": "Test Jeuno Quest 2",
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "name": "Test Jeuno Quest 3",
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "name": "Test Jeuno Quest 5",
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "name": "Test Jeuno Quest 6",
+          "status": "current"
+        },
+        {
+          "id": 8,
+          "name": "Test Jeuno Quest 8",
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "name": "Test Jeuno Quest 9",
+          "status": "completed"
+        },
+        {
+          "id": 14,
+          "name": "Test Jeuno Quest 14",
+          "status": "completed"
+        },
+        {
+          "id": 21,
+          "name": "Test Jeuno Quest 21",
+          "status": "completed"
+        },
+        {
+          "id": 22,
+          "name": "Test Jeuno Quest 22",
+          "status": "completed"
+        },
+        {
+          "id": 30,
+          "name": "Test Jeuno Quest 30",
+          "status": "completed"
+        },
+        {
+          "id": 33,
+          "name": "Test Jeuno Quest 33",
+          "status": "completed"
+        },
+        {
+          "id": 41,
+          "name": "Test Jeuno Quest 41",
+          "status": "completed"
+        },
+        {
+          "id": 44,
+          "name": "Test Jeuno Quest 44",
+          "status": "current"
+        },
+        {
+          "id": 52,
+          "name": "Test Jeuno Quest 52",
+          "status": "current"
+        },
+        {
+          "id": 101,
+          "name": null,
+          "status": "completed"
+        },
+        {
+          "id": 144,
+          "name": null,
+          "status": "current"
+        }
+      ]
+    },
+    {
+      "completedCount": 4,
+      "completedHex": "c210000000000000000000000000000000000000000000000000000000000000",
+      "currentCount": 2,
+      "key": "other_areas",
+      "logId": 4,
+      "name": "Other Areas",
+      "offerHex": "c612000000000000000000000000000000000000000000000000000000000000",
+      "quests": [
+        {
+          "id": 1,
+          "name": "Test Other Areas Quest 1",
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "name": "Test Other Areas Quest 2",
+          "status": "current"
+        },
+        {
+          "id": 6,
+          "name": "Test Other Areas Quest 6",
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "name": "Test Other Areas Quest 7",
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "name": "Test Other Areas Quest 9",
+          "status": "current"
+        },
+        {
+          "id": 12,
+          "name": "Test Other Areas Quest 12",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completedCount": 2,
+      "completedHex": "1800000000000000000000000000000000000000000000000000000000000000",
+      "currentCount": 1,
+      "key": "outlands",
+      "logId": 5,
+      "name": "Outlands",
+      "offerHex": "1a00000000000000000000000000000000000000000000000000000000000000",
+      "quests": [
+        {
+          "id": 1,
+          "name": "Test Outlands Quest 1",
+          "status": "current"
+        },
+        {
+          "id": 3,
+          "name": "Test Outlands Quest 3",
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "name": "Test Outlands Quest 4",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completedCount": 0,
+      "completedHex": "00000000000000000000000000000000",
+      "currentCount": 0,
+      "key": "aht_urhgan",
+      "logId": 6,
+      "name": "Aht Urhgan",
+      "offerHex": "00000000000000000000000000000000",
+      "quests": []
+    },
+    {
+      "completedCount": 6,
+      "completedHex": "13820100000000000000000000000000",
+      "currentCount": 1,
+      "key": "crystal_war",
+      "logId": 7,
+      "name": "Crystal War",
+      "offerHex": "13821100000000000000000000000000",
+      "quests": [
+        {
+          "id": 0,
+          "name": "Test Crystal War Quest 0",
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "name": "Test Crystal War Quest 1",
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "name": "Test Crystal War Quest 4",
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "name": "Test Crystal War Quest 9",
+          "status": "completed"
+        },
+        {
+          "id": 15,
+          "name": "Test Crystal War Quest 15",
+          "status": "completed"
+        },
+        {
+          "id": 16,
+          "name": "Test Crystal War Quest 16",
+          "status": "completed"
+        },
+        {
+          "id": 20,
+          "name": "Test Crystal War Quest 20",
+          "status": "current"
+        }
+      ]
+    },
+    {
+      "completedCount": 0,
+      "completedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "currentCount": 0,
+      "key": "abyssea",
+      "logId": 8,
+      "name": "Abyssea",
+      "offerHex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "quests": []
+    },
+    {
+      "completedCount": 3,
+      "completedHex": "0c01000000000000000000000000000000000000000000000000000000000000",
+      "currentCount": 1,
+      "key": "adoulin",
+      "logId": 9,
+      "name": "Adoulin",
+      "offerHex": "2c01000000000000000000000000000000000000000000000000000000000000",
+      "quests": [
+        {
+          "id": 2,
+          "name": "Test Adoulin Quest 2",
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "name": "Test Adoulin Quest 3",
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "name": "Test Adoulin Quest 5",
+          "status": "current"
+        },
+        {
+          "id": 8,
+          "name": "Test Adoulin Quest 8",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completedCount": 1,
+      "completedHex": "1000000000000000000000000000000000000000000000000000000000000000",
+      "currentCount": 0,
+      "key": "coalition",
+      "logId": 10,
+      "name": "Coalition",
+      "offerHex": "1000000000000000000000000000000000000000000000000000000000000000",
+      "quests": [
+        {
+          "id": 4,
+          "name": "Test Coalition Quest 4",
+          "status": "completed"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": "0.2",
+  "section": "quests",
+  "source": "packet-0x05a",
+  "trigger": "manual",
+  "updatedAt": "2000-01-01T12:00:00+00:00"
+}

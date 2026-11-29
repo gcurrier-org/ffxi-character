@@ -1,0 +1,71 @@
+{
+  "attack": 402,
+  "attributes": {
+    "agi": {
+      "added": 20,
+      "base": 47
+    },
+    "chr": {
+      "added": 5,
+      "base": 39
+    },
+    "dex": {
+      "added": 19,
+      "base": 52
+    },
+    "int": {
+      "added": 71,
+      "base": 96
+    },
+    "mnd": {
+      "added": 33,
+      "base": 63
+    },
+    "str": {
+      "added": 12,
+      "base": 41
+    },
+    "vit": {
+      "added": 16,
+      "base": 44
+    }
+  },
+  "capturedAt": null,
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "defense": 318,
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "notProvided": [
+    "accuracy",
+    "rangedAccuracy",
+    "attackSecondary",
+    "rangedAttack",
+    "evasion",
+    "magicAccuracy",
+    "magicEvasion",
+    "magicDefenseBonus",
+    "haste",
+    "storeTp"
+  ],
+  "packet": "0x061",
+  "resistances": {
+    "dark": null,
+    "earth": null,
+    "fire": null,
+    "ice": null,
+    "light": null,
+    "lightning": null,
+    "water": null,
+    "wind": null
+  },
+  "schemaVersion": "0.2",
+  "section": "profile_stats",
+  "source": "profile-packet",
+  "trigger": "manual",
+  "updatedAt": "2000-01-01T12:00:00+00:00"
+}

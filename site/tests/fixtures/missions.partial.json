@@ -1,0 +1,15 @@
+{
+  "completed": [],
+  "current": [
+    {
+      "chapter": "The Voracious Resurgence",
+      "chapterKey": "the_voracious_resurgence",
+      "missionId": 0,
+      "name": null,
+      "note": "",
+      "state": "none"
+    }
+  ],
+  "schemaVersion": "0.2",
+  "section": "missions"
+}

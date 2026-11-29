@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 // Trusts > "Lineups" tab: pick a main job and a situation, get three five-trust lineups built only from trusts this character
 // has learned, each pick with a one-line reason, and a Windower exec script to copy or save.
 // Everything about situations, roles, tags and synergies comes from web/ref/lineups/* (the Expert's spec, read by ../lib/lineup-data.js);

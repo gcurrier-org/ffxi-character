@@ -1,3 +1,5 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+-- SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 -- CharacterInfo bundled name overrides.
 --
 -- 1. Quest relocations imported from FullStatDump quest_overrides.lua v5.4 (calibrated against Glen's

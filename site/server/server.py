@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 """FFXI Character site - local ASGI server (Starlette + uvicorn).
 
 Serves site/web/ and the CharacterInfo JSON read-only, plus the Notes upload API
@@ -24,7 +26,11 @@ from starlette.applications import Starlette
 from starlette.responses import Response
 from starlette.routing import Route
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+FROZEN = bool(getattr(sys, "frozen", False))
+# Frozen (PyInstaller exe): the exe sits in site/, so the shared config is site/server/config.json.
+# Never resolve web, data or logs from sys._MEIPASS (that is the bundled _internal folder).
+APP_DIR = os.path.dirname(os.path.abspath(sys.executable)) if FROZEN else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.join(APP_DIR, "server") if FROZEN else os.path.dirname(os.path.abspath(__file__))
 
 CSP = ("default-src 'self'; img-src 'self' data:; object-src 'self'; frame-src 'self'; "
        "script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'self'")
@@ -61,7 +67,7 @@ MAGIC = {
 RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
 BAD_CHARS = set('/\\:*?"<>|')
 DATA_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
-SITE_VERSION = "0.5.9"
+SITE_VERSION = "0.6.0"
 MAX_NAME = 100
 MAX_PATH_DEPTH = 8
 MAX_REL_PATH = 200
@@ -94,8 +100,22 @@ def validate_weights(doc, defaults, limits=None):
     return None
 
 
+def default_config_path():
+    """--config beats FFXI_SITE_CONFIG beats site/server/config.json (exe and venv share it).
+    Releases ship only config.default.json, so an upgrade never overwrites a user's config.json;
+    it is used only while config.json does not exist."""
+    env = os.environ.get("FFXI_SITE_CONFIG")
+    if env:
+        return env
+    p = os.path.join(HERE, "config.json")
+    d = os.path.join(HERE, "config.default.json")
+    if not os.path.isfile(p) and os.path.isfile(d):
+        return d
+    return p
+
+
 def load_config(path=None):
-    path = path or os.path.join(HERE, "config.json")
+    path = path or default_config_path()
     with open(path, encoding="utf-8") as f:
         cfg = json.load(f)
     base = os.path.dirname(os.path.abspath(path))
@@ -1185,12 +1205,21 @@ def make_server(cfg):
     return UvicornHandle(cfg)
 
 
+def _arg_parser():
+    parser = argparse.ArgumentParser(prog="ffxi-character-site", description="FFXI Character site (local only, 127.0.0.1).")
+    parser.add_argument("--port", type=int, default=None, help="Listen port (default from config, 8765; or FFXI_SITE_PORT).")
+    parser.add_argument("--host", default=None, help="Must be 127.0.0.1 (the default).")
+    parser.add_argument("--config", default=None, help="Path to config.json (default site/server/config.json; or FFXI_SITE_CONFIG).")
+    parser.add_argument("--data-root", default=None, help="Folder that holds characters.json (overrides config dataRoot).")
+    parser.add_argument("--web-root", default=None, help="Folder that holds the site pages (overrides config webRoot).")
+    parser.add_argument("--no-browser", action="store_true", help="Do not open the browser after start.")
+    parser.add_argument("--version", action="version", version="%(prog)s " + SITE_VERSION)
+    return parser
+
+
 def _resolve_port(cfg, argv):
     env = os.environ.get("FFXI_SITE_PORT")
-    parser = argparse.ArgumentParser(description="FFXI Character site (local only).")
-    parser.add_argument("--port", type=int, default=None, help="Listen port (default 8765; or FFXI_SITE_PORT).")
-    parser.add_argument("--host", default=None, help="Must be 127.0.0.1 (the default).")
-    args, _ = parser.parse_known_args(argv)
+    args, _ = _arg_parser().parse_known_args(argv)
     if args.port is not None:
         return args.port
     if env:
@@ -1198,18 +1227,57 @@ def _resolve_port(cfg, argv):
     return int(cfg.get("port") or 8765)
 
 
+def _open_browser_when_ready(host, port, timeout=30):
+    """Open the default browser once the port accepts a connection (no fixed sleep)."""
+    import webbrowser
+
+    def run():
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            try:
+                with socket.create_connection((host, port), timeout=0.5):
+                    break
+            except OSError:
+                time.sleep(0.2)
+        else:
+            return
+        try:
+            webbrowser.open("http://127.0.0.1:%s/" % port)
+        except Exception:
+            pass
+
+    threading.Thread(target=run, daemon=True).start()
+
+
 def main(argv=None):
     import uvicorn
-    cfg = load_config()
-    if cfg["host"] not in ("127.0.0.1", "localhost"):
-        sys.exit("config host must be 127.0.0.1")
+    argv = argv if argv is not None else sys.argv[1:]
+    args, _ = _arg_parser().parse_known_args(argv)
+    cfg_path = os.path.abspath(args.config) if args.config else default_config_path()
+    if not os.path.isfile(cfg_path):
+        sys.exit("config file not found: %s" % cfg_path)
+    cfg = load_config(cfg_path)
+    if args.data_root:
+        cfg["dataRoot"] = os.path.realpath(args.data_root)
+    if args.web_root:
+        cfg["webRoot"] = os.path.realpath(args.web_root)
+        if not load_config_has(cfg_path, "travelRefDir"):
+            cfg["travelRefDir"] = os.path.join(cfg["webRoot"], "ref", "travel")
+        if not load_config_has(cfg_path, "logDir"):
+            cfg["logDir"] = default_log_dir(cfg)
+    if cfg["host"] not in ("127.0.0.1", "localhost") or (args.host and args.host not in ("127.0.0.1", "localhost")):
+        sys.exit("host must be 127.0.0.1")
     host = "127.0.0.1"
-    if argv and any(a.startswith("--host") for a in argv):
-        # only 127.0.0.1 / localhost are allowed
-        pass
-    cfg["port"] = _resolve_port(cfg, argv if argv is not None else sys.argv[1:])
+    cfg["port"] = _resolve_port(cfg, argv)
     if cfg["port"] <= 0 or cfg["port"] > 65535:
         sys.exit("port must be between 1 and 65535")
+    if not os.path.isfile(os.path.join(cfg["webRoot"], "index.html")):
+        sys.exit("site pages not found in %s (set webRoot in %s or use --web-root)" % (cfg["webRoot"], cfg_path))
+    if not os.path.isfile(os.path.join(cfg["dataRoot"], "characters.json")):
+        sys.stderr.write(
+            "Note: no characters.json in %s yet. Load the CharacterInfo addon in game, or set dataRoot in %s "
+            "(or --data-root).\n" % (cfg["dataRoot"], cfg_path)
+        )
     if _port_taken(host, cfg["port"]):
         sys.stderr.write(
             "Port %s is already in use. Is the site already running? "
@@ -1217,8 +1285,19 @@ def main(argv=None):
         )
         sys.exit(1)
     app = make_app(cfg)
-    sys.stderr.write("FFXI Character site on http://127.0.0.1:%s/  (Ctrl+C to stop)\n" % cfg["port"])
+    sys.stderr.write("FFXI Character site v%s on http://127.0.0.1:%s/  (Ctrl+C or close this window to stop)\n"
+                     % (SITE_VERSION, cfg["port"]))
+    if not args.no_browser:
+        _open_browser_when_ready(host, cfg["port"])
     uvicorn.run(app, host=host, port=cfg["port"], log_level="error", access_log=False)
+
+
+def load_config_has(path, key):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return key in json.load(f)
+    except (OSError, ValueError):
+        return False
 
 
 if __name__ == "__main__":

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 // Data loading for CharacterInfo JSON (website.md v0.3 §1 "Data loading", §5).
 // Pure module: no DOM. fetch/sleep can be injected for tests.
 

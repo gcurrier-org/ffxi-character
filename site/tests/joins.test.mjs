@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 import test from "node:test";
 import assert from "node:assert/strict";
 import { joinTrusts, bagRows, stackTotals, registeredTravel } from "../web/js/lib/joins.js";
@@ -5,14 +7,15 @@ import { data, ref, DATA, travel } from "./helpers.mjs";
 import { readdirSync } from "node:fs";
 import path from "node:path";
 
-test("trusts: 77 learned joined by spell id; enrichment only for learned", () => {
+test("trusts: learned trusts joined by spell id; enrichment only for learned", () => {
   const t = data("trusts.json");
   const { rows, learnedCount, total } = joinTrusts(t.trustIds, ref("spells.json"), ref("trusts.json"));
-  assert.equal(learnedCount, 77);
+  assert.equal(learnedCount, t.trustIds.length);
   assert.equal(total, 122);
   const learned = rows.filter((r) => r.learned);
-  assert.equal(learned.length, 77);
-  assert.ok(learned.every((r) => r.info && r.info.id === r.id), "every learned trust joins its enrichment by id");
+  assert.equal(learned.length, t.trustIds.length);
+  const enriched = new Set(ref("trusts.json").records.map((r) => r.id));
+  assert.ok(learned.every((r) => (enriched.has(r.id) ? r.info && r.info.id === r.id : r.info === null)), "a learned trust joins its enrichment by id when the reference has one");
   assert.ok(rows.filter((r) => !r.learned).every((r) => r.info === null), "no details for unlearned");
   const shantotto = rows.find((r) => r.id === 896);
   assert.equal(shantotto.name, "Shantotto");
@@ -31,11 +34,32 @@ test("trusts: learned id missing from res -> Unknown (id N) row", () => {
   assert.equal(rows[0].name, "Unknown (id 9999)");
 });
 
-test("trust enrichment flags unconfirmed fields and cites its source", () => {
+test("trust notes: verified overlay cites FFXIclopedia/BG-Wiki per trust, nothing marked unconfirmed", () => {
   const t = ref("trusts.json");
+  const n = ref("trust_notes.json");
   assert.deepEqual(t.precedence, ["ffxiclopedia", "ffxiclopedia-via-search", "bg-wiki"]);
-  assert.ok(t.records.every((r) => Array.isArray(r.unconfirmed) && r.unconfirmed.length > 0));
-  assert.ok(t.records.every((r) => r.src.every((s) => t.sources.some((x) => x.id === s))));
+  assert.equal(n.records.length, 77);
+  const srcs = new Map(n.sources.map((s) => [s.id, s]));
+  for (const r of n.records) {
+    assert.ok(Number.isInteger(r.id), "joined by res spell id");
+    assert.deepEqual(r.unconfirmed, []);
+    assert.ok(r.src.length && r.src.every((s) => srcs.has(s)), r.en + " cites known sources");
+    assert.equal(r.page.kind, "ffxiclopedia");
+    assert.match(r.page.url, /^https:\/\/ffxiclopedia\.fandom\.com\/wiki\//);
+    assert.ok(r.page.retrievedAt);
+    const s0 = srcs.get(r.src[0]);
+    assert.ok(s0.url && s0.retrievedAt && s0.hash && ["ffxiclopedia", "bg-wiki"].includes(s0.kind));
+  }
+  // merged trusts.json carries the same verified text, and every id joins
+  const byId = new Map(t.records.map((r) => [r.id, r]));
+  for (const r of n.records) assert.equal(byId.get(r.id).summary, r.summary);
+  // no unconfirmed wording and no user name anywhere in the trust data
+  for (const f of ["trusts.json", "trust_notes.json"]) {
+    const txt = JSON.stringify(ref(f)).toLowerCase();
+    const who = "gl" + "en";
+    assert.ok(!txt.includes(who), f + " must not name the user");
+    assert.ok(!/"unconfirmed":\s*\[\s*"/.test(txt), f + " has no flagged fields");
+  }
 });
 
 test("bags: rows, stack totals across bags, unknown names", () => {

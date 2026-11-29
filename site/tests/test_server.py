@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 """Security and behaviour tests for site/server/server.py (stdlib unittest; run: python -m unittest -v)."""
 import http.client
 import json
@@ -24,14 +26,14 @@ class Base(unittest.TestCase):
         root = os.path.join(cls.tmp, "FFXI-Character")
         os.makedirs(os.path.join(root, "site"))
         shutil.copytree(os.path.join(SITE, "web"), os.path.join(root, "site", "web"))
-        src_root = os.path.dirname(SITE)
+        src_root = os.path.join(SITE, "tests", "fixtures", "data")
         shutil.copy(os.path.join(src_root, "characters.json"), root)
-        shutil.copytree(os.path.join(src_root, "Scratcht-data"), os.path.join(root, "Scratcht-data"),
+        shutil.copytree(os.path.join(src_root, "Testchar-data"), os.path.join(root, "Testchar-data"),
                         ignore=shutil.ignore_patterns("notes"))
         # files that must never be served
-        with open(os.path.join(root, "Scratcht-data", "status.json.tmp"), "w") as f:
+        with open(os.path.join(root, "Testchar-data", "status.json.tmp"), "w") as f:
             f.write("{}")
-        with open(os.path.join(root, "Scratcht-data", "secret.json"), "w") as f:
+        with open(os.path.join(root, "Testchar-data", "secret.json"), "w") as f:
             f.write('{"secret":1}')
         with open(os.path.join(root, "outside.txt"), "w") as f:
             f.write("outside")
@@ -72,19 +74,19 @@ class Base(unittest.TestCase):
         c.close()
         return r, data
 
-    def put(self, name, body, extra=None, key="scratcht"):
+    def put(self, name, body, extra=None, key="testchar"):
         h = {"X-FFXI-Site": "1", "Origin": f"http://127.0.0.1:{self.port}"}
         h.update(extra or {})
         return self.req("PUT", f"/api/notes/{key}/{name}", body, h)
 
     def notes_dir(self):
-        return os.path.join(self.root, "Scratcht-data", "notes")
+        return os.path.join(self.root, "Testchar-data", "notes")
 
-    def mkdir(self, path, key="scratcht"):
+    def mkdir(self, path, key="testchar"):
         h = {"X-FFXI-Site": "1", "Origin": f"http://127.0.0.1:{self.port}"}
         return self.req("PUT", f"/api/notes/{key}/{path}?mkdir=1", b"", h)
 
-    def delete(self, path, key="scratcht", expect=None, extra=None, host=None):
+    def delete(self, path, key="testchar", expect=None, extra=None, host=None):
         h = {"X-FFXI-Site": "1", "Origin": f"http://127.0.0.1:{self.port}"}
         h.update(extra or {})
         q = f"?expect={expect}" if expect is not None else ""
@@ -111,14 +113,14 @@ class TestHostOrigin(Base):
         self.assertEqual(r.getheader("X-Site-Version"), server.SITE_VERSION)
 
     def test_forbidden_response_has_version_and_reason(self):
-        r, d = self.req("PUT", "/api/notes/scratcht/a.txt", b"x", {"X-FFXI-Site": "1"}, host="evil.example")
+        r, d = self.req("PUT", "/api/notes/testchar/a.txt", b"x", {"X-FFXI-Site": "1"}, host="evil.example")
         self.assertEqual(r.status, 403)
         self.assertEqual(self.reason(d), "bad host")
         self.assertEqual(r.getheader("X-Site-Version"), server.SITE_VERSION)
         self.assertEqual((r.getheader("Server") or "").lower().find("uvicorn") >= 0, True)
 
     def test_bad_host_put(self):
-        r, d = self.req("PUT", "/api/notes/scratcht/a.txt", b"x", {"X-FFXI-Site": "1"}, host="evil.example")
+        r, d = self.req("PUT", "/api/notes/testchar/a.txt", b"x", {"X-FFXI-Site": "1"}, host="evil.example")
         self.assertEqual(r.status, 403)
         self.assertEqual(self.reason(d), "bad host")
 
@@ -149,7 +151,7 @@ class TestHostOrigin(Base):
     def test_ipv4_and_localhost_puts_ok(self):
         for i, host in enumerate(("127.0.0.1", "localhost")):
             h = f"{host}:{self.port}"
-            r, d = self.req("PUT", f"/api/notes/scratcht/ok-{host}.txt", b"x",
+            r, d = self.req("PUT", f"/api/notes/testchar/ok-{host}.txt", b"x",
                             {"X-FFXI-Site": "1", "Origin": f"http://{h}"}, host=h)
             self.assertEqual(r.status, 201, d)
 
@@ -160,7 +162,7 @@ class TestHostOrigin(Base):
             (f"127.0.0.1:{self.port}", f"HTTP://127.0.0.1:{self.port}", "case-ipv4.txt"),
         ]
         for host, origin, name in cases:
-            r, d = self.req("PUT", f"/api/notes/scratcht/{name}", b"x",
+            r, d = self.req("PUT", f"/api/notes/testchar/{name}", b"x",
                             {"X-FFXI-Site": "1", "Origin": origin}, host=host)
             self.assertEqual(r.status, 201, (host, origin, d))
 
@@ -175,16 +177,16 @@ class TestHostOrigin(Base):
             "http://LOCALHOST",
         )):
             name = f"portless-{i}.txt"
-            r, d = self.req("PUT", f"/api/notes/scratcht/{name}", b"x",
+            r, d = self.req("PUT", f"/api/notes/testchar/{name}", b"x",
                             {"X-FFXI-Site": "1", "Origin": origin}, host=allowed_host)
             self.assertEqual(r.status, 201, (origin, d))
-            r, d = self.req("DELETE", f"/api/notes/scratcht/{name}?expect=1", None,
+            r, d = self.req("DELETE", f"/api/notes/testchar/{name}?expect=1", None,
                             {"X-FFXI-Site": "1", "Origin": origin}, host=allowed_host)
             self.assertEqual(r.status, 200, (origin, d))
 
     def test_origin_may_be_the_other_allowed_loopback(self):
         # Host and Origin are each checked against the allowed set, not against each other.
-        r, d = self.req("PUT", "/api/notes/scratcht/cross-loopback.txt", b"x",
+        r, d = self.req("PUT", "/api/notes/testchar/cross-loopback.txt", b"x",
                         {"X-FFXI-Site": "1", "Origin": f"http://localhost:{self.port}"},
                         host=f"127.0.0.1:{self.port}")
         self.assertEqual(r.status, 201, d)
@@ -206,7 +208,7 @@ class TestHostOrigin(Base):
         for i, (want, extra, host) in enumerate(rows):
             h = {"X-FFXI-Site": "1", "Origin": f"http://127.0.0.1:{self.port}"}
             h.update(extra)
-            r, d = self.req("PUT", f"/api/notes/scratcht/matrix-{i}.txt", b"x", h, host=host or allowed_host)
+            r, d = self.req("PUT", f"/api/notes/testchar/matrix-{i}.txt", b"x", h, host=host or allowed_host)
             self.assertEqual(r.status, 403, (want, extra, host, d))
             self.assertEqual(self.reason(d), want, (want, extra, host, d))
 
@@ -238,36 +240,36 @@ class TestStaticAndData(Base):
         r, d = self.req("GET", "/data/characters.json")
         self.assertEqual(r.status, 200)
         self.assertEqual(r.getheader("Cache-Control"), "no-store")
-        self.assertEqual(json.loads(d)["characters"][0]["key"], "scratcht")
+        self.assertEqual(json.loads(d)["characters"][0]["key"], "testchar")
 
     def test_manifest_and_listed_file(self):
-        r, _ = self.req("GET", "/data/Scratcht-data/manifest.json")
+        r, _ = self.req("GET", "/data/Testchar-data/manifest.json")
         self.assertEqual(r.status, 200)
-        r, _ = self.req("GET", "/data/Scratcht-data/bags/inventory.json")
+        r, _ = self.req("GET", "/data/Testchar-data/bags/inventory.json")
         self.assertEqual(r.status, 200)
 
     def test_unlisted_file_refused(self):
-        r, _ = self.req("GET", "/data/Scratcht-data/secret.json")
+        r, _ = self.req("GET", "/data/Testchar-data/secret.json")
         self.assertEqual(r.status, 404)
 
     def test_tmp_old_refused(self):
-        r, _ = self.req("GET", "/data/Scratcht-data/status.json.tmp")
+        r, _ = self.req("GET", "/data/Testchar-data/status.json.tmp")
         self.assertEqual(r.status, 404)
 
     def test_data_traversal(self):
-        for p in ("/data/Scratcht-data/../outside.txt", "/data/Scratcht-data/%2e%2e/characters.json",
-                  "/data/../characters.json", "/data/Other-data/manifest.json", "/data/Scratcht-data/..%2f..%2fsite%2fserver-config.json"):
+        for p in ("/data/Testchar-data/../outside.txt", "/data/Testchar-data/%2e%2e/characters.json",
+                  "/data/../characters.json", "/data/Other-data/manifest.json", "/data/Testchar-data/..%2f..%2fsite%2fserver-config.json"):
             r, _ = self.req("GET", p)
             self.assertIn(r.status, (400, 404), p)
 
     def test_methods_not_allowed(self):
         for m in ("POST", "PATCH"):
-            r, _ = self.req(m, "/api/notes/scratcht/a.txt", b"", {"X-FFXI-Site": "1"})
+            r, _ = self.req(m, "/api/notes/testchar/a.txt", b"", {"X-FFXI-Site": "1"})
             self.assertEqual(r.status, 405, m)
         # DELETE is implemented for /api/notes/... only; every other path stays 405.
         r, _ = self.req("DELETE", "/index.html", b"", {"X-FFXI-Site": "1"})
         self.assertEqual(r.status, 405, "DELETE outside /api/notes")
-        r, _ = self.req("DELETE", "/api/weights/scratcht", b"", {"X-FFXI-Site": "1"})
+        r, _ = self.req("DELETE", "/api/weights/testchar", b"", {"X-FFXI-Site": "1"})
         self.assertEqual(r.status, 405, "DELETE /api/weights")
 
     def test_put_outside_notes_api(self):
@@ -277,9 +279,9 @@ class TestStaticAndData(Base):
 
 class TestNotes(Base):
     def test_character_key_is_case_insensitive(self):
-        r, d = self.put("CaseKey.md", b"# hi", key="Scratcht")
+        r, d = self.put("CaseKey.md", b"# hi", key="Testchar")
         self.assertEqual(r.status, 201, d)
-        r, d = self.req("GET", "/api/notes/SCRATCHT")
+        r, d = self.req("GET", "/api/notes/TESTCHAR")
         self.assertEqual(r.status, 200, d)
         names = [x["path"] for x in json.loads(d)]
         self.assertIn("CaseKey.md", names)
@@ -288,10 +290,10 @@ class TestNotes(Base):
         r, d = self.put("Plan.md", b"# Plan\n<script>alert(1)</script>")
         self.assertEqual(r.status, 201, d)
         self.assertEqual(json.loads(d)["name"], "Plan.md")
-        r, d = self.req("GET", "/api/notes/scratcht")
+        r, d = self.req("GET", "/api/notes/testchar")
         names = [x["name"] for x in json.loads(d)]
         self.assertIn("Plan.md", names)
-        r, d = self.req("GET", "/notes/scratcht/Plan.md")
+        r, d = self.req("GET", "/notes/testchar/Plan.md")
         self.assertEqual(r.status, 200)
         self.assertTrue(r.getheader("Content-Type").startswith("text/plain"))  # never served as HTML
         self.assertEqual(r.getheader("X-Content-Type-Options"), "nosniff")
@@ -329,12 +331,12 @@ class TestNotes(Base):
 
     def test_oversize_declared_only(self):
         # declared length over the cap is refused before any body is read
-        r, _ = self.req("PUT", "/api/notes/scratcht/big2.txt", None,
+        r, _ = self.req("PUT", "/api/notes/testchar/big2.txt", None,
                         {"X-FFXI-Site": "1", "Content-Length": str(10 ** 9)})
         self.assertEqual(r.status, 413)
 
     def test_missing_length(self):
-        r, _ = self.req("PUT", "/api/notes/scratcht/x.txt", None, {"X-FFXI-Site": "1", "Transfer-Encoding": "chunked"})
+        r, _ = self.req("PUT", "/api/notes/testchar/x.txt", None, {"X-FFXI-Site": "1", "Transfer-Encoding": "chunked"})
         self.assertEqual(r.status, 411)
 
     def test_traversal_names(self):
@@ -343,7 +345,7 @@ class TestNotes(Base):
             r, _ = self.put(n, b"x")
             self.assertIn(r.status, (400, 404, 415), n)
         self.assertFalse(os.path.exists(os.path.join(self.root, "evil.txt")))
-        self.assertFalse(os.path.exists(os.path.join(self.root, "Scratcht-data", "evil.txt")))
+        self.assertFalse(os.path.exists(os.path.join(self.root, "Testchar-data", "evil.txt")))
         # an encoded slash is a real nested path, not a traversal
         r, d = self.put("a%2fb.txt", b"nested")
         self.assertEqual(r.status, 201, d)
@@ -379,10 +381,13 @@ class TestNotes(Base):
         os.makedirs(self.notes_dir(), exist_ok=True)
         link = os.path.join(self.notes_dir(), "link.txt")
         if not os.path.lexists(link):
-            os.symlink(os.path.join(self.root, "outside.txt"), link)
-        r, _ = self.req("GET", "/notes/scratcht/link.txt")
+            try:
+                os.symlink(os.path.join(self.root, "outside.txt"), link)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlinks not available")
+        r, _ = self.req("GET", "/notes/testchar/link.txt")
         self.assertEqual(r.status, 404)
-        r, d = self.req("GET", "/api/notes/scratcht")
+        r, d = self.req("GET", "/api/notes/testchar")
         self.assertNotIn("link.txt", [x["name"] for x in json.loads(d)])
 
     def test_error_bodies_have_no_paths(self):
@@ -391,7 +396,7 @@ class TestNotes(Base):
         self.assertNotIn(b"/", json.loads(d)["error"].encode())
 
     def test_get_note_traversal(self):
-        for p in ("/notes/scratcht/..%2f..%2fcharacters.json", "/notes/scratcht/%2e%2e%2foutside.txt", "/notes/scratcht/../manifest.json"):
+        for p in ("/notes/testchar/..%2f..%2fcharacters.json", "/notes/testchar/%2e%2e%2foutside.txt", "/notes/testchar/../manifest.json"):
             r, _ = self.req("GET", p)
             self.assertIn(r.status, (400, 404), p)
 
@@ -414,7 +419,7 @@ class TestNoteDelete(Base):
         self.assertEqual(body["files"], 1)
         self.assertEqual(body["folders"], 2)
         self.assertFalse(os.path.exists(os.path.join(self.notes_dir(), "DelRoot")))
-        paths = [x["path"] for x in json.loads(self.req("GET", "/api/notes/scratcht")[1])]
+        paths = [x["path"] for x in json.loads(self.req("GET", "/api/notes/testchar")[1])]
         self.assertNotIn("DelRoot", paths)
         self.assertNotIn("DelRoot/inner/b.md", paths)
 
@@ -431,10 +436,10 @@ class TestNoteDelete(Base):
         self.assertTrue(os.path.isfile(os.path.join(self.notes_dir(), "DelMis", "keep.md")))
 
     def test_refuse_empty_path_and_notes_root(self):
-        r, d = self.req("DELETE", "/api/notes/scratcht", None,
+        r, d = self.req("DELETE", "/api/notes/testchar", None,
                         {"X-FFXI-Site": "1", "Origin": f"http://127.0.0.1:{self.port}"})
         self.assertEqual(r.status, 400, d)
-        r, d = self.req("DELETE", "/api/notes/scratcht/", None,
+        r, d = self.req("DELETE", "/api/notes/testchar/", None,
                         {"X-FFXI-Site": "1", "Origin": f"http://127.0.0.1:{self.port}"})
         self.assertEqual(r.status, 400, d)
         self.assertTrue(os.path.isdir(self.notes_dir()) or not os.path.exists(self.notes_dir()) or True)
@@ -504,7 +509,7 @@ class TestNoteDelete(Base):
         r, d = self.delete("del-site.txt", extra={"X-FFXI-Site": None})
         self.assertEqual(r.status, 403)
         self.assertEqual(json.loads(d)["error"], "missing site header")
-        r, d = self.req("DELETE", "/api/notes/scratcht/del-site.txt", None,
+        r, d = self.req("DELETE", "/api/notes/testchar/del-site.txt", None,
                         {"X-FFXI-Site": "1", "Origin": f"http://127.0.0.1:{self.port}"},
                         host="evil.example")
         self.assertEqual(r.status, 403)
@@ -524,12 +529,12 @@ class TestNoteDelete(Base):
         origin = f"http://127.0.0.1:{self.port}"
         host = f"127.0.0.1:{self.port}"
         h = {"X-FFXI-Site": "1", "Origin": origin}
-        r, d = self.req("PUT", "/api/notes/scratcht/SameOrigin?mkdir=1", b"", h, host=host)
+        r, d = self.req("PUT", "/api/notes/testchar/SameOrigin?mkdir=1", b"", h, host=host)
         self.assertEqual(r.status, 201, d)
-        r, d = self.req("PUT", "/api/notes/scratcht/SameOrigin/note.md", b"hi", h, host=host)
+        r, d = self.req("PUT", "/api/notes/testchar/SameOrigin/note.md", b"hi", h, host=host)
         self.assertEqual(r.status, 201, d)
         self.assertEqual(json.loads(d)["path"], "SameOrigin/note.md")
-        r, d = self.req("DELETE", "/api/notes/scratcht/SameOrigin?expect=2", None, h, host=host)
+        r, d = self.req("DELETE", "/api/notes/testchar/SameOrigin?expect=2", None, h, host=host)
         self.assertEqual(r.status, 200, d)
         self.assertEqual(json.loads(d)["files"], 1)
         self.assertEqual(json.loads(d)["folders"], 1)
@@ -537,7 +542,7 @@ class TestNoteDelete(Base):
 
 class TestValidators(unittest.TestCase):
     def test_clean_note_name(self):
-        ok = ["a.md", "My notes 2026.txt", "Scratcht gear (v2).pdf", "x.jpeg"]
+        ok = ["a.md", "My notes 2026.txt", "Testchar gear (v2).pdf", "x.jpeg"]
         bad = ["", ".x.md", "a/b.md", "a\\b.md", "a:b.md", "CON.md", "com3.txt", "a..b.md", "x.md ", "x.md.", "\x01.md", "x.part", "y.tmp", "z.old"]
         for n in ok:
             self.assertEqual(server.clean_note_name(n), n, n)
@@ -573,14 +578,14 @@ class TestNoteFolders(Base):
         r, d = self.put("MapsList/east.txt", b"map")
         self.assertEqual(r.status, 201, d)
         self.assertEqual(json.loads(d)["path"], "MapsList/east.txt")
-        r, d = self.req("GET", "/api/notes/scratcht")
+        r, d = self.req("GET", "/api/notes/testchar")
         self.assertEqual(r.status, 200)
         items = json.loads(d)
         paths = {x["path"]: x for x in items}
         self.assertEqual(paths["MapsList"]["kind"], "dir")
         self.assertEqual(paths["MapsList/east.txt"]["kind"], "file")
         self.assertEqual(paths["MapsList/east.txt"]["size"], 3)
-        r, d = self.req("GET", "/notes/scratcht/MapsList/east.txt")
+        r, d = self.req("GET", "/notes/testchar/MapsList/east.txt")
         self.assertEqual(r.status, 200)
         self.assertEqual(d, b"map")
         self.assertTrue(r.getheader("Content-Type").startswith("text/plain"))
@@ -628,7 +633,7 @@ class TestNoteFolders(Base):
             r, d = self.mkdir(n)
             self.assertIn(r.status, (400, 404, 409), (n, r.status, d))
         self.assertFalse(os.path.exists(os.path.join(self.root, "evil.txt")))
-        self.assertFalse(os.path.exists(os.path.join(self.root, "Scratcht-data", "evil.txt")))
+        self.assertFalse(os.path.exists(os.path.join(self.root, "Testchar-data", "evil.txt")))
 
     def test_symlink_dir_not_followed(self):
         os.makedirs(self.notes_dir(), exist_ok=True)
@@ -642,9 +647,9 @@ class TestNoteFolders(Base):
                 os.symlink(outside, link)
             except OSError:
                 self.skipTest("symlinks not available")
-        r, _ = self.req("GET", "/notes/scratcht/linkdir/secret.txt")
+        r, _ = self.req("GET", "/notes/testchar/linkdir/secret.txt")
         self.assertIn(r.status, (400, 404))
-        r, d = self.req("GET", "/api/notes/scratcht")
+        r, d = self.req("GET", "/api/notes/testchar")
         self.assertNotIn("linkdir", [x["path"] for x in json.loads(d)])
         r, d = self.put("linkdir/evil.txt", b"x")
         self.assertIn(r.status, (400, 404, 409), d)
@@ -707,7 +712,7 @@ class TestLogging(Base):
         err_line = [ln for ln in buf.getvalue().splitlines() if "403" in ln][-1]
         self.assertIn("PUT ", err_line)
         self.assertIn(" 403 bad origin", err_line)
-        self.assertNotEqual(err_line, "PUT /api/notes/scratcht/zz-log-403.txt 403")
+        self.assertNotEqual(err_line, "PUT /api/notes/testchar/zz-log-403.txt 403")
         text = self.log_text()
         self.assertNotIn("sekrit-cookie", text)
         self.assertNotIn("sekrit-token", text)
@@ -716,7 +721,7 @@ class TestLogging(Base):
         self.assertNotIn("Authorization=", text)
         last = [ln for ln in text.splitlines() if "403" in ln and "bad origin" in ln][-1]
         self.assertIn("PUT", last)
-        self.assertIn("/api/notes/scratcht/zz-log-403.txt", last)
+        self.assertIn("/api/notes/testchar/zz-log-403.txt", last)
         self.assertIn("Origin=http://evil.example", last)
         self.assertIn("Host=127.0.0.1:%s" % self.port, last)
         self.assertIn("Referer=http://127.0.0.1/notes.html", last)
@@ -733,7 +738,7 @@ class TestLogging(Base):
         text = self.log_text()
         last = [ln for ln in text.splitlines() if "409" in ln and "count mismatch" in ln][-1]
         self.assertIn("DELETE", last)
-        self.assertIn("/api/notes/scratcht/zz-log-409.txt", last)
+        self.assertIn("/api/notes/testchar/zz-log-409.txt", last)
         self.assertIn("expected=99", last)
         self.assertIn("found=1", last)
 
@@ -757,7 +762,7 @@ class TestLogging(Base):
         start = text.rfind("\n", 0, idx)
         chunk = text[start + 1:] if start >= 0 else text
         self.assertIn("DELETE", chunk)
-        self.assertIn("/api/notes/scratcht/zz-log-500.txt", chunk)
+        self.assertIn("/api/notes/testchar/zz-log-500.txt", chunk)
         self.assertIn("RuntimeError", chunk)
         self.assertNotIn("sekrit", text)
         self.assertIn("[redacted]", chunk)
