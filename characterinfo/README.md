@@ -6,7 +6,7 @@ fullinvdump and the NavRouter dump. Until it matches them, it runs **next to** t
 (`//ci`), its own settings and cache folder (`addons/CharacterInfo/data/`) and its own output tree, so it does not
 conflict with the old addons.
 
-Status: **built and tested offline only (2026-11-28). Installed on PC1 as a new folder but not yet loaded in game.**
+Status: **running on retail (2026-11-29).** Login, zone and job-change updates and folder creation have been checked in game.
 
 ## Output
 
@@ -31,8 +31,9 @@ Status: **built and tested offline only (2026-11-28). Installed on PC1 as a new 
   `<file>`, and `.old` is removed. On load, `recover()` finishes or rolls back an interrupted swap for every file it owns.
 * Output is UTF-8 without BOM, LF line endings, sorted keys, and 2-space indentation (`pretty_print`).
   The addon uses its own encoder (`ci_json.lua`), because Windower's `json` lib can only read.
-* **Never written or read:** `notes/`, `site/`, other addons' folders, and any file it does not own. It deletes only
-  its own `.tmp`/`.old` siblings.
+* **Never written or read:** `site/`, other addons' folders, and any file it does not own. `notes/` is only created
+  (empty, together with the other folders) for the site; the addon never writes inside it. It deletes only its own
+  `.tmp`/`.old` siblings.
 * **Never exported:** passwords, account data, server id, the character's entity id, linkshell, party or friends.
   The character name is the only identity.
 * Private caches, which the site never reads: `data/_cache/<name>_056.lua` holds the 0x056 parts, and
@@ -43,7 +44,7 @@ Status: **built and tested offline only (2026-11-28). Installed on PC1 as a new 
 
 | Event | What happens |
 |---|---|
-| `load` (logged in) / `login` (+10 s) | recover files, read caches, seed packets the client already has (`windower.packets.last_incoming`), request 0x061 + currencies (if allowed), write everything |
+| `load` (logged in) / `login` | recover files and read caches at once, then wait `login_delay` (15 s). During the wait nothing active happens: no folders, writes, flushes or packet requests; incoming packets are only cached. When it ends: create missing folders (see below), then, with `auto_update_login`, seed packets the client already has (`windower.packets.last_incoming`), request 0x061 + currencies (if allowed) and write everything; without it, write whatever arrived during the wait. |
 | `zone change` | all sections. Written `zone_debounce_seconds` (3) after the first 0x056 of the zone-in burst, or after `zone_fallback_seconds` (12). Currencies are requested at most every `currency_request_minutes` (30). Maw inference (below). |
 | `job change` | status, profile_stats, abilities, skills, job_points, weaponskills, equipment after `job_change_delay_seconds` (4) |
 | incoming 0x061 / 0x113 / 0x118 / 0x063 / 0x056 / 0x055 / 0x008 / 0x034 (HP/SG menus) | cache the packet, then rewrite only the affected sections after `packet_debounce_seconds` (4) |
@@ -52,6 +53,23 @@ Status: **built and tested offline only (2026-11-28). Installed on PC1 as a new 
 Bags: if the inventory is not ready, the addon retries `bag_retry_count` × `bag_retry_delay_seconds` (3 × 3 s).
 Outside the Mog House, a Mog House bag (Safe, Storage, Locker, Safe 2) that reads as empty is not written over an
 existing file.
+
+## Folder creation
+
+`windower.create_dir` never returns (the game client hangs) when it is asked to create folders under `output_root`,
+with or without a trailing slash, so the addon does not use it. Missing folders (`<Name>-data\`, `bags\`, `notes\`
+and the addon's own `data\_cache\`) are created together by one Windows `mkdir` run through `os.execute`, once,
+when the login delay ends. That briefly flashes a console window and blocks the game for a moment; it happens only
+when a folder is actually missing, so normally once per new character. Each folder is tried at most once per
+session. If it still does not exist afterwards, one red chat line names the folder(s) to create by hand (then
+`//lua r characterinfo`), and writes that need it are skipped.
+
+## Debug trace
+
+With `debug = true` the addon also writes `data/trace.log`: each step of loading, character setup, folder creation and
+writes, plus the first calls of each event and a few Windower functions. The file is truncated on every load and
+capped at 5000 lines. Lines from before the settings are loaded are buffered and written only if debug is on. With
+`debug = false` nothing is wrapped or written. A change takes effect on the next load (`//lua r characterinfo`).
 
 ## Commands (`//ci`, long form `//characterinfo`)
 
@@ -75,6 +93,7 @@ existing file.
 |---|---|---|
 | `output_root` | `../FFXI-Character` | relative to the Windower folder, or absolute |
 | `auto_update_zone` / `auto_update_login` / `auto_update_job_change` | `true` | |
+| `login_delay` | `15` | seconds after login (or a load while logged in) before the addon does anything active; `//ci update` and `//ci reindex` say "try again in a moment" until then |
 | `zone_debounce_seconds` / `zone_fallback_seconds` | `3` / `12` | |
 | `job_change_delay_seconds` / `packet_debounce_seconds` | `4` / `4` | |
 | `bag_retry_count` / `bag_retry_delay_seconds` | `3` / `3` | |
@@ -88,7 +107,7 @@ existing file.
 | `waypoint_menu_ids` | empty | optional EXTRA Waypoint menu ids (comma list). Empty is fine: the built-in defaults (5000-5008 per waypoint, 10121 Lower Jeuno; layout verified on retail with 5005 in Western Adoulin) are always active, never need editing, and sync automatically whenever a Waypoint teleport list opens (capture mode not needed). |
 | `visited_zones_verified` | `false` | set to `true` only after bit n = zone id n is confirmed. Until then `visitedZones.zoneIds` is `null` and only `raw` is written. |
 | `maw_inference` | `true` | |
-| `debug` | `false` | extra chat lines |
+| `debug` | `false` | extra chat lines, and `data/trace.log` (see Debug trace) |
 | `sections.<name>` | all `true` | per-section on/off (`status` … `travel`, `bags`) |
 
 ## Data sources and decisions

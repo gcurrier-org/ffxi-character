@@ -4,7 +4,9 @@
 CharacterInfo (Windower 4 addon) - exports one character's data as JSON files for the FFXI-Character site.
 Spec: CharacterInfo data spec v0.2 (schemaVersion "0.2"). Commands: //ci (long form //characterinfo).
 Writes ONLY: <output_root>/characters.json and <output_root>/<Name>-data/{known section files, bags/<bag>.json}
-plus its own settings/caches under this addon's data/ folder. Never touches notes/ or site/, never deletes data files.
+plus its own settings/caches under this addon's data/ folder (and data/trace.log while debug = true). It creates an
+empty <Name>-data/notes/ for the site but never writes in it; never touches site/, never deletes data files.
+Missing folders are made with one Windows mkdir via os.execute (windower.create_dir hangs the client for these paths).
 No automation: the only packets it ever sends are the client's own menu-style info requests (0x061 char stats,
 0x10F/0x115 currency lists) and only while allow_packet_requests = true. It never reads or logs credentials,
 and it never exports the server id, account data or the character's entity id.
@@ -14,16 +16,134 @@ _addon.author = 'FFXI Character Site contributors'
 _addon.version = '0.2.0'
 _addon.commands = {'ci', 'characterinfo'}
 
+---------------------------------------------------------------- debug trace (data/trace.log, only with debug = true)
+-- Lines logged before the settings are loaded are buffered; trace_start() then writes them (debug on) or drops them.
+-- trace.log is truncated on every load and capped at TRACE_MAX_LINES. With debug off nothing is wrapped or written.
+-- A debug change takes effect on the next load (//lua r characterinfo).
+local TRACE_MAX_LINES = 5000
+local trace_on, trace_buf, trace_lines = nil, {}, 0
+local trace_path = windower.addon_path .. 'data/trace.log'
+local function crumb(s)
+  if trace_on == false then return end
+  local line = os.date('%H:%M:%S ') .. string.format('%.3f ', os.clock()) .. tostring(s) .. '\n'
+  if trace_on == nil then trace_buf[#trace_buf + 1] = line; return end
+  trace_lines = trace_lines + 1
+  if trace_lines > TRACE_MAX_LINES then
+    if trace_lines == TRACE_MAX_LINES + 1 then line = '... trace capped at ' .. TRACE_MAX_LINES .. ' lines\n' else return end
+  end
+  local f = io.open(trace_path, 'a')
+  if f then f:write(line); f:close() end
+end
+-- debug only: log registrations and the first calls of events, scheduled jobs and a few Windower functions
+local function install_trace_wrappers(pk)
+  local function pack(...) return {n = select('#', ...), ...} end
+  local function wrap(tbl, key, label, lim, fmt)
+    if type(tbl) ~= 'table' or type(tbl[key]) ~= 'function' then return end
+    local orig, c = tbl[key], 0
+    pcall(function()
+      tbl[key] = function(...)
+        c = c + 1
+        local show = c <= lim
+        if show then crumb(label .. ' #' .. c .. ' call' .. (fmt and fmt(...) or '')) end
+        local r = pack(orig(...))
+        if show then crumb(label .. ' #' .. c .. ' ret') end
+        return unpack(r, 1, r.n)
+      end
+    end)
+  end
+  local LIMIT = {['incoming chunk'] = 20, ['outgoing chunk'] = 5, ['prerender'] = 3, ['postrender'] = 3}
+  local counts, reg = {}, windower.register_event
+  windower.register_event = function(...)
+    local a = pack(...)
+    local fn, names = a[a.n], {}
+    for i = 1, a.n - 1 do names[#names + 1] = tostring(a[i]) end
+    local label = table.concat(names, ',')
+    local lim = LIMIT[label] or 5
+    crumb('register_event ' .. label)
+    if type(fn) == 'function' then
+      a[a.n] = function(...)
+        counts[label] = (counts[label] or 0) + 1
+        local c = counts[label]
+        if c <= lim then
+          local extra = ''
+          if label == 'incoming chunk' or label == 'outgoing chunk' then
+            local id, data = ...
+            extra = string.format(' id=0x%03X len=%d', tonumber(id) or -1, type(data) == 'string' and #data or -1)
+          end
+          crumb('event ' .. label .. ' #' .. c .. ' begin' .. extra)
+        end
+        local r = pack(fn(...))
+        if c <= lim then crumb('event ' .. label .. ' #' .. c .. ' end') end
+        return unpack(r, 1, r.n)
+      end
+    end
+    return reg(unpack(a, 1, a.n))
+  end
+  wrap(windower, 'add_to_chat', 'add_to_chat', 30, function(_, m) return ' ' .. tostring(m):sub(1, 100) end)
+  wrap(windower, 'dir_exists', 'dir_exists', 40, function(p) return ' ' .. tostring(p) end)
+  wrap(windower.ffxi, 'get_info', 'ffxi.get_info', 10)
+  wrap(windower.ffxi, 'get_player', 'ffxi.get_player', 10)
+  wrap(windower.ffxi, 'get_items', 'ffxi.get_items', 10, function(a, b) return ' ' .. tostring(a) .. ' ' .. tostring(b) end)
+  wrap(windower.packets, 'last_incoming', 'packets.last_incoming', 10, function(id) return ' ' .. tostring(id) end)
+  wrap(pk, 'inject', 'packets.inject', 10)
+  if type(coroutine.schedule) == 'function' then
+    local sched, sc = coroutine.schedule, 0
+    coroutine.schedule = function(fn, secs)
+      sc = sc + 1
+      local id = sc
+      if id <= 30 then crumb('schedule #' .. id .. ' in ' .. tostring(secs) .. 's') end
+      return sched(function(...)
+        if id <= 30 then crumb('scheduled #' .. id .. ' run') end
+        local r = pack(fn(...))
+        if id <= 30 then crumb('scheduled #' .. id .. ' done') end
+        return unpack(r, 1, r.n)
+      end, secs)
+    end
+  end
+end
+local function trace_start(on, pk)   -- once, right after the settings are loaded
+  trace_on = on == true
+  if trace_on then
+    local f = io.open(trace_path, 'w')   -- truncate: one load per file
+    if f then f:write(table.concat(trace_buf)); f:close() end
+    trace_lines = #trace_buf
+    install_trace_wrappers(pk)
+    crumb('trace on')
+  end
+  trace_buf = nil
+end
+crumb('---- characterinfo.lua top')
+
+crumb('require config')
 local config = require('config')
+crumb('require config done')
+crumb('require resources')
 local res = require('resources')
+crumb('require resources done')
+crumb('require packets')
 local has_packets, packets = pcall(require, 'packets')
+crumb('require packets done')
+crumb('require extdata')
 local has_extdata, extdata = pcall(require, 'extdata')
+crumb('require extdata done')
+crumb('require ci_json')
 local J = require('ci_json')
+crumb('require ci_json done')
+crumb('require ci_io')
 local IO = require('ci_io')
+crumb('require ci_io done')
+crumb('require ci_time')
 local T = require('ci_time')
+crumb('require ci_time done')
+crumb('require ci_decode')
 local D = require('ci_decode')
+crumb('require ci_decode done')
+crumb('require ci_build')
 local B = require('ci_build')
+crumb('require ci_build done')
+crumb('require ci_store')
 local S = require('ci_store')
+crumb('require ci_store done')
 
 ---------------------------------------------------------------- settings
 local SECTION_ORDER = {'status', 'profile_stats', 'skills', 'equipment', 'merits', 'job_points', 'currencies',
@@ -43,15 +163,19 @@ local defaults = {
   maw_inference = true,
   import_fullstatdump_cache = true,       -- fill missing 0x056 mission/quest parts from FullStatDump's own cache file (read-only, never overrides live data)
   announce_auto_updates = false,          -- true: one summary line after automatic updates too
+  login_delay = 15,                       -- seconds after login / load while logged in before ANY active work (dirs, writes, flushes, requests); packets are buffered meanwhile
   debug = false,
   sections = {bags = true},
 }
 for _, k in ipairs(SECTION_ORDER) do defaults.sections[k] = true end
 local settings = config.load(defaults)
+trace_start(settings.debug, has_packets and packets or nil)
+crumb('settings loaded debug=' .. tostring(settings.debug) .. ' requests=' .. tostring(settings.allow_packet_requests) .. ' login=' .. tostring(settings.auto_update_login) .. ' zone=' .. tostring(settings.auto_update_zone))
 
 local function chat(msg, color) windower.add_to_chat(color or 207, '[CharacterInfo] ' .. msg) end
 local function dbg(msg) if settings.debug then chat(msg, 160) end end
 local function later(secs, fn) coroutine.schedule(fn, secs) end
+local active = false      -- false during the login_delay window (and before login): no dirs, writes, flushes or requests
 
 ---------------------------------------------------------------- paths (forward slashes; Windows accepts them)
 local function normalize(p)
@@ -72,13 +196,43 @@ local function output_root()
   if not (r:match('^%a:/') or r:match('^/')) then r = windower.windower_path:gsub('\\', '/') .. '/' .. r end
   return normalize(r)
 end
-local function mkdirs(path)
-  local acc = ''
-  for seg in path:gmatch('[^/]+') do
-    acc = (acc == '' and (path:sub(1, 1) == '/' and '/' or '') or acc .. '/') .. seg
-    if not acc:match('^%a:$') and not windower.dir_exists(acc) then windower.create_dir(acc) end
+-- Folder creation: windower.create_dir never returns for folders under output_root (seen 2026-11-29, both with and
+-- without a trailing slash), so it is NOT used. Missing folders are made by one Windows "mkdir" (creates parents) per
+-- batch, run through os.execute (cmd /c). That blocks the game thread until cmd exits and shows a console window
+-- briefly; it only runs when a folder is actually missing. Each folder is tried at most once per session; a failure
+-- is reported once in chat and every write that needs that folder is skipped.
+local dir_tried, dir_failed = {}, {}
+local function make_dirs(list)             -- list of absolute forward-slash paths; true when all exist afterwards
+  local todo, parts = {}, {}
+  for _, p in ipairs(list) do
+    if not dir_tried[p] and not windower.dir_exists(p) then
+      dir_tried[p] = true
+      todo[#todo + 1] = p
+      parts[#parts + 1] = 'mkdir "' .. p:gsub('/', '\\') .. '" 2>nul'
+    end
   end
-  return windower.dir_exists(path)
+  if #todo > 0 then
+    local cmd = table.concat(parts, ' & ')
+    crumb('os.execute try: ' .. cmd)
+    local ok, rc = false, 'os.execute not available'
+    if type(os) == 'table' and type(os.execute) == 'function' then ok, rc = pcall(os.execute, cmd) end
+    crumb('os.execute back ok=' .. tostring(ok) .. ' rc=' .. tostring(rc))
+    local failed = {}
+    for _, p in ipairs(todo) do
+      local made = windower.dir_exists(p)
+      crumb('dir check ' .. p .. ' exists=' .. tostring(made))
+      if not made then dir_failed[p] = true; failed[#failed + 1] = (p:gsub('/', '\\')) end
+    end
+    if #failed > 0 then
+      chat('cannot create folder' .. (#failed > 1 and 's ' or ' ') .. table.concat(failed, ', ') .. ' - please create ' .. (#failed > 1 and 'them' or 'it') .. ' by hand, then //lua r characterinfo', 123)
+    end
+  end
+  for _, p in ipairs(list) do if not windower.dir_exists(p) then return false end end
+  return true
+end
+local function mkdirs(path)
+  crumb('mkdirs ' .. tostring(path))
+  return make_dirs({path})
 end
 local function file_exists(p) local f = io.open(p, 'rb'); if f then f:close(); return true end return false end
 local function read_file(p) local f = io.open(p, 'rb'); if not f then return nil end local s = f:read('*a'); f:close(); return s end
@@ -100,7 +254,7 @@ end
 local function save_cache()
   if not ch then return end
   local p056, pst = cache_paths(ch.key)
-  mkdirs(addon_data .. '_cache')
+  if not mkdirs(addon_data .. '_cache') then return end
   local st = {}
   for k, v in pairs(ch.state) do if k ~= 'p056' then st[k] = v end end
   IO.write_atomic(p056, S.serialize({types = ch.state.p056 or {}}, 'CharacterInfo 0x056 cache (hex of the 32 data bytes per type)'))
@@ -188,6 +342,7 @@ local function seed_p056_from_fullstatdump(c)
 end
 
 local function init_char(name)
+  crumb('init_char start ' .. tostring(name))
   if type(name) ~= 'string' or not name:match('^%a+$') then return nil end   -- FFXI names are letters only: no path tricks
   if ch and ch.name == name then return ch end
   if ch then save_cache() end
@@ -195,16 +350,24 @@ local function init_char(name)
   local root = output_root()
   local c = {name = name, key = key, root = root, dir = root .. '/' .. name .. '-data', manifest = {}, state = {}}
   -- recover interrupted writes for every file we own
+  crumb('init_char recover characters.json root=' .. tostring(root))
   IO.recover(root .. '/characters.json')
+  crumb('init_char recover data files')
   for _, rel in ipairs(all_known_rel()) do IO.recover(c.dir .. '/' .. rel) end
   local p056, pst = cache_paths(key)
+  crumb('init_char recover caches')
   IO.recover(p056); IO.recover(pst)
+  crumb('init_char read state cache')
   local st = S.load_sandboxed(pst)
   if type(st) == 'table' then c.state = st end
+  crumb('init_char read 056 cache (state ok=' .. tostring(type(st) == 'table') .. ')')
   local t056 = S.load_sandboxed(p056)
   c.state.p056 = (type(t056) == 'table' and type(t056.types) == 'table') and t056.types or {}
+  crumb('init_char 056 cache read done')
   if type(st) ~= 'table' then recover_from_json(c.dir, c.state) end
+  crumb('init_char fullstatdump probe')
   c.seeded056 = seed_p056_from_fullstatdump(c)
+  crumb('init_char read manifest (seeded=' .. tostring(c.seeded056) .. ')')
   local man = J.decode(read_file(c.dir .. '/manifest.json') or '')
   if type(man) == 'table' and type(man.files) == 'table' then
     for _, f in ipairs(man.files) do if type(f) == 'table' and type(f.key) == 'string' then c.manifest[f.key] = {path = f.path, updatedAt = f.updatedAt, status = f.status} end end
@@ -215,6 +378,7 @@ local function init_char(name)
   pending = {}
   ch = c
   dbg('character ' .. name .. ' -> ' .. c.dir)
+  crumb('init_char end')
   return c
 end
 local function ensure_char()
@@ -238,6 +402,7 @@ local function mark_all() mark(SECTION_ORDER, true) end
 local write_dirty
 local function schedule_flush(delay, trigger)
   if not flush_trigger or TRIGGER_RANK[trigger] > TRIGGER_RANK[flush_trigger] then flush_trigger = trigger end
+  if not active then return end               -- login window: sections stay marked dirty, flushed when the window ends
   flush_token = flush_token + 1
   local tok = flush_token
   if delay <= 0 then write_dirty() else later(delay, function() if tok == flush_token then write_dirty() end end) end
@@ -388,10 +553,12 @@ local function inventory_ready()
   return type(inv) == 'table' and (tonumber(inv.max) or 0) > 0
 end
 write_dirty = function()
+  crumb('write_dirty start trigger=' .. tostring(flush_trigger))
+  if not active then return end               -- login window: keep dirty marks, write later
   local trigger = flush_trigger or 'packet'
   flush_trigger = nil
   if not ensure_char() then dirty, dirty_bags = {}, {}; report = nil; return end
-  if not mkdirs(ch.dir) then chat('cannot create ' .. ch.dir, 123); report = nil; return end
+  if not mkdirs(ch.dir) then dbg('skipped write: no folder ' .. ch.dir); dirty, dirty_bags = {}, {}; report = nil; return end   -- reported once by make_dirs
   local ctx = build_ctx(trigger)
   local wrote = {}
   report = report or (settings.announce_auto_updates and {req = {}} or nil)
@@ -424,9 +591,9 @@ write_dirty = function()
     elseif inventory_ready() then
       bag_attempt = 0
       local in_mh = ctx.info and ctx.info.mog_house
-      mkdirs(ch.dir .. '/bags')
+      local bags_ok = mkdirs(ch.dir .. '/bags')
       local n = 0
-      for id = 0, 17 do
+      for id = bags_ok and 0 or 18, 17 do                -- bags folder missing: skip all bag writes this time
         local rb = res.bags[id]
         if rb and (dirty_bags.all or dirty_bags[id]) then
           local b = ctx.items(id)
@@ -459,6 +626,7 @@ end
 local last_currency_request = 0
 local function request(what)
   if not settings.allow_packet_requests then return false end
+  if not active then dbg('request ' .. tostring(what) .. ' skipped: login window'); return false end
   if not has_packets then chat('packets lib not available', 123); return false end
   if what == 'stats' then packets.inject(packets.new('outgoing', 0x061))
   elseif what == 'currencies' then
@@ -472,7 +640,7 @@ end
 ---------------------------------------------------------------- capture logger (one-time menu captures, JSON Lines)
 local capture = {on = false, token = 0, file = nil}
 local function capture_write(rec)
-  mkdirs(addon_data .. '_capture')
+  if not mkdirs(addon_data .. '_capture') then return end
   local path = addon_data .. '_capture/menus-' .. os.date('%Y%m%d') .. '.jsonl'
   local f = io.open(path, 'ab'); if not f then return end
   f:write(J.encode(rec)); f:close()
@@ -619,6 +787,7 @@ local function parse_menu_list()
   for n in tostring(settings.waypoint_menu_ids or ''):gmatch('%d+') do WAYPOINT_MENUS[tonumber(n)] = true end
 end
 parse_menu_list()
+crumb('parse_menu_list done')
 local function store(key, d, n)   -- store raw hex of the first n bytes (header included) with capture time
   local e = {hex = D.hex(d, 0, math.min(n, #d)), t = os.time()}
   if ch then ch.state[key] = e else pending[key] = e end
@@ -696,17 +865,44 @@ local function start_capture_all(trigger)
   mark_all()
   schedule_flush(settings.request_wait_seconds or 2, trigger)
 end
+-- all folders the data set needs, created once, up front, when the login window ends
+local function ensure_dirs()
+  if not ch then return false end
+  -- one mkdir batch (one console flash) for everything missing; notes/ is created empty for the site, never written
+  make_dirs({ch.dir, ch.dir .. '/bags', ch.dir .. '/notes', addon_data .. '_cache'})
+  return windower.dir_exists(ch.dir)
+end
+local window_token = 0
+local function begin_window(trigger)
+  active = false
+  window_token = window_token + 1
+  local tok = window_token
+  local delay = tonumber(settings.login_delay) or 15
+  if delay < 0 then delay = 0 end
+  crumb('login window start ' .. delay .. 's (' .. trigger .. ')')
+  later(delay, function()
+    if tok ~= window_token or not ensure_char() then return end
+    active = true
+    crumb('login window over (' .. trigger .. ')')
+    ensure_dirs()
+    if settings.auto_update_login then start_capture_all(trigger)
+    elseif next(dirty) ~= nil or next(dirty_bags) ~= nil then schedule_flush(0, 'packet') end
+  end)
+end
 windower.register_event('load', function()
+  crumb('load handler body')
   chat('v' .. _addon.version .. ' loaded. //ci help for commands.')
-  if settings.auto_update_login then start_capture_all('load') else ensure_char() end
+  if ensure_char() then begin_window('load') end
 end)
 windower.register_event('login', function(name)
+  crumb('login handler body ' .. tostring(name))
   init_char(name)
-  if settings.auto_update_login then later(10, function() start_capture_all('login') end) end
+  begin_window('login')
 end)
-windower.register_event('logout', function() save_cache(); ch = nil; zone_wait = nil end)
+windower.register_event('logout', function() active = false; window_token = window_token + 1; save_cache(); ch = nil; zone_wait = nil end)
 windower.register_event('unload', function() save_cache() end)
 windower.register_event('zone change', function(new_id, old_id)
+  crumb('zone change handler body ' .. tostring(old_id) .. '->' .. tostring(new_id))
   if not ensure_char() then return end
   infer_maw(new_id, old_id)
   if not settings.auto_update_zone then if ch.state.travel and ch.state.travel.maws then mark({'travel'}); schedule_flush(2, 'zone') end return end
@@ -719,6 +915,7 @@ windower.register_event('zone change', function(new_id, old_id)
   later(settings.zone_fallback_seconds or 12, function() if zone_wait and zone_wait.seq == seq then zone_wait = nil; schedule_flush(0, 'zone') end end)
 end)
 windower.register_event('job change', function()
+  crumb('job change handler body')
   if not settings.auto_update_job_change or not ensure_char() then return end
   request('stats')
   mark({'status', 'profile_stats', 'abilities', 'skills', 'job_points', 'weaponskills', 'equipment'})
@@ -748,6 +945,7 @@ local function section_key(s)
 end
 local function cmd_update(args)
   if not ensure_char() then chat('not logged in', 123); return end
+  if not active then chat('just logged in - updates start ' .. (tonumber(settings.login_delay) or 15) .. 's after login, try again in a moment', 160); return end
   local all = #args == 0 or args[1] == 'all'
   local list, bags = {}, nil
   if all then list = SECTION_ORDER; bags = true
@@ -865,6 +1063,8 @@ local function cmd_settings()
 end
 local function cmd_reindex()
   if not ensure_char() then chat('not logged in', 123); return end
+  if not active then chat('just logged in - try again in a moment', 160); return end
+  if not mkdirs(ch.dir) then return end
   local rels = {}
   for _, s in ipairs(SECTION_ORDER) do rels[#rels + 1] = {s, section_path(s)} end
   for id = 0, 17 do if res.bags[id] then rels[#rels + 1] = {'bag.' .. res.bags[id].api, bag_path(res.bags[id].api)} end end
@@ -954,3 +1154,4 @@ windower.register_event('addon command', function(cmd, ...)
   end)
   if not ok then chat('error: ' .. tostring(err), 123) end
 end)
+crumb('characterinfo.lua top-level done')

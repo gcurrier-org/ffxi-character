@@ -13,6 +13,7 @@
         <currency_request_minutes>30</currency_request_minutes>
         <debug>false</debug>
         <job_change_delay_seconds>4</job_change_delay_seconds>
+        <login_delay>15</login_delay>
         <maw_inference>true</maw_inference>
         <output_root>../FFXI-Character</output_root>
         <packet_debounce_seconds>4</packet_debounce_seconds>
