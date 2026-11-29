@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 """Report the owner's name and a private path prefix inside a release zip.
 
     python packaging/scrub_check.py <release.zip>

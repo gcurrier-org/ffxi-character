@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 # The published scoring spec is docs/scoring_spec.md. This script was a one-off generator.
 import json
 W=json.load(open('scoring_weights.json'))['weights']

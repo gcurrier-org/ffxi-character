@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+-- SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 -- ci_decode.lua  Pure packet decoders for CharacterInfo (no Windower calls; testable offline).
 -- `d` is the ORIGINAL packet string as passed to the 'incoming chunk' event (4-byte header included), so a
 -- fields.lua offset o is byte o+1 of the string. Layouts: Windower libs/packets/fields.lua (line refs in README).

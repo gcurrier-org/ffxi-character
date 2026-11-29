@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+// SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 // Lineup engine: a line-by-line port of web/ref/lineups/reference_scorer.py (the Expert's reference implementation).
 // Rules and weights come from the spec files (docs/scoring_spec.md): nothing about situations, roles or weights is invented here.
 //

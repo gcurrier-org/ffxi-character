@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
-"""FFXI Character site - local ASGI server (Starlette + uvicorn).
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
+"""FFXI Character Info - local ASGI server (Starlette + uvicorn).
 
 Serves site/web/ and the CharacterInfo JSON read-only, plus the Notes upload API
 and the Scoring weights PUT. Binds 127.0.0.1 only.
@@ -1206,7 +1206,7 @@ def make_server(cfg):
 
 
 def _arg_parser():
-    parser = argparse.ArgumentParser(prog="ffxi-character-site", description="FFXI Character site (local only, 127.0.0.1).")
+    parser = argparse.ArgumentParser(prog="ffxi-character-info", description="FFXI Character Info (local only, 127.0.0.1).")
     parser.add_argument("--port", type=int, default=None, help="Listen port (default from config, 8765; or FFXI_SITE_PORT).")
     parser.add_argument("--host", default=None, help="Must be 127.0.0.1 (the default).")
     parser.add_argument("--config", default=None, help="Path to config.json (default site/server/config.json; or FFXI_SITE_CONFIG).")
@@ -1285,7 +1285,7 @@ def main(argv=None):
         )
         sys.exit(1)
     app = make_app(cfg)
-    sys.stderr.write("FFXI Character site v%s on http://127.0.0.1:%s/  (Ctrl+C or close this window to stop)\n"
+    sys.stderr.write("FFXI Character Info v%s on http://127.0.0.1:%s/  (Ctrl+C or close this window to stop)\n"
                      % (SITE_VERSION, cfg["port"]))
     if not args.no_browser:
         _open_browser_when_ready(host, cfg["port"])

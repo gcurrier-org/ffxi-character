@@ -1,4 +1,4 @@
-# FFXI Character Site: site folder (developer notes)
+# FFXI Character Info: site folder (developer notes)
 
 User documentation is on the wiki: https://github.com/gcurrier-org/ffxi-character/wiki
 The release zip ships `packaging/README.release.md` as `README.md`, plus `docs/LICENSING.md` and `docs/CODE_SIGNING.md`.
@@ -7,7 +7,7 @@ Spec: `characterinfo/spec/website.md` v0.4. Site version is `SITE_VERSION` in `s
 
 ```
 site/
-  start-site.bat              in this checkout: runs ffxi-character-site.exe if present, else .venv\Scripts\python server\server.py
+  start-site.bat              in this checkout: runs ffxi-character-info.exe if present, else .venv\Scripts\python server\server.py
                               the release zip ships packaging/start-site.release.bat as start-site.bat and
                               packaging/start-site.release.ps1 as start-site.ps1 (exe only)
   server/server.py            local ASGI server (Starlette 1.10.0 + uvicorn 0.55.0), 127.0.0.1 only. Not copied into the zip

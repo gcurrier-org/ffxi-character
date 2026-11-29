@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
-"""Capture screenshots of the FFXI Character Site for the GitHub wiki.
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
+"""Capture screenshots of the FFXI Character Info site for the GitHub wiki.
 
 Starts the site from source, opens each page (and its key tabs) in headless
 Chromium, writes PNGs, then stops the server. Already-captured PNGs are
@@ -312,7 +312,7 @@ async def capture(widths):
 
 def main():
     global OUT, BASE, CHAR
-    ap = argparse.ArgumentParser(description="Capture wiki screenshots of the FFXI Character Site.")
+    ap = argparse.ArgumentParser(description="Capture wiki screenshots of the FFXI Character Info site.")
     ap.add_argument("--data-root", required=True,
                     help="Folder that holds characters.json (the addon's output folder). Required; no default.")
     ap.add_argument("--out", default="",

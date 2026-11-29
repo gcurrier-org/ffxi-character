@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 """Guards for the release zip: what may ship, and the personal-info scan."""
 import io
 import os
@@ -122,7 +122,7 @@ class TestAssemble(unittest.TestCase):
         try:
             dist = os.path.join(tmp, "dist")
             os.makedirs(dist)
-            with open(os.path.join(dist, "ffxi-character-site"), "wb") as f:
+            with open(os.path.join(dist, "ffxi-character-info"), "wb") as f:
                 f.write(b"dry-run")
             legal = os.path.join(tmp, "legal")
             os.makedirs(os.path.join(legal, "licenses"))
@@ -183,10 +183,10 @@ class TestAssemble(unittest.TestCase):
                 ps1 = z.read("start-site.ps1").decode("utf-8", "replace")
                 readme = z.read("README.md").decode("utf-8", "replace")
                 sums = z.read("SHA256SUMS.txt").decode("utf-8", "replace")
-            self.assertIn("ffxi-character-site.exe", bat)
+            self.assertIn("ffxi-character-info.exe", bat)
             self.assertNotIn(".venv", bat)
             self.assertNotIn("server.py", bat)
-            self.assertIn("ffxi-character-site.exe", ps1)
+            self.assertIn("ffxi-character-info.exe", ps1)
             self.assertIn("$PSScriptRoot", ps1)
             self.assertNotIn(".venv", ps1)
             self.assertNotIn("server.py", ps1)

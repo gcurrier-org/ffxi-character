@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+// SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 // Pure checkbox / delete-set helpers for the Notes tree. No DOM.
 
 export function itemPath(it) {

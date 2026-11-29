@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 """Write build/version_info.txt (Windows version resource) from SITE_VERSION in site/server/server.py.
 SignPath requires product name and product version to be set and identical across the signed files of a build."""
 import os
@@ -7,7 +7,7 @@ import re
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-PRODUCT = "FFXI Character Site"
+PRODUCT = "FFXI Character Info"
 
 
 def site_version():
@@ -31,12 +31,12 @@ def main():
                     mask=0x3f, flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0, date=(0, 0)),
   kids=[
     StringFileInfo([StringTable('040904B0', [
-      StringStruct('CompanyName', 'FFXI Character Site contributors'),
-      StringStruct('FileDescription', 'FFXI Character Site local server'),
+      StringStruct('CompanyName', 'FFXI Character Info contributors'),
+      StringStruct('FileDescription', 'FFXI Character Info local server'),
       StringStruct('FileVersion', '%(v)s'),
-      StringStruct('InternalName', 'ffxi-character-site'),
+      StringStruct('InternalName', 'ffxi-character-info'),
       StringStruct('LegalCopyright', 'GPL-3.0-only'),
-      StringStruct('OriginalFilename', 'ffxi-character-site.exe'),
+      StringStruct('OriginalFilename', 'ffxi-character-info.exe'),
       StringStruct('ProductName', '%(p)s'),
       StringStruct('ProductVersion', '%(v)s')])]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])

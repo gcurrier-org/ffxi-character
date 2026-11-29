@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+// SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 import { waypointOffsetSet, waypointAttunedIds } from "./joins.js";
 // Normalise CharacterInfo files into the routing State (website.md v0.3 §3.5). Pure.
 /**

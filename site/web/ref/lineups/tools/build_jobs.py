@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 import json,re,datetime,sys
 sys.path.insert(0,'/workspace/ffxi-site/tools/lineups')
 OUT='/workspace/ffxi/lineup-work/out'; REF='/workspace/ffxi-site/site/web/ref'

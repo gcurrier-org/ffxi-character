@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+// SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 // Pure helpers for the tab strips (no DOM): which tab opens first, keyboard movement, URL hash segments.
 // Hash format: #tab  or  #tab/subtab  (segment N belongs to nesting level N).
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
-"""FFXI Character site - local server (Python standard library only).
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
+"""FFXI Character Info - local server (Python standard library only).
 
 Serves site/web/ and the CharacterInfo JSON read-only, plus the Notes upload API.
 Binds 127.0.0.1 only. Spec: characterinfo/spec/website.md v0.3 section 1.
@@ -556,7 +556,7 @@ def main():
         sys.stderr.write(f"Port {cfg['port']} is already in use. Is the site already running? "
                          f"Open http://127.0.0.1:{cfg['port']}/ or close the other window.\n")
         sys.exit(1)
-    sys.stderr.write(f"FFXI Character site on http://127.0.0.1:{srv.port}/  (Ctrl+C to stop)\n")
+    sys.stderr.write(f"FFXI Character Info on http://127.0.0.1:{srv.port}/  (Ctrl+C to stop)\n")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

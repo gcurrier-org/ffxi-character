@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 """Generate the SYNTHETIC test fixtures: a fictional character ("Testchar") and a few hand-made edge cases.
 
 Everything here is invented. Nothing is copied from a real player's data. Game *reference* ids (job ids, zone ids,

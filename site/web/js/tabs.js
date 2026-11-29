@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+// SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 // Accessible tab strip (role=tablist/tab/tabpanel, arrow keys, Home/End), remembered per page + character,
 // deep-linkable via the URL hash. One panel element; each tab's content is built once, on first use.
 import { el } from "./ui.js";

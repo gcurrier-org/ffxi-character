@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 """Folder upload / mkdir against a copy of the pre-folder server (lineups-era, 22:29).
 The new Notes JS must show the server's real reason, not claim the page address is wrong."""
 import importlib.util, json, os, shutil, sys, tempfile, threading

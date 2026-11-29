@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+// SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 /** Shared refusal text for Notes uploads and Scoring saves. No DOM; safe to unit-test. */
 
 export function siteAddress(loc = typeof window !== "undefined" ? window.location : { port: "8765" }) {

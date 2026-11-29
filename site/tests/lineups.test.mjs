@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+// SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 // Lineups engine tests: the JS port must reproduce the Expert's reference scorer exactly (validation_results.json), the hard rules must hold
 // for every job and situation sampled, and the weights must drive the result.
 import test from "node:test";

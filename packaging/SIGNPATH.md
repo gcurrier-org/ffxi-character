@@ -28,7 +28,7 @@ Project eligibility:
 With the SignPath Foundation certificate (the certificate is issued to SignPath Foundation, which becomes the publisher):
 - Sign only your own project and binaries built from your own source. Upstream binaries (for example Python DLLs)
   may be included unsigned but must not be signed with the project's certificate. Our artifact configuration signs
-  only `ffxi-character-site.exe`.
+  only `ffxi-character-info.exe`.
 - No hacking tools (scanning or exploiting vulnerabilities, or circumventing security measures).
 - Respect privacy. Announce system changes. Provide uninstall instructions (the wiki Updating page has them).
 - Every team member uses MFA on GitHub and SignPath.

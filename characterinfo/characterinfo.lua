@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+-- SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 --[[
-CharacterInfo (Windower 4 addon) - exports one character's data as JSON files for the FFXI-Character site.
+CharacterInfo (Windower 4 addon) - exports one character's data as JSON files for the FFXI Character Info site.
 Spec: CharacterInfo data spec v0.2 (schemaVersion "0.2"). Commands: //ci (long form //characterinfo).
 Writes ONLY: <output_root>/characters.json and <output_root>/<Name>-data/{known section files, bags/<bag>.json}
 plus its own settings/caches under this addon's data/ folder (and data/trace.log while debug = true). It creates an
@@ -14,7 +14,7 @@ read from incoming 0x029 and hidden from the chat log. It never reads or logs cr
 and it never exports the server id, account data or the character's entity id.
 ]]
 _addon.name = 'CharacterInfo'
-_addon.author = 'FFXI Character Site contributors'
+_addon.author = 'FFXI Character Info contributors'
 _addon.version = '0.2.0'
 _addon.commands = {'ci', 'characterinfo'}
 

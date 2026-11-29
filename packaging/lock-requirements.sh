@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-only
-# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 # Re-lock the Windows x64 / CPython 3.14.10 requirements with hashes. Run from packaging/ (needs uv).
 # Pins live in the .in files; the .txt files are generated, do not edit them by hand.
 set -e

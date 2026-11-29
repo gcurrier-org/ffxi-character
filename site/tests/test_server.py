@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 """Security and behaviour tests for site/server/server.py (stdlib unittest; run: python -m unittest -v)."""
 import http.client
 import json

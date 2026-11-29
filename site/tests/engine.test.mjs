@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+// SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 // Engine tests use a SYNTHETIC graph (made-up zone ids 1001..1006). It is test scaffolding only,
 // not travel data, and is never shipped in web/ref.
 import test from "node:test";

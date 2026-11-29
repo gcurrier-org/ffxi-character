@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+// SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 // Scoring page: the weights the Lineups tab uses to rank trust lineups. Values are editable, each with a plain explanation;
 // "Reset to defaults" restores scoring_weights.json (the Expert's defaults, never written by this page).
 // Saved through the local server to web/ref/lineups/weights.json, the only file this page writes.

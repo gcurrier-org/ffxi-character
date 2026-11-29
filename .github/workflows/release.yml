@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 # checks: fixture check, packaging tests, then the Python and Node test suites on Windows and Linux.
 # build:  Windows x64 release. The exe is built here, on windows-latest, not on a personal PC.
 #         Optional SignPath signing runs only when SIGNPATH_* secrets and variables exist.
@@ -99,7 +99,7 @@ jobs:
           "version=$v" >> $env:GITHUB_OUTPUT
 
       - name: Build exe (PyInstaller onedir)
-        run: pyinstaller --noconfirm --clean packaging/ffxi-character-site.spec
+        run: pyinstaller --noconfirm --clean packaging/ffxi-character-info.spec
 
       - name: Collect license texts from the installed packages
         run: python packaging/collect_licenses.py --out build/legal
@@ -110,7 +110,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unsigned-exe
-          path: dist/ffxi-character-site
+          path: dist/ffxi-character-info
           if-no-files-found: error
 
       - name: Sign with SignPath (needs manual approval in SignPath)
@@ -132,20 +132,20 @@ jobs:
         if: steps.unsigned.outcome == 'success'
         shell: pwsh
         run: |
-          Copy-Item signed/ffxi-character-site.exe dist/ffxi-character-site/ffxi-character-site.exe -Force
-          $sig = Get-AuthenticodeSignature dist/ffxi-character-site/ffxi-character-site.exe
+          Copy-Item signed/ffxi-character-info.exe dist/ffxi-character-info/ffxi-character-info.exe -Force
+          $sig = Get-AuthenticodeSignature dist/ffxi-character-info/ffxi-character-info.exe
           if ($sig.Status -ne 'Valid') { throw "signature status: $($sig.Status)" }
           "FFXI_SIGNED=yes" >> $env:GITHUB_ENV
 
       - name: Assemble release zip + checksums
-        run: python packaging/make_release.py --dist dist/ffxi-character-site --legal build/legal --out release
+        run: python packaging/make_release.py --dist dist/ffxi-character-info --legal build/legal --out release
 
       - name: Smoke test the staged exe (no Python on PATH, port 8766)
         shell: pwsh
         run: |
           $stage = Get-ChildItem release -Directory | Select-Object -First 1
           $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -notmatch 'Python|hostedtoolcache' }) -join ';'
-          $p = Start-Process -FilePath "$($stage.FullName)\ffxi-character-site.exe" -ArgumentList '--no-browser','--port','8766' -PassThru -RedirectStandardError server-err.txt
+          $p = Start-Process -FilePath "$($stage.FullName)\ffxi-character-info.exe" -ArgumentList '--no-browser','--port','8766' -PassThru -RedirectStandardError server-err.txt
           try {
             $ok = $false
             for ($i = 0; $i -lt 60 -and -not $ok; $i++) { try { $r = Invoke-WebRequest http://127.0.0.1:8766/ -UseBasicParsing; $ok = $r.StatusCode -eq 200 } catch { Start-Sleep -Milliseconds 500 } }
@@ -180,7 +180,7 @@ jobs:
             if ($bat -match '\.venv' -or $bat -match 'server\.py') { throw "start-site.bat still has a developer fallback" }
             if (-not (Test-Path "$($stage.FullName)\start-site.ps1")) { throw "start-site.ps1 missing from the release" }
             $ps1 = Get-Content "$($stage.FullName)\start-site.ps1" -Raw
-            if ($ps1 -notmatch '\$PSScriptRoot' -or $ps1 -notmatch 'ffxi-character-site\.exe') { throw "start-site.ps1 does not run the exe from its folder" }
+            if ($ps1 -notmatch '\$PSScriptRoot' -or $ps1 -notmatch 'ffxi-character-info\.exe') { throw "start-site.ps1 does not run the exe from its folder" }
             if ($ps1 -match '\.venv' -or $ps1 -match 'server\.py') { throw "start-site.ps1 still has a developer fallback" }
             $sums = Get-Content "$($stage.FullName)\SHA256SUMS.txt" -Raw
             if ($sums -notmatch 'start-site\.ps1') { throw "SHA256SUMS.txt is missing start-site.ps1" }
@@ -205,4 +205,4 @@ jobs:
         run: |
           $zip = Get-ChildItem release/*.zip | Select-Object -First 1
           $signed = if ($env:FFXI_SIGNED -eq 'yes') { 'signed (SignPath)' } else { 'UNSIGNED - Windows SmartScreen will warn' }
-          gh release create $env:GITHUB_REF_NAME $zip.FullName release/SHA256SUMS.txt --draft --title "FFXI Character Site $env:GITHUB_REF_NAME" --notes "Windows x64, $signed. Extract into your FFXI-Character\site folder. Verify with SHA256SUMS.txt. An example character is in examples\."
+          gh release create $env:GITHUB_REF_NAME $zip.FullName release/SHA256SUMS.txt --draft --title "FFXI Character Info $env:GITHUB_REF_NAME" --notes "Windows x64, $signed. Extract into your FFXI-Character\site folder. Verify with SHA256SUMS.txt. An example character is in examples\."

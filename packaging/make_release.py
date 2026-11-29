@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 """Assemble the Windows release zip.
 
 The zip's root is the contents of the site folder. Extract it into
 <FFXI-Character>\\site\\ next to the addon's characters.json.
 
-    python packaging/make_release.py --dist dist/ffxi-character-site --legal build/legal --out release
+    python packaging/make_release.py --dist dist/ffxi-character-info --legal build/legal --out release
 
 The zip is a user-only package. Full install, addon and usage docs live on the wiki
 (https://github.com/gcurrier-org/ffxi-character/wiki). Collaborators and anyone building from source
@@ -49,7 +49,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SITE = os.path.join(ROOT, "site")
 ADDON = os.path.join(ROOT, "characterinfo")
 FIXTURES = os.path.join(SITE, "tests", "fixtures", "data")
-EXE_NAME = "ffxi-character-site.exe"
+EXE_NAME = "ffxi-character-info.exe"
 
 # Copied from site/ into the zip. config.json is the user's file and is not in this list.
 # server.py and requirements.txt stay in the repo for developers and are not shipped.
@@ -149,7 +149,7 @@ def _pyi_version():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dist", required=True, help="PyInstaller onedir output (holds ffxi-character-site.exe)")
+    ap.add_argument("--dist", required=True, help="PyInstaller onedir output (holds ffxi-character-info.exe)")
     ap.add_argument("--legal", required=True, help="output of collect_licenses.py (NOTICE + licenses/)")
     ap.add_argument("--out", default="release")
     ap.add_argument("--allow-non-windows", action="store_true", help="assemble on a non-Windows machine (tests, dry run)")
@@ -157,7 +157,7 @@ def main():
 
     ver = site_version()
     exe = os.path.join(a.dist, EXE_NAME if not a.allow_non_windows else
-                       (EXE_NAME if os.path.isfile(os.path.join(a.dist, EXE_NAME)) else "ffxi-character-site"))
+                       (EXE_NAME if os.path.isfile(os.path.join(a.dist, EXE_NAME)) else "ffxi-character-info"))
     if not os.path.isfile(exe):
         raise SystemExit("exe not found: %s" % exe)
     if not os.path.isdir(ADDON):
@@ -168,7 +168,7 @@ def main():
     if not os.path.isfile(settings):
         raise SystemExit("settings.xml missing: %s" % settings)
 
-    name = "FFXI-Character-Site-v%s-win64" % ver
+    name = "FFXI-Character-Info-v%s-win64" % ver
     out = os.path.abspath(a.out)
     stage = os.path.join(out, name)
     if os.path.isdir(stage):
@@ -211,7 +211,7 @@ def main():
     strip_from_zip(stage)
 
     with open(os.path.join(stage, "BUILDINFO.txt"), "w", encoding="utf-8", newline="\n") as f:
-        f.write("product: FFXI Character Site\nversion: %s\ncommit: %s\nbuilt: %s\npython: %s\nplatform: %s\n"
+        f.write("product: FFXI Character Info\nversion: %s\ncommit: %s\nbuilt: %s\npython: %s\nplatform: %s\n"
                 "pyinstaller: %s\nsigned: %s\nlicense: GPL-3.0-only\n" % (
                     ver, git_rev(), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), platform.python_version(),
                     platform.platform(), _pyi_version(), os.environ.get("FFXI_SIGNED", "no")))

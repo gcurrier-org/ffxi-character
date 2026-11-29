@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 """SHA256 helpers for the release (sha256sum format: '<hex>  <relative/path>').
 
     python packaging/checksums.py write <folder> [SHA256SUMS.txt]   # every file under folder

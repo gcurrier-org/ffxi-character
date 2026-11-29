@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 """Browser end-to-end checks (headless Chrome via Playwright). Dev tool, box only.
 Needs the server running on 127.0.0.1:8765 with the test data. Run: python e2e_browser.py"""
 import os, sys, tempfile

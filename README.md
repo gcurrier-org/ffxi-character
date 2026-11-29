@@ -1,4 +1,4 @@
-# FFXI Character Site
+# FFXI Character Info
 
 A local-only website plus a Windower 4 addon that let you browse your Final Fantasy XI characters' stats,
 inventories, trusts, missions, travel registrations and your own notes in a browser. The addon writes JSON files.
@@ -12,7 +12,7 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 Install the addon once, play, then start the site. The addon writes `characters.json` and a `<Name>-data\` folder into `FFXI-Character` (by default a folder beside Windower4); the site reads them.
 
-GNU General Public License, version 3 only (`GPL-3.0-only`), see [LICENSE](LICENSE). Copyright (c) 2026 FFXI Character Site contributors.
+GNU General Public License, version 3 only (`GPL-3.0-only`), see [LICENSE](LICENSE). Copyright (c) 2026 FFXI Character Info contributors.
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3 as
 published by the Free Software Foundation. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the

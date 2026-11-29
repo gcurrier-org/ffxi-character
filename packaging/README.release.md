@@ -1,4 +1,4 @@
-# FFXI Character Site
+# FFXI Character Info
 
 A local-only website plus a Windower 4 addon that show your Final Fantasy XI characters' stats, inventories,
 trusts, missions, travel and notes in a browser. The site runs at `http://127.0.0.1:8765/` on your own PC.
@@ -26,7 +26,11 @@ https://github.com/gcurrier-org/ffxi-character/wiki
 Optional: `examples\` is a fictional sample character (Testchar), included as a format reference or demo.
 It is not your data. To browse it instead of a live character, start with:
 
-   `ffxi-character-site.exe --data-root examples`
+   `ffxi-character-info.exe --data-root examples`
+
+Upgrading from a build that had `ffxi-character-site.exe`: the exe is now `ffxi-character-info.exe`. Stop the
+old site, extract this zip over the old `site\` folder, then delete `ffxi-character-site.exe`. The start scripts
+run only the new name. Your notes, `config.json` and character data are not in the zip and stay as they are.
 
 Windows or antivirus may warn about this exe until it is code-signed. That is a reputation prompt, not a
 virus finding. How to verify the download and what to do next is in the
@@ -35,7 +39,7 @@ virus finding. How to verify the download and what to do next is in the
 
 ## In this folder
 
-- `ffxi-character-site.exe` and `_internal\` — the site. Keep them together.
+- `ffxi-character-info.exe` and `_internal\` — the site. Keep them together.
 - `start-site.bat` and `start-site.ps1` — start the exe. Arguments are passed through.
 - `web\` — pages and reference data. The Scoring page may save `web\ref\lineups\weights.json`.
 - `server\config.default.json` — default settings. Copy it to `server\config.json` if you want to change them;

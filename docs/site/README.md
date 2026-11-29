@@ -1,4 +1,4 @@
-# FFXI Character Site
+# FFXI Character Info
 
 User guides (install, addon, usage, configuration, troubleshooting):
 https://github.com/gcurrier-org/ffxi-character/wiki

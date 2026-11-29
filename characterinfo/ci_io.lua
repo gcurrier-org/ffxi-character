@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+-- SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 -- ci_io.lua  (CharacterInfo spec v0) safe file replace for Windower 4 / Windows.
 -- Facts: C rename() on Windows FAILS when the target exists (MS CRT docs: "The new name must not be the name of an
 -- existing file"); navrouter.lua:427-428 already uses os.remove + os.rename inside Windower, so both exist there.

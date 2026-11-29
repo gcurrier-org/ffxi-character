@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+// SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 // Shared DOM helpers and page shell. Data is always inserted as text, never as HTML.
 import { fetchJSON, selectCharacter, CharacterData, loadRef } from "./lib/data.js";
 import { age, fmtTime, statusClass } from "./lib/format.js";
@@ -101,7 +101,7 @@ function header(page, char, manifest) {
   const nav = el("nav", { class: "site-nav", "aria-label": "Pages" },
     NAV.map(([id, label, href]) => el("a", { class: "nav-btn", href: id === "index" ? href : href + q, "aria-current": id === page ? "page" : null, text: label })));
   const jobs = char ? [char.mainJob && `${char.mainJob.abbr}${char.mainJob.level ?? ""}`, char.subJob && `${char.subJob.abbr}${char.subJob.level ?? ""}`].filter(Boolean).join(" / ") : "";
-  const kicker = char ? `${char.name}${jobs ? " · " + jobs : ""}${char.itemLevel ? " · item level " + char.itemLevel : ""}` : "FFXI character site · local";
+  const kicker = char ? `${char.name}${jobs ? " · " + jobs : ""}${char.itemLevel ? " · item level " + char.itemLevel : ""}` : "FFXI Character Info · local";
   const meta = el("div", { class: "head-meta" });
   if (manifest) {
     meta.append(ageBadge(manifest.updatedAt, "data updated"));
@@ -116,7 +116,7 @@ function header(page, char, manifest) {
 }
 
 export function footer() {
-  return el("footer", { class: "foot" }, `FFXI Character site v${SITE_VERSION} · local only (127.0.0.1) · read-only view of CharacterInfo files · `,
+  return el("footer", { class: "foot" }, `FFXI Character Info v${SITE_VERSION} · local only (127.0.0.1) · read-only view of CharacterInfo files · `,
     "fan-made; not affiliated with the game's publisher.");
 }
 

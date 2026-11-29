@@ -45,13 +45,13 @@ Run in PowerShell from the repository root. The build uses its own venv, so it n
 py -3.14 -m venv build\venv
 build\venv\Scripts\python -m pip install --require-hashes --no-deps -r packaging\requirements-build.txt
 build\venv\Scripts\python packaging\make_version_info.py
-build\venv\Scripts\pyinstaller --noconfirm --clean --distpath build\dist --workpath build\work packaging\ffxi-character-site.spec
+build\venv\Scripts\pyinstaller --noconfirm --clean --distpath build\dist --workpath build\work packaging\ffxi-character-info.spec
 build\venv\Scripts\python packaging\collect_licenses.py --out build\legal
-build\venv\Scripts\python packaging\make_release.py --dist build\dist\ffxi-character-site --legal build\legal --out build\release
+build\venv\Scripts\python packaging\make_release.py --dist build\dist\ffxi-character-info --legal build\legal --out build\release
 ```
 
-Result: `build\release\FFXI-Character-Site-v<ver>-win64.zip`, `build\release\SHA256SUMS.txt` and the staged folder
-`build\release\FFXI-Character-Site-v<ver>-win64\`.
+Result: `build\release\FFXI-Character-Info-v<ver>-win64.zip`, `build\release\SHA256SUMS.txt` and the staged folder
+`build\release\FFXI-Character-Info-v<ver>-win64\`.
 Check a folder against its list: `powershell -ExecutionPolicy Bypass -File packaging\verify-sha256.ps1 -Folder <dir>`.
 
 Pins: `requirements-*.in` hold the exact versions. `requirements-*.txt` are generated with hashes by

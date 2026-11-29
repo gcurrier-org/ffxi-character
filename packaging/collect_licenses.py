@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 """Copy the real license files of every bundled package into <out>/licenses/ and write <out>/NOTICE.
 
 Run in the BUILD environment after `pip install --require-hashes -r packaging/requirements-build.txt`, so the
@@ -112,9 +112,9 @@ def main():
     wr_lic = os.path.join(ROOT, "packaging", "third-party", "LICENSE-windower-resources.txt")
     shutil.copyfile(wr_lic, os.path.join(lic_dir, "LICENSE-windower-resources.txt"))
 
-    L = ["FFXI Character Site - notices", "",
+    L = ["FFXI Character Info - notices", "",
          "This project is licensed under the GNU General Public License, version 3 only (SPDX: GPL-3.0-only); see LICENSE.",
-         "Copyright (c) 2026 FFXI Character Site contributors.", "",
+         "Copyright (c) 2026 FFXI Character Info contributors.", "",
          "Derived data",
          "------------",
          "characterinfo/ci_names.lua (addon/characterinfo/ci_names.lua in the release zip) holds quest and mission names",
@@ -134,7 +134,7 @@ def main():
          "All components below are under licenses that can be combined with GPL-3.0: MIT, BSD-3-Clause and PSF-2.0 are GPL-compatible",
          "permissive licenses; Apache-2.0 is compatible with GPLv3 (not with GPLv2); PyInstaller's bootloader carries an exception",
          "(below). See docs/LICENSING.md in the source repository.", "",
-         "Bundled in ffxi-character-site.exe and _internal/:", ""]
+         "Bundled in ffxi-character-info.exe and _internal/:", ""]
     for name, ver, label, files, url in rows:
         L.append("- %s %s - %s%s" % (name, ver, label, (" - " + url) if url else ""))
         L.append("    licenses/%s-%s/: %s" % (name, ver, ", ".join(files)))
@@ -144,7 +144,7 @@ def main():
           "- Microsoft Visual C++ runtime (vcruntime140.dll and related), redistributed with CPython under",
           "    Microsoft's redistribution terms for that runtime", "",
           "PyInstaller is GPL-2.0-or-later WITH its bootloader exception: the exception allows distributing the",
-          "bootloader (the start-up part of ffxi-character-site.exe) together with programs under any license.",
+          "bootloader (the start-up part of ffxi-character-info.exe) together with programs under any license.",
           "PyInstaller's run-time hooks, embedded in the exe, are Apache-2.0. The full text, including the exception, is in",
           "licenses/pyinstaller-*/COPYING.txt.", "",
           "Used by the web pages in web/vendor/ (not part of the exe). DOMPurify is offered under Apache-2.0 OR MPL-2.0; this project uses it",

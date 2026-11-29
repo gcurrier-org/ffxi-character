@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 """Headless screenshots of each page + console/CSP error capture. Dev tool (box only).
 Usage: python shots.py [page ...]  (server must be running on 127.0.0.1:8765)"""
 import json, sys

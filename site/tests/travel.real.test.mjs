@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+// SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 // Loads Route Navigator's real travel datasets (read-only, never modified) and routes against
 // Addie's spec example examples/travel.json (+ the other example files).
 import test from "node:test";

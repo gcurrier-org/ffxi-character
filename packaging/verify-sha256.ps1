@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 # Verify files against a sha256sum-style list ("<hex>  <relative/path>"). No Python needed.
 #   powershell -ExecutionPolicy Bypass -File verify-sha256.ps1 -Folder <folder> [-Sums <SHA256SUMS.txt>]
 # Exit 0 = all match. Extra files in the folder (your data, logs, .venv) are ignored.

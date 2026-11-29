@@ -1,6 +1,6 @@
 # CharacterInfo 0.2.0 (Windower 4 addon)
 
-Writes one character's data as JSON files for the FFXI-Character site, following **CharacterInfo data spec v0.2**
+Writes one character's data as JSON files for the FFXI Character Info site, following **CharacterInfo data spec v0.2**
 (`schemaVersion "0.2"`; schemas in `spec/schemas/`). It is meant to replace fullstatdump, fullcurrdump,
 fullinvdump and the NavRouter dump. Until it matches them, it runs **next to** them. It uses its own command
 (`//ci`), its own settings and cache folder (`addons/CharacterInfo/data/`) and its own output tree, so it does not
