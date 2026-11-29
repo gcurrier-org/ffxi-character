@@ -6,3 +6,43 @@
 /Scratcht-data/notes/
 /characterinfo/data/
 /site/logs/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+*.spec.bak
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+.venv/
+venv/
+env/
+pip-log.txt
+
+# Node
+node_modules/
+
+# Logs and temp
+*.log
+*.log.*
+*.tmp
+*.part
+
+# Editors
+.vscode/
+*.swp
+*~
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
