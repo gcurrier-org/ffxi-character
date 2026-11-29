@@ -158,8 +158,16 @@ jobs:
             if (Test-Path "$($stage.FullName)\server\server.py") { throw "server\server.py should not be in the release" }
             if (Test-Path "$($stage.FullName)\server\requirements.txt") { throw "server\requirements.txt should not be in the release" }
             if (-not (Test-Path "$($stage.FullName)\server\config.default.json")) { throw "server\config.default.json missing from the release" }
-            if (-not (Test-Path "$($stage.FullName)\docs\scoring_spec.md")) { throw "docs\scoring_spec.md missing from the release" }
-            if (Test-Path "$($stage.FullName)\web\ref\lineups\scoring_spec.md") { throw "scoring_spec.md should live in docs\, not web\ref\lineups\" }
+            if (-not (Test-Path "$($stage.FullName)\docs\LICENSING.md")) { throw "docs\LICENSING.md missing from the release" }
+            if (-not (Test-Path "$($stage.FullName)\docs\CODE_SIGNING.md")) { throw "docs\CODE_SIGNING.md missing from the release" }
+            foreach ($doc in @('DEPLOY.md', 'USAGE.md', 'ADDON.md', 'SITE_DEV.md', 'ROADMAP.md', 'scoring_spec.md')) {
+              if (Test-Path "$($stage.FullName)\docs\$doc") { throw "docs\$doc should not be in the release" }
+            }
+            if (Test-Path "$($stage.FullName)\web\js\routing\README.md") { throw "web\js\routing\README.md should not be in the release" }
+            if (Test-Path "$($stage.FullName)\addon\characterinfo\README.md") { throw "addon\characterinfo\README.md should not be in the release" }
+            $readme = Get-Content "$($stage.FullName)\README.md" -Raw
+            if ($readme -notmatch 'github.com/gcurrier-org/ffxi-character/wiki') { throw "README.md is missing the wiki link" }
+            if ($readme -match '\.venv' -or $readme -match 'server\.py' -or $readme -match 'SITE_DEV') { throw "README.md still has developer instructions" }
             if (Test-Path "$($stage.FullName)\web\ref\lineups\tools") { throw "web\ref\lineups\tools should not be in the release" }
             foreach ($dev in @('reference_scorer.py', 'validate.py', 'validation.md', 'validation_results.json')) {
               if (Test-Path "$($stage.FullName)\web\ref\lineups\$dev") { throw "web\ref\lineups\$dev should not be in the release" }

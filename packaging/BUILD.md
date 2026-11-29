@@ -59,17 +59,22 @@ Pins: `requirements-*.in` hold the exact versions. `requirements-*.txt` are gene
 
 ## What the zip includes and excludes
 
+The zip is a user-only package. Full install, addon and usage docs are on the wiki
+(https://github.com/gcurrier-org/ffxi-character/wiki).
+
 Included: the exe and `_internal\`, `web\` (including `web\ref\lineups\weights.json` and the lineup JSON the
 site reads), `server\config.default.json`, a user `start-site.bat` that only runs the exe
 (`packaging/start-site.release.bat`), an empty `logs\` directory, `examples\` (fictional Testchar data,
-`characters.json` and a sample note), `docs\` (including `scoring_spec.md` and `ROADMAP.md`), and
-`addon\characterinfo\` taken from the repository's `characterinfo\` folder, including `data\settings.xml` and
-`ci_name_overrides.lua`.
+`characters.json` and a sample note), `docs\LICENSING.md`, `docs\CODE_SIGNING.md`, the short
+`packaging/README.release.md` (copied as `README.md`), and `addon\characterinfo\` taken from the
+repository's `characterinfo\` folder, including `data\settings.xml` and `ci_name_overrides.lua`.
 
-Not included: `site\tools\`, the lineup builder and validation files under `web\ref\lineups\` (`tools\`,
-`reference_scorer.py`, `validate.py`, `validation.md`, `validation_results.json`), `server\server.py`,
-`server\requirements.txt`, `server\config.json` (so an upgrade does not replace yours), `.venv`, `__pycache__`,
-`*.pyc`, `*.log`, `*.part`, and `site\tests`. Those developer files stay in the repository.
+Not included: `site\tools\`, repo `tools\` (including `wiki-capture.py`), the lineup builder and validation
+files under `web\ref\lineups\` (`tools\`, `reference_scorer.py`, `validate.py`, `validation.md`,
+`validation_results.json`), `web\js\routing\README.md`, the addon README, developer and source-tree docs
+(`DEPLOY.md`, `USAGE.md`, `ADDON.md`, `SITE_DEV.md`, `ROADMAP.md`, `scoring_spec.md`), `server\server.py`,
+`server\requirements.txt`, `server\config.json` (so an upgrade does not replace yours), `.venv`,
+`__pycache__`, `*.pyc`, `*.log`, `*.part`, and `site\tests`. Those files stay in the repository.
 
 Later work (not in this zip): the pages and the read-only reference files could be frozen into the exe so they cannot
 be edited on disk. Settings, saved scoring weights, logs, the addon and the examples would stay loose. See

@@ -26,7 +26,6 @@ class TestForbidden(unittest.TestCase):
             "examples/Testchar-data/notes/welcome.md",
             "notes/welcome.md",
             "server/config.json",
-            "tools/build_ref.py",
             "addon/characterinfo/data/settings.xml",
             "web/ref/lineups/weights.json",
             "web/ref/travel/nodes.json",
@@ -58,6 +57,13 @@ class TestForbidden(unittest.TestCase):
             "web/ref/lineups/validate.py",
             "web/ref/lineups/validation.md",
             "web/ref/lineups/validation_results.json",
+            "web/js/routing/README.md",
+            "addon/characterinfo/README.md",
+            "docs/DEPLOY.md",
+            "docs/ROADMAP.md",
+            "docs/scoring_spec.md",
+            "tools",
+            "tools/wiki-capture.py",
         ]
         for rel in blocked:
             self.assertTrue(make_release.forbidden(rel), rel)
@@ -147,9 +153,8 @@ class TestAssemble(unittest.TestCase):
                 "server/config.default.json",
                 "start-site.bat",
                 "README.md",
-                "docs/DEPLOY.md",
-                "docs/scoring_spec.md",
-                "docs/ROADMAP.md",
+                "docs/LICENSING.md",
+                "docs/CODE_SIGNING.md",
                 "LICENSE.txt",
                 "NOTICE.txt",
             ]
@@ -167,11 +172,20 @@ class TestAssemble(unittest.TestCase):
             self.assertNotIn("web/ref/lineups/validation.md", names)
             self.assertNotIn("web/ref/lineups/validation_results.json", names)
             self.assertFalse(any(n == "web/ref/lineups/tools" or n.startswith("web/ref/lineups/tools/") for n in names))
+            for n in ("docs/DEPLOY.md", "docs/USAGE.md", "docs/ADDON.md", "docs/SITE_DEV.md",
+                      "docs/ROADMAP.md", "docs/scoring_spec.md", "web/js/routing/README.md",
+                      "addon/characterinfo/README.md"):
+                self.assertNotIn(n, names)
             with zipfile.ZipFile(os.path.join(out, zips[0])) as z:
                 bat = z.read("start-site.bat").decode("utf-8", "replace")
+                readme = z.read("README.md").decode("utf-8", "replace")
             self.assertIn("ffxi-character-site.exe", bat)
             self.assertNotIn(".venv", bat)
             self.assertNotIn("server.py", bat)
+            self.assertIn("https://github.com/gcurrier-org/ffxi-character/wiki", readme)
+            self.assertNotIn(".venv", readme)
+            self.assertNotIn("server.py", readme)
+            self.assertNotIn("SITE_DEV", readme)
             self.assertFalse(any(n == "characters.json" or n.endswith("/characters.json") and not n.startswith("examples/") for n in names))
             self.assertFalse(any(n.startswith("tests/") or n.endswith(".pyc") or n.endswith(".log") or n.endswith(".part") or "/.venv/" in n or "__pycache__" in n for n in names))
             with zipfile.ZipFile(os.path.join(out, zips[0])) as z:

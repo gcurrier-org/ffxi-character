@@ -7,21 +7,26 @@ The zip's root is the contents of the site folder. Extract it into
 
     python packaging/make_release.py --dist dist/ffxi-character-site --legal build/legal --out release
 
+The zip is a user-only package. Full install, addon and usage docs live on the wiki
+(https://github.com/gcurrier-org/ffxi-character/wiki). Collaborators and anyone building from source
+use the repository, not this zip.
+
 What the zip contains, besides the exe and _internal/:
-- site pages, including web/ref (weights.json and the lineup JSON the site reads). The lineup
-  builder and validation files under web/ref/lineups/ (tools/, reference_scorer.py, validate.py,
-  validation.md, validation_results.json) stay in the repo and are not shipped
+- site pages, including web/ref (weights.json and the lineup JSON the site reads)
 - server/config.default.json only (never server.py, requirements.txt, or server/config.json,
   so an upgrade does not overwrite a user's config)
 - packaging/start-site.release.bat, copied as start-site.bat; it only runs the exe
-- an empty logs/ directory, LICENSE, NOTICE, licenses/, docs (including scoring_spec.md and ROADMAP.md),
-  BUILDINFO, checksums
+- an empty logs/ directory, LICENSE, NOTICE, licenses/, docs/LICENSING.md, docs/CODE_SIGNING.md,
+  BUILDINFO, checksums, and packaging/README.release.md (copied as README.md)
 - addon/characterinfo/ copied from the repository's characterinfo/ folder, including
-  data/settings.xml and ci_name_overrides.lua
+  data/settings.xml and ci_name_overrides.lua (the addon README is not shipped; see the wiki)
 - examples/characters.json, examples/Testchar-data/ and an example note, from the synthetic fixtures
 
-Kept out of the zip: site/tools/, the lineup builder/validation files named above, server/server.py,
-server/requirements.txt, .venv, __pycache__, *.pyc, *.log, *.part, and the test suite.
+Kept out of the zip: site/tools/, repo tools/ (including wiki-capture.py), the lineup
+builder/validation files under web/ref/lineups/, web/js/routing/README.md, developer and
+source-tree docs (DEPLOY, USAGE, ADDON, SITE_DEV, ROADMAP, scoring_spec, the addon README),
+server/server.py, server/requirements.txt, .venv, __pycache__, *.pyc, *.log, *.part, and the
+test suite.
 The personal-info scan runs only on the finished zip (see scrub_check.py).
 """
 import argparse
@@ -51,25 +56,33 @@ EXE_NAME = "ffxi-character-site.exe"
 SITE_FILES = ["server/config.default.json"]
 SITE_DIRS = ["web"]
 RELEASE_BAT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "start-site.release.bat")
-# tests/ and site/tools/ must not slip in. __pycache__ and *.pyc are still refused.
-# Lineup builders/validation stay in the repo; strip_lineup_dev removes them after web/ is copied.
-LINEUP_DEV = [
+RELEASE_README = os.path.join(os.path.dirname(os.path.abspath(__file__)), "README.release.md")
+# tests/ and tools/ must not slip in (site/tools or repo-root tools/, e.g. wiki-capture.py).
+# Lineup builders/validation and other developer files stay in the repo; strip_from_zip removes them.
+STRIP_FROM_ZIP = [
     "web/ref/lineups/tools",
     "web/ref/lineups/reference_scorer.py",
     "web/ref/lineups/validate.py",
     "web/ref/lineups/validation.md",
     "web/ref/lineups/validation_results.json",
+    "web/js/routing/README.md",
+    "addon/characterinfo/README.md",
 ]
 FORBIDDEN = [
     ".venv", ".venv/*", "*/.venv", "*/.venv/*",
     "__pycache__", "__pycache__/*", "*/__pycache__", "*/__pycache__/*",
     "*.pyc", "*.log", "*.log.*", "*.part",
     "tests", "tests/*",
+    "tools", "tools/*",
     "web/ref/lineups/tools", "web/ref/lineups/tools/*",
     "web/ref/lineups/reference_scorer.py",
     "web/ref/lineups/validate.py",
     "web/ref/lineups/validation.md",
     "web/ref/lineups/validation_results.json",
+    "web/js/routing/README.md",
+    "addon/characterinfo/README.md",
+    "docs/DEPLOY.md", "docs/USAGE.md", "docs/ADDON.md", "docs/SITE_DEV.md",
+    "docs/ROADMAP.md", "docs/scoring_spec.md",
 ]
 SKIP_NAMES = {"__pycache__", ".DS_Store", "Thumbs.db", ".venv"}
 
@@ -84,8 +97,8 @@ def forbidden(rel):
     return any(fnmatch.fnmatch(rel.lower(), pat.lower()) for pat in FORBIDDEN)
 
 
-def strip_lineup_dev(stage):
-    for rel in LINEUP_DEV:
+def strip_from_zip(stage):
+    for rel in STRIP_FROM_ZIP:
         p = os.path.join(stage, *rel.split("/"))
         if os.path.isdir(p):
             shutil.rmtree(p)
@@ -170,7 +183,6 @@ def main():
         shutil.copy2(os.path.join(SITE, rel), d)
     for rel in SITE_DIRS:
         copy_tree(os.path.join(SITE, rel), os.path.join(stage, rel))
-    strip_lineup_dev(stage)
     copy_tree(ADDON, os.path.join(stage, "addon", "characterinfo"))
     copy_tree(FIXTURES, os.path.join(stage, "examples"))
 
@@ -182,20 +194,16 @@ def main():
     shutil.copy2(os.path.join(ROOT, "LICENSE"), os.path.join(stage, "LICENSE.txt"))
     shutil.copy2(os.path.join(a.legal, "NOTICE"), os.path.join(stage, "NOTICE.txt"))
     copy_tree(os.path.join(a.legal, "licenses"), os.path.join(stage, "licenses"))
-    readme = os.path.join(ROOT, "docs", "site", "README.md")
-    if not os.path.isfile(readme):
-        raise SystemExit("user README missing: %s" % readme)
-    shutil.copy2(readme, os.path.join(stage, "README.md"))
+    if not os.path.isfile(RELEASE_README):
+        raise SystemExit("release README missing: %s" % RELEASE_README)
+    shutil.copy2(RELEASE_README, os.path.join(stage, "README.md"))
     os.makedirs(os.path.join(stage, "docs"), exist_ok=True)
-    for doc in ("DEPLOY.md", "USAGE.md"):
-        shutil.copy2(os.path.join(ROOT, "docs", "site", doc), os.path.join(stage, "docs", doc))
-    shutil.copy2(os.path.join(ROOT, "docs", "addon", "README.md"), os.path.join(stage, "docs", "ADDON.md"))
-    shutil.copy2(os.path.join(ROOT, "docs", "LICENSING.md"), os.path.join(stage, "docs", "LICENSING.md"))
-    for doc in ("scoring_spec.md", "ROADMAP.md"):
+    for doc in ("LICENSING.md", "CODE_SIGNING.md"):
         src = os.path.join(ROOT, "docs", doc)
         if not os.path.isfile(src):
             raise SystemExit("user doc missing: %s" % src)
         shutil.copy2(src, os.path.join(stage, "docs", doc))
+    strip_from_zip(stage)
 
     with open(os.path.join(stage, "BUILDINFO.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write("product: FFXI Character Site\nversion: %s\ncommit: %s\nbuilt: %s\npython: %s\nplatform: %s\n"

@@ -1,0 +1,43 @@
+# FFXI Character Site
+
+A local-only website plus a Windower 4 addon that show your Final Fantasy XI characters' stats, inventories,
+trusts, missions, travel and notes in a browser. The site runs at `http://127.0.0.1:8765/` on your own PC.
+Nothing on the network can reach it, and it never contacts the internet. No Python is required.
+
+Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final Fantasy XI.
+
+Full guides (install, addon, usage, configuration, troubleshooting, licensing and code signing):
+https://github.com/gcurrier-org/ffxi-character/wiki
+
+## Quick start
+
+1. Create the folder `FFXI-Character\site\` next to your `Windower4` folder, and extract this zip into that
+   `site\` folder.
+2. Copy `addon\characterinfo\` into `Windower4\addons\`. In game, type `//lua load characterinfo`, then
+   `//ci update`. The addon writes `characters.json` and a `<Name>-data\` folder into `FFXI-Character\`.
+3. Double-click `start-site.bat`. A server window opens and your browser shows the site. Close that window
+   to stop the site.
+4. To look around before the addon has written any data, start with:
+   `ffxi-character-site.exe --data-root examples`
+
+Windows or antivirus may warn about this exe until it is code-signed. That is a reputation prompt, not a
+virus finding. How to verify the download and what to do next is in the
+[Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation) and
+[Troubleshooting](https://github.com/gcurrier-org/ffxi-character/wiki/Troubleshooting) wiki pages.
+
+## In this folder
+
+- `ffxi-character-site.exe` and `_internal\` — the site. Keep them together.
+- `start-site.bat` — starts the exe.
+- `web\` — pages and reference data. The Scoring page may save `web\ref\lineups\weights.json`.
+- `server\config.default.json` — default settings. Copy it to `server\config.json` if you want to change them;
+  upgrades will not replace `config.json`.
+- `addon\characterinfo\` — copy this into Windower, including `data\settings.xml`.
+- `examples\` — a fictional sample character (Testchar) for step 4.
+- `logs\` — the site writes `site-requests.log` here.
+- `LICENSE.txt`, `NOTICE.txt`, `licenses\`, `docs\LICENSING.md`, `docs\CODE_SIGNING.md` — licence, attribution
+  and the code-signing policy.
+- `BUILDINFO.txt` and `SHA256SUMS.txt` — build identity, and checksums of the files in this zip. The
+  `SHA256SUMS.txt` on the Releases page (next to the zip) checks the zip itself.
+
+GNU General Public License, version 3 only. See `LICENSE.txt`.
