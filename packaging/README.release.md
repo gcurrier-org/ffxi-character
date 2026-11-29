@@ -13,13 +13,19 @@ https://github.com/gcurrier-org/ffxi-character/wiki
 
 1. Create the folder `FFXI-Character\site\` next to your `Windower4` folder, and extract this zip into that
    `site\` folder.
-2. Copy `addon\characterinfo\` into `Windower4\addons\`. In game, type `//lua load characterinfo`, then
-   `//ci update`. The addon writes `characters.json` and a `<Name>-data\` folder into `FFXI-Character\`.
+2. Copy `addon\characterinfo\` into `Windower4\addons\` once. In game, type `//lua load characterinfo`.
+   The addon's `output_root` is relative to the Windower4 folder, so the default `../FFXI-Character` means a
+   folder beside Windower4. An absolute path also works. When a character is logged in, the addon writes
+   `characters.json` and a `<Name>-data\` folder there. If you are already in game when you load it, run
+   `//ci update`, or zone once, or `//lua r`.
 3. Double-click `start-site.bat`. A server window opens and your browser shows the site. Close that window
    to stop the site. You can also start it from PowerShell with `.\start-site.ps1`. Downloaded scripts may
    be blocked; if PowerShell refuses to run it, use `Unblock-File .\start-site.ps1` or
    `powershell -ExecutionPolicy Bypass -File .\start-site.ps1`.
-4. To look around before the addon has written any data, start with:
+
+Optional: `examples\` is a fictional sample character (Testchar), included as a format reference or demo.
+It is not your data. To browse it instead of a live character, start with:
+
    `ffxi-character-site.exe --data-root examples`
 
 Windows or antivirus may warn about this exe until it is code-signed. That is a reputation prompt, not a
@@ -35,7 +41,7 @@ virus finding. How to verify the download and what to do next is in the
 - `server\config.default.json` — default settings. Copy it to `server\config.json` if you want to change them;
   upgrades will not replace `config.json`.
 - `addon\characterinfo\` — copy this into Windower, including `data\settings.xml`.
-- `examples\` — a fictional sample character (Testchar) for step 4.
+- `examples\` — optional fictional Testchar data, as a format reference or demo (see above).
 - `logs\` — the site writes `site-requests.log` here.
 - `LICENSE.txt`, `NOTICE.txt`, `licenses\`, `docs\LICENSING.md`, `docs\CODE_SIGNING.md` — licence, attribution
   and the code-signing policy.

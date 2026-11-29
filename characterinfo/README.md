@@ -140,7 +140,7 @@ has seen in its own cache, and (2) fills parts it never saw from FullStatDump's 
 ## Known gaps
 
 1. **Names:** `ci_names.lua` is generated from FullStatDump's `quest_names.lua` (LandSandBoat enum, some apostrophes missing) and the
-   `MISSION_NAMES` table of `missions.lua`. Ids with no name in those tables stay `name:null`. For Scratcht's data
+   `MISSION_NAMES` table of `missions.lua`. Ids with no name in those tables stay `name:null`. In one retail capture
    that is now only 2 quests (Jeuno #175 and #186): those bits are in the Jeuno packet log, but LandSandBoat's Jeuno
    enum does not have them (the same numbers in the Abyssea log are different quests, already named there). San d'Oria
    #6 and #9, WotG #15–#53 (including current 53 "Lest We Forget") and AMK #4–#14 (including current 14

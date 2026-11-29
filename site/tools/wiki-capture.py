@@ -7,11 +7,10 @@ Starts the site from source, opens each page (and its key tabs) in headless
 Chromium, writes PNGs, then stops the server. Already-captured PNGs are
 skipped, so rerunning only fills the gaps.
 
-    python site/tools/wiki-capture.py [--data-root DIR] [--out DIR] [--port N]
+    python site/tools/wiki-capture.py --data-root DIR [--out DIR] [--port N]
 
---data-root defaults to the repository root (the folder that contains
-characters.json). Point it at a copy of a real data folder when you want
-live character pages rather than an empty checkout.
+--data-root is required. It is the folder that holds characters.json (the
+addon's output folder, or a copy of it). There is no default.
 """
 from __future__ import annotations
 
@@ -314,8 +313,8 @@ async def capture(widths):
 def main():
     global OUT, BASE, CHAR
     ap = argparse.ArgumentParser(description="Capture wiki screenshots of the FFXI Character Site.")
-    ap.add_argument("--data-root", default=str(REPO),
-                    help="Folder that holds characters.json (default: the repository root).")
+    ap.add_argument("--data-root", required=True,
+                    help="Folder that holds characters.json (the addon's output folder). Required; no default.")
     ap.add_argument("--out", default="",
                     help="Output folder (default: ./images).")
     ap.add_argument("--widths", default=DEFAULT_WIDTHS,

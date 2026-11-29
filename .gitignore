@@ -1,9 +1,8 @@
 /.idea/
 /site/.venv/
 /site/build-exe/
-/Scratcht-data/*.json
-/Scratcht-data/bags/
-/Scratcht-data/notes/
+/characters.json
+/*-data/
 /characterinfo/data/
 !/characterinfo/data/settings.xml
 /site/logs/

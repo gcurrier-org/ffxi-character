@@ -358,7 +358,7 @@ export function execScript(names) {
 
 const slug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
-/** <character>-<mainjob>-<situation>.txt in lowercase with hyphens, e.g. scratcht-rdm-ambuscade.txt; `index` > 1 adds -2, -3. */
+/** <character>-<mainjob>-<situation>.txt in lowercase with hyphens, e.g. name-rdm-ambuscade.txt; `index` > 1 adds -2, -3. */
 export function scriptFilename(character, jobCode, situation, index = 1) {
   const base = [slug(character), slug(jobCode), slug(situation)].filter(Boolean).join("-");
   return `${base}${index > 1 ? "-" + index : ""}.txt`;

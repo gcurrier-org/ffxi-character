@@ -105,7 +105,7 @@ function M.survival_guides(params)
 end
 -- Adoulin / Ulbuka Waypoints (menus 5000-5008 per waypoint, 10121 Lower Jeuno).
 -- Verified on retail 2026-11-28: menu 5005 in zone 256 (Western Adoulin), params words
---   p0 = KU<<16 | menuParams<<12 | waypointIndex   (KU 1730 = Scratcht's Kinetic Units; menuParams bit 3 = "confirm destination")
+--   p0 = KU<<16 | menuParams<<12 | waypointIndex   (KU 1730 was the Kinetic Units count in the verified capture; menuParams bit 3 = "confirm destination")
 --   p1 = learned bits offsets 0..31, p3 = 32..63, p4 = 64..95, p5 = 96..127, p6 = 128..159   (offset = LandSandBoat waypointInfo[idx][1])
 --   p2 = rune mask (all ones except bit 0 = no warp-rune key items), p7 = unknown (kept in raw)
 -- Event id 5005 = LSB waypointInfo[6] (Rent-a-Room, offset 5), whose offset bit is set. Layout otherwise taken from

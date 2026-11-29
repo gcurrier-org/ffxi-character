@@ -26,8 +26,15 @@ Developer run without the exe (Windows):
 ```
 py -3.14 -m venv .venv
 .venv\Scripts\python -m pip install -r server\requirements.txt
-start-site.bat            (or: .venv\Scripts\python server\server.py --port 8766 --no-browser)
+start-site.bat --data-root <live-FFXI-Character-folder>
+# or: .venv\Scripts\python server\server.py --port 8766 --no-browser --data-root <live-FFXI-Character-folder>
 ```
+
+A checkout's default `dataRoot` is the repository root (`../..` from `site/server/`), which does not contain
+a `characters.json`. Point `--data-root` at the live `FFXI-Character` folder (or at `tests/fixtures/data` for
+the synthetic Testchar), or set `dataRoot` in a `server/config.json`. The addon's `output_root` is relative to
+the Windower4 folder, so the default `../FFXI-Character` means a folder beside Windower4; an absolute path
+also works.
 
 The published exe is built by GitHub Actions. Building that exe locally is a developer option only; see `packaging/BUILD.md`.
 
