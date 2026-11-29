@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 """Browser checks for the Notes folder tree. Starts its own server so it
 does not depend on the shared :8765 process (which may be running older code)."""
 import json, os, shutil, sys, tempfile, threading

@@ -1,3 +1,5 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+-- SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 -- ci_store.lua  Lua-literal serializer for the addon's private caches (data/_cache/*.lua) + sandboxed loader.
 -- Only numbers, strings, booleans and nested tables are stored. Loading runs the file with an EMPTY environment.
 local M = {}

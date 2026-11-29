@@ -1,0 +1,247 @@
+{
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "schemaVersion": "0.2",
+  "section": "skills",
+  "skills": [
+    {
+      "id": 1,
+      "level": 35,
+      "name": "Hand-to-Hand"
+    },
+    {
+      "id": 2,
+      "level": 7,
+      "name": "Dagger"
+    },
+    {
+      "id": 3,
+      "level": 10,
+      "name": "Sword"
+    },
+    {
+      "id": 4,
+      "level": 58,
+      "name": "Great Sword"
+    },
+    {
+      "id": 5,
+      "level": 55,
+      "name": "Axe"
+    },
+    {
+      "id": 6,
+      "level": 42,
+      "name": "Great Axe"
+    },
+    {
+      "id": 7,
+      "level": 59,
+      "name": "Scythe"
+    },
+    {
+      "id": 8,
+      "level": 17,
+      "name": "Polearm"
+    },
+    {
+      "id": 9,
+      "level": 56,
+      "name": "Katana"
+    },
+    {
+      "id": 10,
+      "level": 11,
+      "name": "Great Katana"
+    },
+    {
+      "id": 11,
+      "level": 42,
+      "name": "Club"
+    },
+    {
+      "id": 12,
+      "level": 150,
+      "name": "Staff"
+    },
+    {
+      "id": 22,
+      "level": 35,
+      "name": "Automaton Melee"
+    },
+    {
+      "id": 23,
+      "level": 44,
+      "name": "Automaton Archery"
+    },
+    {
+      "id": 24,
+      "level": 43,
+      "name": "Automaton Magic"
+    },
+    {
+      "id": 25,
+      "level": 33,
+      "name": "Archery"
+    },
+    {
+      "id": 26,
+      "level": 48,
+      "name": "Marksmanship"
+    },
+    {
+      "id": 27,
+      "level": 36,
+      "name": "Throwing"
+    },
+    {
+      "id": 28,
+      "level": 90,
+      "name": "Guard"
+    },
+    {
+      "id": 29,
+      "level": 130,
+      "name": "Evasion"
+    },
+    {
+      "id": 30,
+      "level": 2,
+      "name": "Shield"
+    },
+    {
+      "id": 31,
+      "level": 37,
+      "name": "Parrying"
+    },
+    {
+      "id": 32,
+      "level": 57,
+      "name": "Divine Magic"
+    },
+    {
+      "id": 33,
+      "level": 95,
+      "name": "Healing Magic"
+    },
+    {
+      "id": 34,
+      "level": 160,
+      "name": "Enhancing Magic"
+    },
+    {
+      "id": 35,
+      "level": 187,
+      "name": "Enfeebling Magic"
+    },
+    {
+      "id": 36,
+      "level": 214,
+      "name": "Elemental Magic"
+    },
+    {
+      "id": 37,
+      "level": 120,
+      "name": "Dark Magic"
+    },
+    {
+      "id": 38,
+      "level": 7,
+      "name": "Summoning Magic"
+    },
+    {
+      "id": 39,
+      "level": 30,
+      "name": "Ninjutsu"
+    },
+    {
+      "id": 40,
+      "level": 52,
+      "name": "Singing"
+    },
+    {
+      "id": 41,
+      "level": 25,
+      "name": "Stringed Instrument"
+    },
+    {
+      "id": 42,
+      "level": 3,
+      "name": "Wind Instrument"
+    },
+    {
+      "id": 43,
+      "level": 16,
+      "name": "Blue Magic"
+    },
+    {
+      "id": 44,
+      "level": 47,
+      "name": "Geomancy"
+    },
+    {
+      "id": 45,
+      "level": 11,
+      "name": "Handbell"
+    },
+    {
+      "id": 48,
+      "level": 1,
+      "name": "Fishing"
+    },
+    {
+      "id": 49,
+      "level": 9,
+      "name": "Woodworking"
+    },
+    {
+      "id": 50,
+      "level": 2,
+      "name": "Smithing"
+    },
+    {
+      "id": 51,
+      "level": 12,
+      "name": "Goldsmithing"
+    },
+    {
+      "id": 52,
+      "level": 4,
+      "name": "Clothcraft"
+    },
+    {
+      "id": 53,
+      "level": 7,
+      "name": "Leathercraft"
+    },
+    {
+      "id": 54,
+      "level": 12,
+      "name": "Bonecraft"
+    },
+    {
+      "id": 55,
+      "level": 7,
+      "name": "Alchemy"
+    },
+    {
+      "id": 56,
+      "level": 10,
+      "name": "Cooking"
+    },
+    {
+      "id": 57,
+      "level": 11,
+      "name": "Synergy"
+    }
+  ],
+  "source": "windower-api",
+  "trigger": "manual",
+  "updatedAt": "2000-01-01T12:00:00+00:00"
+}

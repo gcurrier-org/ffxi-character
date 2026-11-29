@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 """Build trust_features.json + tags.json from BG-Wiki BGWiki:Trusts compendium and FFXIclopedia Trust pages.
 Inputs cached under /workspace/ffxi/lineup-src (bg_parsed.json, bgtrusts.json, ffx/<id>.json)."""
 import json,re,os,datetime

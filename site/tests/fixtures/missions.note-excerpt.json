@@ -1,0 +1,77 @@
+{
+  "allegiance": {
+    "nation": {
+      "id": 0,
+      "name": "San d'Oria"
+    },
+    "rank": 3
+  },
+  "completed": [
+    {
+      "bitfieldHex": "0700000000000000",
+      "chapterKey": "san_d_oria",
+      "completed": [
+        {
+          "id": 0,
+          "name": null
+        },
+        {
+          "id": 1,
+          "name": "Test SD Mission 1"
+        },
+        {
+          "id": 2,
+          "name": null
+        }
+      ],
+      "count": 3,
+      "storyline": "San d'Oria",
+      "storylineKey": "san_d_oria"
+    },
+    {
+      "bitfieldHex": "0800200000000000",
+      "chapterKey": "wings_of_the_goddess",
+      "completed": [
+        {
+          "id": 3,
+          "name": null
+        },
+        {
+          "id": 21,
+          "name": null
+        }
+      ],
+      "count": 2,
+      "storyline": "Wings of the Goddess",
+      "storylineKey": "wings_of_the_goddess"
+    }
+  ],
+  "current": [
+    {
+      "chapter": "Rise of the Zilart",
+      "chapterKey": "rise_of_the_zilart",
+      "missionId": 5,
+      "name": "Test Zilart Mission 5",
+      "note": "",
+      "state": "active"
+    },
+    {
+      "chapter": "A Moogle Kupo d'Etat",
+      "chapterKey": "a_moogle_kupo_d_etat",
+      "missionId": 8,
+      "name": null,
+      "note": "packet id; name not in table",
+      "state": "unmapped"
+    },
+    {
+      "chapter": "Seekers of Adoulin",
+      "chapterKey": "seekers_of_adoulin",
+      "missionId": 12,
+      "name": "Test SoA Mission 12",
+      "note": "",
+      "state": "active"
+    }
+  ],
+  "schemaVersion": "0.2",
+  "section": "missions"
+}

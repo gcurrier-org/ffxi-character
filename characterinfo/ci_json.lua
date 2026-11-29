@@ -1,3 +1,5 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+-- SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 -- ci_json.lua  (CharacterInfo spec v0 reference encoder, Lua 5.1 compatible; decoder added for the addon build)
 -- Why: Windower4/addons/libs/json.lua is a READER only (no encoder) and Lua cannot tell {} from [].
 -- Rules: explicit json.array()/json.object() for anything that can be empty; keys sorted (stable output,

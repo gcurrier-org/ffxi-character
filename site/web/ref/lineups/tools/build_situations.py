@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 import json,datetime,os
 OUT=os.environ.get('LINEUP_OUT','/workspace/ffxi/lineup-work/out')
 NOW=datetime.datetime.now().astimezone().isoformat(timespec='seconds')

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 """Build the site's static reference datasets (web/ref/*.json).
 
 Dev-time tool. Runs on the box, not on a Windows game PC. Inputs:

@@ -1,0 +1,75 @@
+{
+  "bag": {
+    "access": "Everywhere",
+    "id": 10,
+    "key": "wardrobe2",
+    "name": "Wardrobe 2"
+  },
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "enabled": true,
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "items": [
+    {
+      "count": 1,
+      "id": 60013,
+      "name": "Test Ring B",
+      "slot": 1
+    },
+    {
+      "count": 1,
+      "id": 60014,
+      "name": "Test Cape",
+      "slot": 2
+    },
+    {
+      "count": 1,
+      "id": 60015,
+      "name": "Test Sling",
+      "slot": 3
+    },
+    {
+      "count": 1,
+      "id": 60016,
+      "name": "Test Stone",
+      "slot": 4
+    },
+    {
+      "count": 1,
+      "id": 60017,
+      "name": "Test Dagger",
+      "slot": 5
+    },
+    {
+      "count": 1,
+      "id": 60018,
+      "name": "Test Hood",
+      "slot": 6
+    },
+    {
+      "count": 1,
+      "id": 60019,
+      "name": "Test Tunic",
+      "slot": 7
+    },
+    {
+      "count": 1,
+      "id": 60020,
+      "name": "Test Mitts",
+      "slot": 8
+    }
+  ],
+  "max": 80,
+  "mogHouse": true,
+  "schemaVersion": "0.2",
+  "section": "bag",
+  "source": "windower-api",
+  "trigger": "manual",
+  "updatedAt": "2000-01-01T12:00:00+00:00",
+  "used": 8
+}

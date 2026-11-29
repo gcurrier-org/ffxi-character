@@ -1,0 +1,39 @@
+{
+  "bag": {
+    "access": "Mog House",
+    "id": 9,
+    "key": "safe2",
+    "name": "Safe 2"
+  },
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "enabled": true,
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "items": [
+    {
+      "count": 99,
+      "id": 4151,
+      "name": "Echo Drops",
+      "slot": 1
+    },
+    {
+      "count": 20,
+      "id": 4128,
+      "name": "Ether",
+      "slot": 2
+    }
+  ],
+  "max": 80,
+  "mogHouse": true,
+  "schemaVersion": "0.2",
+  "section": "bag",
+  "source": "windower-api",
+  "trigger": "manual",
+  "updatedAt": "2000-01-01T12:00:00+00:00",
+  "used": 2
+}

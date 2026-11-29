@@ -1,0 +1,3 @@
+# Build environment = runtime deps + PyInstaller, all exact pins. Lock with lock-requirements.sh.
+-r requirements-runtime.in
+pyinstaller==6.22.3

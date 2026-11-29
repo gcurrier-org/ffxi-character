@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 """Browser checks for Trusts > Lineups and the Scoring page (headless Chrome via Playwright; dev tool, box only).
 The page reads the real spec files in web/ref/lineups from the running site server. Only weights.json is intercepted (served from memory,
 PUTs captured), so the real web/ref/lineups folder is never written. Needs the site server on 127.0.0.1:8765. Run: python e2e_lineups.py"""

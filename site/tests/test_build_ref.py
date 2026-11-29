@@ -1,10 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 """Tests for tools/build_ref.py (Lua res parser, id-only joins, provenance)."""
 import json, os, sys, tempfile, unittest, pathlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "tools"))
 import build_ref  # noqa: E402
 
-RES = "/workspace/ffxi/characterinfo/res"
+# Windower's res\ folder is not part of this repository: these tests run when FFXI_RES_DIR points at one.
+RES = os.environ.get("FFXI_RES_DIR", "")
+HAVE_RES = bool(RES) and os.path.isdir(RES)
+needs_res = unittest.skipUnless(HAVE_RES, "set FFXI_RES_DIR to a Windower res folder")
 
 
 class TestLua(unittest.TestCase):
@@ -15,6 +20,7 @@ class TestLua(unittest.TestCase):
         self.assertIs(t[1]["flag"], True)
         self.assertEqual(t[2]["x"], -1.5)
 
+    @needs_res
     def test_real_res_counts(self):
         sp = build_ref.load_res(RES, "spells")
         self.assertEqual(sum(1 for v in sp.values() if v.get("type") == "Trust"), 122)
@@ -22,6 +28,7 @@ class TestLua(unittest.TestCase):
 
 
 class TestTrusts(unittest.TestCase):
+    @needs_res
     def test_unmapped_name_gets_null_id(self):
         tmp = tempfile.mkdtemp()
         for i, rows in enumerate([[["Shantotto", "Offensive Caster", "BLM", None, "d", "", "mb", "t", ""]],
@@ -39,6 +46,7 @@ class TestTrusts(unittest.TestCase):
         self.assertIsNone(recs["Shantotto"]["role"])
         self.assertEqual(recs["Shantotto"]["src"], [])
 
+    @needs_res
     def test_overlay_is_joined_by_spell_id(self):
         tmp = tempfile.mkdtemp()
         for i, rows in enumerate([[["Shantotto", "Offensive Caster", "BLM", None, "draft", "", "mb", "t", "n"]], [], []], 1):
@@ -67,17 +75,19 @@ class TestOutput(unittest.TestCase):
         self.assertFalse(any(f.startswith("travel/") for f in files))
         self.assertEqual(idx["report"], [])
 
+    @needs_res
     def test_never_writes_travel(self):
         out = tempfile.mkdtemp()
         os.makedirs(os.path.join(out, "travel"))
         marker = os.path.join(out, "travel", "nodes.json")
         open(marker, "w").write("{}")
-        build_ref.main(["--out", out])
+        build_ref.main(["--res", RES, "--out", out])
         self.assertEqual(open(marker).read(), "{}")
         self.assertEqual(sorted(os.listdir(os.path.join(out, "travel"))), ["nodes.json"])
         with self.assertRaises(SystemExit):
             build_ref.write(out, "travel/x.json", {"dataset": "x", "records": []}, [])
 
+    @needs_res
     def test_never_touches_lineups_or_travel(self):
         """A rebuild must leave web/ref/lineups/ (the spec) and web/ref/travel/ byte-for-byte alone, nested files included."""
         import hashlib
@@ -97,8 +107,8 @@ class TestOutput(unittest.TestCase):
             return res
         before = snap()
         self.assertEqual(len(before), 5)
-        build_ref.main(["--out", out])
-        build_ref.main(["--out", out])  # twice: nothing is cleaned up between runs either
+        build_ref.main(["--res", RES, "--out", out])
+        build_ref.main(["--res", RES, "--out", out])  # twice: nothing is cleaned up between runs either
         self.assertEqual(snap(), before)
         for rel in ("lineups/x.json", "lineups/tools/y.json", "travel/z.json"):
             with self.assertRaises(SystemExit):

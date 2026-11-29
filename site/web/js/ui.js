@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 // Shared DOM helpers and page shell. Data is always inserted as text, never as HTML.
 import { fetchJSON, selectCharacter, CharacterData, loadRef } from "./lib/data.js";
 import { age, fmtTime, statusClass } from "./lib/format.js";
 
-export const SITE_VERSION = "0.5.9";
+export const SITE_VERSION = "0.6.0";
 
 export function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);

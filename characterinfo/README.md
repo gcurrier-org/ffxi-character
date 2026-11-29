@@ -11,7 +11,7 @@ Status: **built and tested offline only (2026-11-28). Installed on PC1 as a new 
 ## Output
 
 ```
-<output_root>/                       default: ..\FFXI-Character relative to the Windower folder (F:\FFXIPAL\FFXI-Character)
+<output_root>/                       default: ..\FFXI-Character relative to the Windower folder (<FFXI-Character>)
   characters.json                    index of all characters (merged: other characters' entries are kept)
   <Name>-data/
     manifest.json                    one entry per existing file: key, path, schemaVersion, updatedAt, status
@@ -79,7 +79,7 @@ existing file.
 | `job_change_delay_seconds` / `packet_debounce_seconds` | `4` / `4` | |
 | `bag_retry_count` / `bag_retry_delay_seconds` | `3` / `3` | |
 | `pretty_print` | `true` | |
-| `allow_packet_requests` | **`true`** | **Changed from the spec draft (`false`) by Glen's decision of 2026-11-28.** Lets the addon send the same info requests the client sends when you open the status/currency menus: outgoing 0x061, 0x10F, 0x115. Nothing else is ever sent. |
+| `allow_packet_requests` | **`true`** | **Changed from the spec draft (`false`) on 2026-11-28.** Lets the addon send the same info requests the client sends when you open the status/currency menus: outgoing 0x061, 0x10F, 0x115. Nothing else is ever sent. |
 | `currency_request_minutes` | `30` | throttle for the zone-change currency request (`0` = never on zone change) |
 | `request_wait_seconds` | `2` | |
 | `announce_auto_updates` | `false` | `true`: automatic updates (login, zone, job change) print the same single summary line; off = silent |
@@ -108,7 +108,7 @@ existing file.
   * 0x034: menus 8700–8704 give Home Points (index = bit − 32). Menus 8500/8501 give Survival Guides
     (offset = bit − 96; Rhapsody in White = p1 & 0x2000). All 8 raw words are kept.
   * 0x008: visited zones (raw only).
-* **Not available** (Glen 2026-11-28): Accuracy, Evasion, Magic Accuracy, Magic Evasion and the rest of
+* **Not available** (2026-11-28): Accuracy, Evasion, Magic Accuracy, Magic Evasion and the rest of
   `profile_stats.notProvided`. No /checkparam parsing.
 * Maws: a zone change between a past (S) zone and its present twin marks the present zone opened. Manual
   add/remove is applied by the site (`(opened + add) − remove`).
@@ -119,14 +119,14 @@ Nothing in this addon has run in game yet. The table below says how far each sou
 
 | Item | Status |
 |---|---|
-| 0x034 HP/SG bit decoding | layout proven by NavRouter on Glen's client (121/121 HP, 98/98 SG); CharacterInfo's own decoder is tested offline only |
+| 0x034 HP/SG bit decoding | layout proven by NavRouter on a retail client (121/121 HP, 98/98 SG); CharacterInfo's own decoder is tested offline only |
 | 0x113/0x118 currencies, 0x061 attributes/attack/defense, 0x063 merits, 0x056 bitfields | same layouts as fullcurrdump/fullstatdump/NavRouter, which work on PC1. Offline test: quest/mission counts and hex match the spec examples taken from the old outputs. |
 | 0x061 resistances, master level (0x65), home point field meaning, Unity bit order | **unverified** (fields.lua only) |
 | 0x063 order 5 (JP/CP per job) | **unverified** (fields.lua only) |
 | Enchanted-item charges (extdata) | **unverified**: no real enchanted-item capture yet |
 | HP-menu Rhapsody in White | not decoded (`null`) |
 | visitedZones bit→zone | raw only, by design |
-| Mission/quest **names** | bundled from FullStatDump v5.5's tables (1084 quest names, 502 mission names). Offline test: every name the old addon printed for Glen's data is reproduced. See Known gaps for ids with no name. |
+| Mission/quest **names** | bundled from FullStatDump v5.5's tables (1084 quest names, 502 mission names). Offline test: every name the old addon printed for the captured data is reproduced. See Known gaps for ids with no name. |
 | Windows atomic rename sequence | same pattern as NavRouter (`navrouter.lua:427-428`); tested on Linux Lua 5.1 only |
 | NavRouter import | file formats verified against copies of the real files from PC1 (`navrouter\hp_index.lua`/`sg_index.lua` rows with `index`/`offset` + `learned`, `Nav-Points.lua` `character`, `maws_opened` zone names, `hp_synced_t`/`sg_synced_t`); import test uses those real copies; the chat line reports home points, survival guides and maws read from the files |
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
@@ -7,7 +9,7 @@ import { evalPredicate, buildGraph, findRoutes } from "../web/js/routing/engine.
 import { json, SITE, TRAVEL, ref } from "./helpers.mjs";
 
 const fx = (f) => json(path.join(SITE, "tests", "fixtures", f));
-const EX = "/workspace/ffxi/characterinfo/spec/examples";
+import { EX } from "./helpers.mjs";
 const ex = (f) => json(path.join(EX, f));
 const cat = json(path.join(TRAVEL, "catalog_wp.json"));
 const zones = ref("zones.json");
@@ -56,7 +58,7 @@ test("example travel.json waypoints are not_received / registeredOffsets null â†
 test("missing waypoints block or registeredOffsets null with status ok is unknown, not none", () => {
   assert.equal(normalizeState({ travel: {}, catalogWp: cat }).waypointsAttuned, null);
   assert.equal(normalizeState({ catalogWp: cat }).waypointsAttuned, null);
-  const nullOff = { status: "ok", capturedAt: "2026-11-28T22:18:00+01:00", menuId: 5005, raw: null, registeredOffsets: null };
+  const nullOff = { status: "ok", capturedAt: "2000-01-01T12:00:00+00:00", menuId: 5005, raw: null, registeredOffsets: null };
   assert.equal(waypointOffsetSet(nullOff), null);
   const s = normalizeState({ travel: { waypoints: nullOff }, catalogWp: cat });
   assert.equal(s.waypointsAttuned, null);
@@ -67,7 +69,7 @@ test("missing waypoints block or registeredOffsets null with status ok is unknow
 });
 
 test("registeredOffsets [] (menu seen, none learned) is a real empty list, not unknown", () => {
-  const empty = { status: "ok", capturedAt: "2026-11-28T22:18:00+01:00", menuId: 5005, raw: Array(8).fill("0x00000000"), registeredOffsets: [] };
+  const empty = { status: "ok", capturedAt: "2000-01-01T12:00:00+00:00", menuId: 5005, raw: Array(8).fill("0x00000000"), registeredOffsets: [] };
   const attuned = waypointAttunedIds(waypointOffsetSet(empty), cat);
   assert.ok(attuned instanceof Set);
   assert.ok(!attuned.has(WP_LOWER_JEUNO_ID)); // never joined
@@ -80,7 +82,7 @@ test("registeredOffsets [] (menu seen, none learned) is a real empty list, not u
   assert.equal(j.registered, 1); // only always-available Lower Jeuno
 });
 
-test("example 42 offsets join by lsbOffset; offsets 4 and 20 ignored; 128 is enigmatic; wp:9 needs 15", () => {
+test("example offsets join by lsbOffset; offsets 4 and 20 ignored; 128 is enigmatic; wp:9 needs 15", () => {
   const j = registeredWaypoints(okBlock, cat, zones);
   assert.equal(j.status, "ok");
   assert.ok(!j.rows.some((r) => r.lsbOffset === 4 || r.lsbOffset === 20));
@@ -98,13 +100,13 @@ test("example 42 offsets join by lsbOffset; offsets 4 and 20 ignored; 128 is eni
   assert.ok(j.attuned.has("wp:0"));
   assert.ok(j.attuned.has("wp:9"));
   assert.deepEqual(j.orphans, []);
-  // 42 listed: ignore 4 and 20 (AH) and 128 (enigmatic); plus always-available Lower Jeuno (not joined).
-  assert.equal(j.registered, 40);
+  // listed offsets minus 4 and 20 (AH) and 128 (enigmatic), plus always-available Lower Jeuno (not joined).
+  assert.equal(j.registered, okBlock.registeredOffsets.length - 3 + 1);
   assert.equal(j.total, 50);
   const s = normalizeState({ travel: { waypoints: okBlock }, catalogWp: cat });
   assert.equal(evalPredicate({ type: "feature_registered", kind: "waypoint", id: "wp:0" }, s), "yes");
   assert.equal(evalPredicate({ type: "feature_registered", kind: "waypoint", id: "wp:9" }, s), "yes");
-  assert.equal(evalPredicate({ type: "feature_registered", kind: "waypoint", id: "wp:19" }, s), "no"); // Ceizak bivouac #1, offset 33, not in the 42
+  assert.equal(evalPredicate({ type: "feature_registered", kind: "waypoint", id: "wp:19" }, s), "no"); // Ceizak bivouac #1, offset 33, not in the list
   assert.equal(evalPredicate({ type: "feature_registered", kind: "waypoint", id: WP_LOWER_JEUNO_ID }, s), "yes");
 });
 

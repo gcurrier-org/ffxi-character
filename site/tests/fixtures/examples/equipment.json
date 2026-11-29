@@ -1,0 +1,209 @@
+{
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "schemaVersion": "0.2",
+  "section": "equipment",
+  "slots": [
+    {
+      "item": {
+        "bag": {
+          "id": 8,
+          "name": "Wardrobe"
+        },
+        "bagSlot": 1,
+        "id": 60001,
+        "name": "Test Staff"
+      },
+      "slot": "main",
+      "slotId": 0
+    },
+    {
+      "item": {
+        "bag": {
+          "id": 8,
+          "name": "Wardrobe"
+        },
+        "bagSlot": 2,
+        "id": 60002,
+        "name": "Test Grip"
+      },
+      "slot": "sub",
+      "slotId": 1
+    },
+    {
+      "item": null,
+      "slot": "range",
+      "slotId": 2
+    },
+    {
+      "item": null,
+      "slot": "ammo",
+      "slotId": 3
+    },
+    {
+      "item": {
+        "bag": {
+          "id": 8,
+          "name": "Wardrobe"
+        },
+        "bagSlot": 3,
+        "id": 60003,
+        "name": "Test Hat"
+      },
+      "slot": "head",
+      "slotId": 4
+    },
+    {
+      "item": {
+        "bag": {
+          "id": 8,
+          "name": "Wardrobe"
+        },
+        "bagSlot": 4,
+        "id": 60004,
+        "name": "Test Robe"
+      },
+      "slot": "body",
+      "slotId": 5
+    },
+    {
+      "item": {
+        "bag": {
+          "id": 8,
+          "name": "Wardrobe"
+        },
+        "bagSlot": 5,
+        "id": 60005,
+        "name": "Test Gloves"
+      },
+      "slot": "hands",
+      "slotId": 6
+    },
+    {
+      "item": {
+        "bag": {
+          "id": 8,
+          "name": "Wardrobe"
+        },
+        "bagSlot": 6,
+        "id": 60006,
+        "name": "Test Slacks"
+      },
+      "slot": "legs",
+      "slotId": 7
+    },
+    {
+      "item": {
+        "bag": {
+          "id": 8,
+          "name": "Wardrobe"
+        },
+        "bagSlot": 7,
+        "id": 60007,
+        "name": "Test Boots"
+      },
+      "slot": "feet",
+      "slotId": 8
+    },
+    {
+      "item": {
+        "bag": {
+          "id": 8,
+          "name": "Wardrobe"
+        },
+        "bagSlot": 8,
+        "id": 60008,
+        "name": "Test Gorget"
+      },
+      "slot": "neck",
+      "slotId": 9
+    },
+    {
+      "item": {
+        "bag": {
+          "id": 8,
+          "name": "Wardrobe"
+        },
+        "bagSlot": 9,
+        "id": 60009,
+        "name": "Test Belt"
+      },
+      "slot": "waist",
+      "slotId": 10
+    },
+    {
+      "item": {
+        "bag": {
+          "id": 8,
+          "name": "Wardrobe"
+        },
+        "bagSlot": 10,
+        "id": 60010,
+        "name": "Test Earring A"
+      },
+      "slot": "left_ear",
+      "slotId": 11
+    },
+    {
+      "item": {
+        "bag": {
+          "id": 8,
+          "name": "Wardrobe"
+        },
+        "bagSlot": 11,
+        "id": 60011,
+        "name": "Test Earring B"
+      },
+      "slot": "right_ear",
+      "slotId": 12
+    },
+    {
+      "item": {
+        "bag": {
+          "id": 8,
+          "name": "Wardrobe"
+        },
+        "bagSlot": 12,
+        "id": 60012,
+        "name": "Test Ring A"
+      },
+      "slot": "left_ring",
+      "slotId": 13
+    },
+    {
+      "item": {
+        "bag": {
+          "id": 10,
+          "name": "Wardrobe 2"
+        },
+        "bagSlot": 1,
+        "id": 60013,
+        "name": "Test Ring B"
+      },
+      "slot": "right_ring",
+      "slotId": 14
+    },
+    {
+      "item": {
+        "bag": {
+          "id": 10,
+          "name": "Wardrobe 2"
+        },
+        "bagSlot": 2,
+        "id": 60014,
+        "name": "Test Cape"
+      },
+      "slot": "back",
+      "slotId": 15
+    }
+  ],
+  "source": "windower-api",
+  "trigger": "manual",
+  "updatedAt": "2000-01-01T12:00:00+00:00"
+}

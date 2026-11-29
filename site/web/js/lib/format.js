@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 // Formatting helpers (pure).
 export function fmtNum(n) {
   return typeof n === "number" && isFinite(n) ? n.toLocaleString("en-US") : "—";

@@ -1,7 +1,12 @@
 #!/bin/sh
-# Runs every test on the build box. Browser checks need the server on 127.0.0.1:8765 and Playwright.
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+# Runs the fixture check, packaging tests, Python unittest and node --test.
+# Browser checks need the server on 127.0.0.1:8765 and Playwright, and are skipped when that interpreter is absent.
 set -e
 cd "$(dirname "$0")/.."
+echo "== fixtures"; python3 tests/fixtures/make_fixtures.py --check
+echo "== packaging"; python3 -m unittest discover -s ../packaging -p 'test_*.py'
 echo "== python: server security + build_ref"; python3 -m unittest tests/test_server.py tests/test_build_ref.py tests/test_weights.py 2>&1 | grep -v '^\(GET\|PUT\|POST\|DELETE\|PATCH\) ' | tail -4
 echo "== node: data loading, joins, engine"; (cd tests && node --test 2>&1 | grep -E '^ℹ (tests|pass|fail)|✖')
 PY=${PLAYWRIGHT_PY:-/workspace/.venv-shots/bin/python}

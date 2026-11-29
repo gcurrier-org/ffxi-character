@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 """Reference lineup scorer for the Trusts > Lineups tab.
 Reads situations.json, trust_features.json, job_profiles.json, synergy_pairs.json, scoring_weights.json
 (all in this folder) and prints the top 3 lineups for a job + situation.

@@ -1,0 +1,196 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
+"""Assemble the Windows release zip.
+
+The zip's root is the contents of the site folder. Extract it into
+<FFXI-Character>\\site\\ next to the addon's characters.json.
+
+    python packaging/make_release.py --dist dist/ffxi-character-site --legal build/legal --out release
+
+What the zip contains, besides the exe and _internal/:
+- site pages, including all of web/ref (weights.json and the lineup tools included)
+- site/tools/ in full (build_ref.py and make_trust_notes.py), except __pycache__ and *.pyc
+- server/server.py, server/config.default.json, server/requirements.txt (never server/config.json,
+  so an upgrade does not overwrite a user's config)
+- start-site.bat, an empty logs/ directory, LICENSE, NOTICE, licenses/, docs, BUILDINFO, checksums
+- addon/characterinfo/ copied from the repository's characterinfo/ folder, including
+  data/settings.xml and ci_name_overrides.lua
+- examples/characters.json, examples/Testchar-data/ and an example note, from the synthetic fixtures
+
+Kept out of the zip: .venv, __pycache__, *.pyc, *.log, *.part, and the test suite.
+The personal-info scan runs only on the finished zip (see scrub_check.py).
+"""
+import argparse
+import fnmatch
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import time
+import zipfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import checksums  # noqa: E402
+import scrub_check  # noqa: E402
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+SITE = os.path.join(ROOT, "site")
+ADDON = os.path.join(ROOT, "characterinfo")
+FIXTURES = os.path.join(SITE, "tests", "fixtures", "data")
+EXE_NAME = "ffxi-character-site.exe"
+
+# Copied from site/ into the zip. config.json is the user's file and is not in this list.
+SITE_FILES = ["start-site.bat", "server/server.py", "server/config.default.json", "server/requirements.txt"]
+SITE_DIRS = ["web", "tools"]
+# tests/ must not slip in. tools/ is copied; __pycache__ and *.pyc are still refused.
+FORBIDDEN = [
+    ".venv", ".venv/*", "*/.venv", "*/.venv/*",
+    "__pycache__", "__pycache__/*", "*/__pycache__", "*/__pycache__/*",
+    "*.pyc", "*.log", "*.log.*", "*.part",
+    "tests", "tests/*",
+]
+SKIP_NAMES = {"__pycache__", ".DS_Store", "Thumbs.db", ".venv"}
+
+
+def site_version():
+    src = open(os.path.join(SITE, "server", "server.py"), encoding="utf-8").read()
+    return re.search(r'^SITE_VERSION = "([^"]+)"', src, re.M).group(1)
+
+
+def forbidden(rel):
+    rel = rel.replace(os.sep, "/")
+    return any(fnmatch.fnmatch(rel.lower(), pat.lower()) for pat in FORBIDDEN)
+
+
+def copy_tree(src, dst):
+    for dp, dns, fns in os.walk(src):
+        dns[:] = [d for d in dns if d not in SKIP_NAMES]
+        for fn in fns:
+            if fn in SKIP_NAMES or fn.endswith(".pyc") or fn.endswith(".log") or fn.endswith(".part"):
+                continue
+            s = os.path.join(dp, fn)
+            rel = os.path.relpath(s, src).replace(os.sep, "/")
+            d = os.path.join(dst, rel)
+            os.makedirs(os.path.dirname(d), exist_ok=True)
+            shutil.copy2(s, d)
+
+
+def guard(stage):
+    bad = []
+    for dp, dns, fns in os.walk(stage):
+        for n in dns + fns:
+            rel = os.path.relpath(os.path.join(dp, n), stage).replace(os.sep, "/")
+            if forbidden(rel):
+                bad.append(rel)
+    if bad:
+        raise SystemExit("release staging contains excluded files:\n  " + "\n  ".join(sorted(bad)))
+
+
+def git_rev():
+    try:
+        return subprocess.check_output(["git", "-C", ROOT, "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL).strip()
+    except Exception:
+        return os.environ.get("GITHUB_SHA", "unknown")
+
+
+def _pyi_version():
+    try:
+        import importlib.metadata as md
+        return md.version("pyinstaller")
+    except Exception:
+        return "unknown"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dist", required=True, help="PyInstaller onedir output (holds ffxi-character-site.exe)")
+    ap.add_argument("--legal", required=True, help="output of collect_licenses.py (NOTICE + licenses/)")
+    ap.add_argument("--out", default="release")
+    ap.add_argument("--allow-non-windows", action="store_true", help="assemble on a non-Windows machine (tests, dry run)")
+    a = ap.parse_args()
+
+    ver = site_version()
+    exe = os.path.join(a.dist, EXE_NAME if not a.allow_non_windows else
+                       (EXE_NAME if os.path.isfile(os.path.join(a.dist, EXE_NAME)) else "ffxi-character-site"))
+    if not os.path.isfile(exe):
+        raise SystemExit("exe not found: %s" % exe)
+    if not os.path.isdir(ADDON):
+        raise SystemExit("addon folder missing: %s" % ADDON)
+    if not os.path.isfile(os.path.join(FIXTURES, "characters.json")):
+        raise SystemExit("example fixtures missing: %s (run site/tests/fixtures/make_fixtures.py)" % FIXTURES)
+    settings = os.path.join(ADDON, "data", "settings.xml")
+    if not os.path.isfile(settings):
+        raise SystemExit("settings.xml missing: %s" % settings)
+
+    name = "FFXI-Character-Site-v%s-win64" % ver
+    out = os.path.abspath(a.out)
+    stage = os.path.join(out, name)
+    if os.path.isdir(stage):
+        shutil.rmtree(stage)
+    os.makedirs(stage)
+
+    copy_tree(a.dist, stage)
+    for rel in SITE_FILES:
+        d = os.path.join(stage, rel)
+        os.makedirs(os.path.dirname(d), exist_ok=True)
+        shutil.copy2(os.path.join(SITE, rel), d)
+    for rel in SITE_DIRS:
+        copy_tree(os.path.join(SITE, rel), os.path.join(stage, rel))
+    copy_tree(ADDON, os.path.join(stage, "addon", "characterinfo"))
+    copy_tree(FIXTURES, os.path.join(stage, "examples"))
+
+    os.makedirs(os.path.join(stage, "logs"), exist_ok=True)
+    keep = os.path.join(stage, "logs", ".gitkeep")
+    if not os.path.exists(keep):
+        open(keep, "w", encoding="utf-8").close()
+
+    shutil.copy2(os.path.join(ROOT, "LICENSE"), os.path.join(stage, "LICENSE.txt"))
+    shutil.copy2(os.path.join(a.legal, "NOTICE"), os.path.join(stage, "NOTICE.txt"))
+    copy_tree(os.path.join(a.legal, "licenses"), os.path.join(stage, "licenses"))
+    readme = os.path.join(ROOT, "docs", "site", "README.md")
+    if not os.path.isfile(readme):
+        raise SystemExit("user README missing: %s" % readme)
+    shutil.copy2(readme, os.path.join(stage, "README.md"))
+    os.makedirs(os.path.join(stage, "docs"), exist_ok=True)
+    for doc in ("DEPLOY.md", "USAGE.md"):
+        shutil.copy2(os.path.join(ROOT, "docs", "site", doc), os.path.join(stage, "docs", doc))
+    shutil.copy2(os.path.join(ROOT, "docs", "addon", "README.md"), os.path.join(stage, "docs", "ADDON.md"))
+    shutil.copy2(os.path.join(ROOT, "docs", "LICENSING.md"), os.path.join(stage, "docs", "LICENSING.md"))
+
+    with open(os.path.join(stage, "BUILDINFO.txt"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("product: FFXI Character Site\nversion: %s\ncommit: %s\nbuilt: %s\npython: %s\nplatform: %s\n"
+                "pyinstaller: %s\nsigned: %s\nlicense: GPL-3.0-only\n" % (
+                    ver, git_rev(), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), platform.python_version(),
+                    platform.platform(), _pyi_version(), os.environ.get("FFXI_SIGNED", "no")))
+    guard(stage)
+    checksums.write(stage, os.path.join(stage, "SHA256SUMS.txt"))
+
+    zpath = os.path.join(out, name + ".zip")
+    if os.path.exists(zpath):
+        os.remove(zpath)
+    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for dp, dns, fns in os.walk(stage):
+            dns.sort()
+            for fn in sorted(fns):
+                p = os.path.join(dp, fn)
+                z.write(p, os.path.relpath(p, stage).replace(os.sep, "/"))
+    checksums.write_files([zpath], os.path.join(out, "SHA256SUMS.txt"))
+
+    hits = scrub_check.scan_zip(zpath)
+    blocking = [h for h in hits if h[3]]
+    if hits:
+        print("scrub report: %d hit(s), %d blocking" % (len(hits), len(blocking)))
+        for h in hits:
+            print("  " + scrub_check.format_hit(h))
+    else:
+        print("scrub report: no Glen or F:\\FFXIPAL hits")
+    if blocking:
+        os.remove(zpath)
+        raise SystemExit("scrub check failed on the release zip (%d hit(s))" % len(blocking))
+    print(zpath)
+
+
+if __name__ == "__main__":
+    main()

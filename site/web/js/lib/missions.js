@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 // Missions + quests view model. Pure (no DOM). Built from missions.json / quests.json (packet-0x056).
 // Names and ids come with the data; Windower res has no missions/quests tables. Nothing here knows mission order,
 // so it never says "completed up to X": lines with only a current mission show just that.

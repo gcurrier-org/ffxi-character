@@ -1,0 +1,1367 @@
+{
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "currencies": [
+    {
+      "key": "conquest_points_san_d_oria",
+      "label": "Conquest Points (San d'Oria)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "conquest_points_bastok",
+      "label": "Conquest Points (Bastok)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "conquest_points_windurst",
+      "label": "Conquest Points (Windurst)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "beastman_seals",
+      "label": "Beastman Seals",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 50
+    },
+    {
+      "key": "kindred_seals",
+      "label": "Kindred Seals",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 59
+    },
+    {
+      "key": "kindred_crests",
+      "label": "Kindred Crests",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "high_kindred_crests",
+      "label": "High Kindred Crests",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 670
+    },
+    {
+      "key": "sacred_kindred_crests",
+      "label": "Sacred Kindred Crests",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "ancient_beastcoins",
+      "label": "Ancient Beastcoins",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 708
+    },
+    {
+      "aliases": [
+        "tabs"
+      ],
+      "key": "valor_points",
+      "label": "Valor Points",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 312
+    },
+    {
+      "key": "scylds",
+      "label": "Scylds",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "guild_points_fishing",
+      "label": "Guild Points (Fishing)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "guild_points_woodworking",
+      "label": "Guild Points (Woodworking)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 181
+    },
+    {
+      "key": "guild_points_smithing",
+      "label": "Guild Points (Smithing)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "guild_points_goldsmithing",
+      "label": "Guild Points (Goldsmithing)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "guild_points_weaving",
+      "label": "Guild Points (Weaving)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 6
+    },
+    {
+      "key": "guild_points_leathercraft",
+      "label": "Guild Points (Leathercraft)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "guild_points_bonecraft",
+      "label": "Guild Points (Bonecraft)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "guild_points_alchemy",
+      "label": "Guild Points (Alchemy)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "guild_points_cooking",
+      "label": "Guild Points (Cooking)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 72
+    },
+    {
+      "key": "cinders",
+      "label": "Cinders",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 53
+    },
+    {
+      "key": "synergy_fewell_fire",
+      "label": "Synergy Fewell (Fire)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "synergy_fewell_ice",
+      "label": "Synergy Fewell (Ice)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "synergy_fewell_wind",
+      "label": "Synergy Fewell (Wind)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "synergy_fewell_earth",
+      "label": "Synergy Fewell (Earth)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "synergy_fewell_lightning",
+      "label": "Synergy Fewell (Lightning)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 19
+    },
+    {
+      "key": "synergy_fewell_water",
+      "label": "Synergy Fewell (Water)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 558
+    },
+    {
+      "key": "synergy_fewell_light",
+      "label": "Synergy Fewell (Light)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "synergy_fewell_dark",
+      "label": "Synergy Fewell (Dark)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "ballista_points",
+      "label": "Ballista Points",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "fellow_points",
+      "label": "Fellow Points",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "chocobucks_san_d_oria",
+      "label": "Chocobucks (San d'Oria)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 873
+    },
+    {
+      "key": "chocobucks_bastok",
+      "label": "Chocobucks (Bastok)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "chocobucks_windurst",
+      "label": "Chocobucks (Windurst)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 734
+    },
+    {
+      "key": "daily_tally",
+      "label": "Daily Tally",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "research_marks",
+      "label": "Research Marks",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "wizened_tunnel_worms",
+      "label": "Wizened Tunnel Worms",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "wizened_morion_worms",
+      "label": "Wizened Morion Worms",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "wizened_phantom_worms",
+      "label": "Wizened Phantom Worms",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "moblin_marbles",
+      "label": "Moblin Marbles",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "infamy",
+      "label": "Infamy",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "prestige",
+      "label": "Prestige",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 225
+    },
+    {
+      "key": "legion_points",
+      "label": "Legion Points",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 742
+    },
+    {
+      "key": "sparks_of_eminence",
+      "label": "Sparks of Eminence",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "shining_stars",
+      "label": "Shining Stars",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 517
+    },
+    {
+      "key": "imperial_standing",
+      "label": "Imperial Standing",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "assault_points_leujaoam_sanctum",
+      "label": "Assault Points (Leujaoam Sanctum)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "assault_points_m_j_t_g",
+      "label": "Assault Points (M.J.T.G.)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "assault_points_lebros_cavern",
+      "label": "Assault Points (Lebros Cavern)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "assault_points_periqia",
+      "label": "Assault Points (Periqia)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "assault_points_ilrusi_atoll",
+      "label": "Assault Points (Ilrusi Atoll)",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "nyzul_tokens",
+      "label": "Nyzul Tokens",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "zeni",
+      "label": "Zeni",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "jettons",
+      "label": "Jettons",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 46
+    },
+    {
+      "key": "therion_ichor",
+      "label": "Therion Ichor",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 24
+    },
+    {
+      "key": "allied_notes",
+      "label": "Allied Notes",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 97
+    },
+    {
+      "key": "a_m_a_n_vouchers_stored",
+      "label": "A.M.A.N. Vouchers Stored",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "login_points",
+      "label": "Login Points",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "cruor",
+      "label": "Cruor",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 640
+    },
+    {
+      "key": "resistance_credits",
+      "label": "Resistance Credits",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "dominion_notes",
+      "label": "Dominion Notes",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "5th_echelon_battle_trophies",
+      "label": "5th Echelon Battle Trophies",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "4th_echelon_battle_trophies",
+      "label": "4th Echelon Battle Trophies",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 576
+    },
+    {
+      "key": "3rd_echelon_battle_trophies",
+      "label": "3rd Echelon Battle Trophies",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 2
+    },
+    {
+      "key": "2nd_echelon_battle_trophies",
+      "label": "2nd Echelon Battle Trophies",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "1st_echelon_battle_trophies",
+      "label": "1st Echelon Battle Trophies",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 59
+    },
+    {
+      "key": "cave_conservation_points",
+      "label": "Cave Conservation Points",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "imperial_army_id_tags",
+      "label": "Imperial Army ID Tags",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "op_credits",
+      "label": "Op Credits",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "traverser_stones",
+      "label": "Traverser Stones",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "voidstones",
+      "label": "Voidstones",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "kupofried_s_corundums",
+      "label": "Kupofried's Corundums",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "moblin_pheromone_sacks",
+      "label": "Moblin Pheromone Sacks",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "rems_tale_chapter_1",
+      "label": "Rems Tale Chapter 1",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "rems_tale_chapter_2",
+      "label": "Rems Tale Chapter 2",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "rems_tale_chapter_3",
+      "label": "Rems Tale Chapter 3",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "rems_tale_chapter_4",
+      "label": "Rems Tale Chapter 4",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "rems_tale_chapter_5",
+      "label": "Rems Tale Chapter 5",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "rems_tale_chapter_6",
+      "label": "Rems Tale Chapter 6",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "rems_tale_chapter_7",
+      "label": "Rems Tale Chapter 7",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "rems_tale_chapter_8",
+      "label": "Rems Tale Chapter 8",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "rems_tale_chapter_9",
+      "label": "Rems Tale Chapter 9",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 529
+    },
+    {
+      "key": "rems_tale_chapter_10",
+      "label": "Rems Tale Chapter 10",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 13
+    },
+    {
+      "key": "reclamation_marks",
+      "label": "Reclamation Marks",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 8
+    },
+    {
+      "key": "unity_accolades",
+      "label": "Unity Accolades",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 880
+    },
+    {
+      "key": "fire_crystals",
+      "label": "Fire Crystals",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 55
+    },
+    {
+      "key": "ice_crystals",
+      "label": "Ice Crystals",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "wind_crystals",
+      "label": "Wind Crystals",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "earth_crystals",
+      "label": "Earth Crystals",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 862
+    },
+    {
+      "key": "lightning_crystals",
+      "label": "Lightning Crystals",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 8
+    },
+    {
+      "key": "water_crystals",
+      "label": "Water Crystals",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "light_crystals",
+      "label": "Light Crystals",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "dark_crystals",
+      "label": "Dark Crystals",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "deeds",
+      "label": "Deeds",
+      "packet": "0x113",
+      "status": "ok",
+      "value": 734
+    },
+    {
+      "key": "bayld",
+      "label": "Bayld",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 2300
+    },
+    {
+      "key": "kinetic_units",
+      "label": "Kinetic Units",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 1450
+    },
+    {
+      "key": "coalition_imprimaturs",
+      "label": "Coalition Imprimaturs",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "mystical_canteens",
+      "label": "Mystical Canteens",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "obsidian_fragments",
+      "label": "Obsidian Fragments",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "lebondopt_wings_stored",
+      "label": "Lebondopt Wings Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "pulchridopt_wings_stored",
+      "label": "Pulchridopt Wings Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "mweya_plasm_corpuscles",
+      "label": "Mweya Plasm Corpuscles",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "ghastly_stones_stored",
+      "label": "Ghastly Stones Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "ghastly_stones_1_stored",
+      "label": "Ghastly Stones +1 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "ghastly_stones_2_stored",
+      "label": "Ghastly Stones +2 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "verdigris_stones_stored",
+      "label": "Verdigris Stones Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "verdigris_stones_1_stored",
+      "label": "Verdigris Stones +1 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "verdigris_stones_2_stored",
+      "label": "Verdigris Stones +2 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "wailing_stones_stored",
+      "label": "Wailing Stones Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "wailing_stones_1_stored",
+      "label": "Wailing Stones +1 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 50
+    },
+    {
+      "key": "wailing_stones_2_stored",
+      "label": "Wailing Stones +2 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "snowslit_stones_stored",
+      "label": "Snowslit Stones Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "snowslit_stones_1_stored",
+      "label": "Snowslit Stones +1 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "snowslit_stones_2_stored",
+      "label": "Snowslit Stones +2 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "snowtip_stones_stored",
+      "label": "Snowtip Stones Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 23
+    },
+    {
+      "key": "snowtip_stones_1_stored",
+      "label": "Snowtip Stones +1 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "snowtip_stones_2_stored",
+      "label": "Snowtip Stones +2 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 60
+    },
+    {
+      "key": "snowdim_stones_stored",
+      "label": "Snowdim Stones Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "snowdim_stones_1_stored",
+      "label": "Snowdim Stones +1 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "snowdim_stones_2_stored",
+      "label": "Snowdim Stones +2 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 664
+    },
+    {
+      "key": "snoworb_stones_stored",
+      "label": "Snoworb Stones Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 181
+    },
+    {
+      "key": "snoworb_stones_1_stored",
+      "label": "Snoworb Stones +1 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 286
+    },
+    {
+      "key": "snoworb_stones_2_stored",
+      "label": "Snoworb Stones +2 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 369
+    },
+    {
+      "key": "leafslit_stones_stored",
+      "label": "Leafslit Stones Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "leafslit_stones_1_stored",
+      "label": "Leafslit Stones +1 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 39
+    },
+    {
+      "key": "leafslit_stones_2_stored",
+      "label": "Leafslit Stones +2 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "leaftip_stones_stored",
+      "label": "Leaftip Stones Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 156
+    },
+    {
+      "key": "leaftip_stones_1_stored",
+      "label": "Leaftip Stones +1 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "leaftip_stones_2_stored",
+      "label": "Leaftip Stones +2 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "leafdim_stones_stored",
+      "label": "Leafdim Stones Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "leafdim_stones_1_stored",
+      "label": "Leafdim Stones +1 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "leafdim_stones_2_stored",
+      "label": "Leafdim Stones +2 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "leaforb_stones_stored",
+      "label": "Leaforb Stones Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 858
+    },
+    {
+      "key": "leaforb_stones_1_stored",
+      "label": "Leaforb Stones +1 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "leaforb_stones_2_stored",
+      "label": "Leaforb Stones +2 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "duskslit_stones_stored",
+      "label": "Duskslit Stones Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 314
+    },
+    {
+      "key": "duskslit_stones_1_stored",
+      "label": "Duskslit Stones +1 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "duskslit_stones_2_stored",
+      "label": "Duskslit Stones +2 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 13
+    },
+    {
+      "key": "dusktip_stones_stored",
+      "label": "Dusktip Stones Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "dusktip_stones_1_stored",
+      "label": "Dusktip Stones +1 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "dusktip_stones_2_stored",
+      "label": "Dusktip Stones +2 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "duskdim_stones_stored",
+      "label": "Duskdim Stones Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 688
+    },
+    {
+      "key": "duskdim_stones_1_stored",
+      "label": "Duskdim Stones +1 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "duskdim_stones_2_stored",
+      "label": "Duskdim Stones +2 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "duskorb_stones_stored",
+      "label": "Duskorb Stones Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "duskorb_stones_1_stored",
+      "label": "Duskorb Stones +1 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 373
+    },
+    {
+      "key": "duskorb_stones_2_stored",
+      "label": "Duskorb Stones +2 Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 169
+    },
+    {
+      "key": "pellucid_stones_stored",
+      "label": "Pellucid Stones Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "fern_stones_stored",
+      "label": "Fern Stones Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 845
+    },
+    {
+      "key": "taupe_stones_stored",
+      "label": "Taupe Stones Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 16
+    },
+    {
+      "key": "mellidopt_wings_stored",
+      "label": "Mellidopt Wings Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "escha_beads",
+      "label": "Escha Beads",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "escha_silt",
+      "label": "Escha Silt",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "potpourri",
+      "label": "Potpourri",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 252
+    },
+    {
+      "key": "hallmarks",
+      "label": "Hallmarks",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "total_hallmarks",
+      "label": "Total Hallmarks",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 39
+    },
+    {
+      "key": "badges_of_gallantry",
+      "label": "Badges of Gallantry",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "crafter_points",
+      "label": "Crafter Points",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "fire_crystals_set",
+      "label": "Fire Crystals Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "ice_crystals_set",
+      "label": "Ice Crystals Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 22
+    },
+    {
+      "key": "wind_crystals_set",
+      "label": "Wind Crystals Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "earth_crystals_set",
+      "label": "Earth Crystals Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "lightning_crystals_set",
+      "label": "Lightning Crystals Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "water_crystals_set",
+      "label": "Water Crystals Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "light_crystals_set",
+      "label": "Light Crystals Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "dark_crystals_set",
+      "label": "Dark Crystals Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "mc_s_sr01s_set",
+      "label": "MC-S-SR01s Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "mc_s_sr02s_set",
+      "label": "MC-S-SR02s Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 53
+    },
+    {
+      "key": "mc_s_sr03s_set",
+      "label": "MC-S-SR03s Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 194
+    },
+    {
+      "key": "liquefaction_spheres_set",
+      "label": "Liquefaction Spheres Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "induration_spheres_set",
+      "label": "Induration Spheres Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "detonation_spheres_set",
+      "label": "Detonation Spheres Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "scission_spheres_set",
+      "label": "Scission Spheres Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 633
+    },
+    {
+      "key": "impaction_spheres_set",
+      "label": "Impaction Spheres Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 386
+    },
+    {
+      "key": "reverberation_spheres_set",
+      "label": "Reverberation Spheres Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 382
+    },
+    {
+      "key": "transfixion_spheres_set",
+      "label": "Transfixion Spheres Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "compression_spheres_set",
+      "label": "Compression Spheres Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 456
+    },
+    {
+      "key": "fusion_spheres_set",
+      "label": "Fusion Spheres Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 15
+    },
+    {
+      "key": "distortion_spheres_set",
+      "label": "Distortion Spheres Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 48
+    },
+    {
+      "key": "fragmentation_spheres_set",
+      "label": "Fragmentation Spheres Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "gravitation_spheres_set",
+      "label": "Gravitation Spheres Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "light_spheres_set",
+      "label": "Light Spheres Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "darkness_spheres_set",
+      "label": "Darkness Spheres Set",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "silver_a_m_a_n_vouchers_stored",
+      "label": "Silver A.M.A.N. Vouchers Stored",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "domain_points",
+      "label": "Domain Points",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "domain_points_earned_today",
+      "label": "Domain Points Earned Today",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "mog_segments",
+      "label": "Mog Segments",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 143
+    },
+    {
+      "key": "gallimaufry",
+      "label": "Gallimaufry",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "imperial_standing_accolades",
+      "label": "Imperial Standing Accolades",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "temenos_units",
+      "label": "Temenos Units",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "apollyon_units",
+      "label": "Apollyon Units",
+      "packet": "0x118",
+      "status": "ok",
+      "value": 0
+    },
+    {
+      "key": "gil",
+      "label": "Gil",
+      "packet": null,
+      "status": "ok",
+      "value": 48250
+    }
+  ],
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "packets": {
+    "0x113": "2000-01-01T12:00:00+00:00",
+    "0x118": "2000-01-01T12:00:00+00:00"
+  },
+  "schemaVersion": "0.2",
+  "section": "currencies",
+  "trigger": "manual",
+  "updatedAt": "2000-01-01T12:00:00+00:00"
+}

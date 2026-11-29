@@ -1,0 +1,88 @@
+# Building the Windows exe
+
+## The release exe is built by GitHub Actions
+
+Releases are built by `.github/workflows/release.yml` on GitHub-hosted `windows-latest` runners (CPython 3.14.10, hash-pinned dependencies).
+Publishing does not require building the exe on a personal PC. To try a build before a tag, run the workflow manually
+(Actions → release → Run workflow). Tick **test_build** to upload the artifact as `test-build`. Either way, a manual run
+does not create a GitHub Release. A tag `v*` builds the release and opens a draft. Signing runs only when SignPath is
+set up (`packaging/SIGNPATH.md`).
+
+Download the `release-zip` or `test-build` artifact, check it against `SHA256SUMS.txt`, extract it into a scratch folder
+and run it. Install and checksum steps are in `docs/site/DEPLOY.md`.
+
+## Antivirus and SmartScreen with unsigned builds
+
+Until releases are signed, expect warnings on a PyInstaller exe. They are about reputation, not about this program:
+
+- **Windows SmartScreen** shows "Windows protected your PC" for a file with no reputation. Unsigned files start with zero
+  reputation, and each new version starts again
+  (<https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation>). Verify the zip's SHA256
+  against `SHA256SUMS.txt`, then choose More info → Run anyway.
+- **AVG / Avast CyberCapture** blocks rare, unrecognized executables the first time they are run or downloaded, uploads
+  them to the vendor's Threat Labs and holds them until a verdict arrives, normally within a few hours
+  (<https://support.avg.com/SupportArticleView?l=en&urlName=avg-antivirus-cybercapture>).
+  A freshly built exe is always new to it, so every rebuilt exe can be held again. A local PyInstaller build on a PC
+  with that product installed has been seen to freeze the machine. That is why the release exe is built in CI.
+  If you build locally for development, use a clean VM or a folder your antivirus is set to ignore, on a machine you
+  own, and do not run the exe from a build folder while it is being analysed.
+- Signing with a SignPath Foundation certificate lets the publisher identity build reputation across versions. It does
+  not remove the first-time prompt. Microsoft says even signed new binaries can warn at first.
+
+## Building locally (developers)
+
+This section is for people working on the source. It is not the release process. The published exe comes from GitHub Actions.
+
+Requirements: Windows 10/11 x64 and CPython **3.14.10** x64, the same version as the workflow's `PYTHON_VERSION`.
+3.14.10 is the latest 3.14.x as of 29 Nov 2026 (released 25 Oct 2026, <https://www.python.org/downloads/release/python-31410/>;
+Windows installer <https://www.python.org/ftp/python/3.14.10/python-3.14.10-amd64.exe>). `actions/setup-python` publishes
+that version for `windows-latest` (`python-3.14.10-win32-x64.zip` in the actions/python-versions manifest).
+`py -3.14` picks whatever 3.14.x is installed; check with `py -3.14 --version`.
+
+Run in PowerShell from the repository root. The build uses its own venv, so it never touches `site\.venv`.
+
+```powershell
+py -3.14 -m venv build\venv
+build\venv\Scripts\python -m pip install --require-hashes --no-deps -r packaging\requirements-build.txt
+build\venv\Scripts\python packaging\make_version_info.py
+build\venv\Scripts\pyinstaller --noconfirm --clean --distpath build\dist --workpath build\work packaging\ffxi-character-site.spec
+build\venv\Scripts\python packaging\collect_licenses.py --out build\legal
+build\venv\Scripts\python packaging\make_release.py --dist build\dist\ffxi-character-site --legal build\legal --out build\release
+```
+
+Result: `build\release\FFXI-Character-Site-v<ver>-win64.zip`, `build\release\SHA256SUMS.txt` and the staged folder
+`build\release\FFXI-Character-Site-v<ver>-win64\`.
+Check a folder against its list: `powershell -ExecutionPolicy Bypass -File packaging\verify-sha256.ps1 -Folder <dir>`.
+
+Pins: `requirements-*.in` hold the exact versions. `requirements-*.txt` are generated with hashes by
+`lock-requirements.sh` (uv, targeting x86_64-pc-windows-msvc / CPython 3.14.10). Do not edit the .txt files by hand.
+
+## What the zip includes and excludes
+
+Included: the exe and `_internal\`, all of `web\` (including `web\ref\lineups\weights.json` and the files under
+`web\ref\lineups\tools\`), `tools\` (`build_ref.py` and `make_trust_notes.py`, which the trusts page points at when
+reference data is missing), `server\server.py`, `server\config.default.json`, `server\requirements.txt`, `start-site.bat`,
+an empty `logs\` directory, `examples\` (fictional Testchar data, `characters.json` and a sample note), and
+`addon\characterinfo\` taken from the repository's `characterinfo\` folder, including `data\settings.xml` and
+`ci_name_overrides.lua`.
+
+Not included: `server\config.json` (so an upgrade does not replace yours), `.venv`, `__pycache__`, `*.pyc`, `*.log`,
+`*.part`, and `site\tests`.
+
+`make_release.py` refuses the zip if any excluded path is present. After the zip is written it scans that zip for the
+standalone word "Glen" and for `F:\FFXIPAL` paths. Any hit fails the build and the zip is deleted, including hits
+under `web\ref\` and `addon\characterinfo\`.
+
+## Checks before a release
+
+```powershell
+python site\tests\fixtures\make_fixtures.py --check
+python -m unittest discover -s packaging -p "test_*.py"
+cd site
+python -m unittest tests\test_server.py tests\test_weights.py tests\test_build_ref.py
+cd tests
+node --test
+```
+
+The tests use the fictional character in `site/tests/fixtures/`. `tests/test_build_ref.py` skips the tests that need a
+Windower `res\` folder unless `FFXI_RES_DIR` is set.
