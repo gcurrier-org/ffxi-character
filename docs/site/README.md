@@ -24,7 +24,8 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
    shows the site. Close the black window to stop it.
 
 The zip includes a fictional sample character under `examples\` (Testchar) so you can look around before the addon
-has written anything. See `docs/USAGE.md`.
+has written anything. See `docs/USAGE.md`. It also includes `tools\` (`build_ref.py` and `make_trust_notes.py`).
+The trusts page tells you to run `tools\build_ref.py` if reference data is missing. Everyday use does not need Python.
 
 Full steps, upgrades, checksums and uninstalling: `docs/DEPLOY.md`. Pages, settings and troubleshooting:
 `docs/USAGE.md`.

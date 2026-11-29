@@ -9,6 +9,7 @@ The zip's root is the contents of the site folder. Extract it into
 
 What the zip contains, besides the exe and _internal/:
 - site pages, including all of web/ref (weights.json and the lineup tools included)
+- site/tools/ in full (build_ref.py and make_trust_notes.py), except __pycache__ and *.pyc
 - server/server.py, server/config.default.json, server/requirements.txt (never server/config.json,
   so an upgrade does not overwrite a user's config)
 - start-site.bat, an empty logs/ directory, LICENSE, NOTICE, licenses/, docs, BUILDINFO, checksums
@@ -42,8 +43,8 @@ EXE_NAME = "ffxi-character-site.exe"
 
 # Copied from site/ into the zip. config.json is the user's file and is not in this list.
 SITE_FILES = ["start-site.bat", "server/server.py", "server/config.default.json", "server/requirements.txt"]
-SITE_DIRS = ["web"]
-# Dev-only. tools/ is not copied. tests/ must not slip in. The patterns below are the only refusals.
+SITE_DIRS = ["web", "tools"]
+# tests/ must not slip in. tools/ is copied; __pycache__ and *.pyc are still refused.
 FORBIDDEN = [
     ".venv", ".venv/*", "*/.venv", "*/.venv/*",
     "__pycache__", "__pycache__/*", "*/__pycache__", "*/__pycache__/*",
@@ -187,7 +188,7 @@ def main():
         print("scrub report: no Glen or F:\\FFXIPAL hits")
     if blocking:
         os.remove(zpath)
-        raise SystemExit("scrub check failed on the release zip (%d blocking hit(s) outside web/ref and the addon)" % len(blocking))
+        raise SystemExit("scrub check failed on the release zip (%d hit(s))" % len(blocking))
     print(zpath)
 
 

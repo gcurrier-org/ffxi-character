@@ -60,17 +60,18 @@ Pins: `requirements-*.in` hold the exact versions. `requirements-*.txt` are gene
 ## What the zip includes and excludes
 
 Included: the exe and `_internal\`, all of `web\` (including `web\ref\lineups\weights.json` and the files under
-`web\ref\lineups\tools\`), `server\server.py`, `server\config.default.json`, `server\requirements.txt`, `start-site.bat`,
+`web\ref\lineups\tools\`), `tools\` (`build_ref.py` and `make_trust_notes.py`, which the trusts page points at when
+reference data is missing), `server\server.py`, `server\config.default.json`, `server\requirements.txt`, `start-site.bat`,
 an empty `logs\` directory, `examples\` (fictional Testchar data, `characters.json` and a sample note), and
 `addon\characterinfo\` taken from the repository's `characterinfo\` folder, including `data\settings.xml` and
 `ci_name_overrides.lua`.
 
 Not included: `server\config.json` (so an upgrade does not replace yours), `.venv`, `__pycache__`, `*.pyc`, `*.log`,
-`*.part`, and `site\tests`. `site\tools` stays in the repository and is not copied into the zip.
+`*.part`, and `site\tests`.
 
 `make_release.py` refuses the zip if any excluded path is present. After the zip is written it scans that zip for the
-standalone word "Glen" and for `F:\FFXIPAL` paths. Hits under `web\ref\` and under `addon\characterinfo\` are printed
-and do not fail the build. Those trees are shipped as they are. A hit anywhere else fails the build and the zip is deleted.
+standalone word "Glen" and for `F:\FFXIPAL` paths. Any hit fails the build and the zip is deleted, including hits
+under `web\ref\` and `addon\characterinfo\`.
 
 ## Checks before a release
 

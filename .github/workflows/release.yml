@@ -154,6 +154,11 @@ jobs:
             $bad = Invoke-WebRequest http://127.0.0.1:8766/api/notes/nobody/zz.txt -Method Delete -Headers @{ Origin = 'http://evil.example'; 'X-FFXI-Site' = '1' } -SkipHttpErrorCheck
             if ($bad.StatusCode -ne 403) { throw "foreign origin got $($bad.StatusCode), expected 403" }
             if (-not (Test-Path "$($stage.FullName)\logs\site-requests.log")) { throw "no logs\site-requests.log" }
+            foreach ($tool in @('build_ref.py', 'make_trust_notes.py')) {
+              if (-not (Test-Path "$($stage.FullName)\tools\$tool")) { throw "tools\$tool missing from the release" }
+            }
+            $bytecode = Get-ChildItem "$($stage.FullName)\tools" -Recurse -Force | Where-Object { $_.Name -eq '__pycache__' -or $_.Extension -eq '.pyc' }
+            if ($bytecode) { throw "tools contains bytecode" }
             "smoke OK"
           } finally { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Get-Content server-err.txt -ErrorAction SilentlyContinue }
 

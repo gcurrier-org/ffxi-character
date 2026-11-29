@@ -5,8 +5,8 @@
 #   python packaging/make_version_info.py
 #   pyinstaller --noconfirm --clean packaging/ffxi-character-site.spec
 # Output: dist/ffxi-character-site/{ffxi-character-site.exe,_internal/}
-# web/, server/config.default.json and the user's data are NOT bundled: the exe finds them next to itself
-# (site/), see APP_DIR in site/server/server.py.
+# web/, tools/, server/config.default.json and the user's data are NOT frozen into the exe.
+# make_release.py copies web/ and tools/ next to the exe. See APP_DIR in site/server/server.py.
 import os
 from PyInstaller.utils.hooks import collect_submodules
 

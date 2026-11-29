@@ -2,7 +2,7 @@
 -- SPDX-FileCopyrightText: 2026 FFXI Character Site contributors
 -- CharacterInfo bundled name overrides.
 --
--- 1. Quest relocations imported from FullStatDump quest_overrides.lua v5.4 (calibrated against Glen's
+-- 1. Quest relocations imported from FullStatDump quest_overrides.lua v5.4 (calibrated against an
 --    in-game quest log, 2026-11-04).
 -- 2. Mission names filled 2026-11-28. Packet id = wiki mission number minus 1 = LandSandBoat enum id
 --    (verified where the old table already matched: WotG 0-14, AMK 0-3). Sources, in order:
@@ -37,7 +37,7 @@
 return {
     names = {},
     relocate = {
-        -- Adoulin bit 39 has no LandSandBoat name (gap 39-45 in its Adoulin list). Glen's game shows
+        -- Adoulin bit 39 has no LandSandBoat name (gap 39-45 in its Adoulin list). The game shows
         -- 'Full Fields' (first Mog Garden quest, an SoA feature) as current under Other Areas and does
         -- NOT show a 4th Adoulin quest, and no Other Areas offer bit matches. So this is Full Fields.
         {from_log = 9, id = 39, to_log = 4, name = 'Full Fields'},

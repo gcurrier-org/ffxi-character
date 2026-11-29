@@ -10,10 +10,7 @@ case-insensitive:
 - "Glen" as a standalone word (not inside a longer word)
 - a private path prefix F:\\FFXIPAL or F:/FFXIPAL
 
-Hits under web/ref/ are printed and do not fail the command: that reference data
-ships as it is. Hits under addon/characterinfo/ are printed and do not fail the
-command: those are the addon's own sources, shipped unchanged. Any other hit
-exits 1. This file is not itself a reason to edit web/ref.
+Any hit, including under web/ref/ and addon/characterinfo/, exits 1.
 """
 import os
 import re
@@ -25,19 +22,8 @@ GLEN = re.compile(r"(?<![A-Za-z])Glen(?![A-Za-z])", re.I)
 # Private drive path only. A bare mention of the folder name without F: is not this pattern.
 PRIVATE_PATH = re.compile(r"F:[\\/]+FFXIPAL", re.I)
 
-# Printed, never a failure. web/ref is reference data. The addon tree is shipped unchanged.
-REPORT_ONLY_PREFIXES = ("web/ref/", "addon/characterinfo/")
-
-
 def entry_blocking(name):
-    rel = name.replace("\\", "/").lstrip("./")
-    while rel.startswith("/"):
-        rel = rel[1:]
-    if rel.endswith("/"):
-        rel = rel[:-1]
-    for prefix in REPORT_ONLY_PREFIXES:
-        if rel == prefix[:-1] or rel.startswith(prefix):
-            return False
+    """Every hit fails the release. name is unused; kept so callers stay stable."""
     return True
 
 

@@ -91,16 +91,18 @@ class TestScrub(unittest.TestCase):
             by.setdefault(name, []).append((line, kind, blocking))
         self.assertTrue(any(k == "glen" and b for (_, k, b) in by["docs/README.md"]))
         self.assertGreaterEqual(len([1 for _, k, _ in by["docs/README.md"] if k == "glen"]), 2)
-        self.assertFalse(any(h[3] for h in hits if h[0].startswith("web/ref/")))
+        self.assertTrue(all(b for _, _, b in by["web/ref/travel/x.json"]))
         self.assertTrue(any(k == "private-path" for _, k, _ in by["web/ref/travel/x.json"]))
-        self.assertTrue(all(not b for _, _, b in by["addon/characterinfo/README.md"]))
+        self.assertTrue(all(b for _, _, b in by["addon/characterinfo/README.md"]))
         self.assertNotIn("plain.txt", by)
 
-    def test_cli_fails_only_on_blocking_hits(self):
-        ok = self._zip({"web/ref/a.txt": "Glen\n", "addon/characterinfo/a.lua": "F:\\FFXIPAL\\x\n"}, "ok.zip")
+    def test_cli_fails_on_any_hit(self):
+        ref_hit = self._zip({"web/ref/a.txt": "Glen\n", "addon/characterinfo/a.lua": "F:\\FFXIPAL\\x\n"}, "ref.zip")
         bad = self._zip({"docs/a.md": "Glen\n"}, "bad.zip")
-        self.assertEqual(scrub_check.main([ok]), 0)
+        clean = self._zip({"plain.txt": "Glendale has no private path\n"}, "clean.zip")
+        self.assertEqual(scrub_check.main([ref_hit]), 1)
         self.assertEqual(scrub_check.main([bad]), 1)
+        self.assertEqual(scrub_check.main([clean]), 0)
 
 
 class TestAssemble(unittest.TestCase):
@@ -122,7 +124,7 @@ class TestAssemble(unittest.TestCase):
                  "--dist", dist, "--legal", legal, "--out", out, "--allow-non-windows"],
                 cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + "\n" + r.stderr)
-            self.assertIn("scrub report:", r.stdout)
+            self.assertIn("scrub report: no Glen", r.stdout)
             zips = [n for n in os.listdir(out) if n.endswith(".zip")]
             self.assertEqual(len(zips), 1)
             with zipfile.ZipFile(os.path.join(out, zips[0])) as z:
@@ -133,6 +135,8 @@ class TestAssemble(unittest.TestCase):
                 "examples/Testchar-data/notes/welcome.md",
                 "web/ref/lineups/weights.json",
                 "web/ref/lineups/tools/build_jobs.py",
+                "tools/build_ref.py",
+                "tools/make_trust_notes.py",
                 "addon/characterinfo/data/settings.xml",
                 "addon/characterinfo/ci_name_overrides.lua",
                 "addon/characterinfo/ci_names.lua",
@@ -149,7 +153,7 @@ class TestAssemble(unittest.TestCase):
                 self.assertIn(n, names, n)
             self.assertNotIn("server/config.json", names)
             self.assertFalse(any(n == "characters.json" or n.endswith("/characters.json") and not n.startswith("examples/") for n in names))
-            self.assertFalse(any(n.startswith("tests/") or n.endswith(".pyc") or n.endswith(".log") or n.endswith(".part") or "/.venv/" in n for n in names))
+            self.assertFalse(any(n.startswith("tests/") or n.endswith(".pyc") or n.endswith(".log") or n.endswith(".part") or "/.venv/" in n or "__pycache__" in n for n in names))
             with zipfile.ZipFile(os.path.join(out, zips[0])) as z:
                 chars = z.read("examples/characters.json").decode("utf-8")
                 note = z.read("examples/Testchar-data/notes/welcome.md").decode("utf-8")

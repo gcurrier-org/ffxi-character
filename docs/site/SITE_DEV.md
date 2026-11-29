@@ -9,7 +9,7 @@ site/
   server/config.default.json  shipped defaults; server/config.json (yours, not in the zip) wins when present
   server/requirements.txt     exact pins for a developer .venv (Python 3.14)
   web/                        pages, scripts, vendored libraries (web/vendor), reference data (web/ref, all of it)
-  tools/                      developer tools (rebuild web/ref). Not copied into the release zip
+  tools/                      build_ref.py and make_trust_notes.py. Copied into the release zip (no __pycache__ or *.pyc)
   tests/                      unittest, node --test and optional Playwright checks. Not copied into the release zip
   logs/                       request log. The directory is gitignored apart from .gitkeep; the zip ships it empty
 ```
