@@ -152,7 +152,9 @@ class TestAssemble(unittest.TestCase):
                 "logs/.gitkeep",
                 "server/config.default.json",
                 "start-site.bat",
+                "start-site.ps1",
                 "README.md",
+                "SHA256SUMS.txt",
                 "docs/LICENSING.md",
                 "docs/CODE_SIGNING.md",
                 "LICENSE.txt",
@@ -178,11 +180,22 @@ class TestAssemble(unittest.TestCase):
                 self.assertNotIn(n, names)
             with zipfile.ZipFile(os.path.join(out, zips[0])) as z:
                 bat = z.read("start-site.bat").decode("utf-8", "replace")
+                ps1 = z.read("start-site.ps1").decode("utf-8", "replace")
                 readme = z.read("README.md").decode("utf-8", "replace")
+                sums = z.read("SHA256SUMS.txt").decode("utf-8", "replace")
             self.assertIn("ffxi-character-site.exe", bat)
             self.assertNotIn(".venv", bat)
             self.assertNotIn("server.py", bat)
+            self.assertIn("ffxi-character-site.exe", ps1)
+            self.assertIn("$PSScriptRoot", ps1)
+            self.assertNotIn(".venv", ps1)
+            self.assertNotIn("server.py", ps1)
+            self.assertIn("start-site.ps1", sums)
+            self.assertIn("start-site.bat", sums)
             self.assertIn("https://github.com/gcurrier-org/ffxi-character/wiki", readme)
+            self.assertIn("start-site.ps1", readme)
+            self.assertIn("Unblock-File", readme)
+            self.assertIn("ExecutionPolicy Bypass", readme)
             self.assertNotIn(".venv", readme)
             self.assertNotIn("server.py", readme)
             self.assertNotIn("SITE_DEV", readme)

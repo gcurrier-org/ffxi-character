@@ -63,8 +63,9 @@ The zip is a user-only package. Full install, addon and usage docs are on the wi
 (https://github.com/gcurrier-org/ffxi-character/wiki).
 
 Included: the exe and `_internal\`, `web\` (including `web\ref\lineups\weights.json` and the lineup JSON the
-site reads), `server\config.default.json`, a user `start-site.bat` that only runs the exe
-(`packaging/start-site.release.bat`), an empty `logs\` directory, `examples\` (fictional Testchar data,
+site reads), `server\config.default.json`, user launchers `start-site.bat` and `start-site.ps1` that only
+run the exe (`packaging/start-site.release.bat` and `packaging/start-site.release.ps1`), an empty `logs\`
+directory, `examples\` (fictional Testchar data,
 `characters.json` and a sample note), `docs\LICENSING.md`, `docs\CODE_SIGNING.md`, the short
 `packaging/README.release.md` (copied as `README.md`), and `addon\characterinfo\` taken from the
 repository's `characterinfo\` folder, including `data\settings.xml` and `ci_name_overrides.lua`.

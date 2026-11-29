@@ -16,7 +16,9 @@ https://github.com/gcurrier-org/ffxi-character/wiki
 2. Copy `addon\characterinfo\` into `Windower4\addons\`. In game, type `//lua load characterinfo`, then
    `//ci update`. The addon writes `characters.json` and a `<Name>-data\` folder into `FFXI-Character\`.
 3. Double-click `start-site.bat`. A server window opens and your browser shows the site. Close that window
-   to stop the site.
+   to stop the site. You can also start it from PowerShell with `.\start-site.ps1`. Downloaded scripts may
+   be blocked; if PowerShell refuses to run it, use `Unblock-File .\start-site.ps1` or
+   `powershell -ExecutionPolicy Bypass -File .\start-site.ps1`.
 4. To look around before the addon has written any data, start with:
    `ffxi-character-site.exe --data-root examples`
 
@@ -28,7 +30,7 @@ virus finding. How to verify the download and what to do next is in the
 ## In this folder
 
 - `ffxi-character-site.exe` and `_internal\` — the site. Keep them together.
-- `start-site.bat` — starts the exe.
+- `start-site.bat` and `start-site.ps1` — start the exe. Arguments are passed through.
 - `web\` — pages and reference data. The Scoring page may save `web\ref\lineups\weights.json`.
 - `server\config.default.json` — default settings. Copy it to `server\config.json` if you want to change them;
   upgrades will not replace `config.json`.
