@@ -33,11 +33,16 @@ function sampleLineups(names, n, seed) {
   return out;
 }
 
+// fictional status.json shapes (CharacterInfo: jobLevels is an array of {abbr, id, level} for all 22 jobs, or null when not captured)
+const LV = { WAR: 1, MNK: 1, WHM: 50, BLM: 55, RDM: 99, THF: 1, NIN: 52, RUN: 70 };
+const ABBR = ["WAR", "MNK", "WHM", "BLM", "RDM", "THF", "PLD", "DRK", "BST", "BRD", "RNG", "SAM", "NIN", "DRG", "SMN", "BLU", "COR", "PUP", "DNC", "SCH", "GEO", "RUN"];
+const ST_ARRAY = { mainJob: { id: 5, abbr: "RDM", level: 99 }, subJob: { id: 3, abbr: "WHM", level: 49 }, jobLevels: ABBR.map((a, i) => ({ abbr: a, id: i + 1, level: LV[a] || 0 })) };
+const ST_IDS = { ...ST_ARRAY, mainJob: { id: 5, level: 99 }, subJob: { id: 3, level: 49 }, jobLevels: ABBR.map((a, i) => ({ id: i + 1, level: LV[a] || 0 })) };
 const custom = { ...D.defaults.weights, role_fit: 12, refresh_subjob_factor: 0.75, refresh_conditional_factor: 0.3, aoe_pull_risk: -5, fragile_aoe: -4, tank_innate_dt_per_10pct: 2 };
 const CASES = [
   { job: "RDM", situation: "ambuscade_normal", player: { main_level: 99, sub: { job: "WHM", level: 49 }, basis: "main" }, search: true },
   { job: "BLM", situation: "exp_camp", player: { main_level: 99, sub: { job: "RDM", level: 49 }, basis: "jobLevels" }, mode: "mass", search: true },
-  { job: "BLM", situation: "exp_camp", player: playerFromStatus(fixtureStatus, "BLM"), mode: "linking", learned: fixtureLearned, search: true },
+  { job: "BLM", situation: "exp_camp", player: playerFromStatus(fixtureStatus, "BLM", D.factors), mode: "linking", learned: fixtureLearned, search: true },
   { job: "WAR", situation: "dungeon_link_camp", mode: "linking", search: true },
   { job: "RUN", situation: "nm_camp", player: { main_level: 50, sub: { job: "RDM", level: 25 }, basis: "main" }, search: true },
   { job: "SCH", situation: "skcnm", mode: "mass", weights: custom, exclude: ["Koru-Moru", "Apururu (UC)"], search: true },
@@ -50,6 +55,15 @@ const CASES = [
   { job: "GEO", situation: "abyssea", mode: "mass", learned: fixtureLearned },
   { job: "DRK", situation: "dynamis", mode: "linking", weights: custom },
   { job: "RUN", situation: "legion", player: { main_level: 99, sub: { job: "BLU", level: 49 }, basis: "main" } },
+  // job levels read from status.json (fictional statuses): jobLevels array by abbr, by id only, null, missing, level 0, unknown job
+  { job: "BLM", situation: "exp_camp", status: ST_ARRAY, search: true },
+  { job: "RDM", situation: "ambuscade_normal", status: ST_ARRAY },
+  { job: "NIN", situation: "nm_camp", status: ST_IDS, mode: "linking" },
+  { job: "BLM", situation: "exp_camp", status: { ...ST_ARRAY, jobLevels: null }, mode: "mass" },
+  { job: "RDM", situation: "exp_camp", status: (({ jobLevels, ...r }) => r)(ST_ARRAY) },
+  { job: "PLD", situation: "unity_wanted", status: ST_ARRAY },
+  { job: "BLM", situation: "exp_camp", status: { ...ST_ARRAY, mainJob: { id: 4, abbr: "BLM", level: 60 }, subJob: { id: 5, abbr: "RDM", level: 30 } } },
+  { job: "SCH", situation: "exp_camp", status: { ...ST_ARRAY, mainJob: { id: 20, abbr: "SCH", level: 80 }, subJob: { id: 5, abbr: "RDM", level: 40 }, jobLevels: null } },
 ];
 CASES.forEach((k, i) => {
   const names = D.features.records.filter((r) => !k.learned || k.learned.includes(r.id)).map((r) => r.name).sort();
@@ -72,10 +86,12 @@ function runPython() {
 }
 
 CASES.forEach((k, i) => {
-  test(`parity ${i + 1}: ${k.job} + ${k.situation} (${k.mode || "default mode"}${k.player ? `, Lv${k.player.main_level}${k.player.sub ? ` ${k.player.sub.job}${k.player.sub.level}` : ""}` : ", no character"})`, () => {
+  test(`parity ${i + 1}: ${k.job} + ${k.situation} (${k.mode || "default mode"}${k.status ? ", levels from status.json" : k.player ? `, Lv${k.player.main_level}${k.player.sub ? ` ${k.player.sub.job}${k.player.sub.level}` : ""}` : ", no character"})`, () => {
     const out = runPython()[i];
     const P = prepare(D, { weights: k.weights || null, learned: k.learned ? new Set(k.learned) : null });
-    const c = makeCtx(P, k.job, k.situation, k.exclude || [], { player: k.player || null, mode: k.mode || null });
+    if (k.status) assert.deepEqual(playerFromStatus(k.status, k.job, D.factors), out.player, "job levels from status.json");
+    const player = k.status ? playerFromStatus(k.status, k.job, D.factors) : k.player || null;
+    const c = makeCtx(P, k.job, k.situation, k.exclude || [], { player, mode: k.mode || null });
     assert.deepEqual([c.ownRefresh, c.ownRefreshFrom], out.own_refresh, "own Refresh");
     assert.equal(c.pullRisk, out.pull_risk, "pull risk");
     assert.equal(c.openField, out.open_field, "open field");

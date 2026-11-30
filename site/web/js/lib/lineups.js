@@ -73,21 +73,45 @@ const isNum = (x) => typeof x === "number" && Number.isFinite(x);
 export const fmt = (x) => String(round2(x));
 
 /**
- * Main/support job levels for `job` from a CharacterInfo status.json (status.data). The main level is the recorded main job's level when
- * it is `job`, else jobLevels[job] when captured, else the current main job's level (basis "current_main_level", the Route Navigator's
- * fallback). The support job is the recorded one, ignored when it is `job` itself. Returns { main_level, sub: {job, level} | null, basis }.
+ * Main/support job levels for `job` from a CharacterInfo status.json (status.data); F is scoring_factors.json (job ids, support cap).
+ * Main level: jobLevels[job] by abbr (or by id); else mainJob.level when `job` is the current main job; else unknown (null, basis
+ * "unknown": the Lv99 job profile is assumed and the page says so). Level 0 = not unlocked (unlocked: false).
+ * Support job: the current subJob (none when it is `job`). For the current main job its captured level is used as is ("captured").
+ * For another job it is capped at floor(level / 2) (BG-Wiki Support_Job), from the support job's own jobLevels entry, else the captured
+ * level ("capped"); with the main level unknown the captured level is used as is ("captured_uncapped"); a job at level 0 has no support
+ * job. Same as player_from_status.
+ * Returns { main_level, basis, unlocked, sub: { job, level, basis, own_level } | null }.
  */
-export function playerFromStatus(st, job) {
-  st = st || {};
-  const main = st.mainJob || {};
-  const sub = st.subJob || null;
-  const levels = new Map((Array.isArray(st.jobLevels) ? st.jobLevels : []).filter((j) => j && typeof j === "object").map((j) => [j.abbr, j.level]));
-  let ml, basis;
-  if (main.abbr === job) { ml = main.level; basis = "main"; }
-  else if (levels.has(job)) { ml = levels.get(job); basis = "jobLevels"; }
-  else { ml = main.level; basis = "current_main_level"; }
-  const sb = sub && sub.abbr && sub.abbr !== job && isNum(sub.level) ? { job: sub.abbr, level: sub.level } : null;
-  return { main_level: isNum(ml) ? ml : null, sub: sb, basis };
+export function playerFromStatus(st, job, F = null) {
+  st = st && typeof st === "object" ? st : {};
+  const main = st.mainJob && typeof st.mainJob === "object" ? st.mainJob : {};
+  const sub = st.subJob && typeof st.subJob === "object" ? st.subJob : null;
+  const ids = (F && F.job_levels && F.job_levels.job_ids && F.job_levels.job_ids.ids) || {};
+  const abbrOf = (e) => (typeof e.abbr === "string" && e.abbr) || ids[String(e.id)] || null;
+  const levels = new Map();
+  for (const e of Array.isArray(st.jobLevels) ? st.jobLevels : []) {
+    if (!e || typeof e !== "object" || !isNum(e.level)) continue;
+    const ab = abbrOf(e);
+    if (ab && !levels.has(ab)) levels.set(ab, e.level);
+  }
+  const isMain = abbrOf(main) === job;
+  let ml = null, basis = "unknown";
+  if (levels.has(job)) { ml = levels.get(job); basis = "jobLevels"; }
+  else if (isMain && isNum(main.level)) { ml = main.level; basis = "main"; }
+  const subAbbr = sub ? abbrOf(sub) : null;
+  let sb = null;
+  if (subAbbr && subAbbr !== job) {
+    const cap = (s) => Math.min(s, Math.floor(ml / 2));
+    if (isMain && isNum(sub.level)) sb = { job: subAbbr, level: sub.level, basis: "captured", own_level: levels.has(subAbbr) ? levels.get(subAbbr) : null };
+    else if (!isMain) {
+      const own = levels.has(subAbbr) ? levels.get(subAbbr) : isNum(sub.level) ? sub.level : null;
+      if (own !== null) {
+        if (ml !== null && ml > 0) sb = { job: subAbbr, level: cap(own), basis: "capped", own_level: own };
+        else if (ml === null && isNum(sub.level)) sb = { job: subAbbr, level: sub.level, basis: "captured_uncapped", own_level: own };
+      }
+    }
+  }
+  return { main_level: ml, basis, unlocked: ml === null ? null : ml > 0, sub: sb };
 }
 
 /** Lowest confirmed level at which `job` learns Refresh / Refresh II / Refresh III (BG-Wiki, scoring_factors.json), or null. */

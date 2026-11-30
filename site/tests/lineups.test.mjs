@@ -177,13 +177,42 @@ test("no player name anywhere in the site's text, labels or data", () => {
 import { playerFromStatus, refreshLearnLevel, categoryOf, explainLineup, swapOptions, scoreDelta } from "../web/js/lib/lineups.js";
 const P = prepare(D);
 
-test("job levels come from the character status: main, jobLevels, then the current main level (labelled)", () => {
-  const st = { mainJob: { abbr: "RDM", level: 99 }, subJob: { abbr: "WHM", level: 49 }, jobLevels: [{ abbr: "BLM", level: 30 }] };
-  assert.deepEqual(playerFromStatus(st, "RDM"), { main_level: 99, sub: { job: "WHM", level: 49 }, basis: "main" });
-  assert.deepEqual(playerFromStatus(st, "BLM"), { main_level: 30, sub: { job: "WHM", level: 49 }, basis: "jobLevels" });
-  assert.deepEqual(playerFromStatus(st, "WAR"), { main_level: 99, sub: { job: "WHM", level: 49 }, basis: "current_main_level" });
-  assert.equal(playerFromStatus(st, "WHM").sub, null);  // the support job can't be the main job
-  assert.deepEqual(playerFromStatus(null, "WAR"), { main_level: null, sub: null, basis: "current_main_level" });
+const ABBR = ["WAR", "MNK", "WHM", "BLM", "RDM", "THF", "PLD", "DRK", "BST", "BRD", "RNG", "SAM", "NIN", "DRG", "SMN", "BLU", "COR", "PUP", "DNC", "SCH", "GEO", "RUN"];
+const LV = { WAR: 1, MNK: 1, WHM: 50, BLM: 55, RDM: 99, THF: 1, NIN: 52 };
+const ST = { mainJob: { id: 5, abbr: "RDM", level: 99 }, subJob: { id: 3, abbr: "WHM", level: 49 }, jobLevels: ABBR.map((a, i) => ({ abbr: a, id: i + 1, level: LV[a] || 0 })) };
+const pfs = (st, job) => playerFromStatus(st, job, D.factors);
+
+test("job levels: the selected job's level comes from the jobLevels array, not the main job", () => {
+  assert.deepEqual(pfs(ST, "BLM"), { main_level: 55, basis: "jobLevels", unlocked: true, sub: { job: "WHM", level: 27, basis: "capped", own_level: 50 } });
+  assert.deepEqual(pfs(ST, "NIN"), { main_level: 52, basis: "jobLevels", unlocked: true, sub: { job: "WHM", level: 26, basis: "capped", own_level: 50 } });
+  // the current main job keeps the captured support level as is
+  assert.deepEqual(pfs(ST, "RDM"), { main_level: 99, basis: "jobLevels", unlocked: true, sub: { job: "WHM", level: 49, basis: "captured", own_level: 50 } });
+  assert.equal(pfs(ST, "WHM").sub, null);  // the support job can't be the selected job
+  // a low job caps the support job at half its level (BG-Wiki Support_Job)
+  assert.equal(pfs(ST, "THF").sub.level, 0);
+});
+
+test("job levels: jobLevels entries with only an id are matched through the job-id table", () => {
+  const st = { mainJob: { id: 5, level: 99 }, subJob: { id: 3, level: 49 }, jobLevels: ABBR.map((a, i) => ({ id: i + 1, level: LV[a] || 0 })) };
+  assert.deepEqual(pfs(st, "BLM"), pfs(ST, "BLM"));
+  assert.deepEqual(pfs(st, "RDM"), pfs(ST, "RDM"));
+});
+
+test("job levels: level 0 means not unlocked, with no support job", () => {
+  assert.deepEqual(pfs(ST, "PLD"), { main_level: 0, basis: "jobLevels", unlocked: false, sub: null });
+  const c = makeCtx(P, "RUN", "exp_camp", [], { player: pfs(ST, "RUN") });
+  assert.deepEqual([c.ownRefresh, c.ownRefreshFrom], [0, null]);  // RUN learns Refresh at 62: not at level 0
+});
+
+test("job levels: jobLevels null or missing: main level only for the main job, otherwise unknown (never a silent 99)", () => {
+  for (const st of [{ ...ST, jobLevels: null }, (({ jobLevels, ...r }) => r)(ST), { ...ST, jobLevels: "x" }]) {
+    assert.deepEqual(pfs(st, "RDM"), { main_level: 99, basis: "main", unlocked: true, sub: { job: "WHM", level: 49, basis: "captured", own_level: null } });
+    assert.deepEqual(pfs(st, "BLM"), { main_level: null, basis: "unknown", unlocked: null, sub: { job: "WHM", level: 49, basis: "captured_uncapped", own_level: 49 } });
+  }
+  assert.deepEqual(pfs(null, "WAR"), { main_level: null, basis: "unknown", unlocked: null, sub: null });
+  // the main job's level is only used for the main job, even when jobLevels lacks it
+  assert.deepEqual(pfs({ ...ST, jobLevels: [{ abbr: "BLM", level: 55 }] }, "RDM").main_level, 99);
+  assert.deepEqual(pfs({ ...ST, jobLevels: [{ abbr: "RDM", level: 99 }] }, "BLM").main_level, null);
 });
 
 test("Refresh learn levels are the BG-Wiki ones, and every value carries a source", () => {

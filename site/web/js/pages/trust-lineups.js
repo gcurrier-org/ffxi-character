@@ -142,7 +142,7 @@ async function init(host, { rows, char, data }) {
     await new Promise((r) => setTimeout(r, 0)); // let the "Building…" text paint before the search runs
     const skip = new Set(excluded);
     if (!state.unity) for (const r of pool) if (r.unity_concord) skip.add(r.name);
-    const player = status ? playerFromStatus(status, state.job) : null;
+    const player = status ? playerFromStatus(status, state.job, spec.factors) : null;
     const res = buildLineups(spec, state.job, state.sit, { exclude: [...skip], weights: eff.weights, learned, player, mode: state.mode });
     if (mine !== seq) return;
     drawLevels(res.c, player);
@@ -159,16 +159,19 @@ async function init(host, { rows, char, data }) {
   function drawLevels(c, player) {
     const jobName = c.job.job;
     const parts = [];
-    if (!player) parts.push(`No job levels in the character data; ${jobName} is scored at its Lv99 job profile.`);
+    if (!player) parts.push(`No job levels in the character data; ${jobName} is scored at its Lv99 job profile (assumed).`);
     else {
-      const lvTxt = player.main_level == null ? `${jobName} level unknown` : `${jobName}${player.main_level}`;
-      const subTxt = player.sub ? ` / ${player.sub.job}${player.sub.level}` : "";
-      const basis = player.basis === "current_main_level" ? ` (no ${jobName} level in your data; your main job level is used)` : "";
-      parts.push(`Scored for ${lvTxt}${subTxt}${basis}.`);
+      const sb = player.sub;
+      const subTxt = !sb ? "" : sb.basis === "capped"
+        ? ` / ${sb.job}${sb.level} (your ${sb.job}${sb.own_level} capped at half of ${jobName}${player.main_level}, BG-Wiki Support Job)`
+        : sb.basis === "captured_uncapped" ? ` / ${sb.job}${sb.level} (your captured support level, used as is)` : ` / ${sb.job}${sb.level}`;
+      if (player.main_level === null) parts.push(`${jobName} level unknown: no ${jobName} level in your character data, so the Lv99 job profile is assumed${subTxt ? `; support job${subTxt.slice(2)}` : ""}.`);
+      else if (player.main_level === 0) parts.push(`${jobName} is not unlocked (level 0 in your character data). Lineups are shown for reference only.`);
+      else parts.push(`Scored for ${jobName}${player.main_level}${subTxt}.`);
     }
     const lv = refreshLearnLevel(c.P, jobName);
     if (c.ownRefreshFrom === "main") parts.push(`Your own Refresh counts in full (${jobName} learns it at ${lv}, BG-Wiki).`);
-    else if (c.ownRefreshFrom === "profile") parts.push(`Your own Refresh counts in full (job profile).`);
+    else if (c.ownRefreshFrom === "profile") parts.push(`Your own Refresh counts in full (job profile, Lv99 assumed).`);
     else if (c.ownRefreshFrom === "sub") parts.push(`Your own Refresh comes from your support job (${player.sub.job} learns it at ${refreshLearnLevel(c.P, player.sub.job)}, BG-Wiki) and counts at ${fmt(c.ownRefresh)}.`);
     else if (c.mpUser) parts.push(lv !== null ? `Your own Refresh does not count yet (${jobName} learns it at ${lv}, BG-Wiki).` : `No Refresh of your own; trusts that refresh you count in full.`);
     levelNote.textContent = parts.join(" ");

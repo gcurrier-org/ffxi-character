@@ -30,19 +30,37 @@ def fmt(x):
     """Number as text, the same in JS (String(round2(x)))."""
     return '%g'%round(x,2)
 def player_from_status(st,job):
-    """Main/support job levels for `job` from a CharacterInfo status.json. The main level is the recorded main job's level when it is
-    `job`, else jobLevels[job] when captured, else the current main job's level (labelled; same fallback as the Route Navigator).
-    The support job is the recorded one (ignored when it is `job` itself)."""
-    st=st or {}; main=st.get('mainJob') or {}; sub=st.get('subJob') or None
-    levels={j.get('abbr'):j.get('level') for j in (st.get('jobLevels') or []) if isinstance(j,dict)}
-    if main.get('abbr')==job: ml,basis=main.get('level'),'main'
-    elif job in levels: ml,basis=levels[job],'jobLevels'
-    else: ml,basis=main.get('level'),'current_main_level'
+    """Main/support job levels for `job` from a CharacterInfo status.json (same rules as playerFromStatus in lineups.js).
+    Main level: jobLevels[job] by abbr (or id); else mainJob.level when `job` is the current main job; else unknown (None, basis
+    'unknown': the Lv99 job profile is assumed and labelled). Level 0 = not unlocked. Support job: the current subJob (none when it is
+    `job`); captured level as is for the current main job, else capped at floor(level/2) (BG-Wiki Support_Job) from the support job's
+    own jobLevels entry or the captured level; with the main level unknown, the captured level as is ('captured_uncapped'); a job at
+    level 0 has no support job."""
+    st=st if isinstance(st,dict) else {}
+    main=st.get('mainJob') if isinstance(st.get('mainJob'),dict) else {}
+    sub=st.get('subJob') if isinstance(st.get('subJob'),dict) else None
+    ids=((F.get('job_levels') or {}).get('job_ids') or {}).get('ids') or {}
+    num=lambda x: isinstance(x,(int,float)) and not isinstance(x,bool)
+    def abbr_of(e): return (e.get('abbr') if isinstance(e.get('abbr'),str) and e.get('abbr') else None) or ids.get(str(e.get('id')))
+    levels={}
+    for e in (st.get('jobLevels') if isinstance(st.get('jobLevels'),list) else []):
+        if not isinstance(e,dict) or not num(e.get('level')): continue
+        ab=abbr_of(e)
+        if ab and ab not in levels: levels[ab]=e['level']
+    is_main=abbr_of(main)==job
+    ml,basis=None,'unknown'
+    if job in levels: ml,basis=levels[job],'jobLevels'
+    elif is_main and num(main.get('level')): ml,basis=main['level'],'main'
+    sa=abbr_of(sub) if sub else None
     sb=None
-    if sub and sub.get('abbr') and sub.get('abbr')!=job and isinstance(sub.get('level'),(int,float)) and not isinstance(sub.get('level'),bool):
-        sb={'job':sub['abbr'],'level':sub['level']}
-    if not isinstance(ml,(int,float)) or isinstance(ml,bool): ml=None
-    return {'main_level':ml,'sub':sb,'basis':basis}
+    if sa and sa!=job:
+        if is_main and num(sub.get('level')): sb={'job':sa,'level':sub['level'],'basis':'captured','own_level':levels.get(sa)}
+        elif not is_main:
+            own=levels[sa] if sa in levels else (sub['level'] if num(sub.get('level')) else None)
+            if own is not None:
+                if ml is not None and ml>0: sb={'job':sa,'level':min(own,ml//2),'basis':'capped','own_level':own}
+                elif ml is None and num(sub.get('level')): sb={'job':sa,'level':sub['level'],'basis':'captured_uncapped','own_level':own}
+    return {'main_level':ml,'basis':basis,'unlocked':None if ml is None else ml>0,'sub':sb}
 def refresh_learn_level(job):
     """Lowest confirmed level at which `job` learns Refresh / Refresh II / Refresh III (BG-Wiki), or None."""
     lv=[e['level'] for sp in F['refresh_learn_levels']['spells'].values() for j,e in sp['jobs'].items()
@@ -333,13 +351,15 @@ def reason(t,w):
     return head+(' in '+slot[0] if slot else '')+(': '+', '.join(rest[:6]) if rest else '')
 
 def run_batch(cases):
-    """Parity tests: each case {job, situation, exclude?, player?, mode?, learned?, weights?, lineups?: [[names]], swaps?: [[names, out]]}
+    """Parity tests: each case {job, situation, exclude?, player? | status?, mode?, learned?, weights?, lineups?: [[names]], swaps?: [[names, out]]}
+    (status: a status.json object; the player is then player_from_status(status, job), returned as 'player')
     -> {search: [...], explained: [...], swap_options: [...], own_refresh, pull_risk}.
     Weights are the defaults plus the case's weights only (a saved weights.json is ignored, so the tests do not depend on it)."""
     out=[]
     for k in cases:
+        if 'status' in k: k={**k,'player':player_from_status(k['status'],k['job'])}
         c=Ctx(k['job'],k['situation'],k.get('exclude',[]),k.get('player'),k.get('mode'),set(k['learned']) if k.get('learned') is not None else None,{**WD['weights'],**(k.get('weights') or {})})
-        r={'own_refresh':[c.own_refresh,c.own_refresh_from],'pull_risk':c.pull_risk,'open_field':c.open_field}
+        r={'own_refresh':[c.own_refresh,c.own_refresh_from],'pull_risk':c.pull_risk,'open_field':c.open_field,'player':k.get('player')}
         if k.get('search',True): r['search']=c.search()
         r['explained']=[c.explain(n) for n in k.get('lineups',[])]
         r['swap_options']=[c.swap_options(n,o) for n,o in k.get('swaps',[])]

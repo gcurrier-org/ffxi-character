@@ -81,7 +81,12 @@ The player's own Refresh comes first and lowers what a trust's Refresh on the pl
 
 Learn levels (BG-Wiki Spell/Job Level tables): Refresh: Red Mage 41, Rune Fencer 62 ([Refresh](https://www.bg-wiki.com/ffxi/Refresh)); Refresh II: Red Mage 82 ([Refresh II](https://www.bg-wiki.com/ffxi/Refresh_II)); Refresh III: Red Mage, job point gift at 1200 job points ([Refresh III](https://www.bg-wiki.com/ffxi/Refresh_III)). No other job learns any tier.
 
-Levels come from the character's `status.json` at run time: the main job's level when the chosen job is the current main job, else `jobLevels` when captured, else the current main job's level (labelled on the page). The support job is the recorded one. Without character data the job profile (Lv99) is used.
+Levels come from the character's `status.json` at run time (`scoring_factors.json > job_levels`):
+
+- **Selected job:** `jobLevels[abbr]` (entries with only an `id` are matched through the Windower job-id table). `mainJob.level` is used only when the selected job is the current main job and `jobLevels` lacks it. Otherwise the level is **unknown**: the Lv99 job profile is assumed and the page says so. Level 0 means the job is not unlocked; the page says so and there is no support job.
+- **Support job:** the character's current `subJob`. For the current main job its captured level is used as is (it already includes any Master Level raise). For any other job it is capped at half the selected job's level, rounded down ([BG-Wiki: Support Job](https://www.bg-wiki.com/ffxi/Support_Job), revid 713554: "their level is limited to half that of the main job (rounded down)"), starting from the support job's own `jobLevels` entry, else the captured level. With the selected job's level unknown, the captured level is used as is and labelled. Master Level raises are not applied to other jobs (the status file records them for the current main job only).
+- Without character data the job profile (Lv99) is used.
+- The levels decide the player's own Refresh credit. Job profiles and trust data are still Lv99 data.
 
 ### Farming modes
 

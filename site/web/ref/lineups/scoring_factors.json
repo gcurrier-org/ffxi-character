@@ -401,5 +401,42 @@
    }
   },
   "not_listed": "No other job has Refresh, Refresh II or Refresh III in BG-Wiki's Spell/Job Level tables (checked 2026-11-30), so every other main or support job gets no own-Refresh credit."
+ },
+ "job_levels": {
+  "def": "How the Lineups tab reads job levels from CharacterInfo status.json. The selected job's level is jobLevels[abbr or id]; mainJob.level is used only when the selected job is the current main job and jobLevels lacks it; otherwise the level is unknown (the job profile, Lv99, is assumed and the page says so). Level 0 means the job is not unlocked. The support job is the character's current subJob. When the selected job is the current main job, the captured subJob.level is used as is. For any other job the support level is capped at half the selected job's level, rounded down (source below), starting from the support job's own level in jobLevels, else the captured subJob.level; with the selected job's level unknown, the captured subJob.level is used as is and labelled. Master Level raises to the support level are not modelled for non-main jobs.",
+  "support_job_cap": {
+   "rule": "floor(main_level / 2)",
+   "source": "https://www.bg-wiki.com/ffxi/Support_Job",
+   "revid": 713554,
+   "quote": "Sub jobs do not receive experience points or skill ups and their level is limited to half that of the main job (rounded down); at the level 99 cap, sub jobs are restricted to level 49.",
+   "not_modelled": "With the introduction of Master Levels, subjobs can now be raised to as high as level 59. (same page) The status file records Master Level for the current main job only, so this is not applied to other jobs."
+  },
+  "job_ids": {
+   "source": "https://github.com/Windower/Resources/blob/master/resources_data/jobs.lua",
+   "ids": {
+    "1": "WAR",
+    "2": "MNK",
+    "3": "WHM",
+    "4": "BLM",
+    "5": "RDM",
+    "6": "THF",
+    "7": "PLD",
+    "8": "DRK",
+    "9": "BST",
+    "10": "BRD",
+    "11": "RNG",
+    "12": "SAM",
+    "13": "NIN",
+    "14": "DRG",
+    "15": "SMN",
+    "16": "BLU",
+    "17": "COR",
+    "18": "PUP",
+    "19": "DNC",
+    "20": "SCH",
+    "21": "GEO",
+    "22": "RUN"
+   }
+  }
  }
 }

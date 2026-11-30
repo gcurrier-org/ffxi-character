@@ -200,3 +200,53 @@ class TestWeightsPut(test_server.Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _scorer():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("reference_scorer_levels", os.path.join(REAL, "reference_scorer.py"))
+    mod = importlib.util.module_from_spec(spec)
+    dwb, sys.dont_write_bytecode = sys.dont_write_bytecode, True  # no __pycache__ in the spec folder
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.dont_write_bytecode = dwb
+    return mod
+
+
+class TestJobLevels(unittest.TestCase):
+    """reference_scorer.player_from_status: the same rules as playerFromStatus in lineups.js (the parity test compares both)."""
+    ABBR = ["WAR", "MNK", "WHM", "BLM", "RDM", "THF", "PLD", "DRK", "BST", "BRD", "RNG", "SAM", "NIN", "DRG", "SMN", "BLU", "COR", "PUP", "DNC", "SCH", "GEO", "RUN"]
+    LV = {"WAR": 1, "MNK": 1, "WHM": 50, "BLM": 55, "RDM": 99, "THF": 1, "NIN": 52}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.rs = _scorer()
+        cls.st = {"mainJob": {"id": 5, "abbr": "RDM", "level": 99}, "subJob": {"id": 3, "abbr": "WHM", "level": 49},
+                  "jobLevels": [{"abbr": a, "id": i + 1, "level": cls.LV.get(a, 0)} for i, a in enumerate(cls.ABBR)]}
+
+    def pfs(self, st, job):
+        return self.rs.player_from_status(st, job)
+
+    def test_array_by_abbr_and_support_cap(self):
+        self.assertEqual(self.pfs(self.st, "BLM"), {"main_level": 55, "basis": "jobLevels", "unlocked": True,
+                                                    "sub": {"job": "WHM", "level": 27, "basis": "capped", "own_level": 50}})
+        self.assertEqual(self.pfs(self.st, "RDM")["sub"], {"job": "WHM", "level": 49, "basis": "captured", "own_level": 50})
+        self.assertIsNone(self.pfs(self.st, "WHM")["sub"])
+
+    def test_array_by_id_only(self):
+        st = {"mainJob": {"id": 5, "level": 99}, "subJob": {"id": 3, "level": 49},
+              "jobLevels": [{"id": i + 1, "level": self.LV.get(a, 0)} for i, a in enumerate(self.ABBR)]}
+        self.assertEqual(self.pfs(st, "BLM"), self.pfs(self.st, "BLM"))
+
+    def test_level_zero_is_not_unlocked(self):
+        self.assertEqual(self.pfs(self.st, "PLD"), {"main_level": 0, "basis": "jobLevels", "unlocked": False, "sub": None})
+
+    def test_null_and_missing_job_levels(self):
+        missing = {k: v for k, v in self.st.items() if k != "jobLevels"}
+        for st in ({**self.st, "jobLevels": None}, missing):
+            self.assertEqual(self.pfs(st, "RDM"), {"main_level": 99, "basis": "main", "unlocked": True,
+                                                   "sub": {"job": "WHM", "level": 49, "basis": "captured", "own_level": None}})
+            self.assertEqual(self.pfs(st, "BLM"), {"main_level": None, "basis": "unknown", "unlocked": None,
+                                                   "sub": {"job": "WHM", "level": 49, "basis": "captured_uncapped", "own_level": 49}})
+        self.assertEqual(self.pfs(None, "WAR"), {"main_level": None, "basis": "unknown", "unlocked": None, "sub": None})
