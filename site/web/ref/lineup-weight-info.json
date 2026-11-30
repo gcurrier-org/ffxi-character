@@ -8,7 +8,8 @@
   "gap": "Job gap coverage",
   "redundancy": "Redundancy penalty",
   "synergy": "Synergy pairs",
-  "derived": "Party-level synergy"
+  "derived": "Party-level synergy",
+  "survivability": "Survivability and pull risk"
  },
  "weights": {
   "role_fit": {
@@ -137,7 +138,7 @@
    "min": 0,
    "max": 10,
    "step": 0.5,
-   "explain": "Points per MP-using party member when the party has a refresh source."
+   "explain": "Points per MP user that a trust in the party actually refreshes. Each trust's reach is documented per target job (BG-Wiki, FFXIclopedia): always counts in full, conditional and emergency MP support count at the shares below."
   },
   "refresh_mp_user_cap": {
    "group": "derived",
@@ -145,7 +146,7 @@
    "min": 0,
    "max": 6,
    "step": 1,
-   "explain": "The most MP users that count for the refresh bonus."
+   "explain": "The most refresh coverage (MP users reached, after the shares) that counts for the refresh bonus."
   },
   "sc_pair_bonus": {
    "group": "derived",
@@ -162,6 +163,54 @@
    "max": 20,
    "step": 0.5,
    "explain": "Bonus when a magic-burst trust joins at least two skillchain partners."
+  },
+  "refresh_conditional_factor": {
+   "group": "derived",
+   "label": "Conditional MP support",
+   "min": 0,
+   "max": 1,
+   "step": 0.05,
+   "explain": "Share of Refresh credit for trusts that only restore MP under a condition (Ballad below an MP threshold, Evoker's Roll when someone is low)."
+  },
+  "refresh_emergency_factor": {
+   "group": "derived",
+   "label": "Emergency MP support",
+   "min": 0,
+   "max": 1,
+   "step": 0.05,
+   "explain": "Share of Refresh credit for last-resort MP gifts (Devotion below 20% MP)."
+  },
+  "refresh_subjob_factor": {
+   "group": "derived",
+   "label": "Your own Refresh from your support job",
+   "min": 0,
+   "max": 1,
+   "step": 0.05,
+   "explain": "How much your own Refresh counts when it comes from your support job. From your main job it counts in full once your level reaches the level the job learns Refresh; from the support job it counts at this share once the support job level reaches it (BG-Wiki learn levels: Red Mage 41, Rune Fencer 62). The more your own Refresh counts, the fewer points trusts get for refreshing you."
+  },
+  "fragile_aoe": {
+   "group": "survivability",
+   "label": "Trust documented as fragile to AoE",
+   "min": -20,
+   "max": 0,
+   "step": 0.5,
+   "explain": "Penalty per documented AoE-fragile trust, scaled by how much AoE the situation has."
+  },
+  "tank_innate_dt_per_10pct": {
+   "group": "survivability",
+   "label": "Tank with built-in damage reduction",
+   "min": 0,
+   "max": 5,
+   "step": 0.25,
+   "explain": "Points per 10% innate damage-taken reduction on the trust in the tank slot, scaled by physical damage in the situation."
+  },
+  "aoe_pull_risk": {
+   "group": "survivability",
+   "label": "AoE that can pull extra monsters",
+   "min": -20,
+   "max": 0,
+   "step": 0.5,
+   "explain": "Penalty per trust documented to use AoE attacks, times the situation's pull risk in open-field camps. The farming mode on the Lineups tab can raise that risk (linking camps, dungeons) or turn it into a bonus (mass farming)."
   }
  }
 }

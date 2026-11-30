@@ -13,8 +13,9 @@ Retail FFXI only. This file and `scoring_weights.json` describe how the Lineups 
 | `tags.json` | The controlled tag vocabulary with definitions, plus `needs`, which groups tags into party functions. |
 | `job_profiles.json` | All 22 jobs at Lv99: `covers` (full/partial), `gaps`, `mp_user`, ability tags and sources. |
 | `synergy_pairs.json` | Documented trust-trust pairs, trust + tag pairs, and trust + player-job reactions. Each has a basis (`sourced` or `community_practice`) and a URL. |
-| `scoring_weights.json` | The weights below, the exclusive-buff list and the search settings. |
-| `reference_scorer.py` | Source repository only (not in the release zip). Reference implementation (Python 3, standard library only). Run `python3 reference_scorer.py RDM ambuscade_normal [--exclude "Name,Name"] [--json]`. |
+| `scoring_weights.json` | The weights below, the exclusive-buff list, the search settings, the positional categories used by Swap and the farming modes. |
+| `scoring_factors.json` | Per-trust factor data for the weights added in v2: Refresh reach per target (always / conditional / emergency), AoE fragility, innate damage taken while tanking, AoE pull risk and the per-situation pull-risk levels, and the level at which each job learns Refresh, Refresh II and Refresh III (BG-Wiki, one source URL per value). |
+| `reference_scorer.py` | Source repository only (not in the release zip). Reference implementation (Python 3, standard library only). Run `python3 reference_scorer.py RDM ambuscade_normal [--exclude "Name,Name"] [--mode standard|mass|linking] [--status status.json] [--trusts trusts.json] [--json]`. It overlays `weights.json` (or the file named by `$LINEUP_WEIGHTS`) on the defaults, like the site. `--batch FILE` scores a list of cases with the defaults plus each case's weights (the parity test uses it). |
 | `validate.py`, `validation_results.json`, `validation.md` | Source repository only (not in the release zip). Validation cases and their results. |
 | `tools/` | Source repository only (not in the release zip). The builders that regenerate the JSON from cached wiki API responses. |
 
@@ -37,7 +38,7 @@ Each situation has 6 slots. Slot 0 is the player; slots 1-5 each have `role`, `r
 
 ## Score
 
-`score = role_fit + trait_match + gap_coverage + redundancy + synergy + derived_synergy`
+`score = role_fit + trait_match + gap_coverage + redundancy + synergy + derived_synergy + survivability + aoe_pull`
 
 | Component | Weight key | Value | Rule |
 |---|---|---|---|
@@ -56,9 +57,47 @@ Each situation has 6 slots. Slot 0 is the player; slots 1-5 each have `role`, `r
 | **Synergy multiplier: sourced** | `synergy_sourced_multiplier` | 1.0 | The source states the interaction as game behavior. |
 | **Synergy multiplier: community practice** | `synergy_community_multiplier` | 0.4 | The source states a recommendation or opinion; always lower than sourced. |
 | Job synergy base | `job_synergy_base` | 2 | The trust documents a reaction to the player's main job (e.g. Koru-Moru's Haste II/Refresh II job lists). Uses the same basis multipliers. |
-| Refresh supply vs MP users | `refresh_per_mp_user` | 1.5 per MP user, cap 4 | The party has a refresh supplier (`refresh`, `refresh_ii`, `song_ballad`, `roll_evoker`). MP users are Healer/Offensive Caster trusts, caster-job trusts outside melee roles, and the player if `mp_user`. |
+| Refresh supply vs MP users | `refresh_per_mp_user` | 1.5 per MP user reached, cap 4 | Per target: each MP user counts once, at the best reach any supplier in the party has for it (see Refresh reach below). MP users are Healer/Offensive Caster trusts, caster-job trusts outside melee roles, and the player if `mp_user`. |
+| Conditional refresh share | `refresh_conditional_factor` | 0.5 | Reach that depends on a condition (e.g. Ulmia's Ballad needs the player's MP to drop). |
+| Emergency refresh share | `refresh_emergency_factor` | 0.25 | Reach only in an emergency (e.g. Devotion at low MP). |
+| Own Refresh from the support job | `refresh_subjob_factor` | 0.5 | Share of the player's own Refresh when it comes from the support job (see Player's own Refresh below). |
+| AoE-fragile trust | `fragile_aoe` | -2 x threat level | Documented as fragile to enemy AoE (`scoring_factors.json > aoe_fragility`), scaled by the situation's AoE threat. |
+| Tank innate damage taken | `tank_innate_dt_per_10pct` | 1.0 per 10% | A trust in the tank slot with a documented innate damage-taken reduction. |
+| AoE pull risk | `aoe_pull_risk` | -3 x strength x pull-risk level | A trust whose documented AoE attacks can pull nearby monsters, in open-field situations only. The level comes from `scoring_factors.json > aoe_pull.pull_risk.levels` (community practice) or the farming mode. |
 | Skillchain pair | `sc_pair_bonus` | 3 x `need_weights.sc_support` | 2+ trusts tagged `sc_partner`. |
 | Burst on chains | `mb_with_chain_bonus` | 2 x max(`mb_damage` need, 0.5) | A `magic_burst` trust plus 2+ `sc_partner` trusts. |
+
+### Refresh reach (per target)
+
+Each supplier in `scoring_factors.json > refresh_reach` lists whom it reaches: the player (by main job, and for Koru-Moru and Arciela II also "any character with WHM subjob", BG-Wiki Trusts), trusts by role or job, and how (`always` = 1, `conditional` = `refresh_conditional_factor`, `emergency` = `refresh_emergency_factor`). Each MP user counts once at the best reach. Ulmia's Ballad on the player is conditional: the wikis say under 75% MP; players observe it at about 50% MP. That 50% is stored as a player observation (`trigger.basis: player_observation`), not as a documented value.
+
+### Player's own Refresh
+
+The player's own Refresh comes first and lowers what a trust's Refresh on the player is worth (credit `c`, the player's refresh gap and the player's share of Refresh coverage are multiplied by `1 - c`):
+
+1. **Main job**: full credit (`c = 1`) when the main job learns Refresh at or below the character's main job level.
+2. **Support job**: `c = refresh_subjob_factor` when the support job learns it at or below the support job level.
+3. Otherwise `c = 0`. A level that is not confirmed gives no credit (never guessed).
+
+Learn levels (BG-Wiki Spell/Job Level tables): Refresh: Red Mage 41, Rune Fencer 62 ([Refresh](https://www.bg-wiki.com/ffxi/Refresh)); Refresh II: Red Mage 82 ([Refresh II](https://www.bg-wiki.com/ffxi/Refresh_II)); Refresh III: Red Mage, job point gift at 1200 job points ([Refresh III](https://www.bg-wiki.com/ffxi/Refresh_III)). No other job learns any tier.
+
+Levels come from the character's `status.json` at run time: the main job's level when the chosen job is the current main job, else `jobLevels` when captured, else the current main job's level (labelled on the page). The support job is the recorded one. Without character data the job profile (Lv99) is used.
+
+### Farming modes
+
+`scoring_weights.json > farming_modes` changes only the pull-risk level, and only in open-field situations (those with a level in `aoe_pull.pull_risk.levels`):
+
+| Mode | Pull-risk level | Effect |
+|---|---|---|
+| `standard` (Situation default) | the situation's own level | default |
+| `mass` (Mass farming) | -1.0 | AoE that would pull more monsters counts as a plus |
+| `linking` (Linking camps / dungeons) | 1.5 | the AoE pull penalty is 1.5x as strong |
+
+Battlefields and other closed content ignore the mode.
+
+### Swap
+
+Any pick can be swapped for another learned trust in the same positional category (`positional_categories`: tank = Tank; healer = Healer; support = Support, Special; damage = Melee Fighter, Ranged Fighter, Offensive Caster) as long as the lineup stays legal. The swapped lineup is scored with the same rules (best slot assignment), and the page shows the per-part change.
 
 Anti-synergies use a negative strength, e.g. Mildaurion with Refresh casters (FFXIclopedia: they waste MP on her).
 
@@ -99,7 +138,7 @@ Counts: 12 trust pairs sourced / 0 community practice; 1 trust+tag pair sourced 
 | trust+job | Koru-Moru + WAR,MNK,THF,PLD,DRK,BST,SAM,NIN,DRG,BLU,PUP,DNC,RUN | job_reaction | sourced | 1.0 | Casts Haste II on these main jobs. | [link](https://www.bg-wiki.com/ffxi/Trusts#Koru-Moru) |
 | trust+job | Koru-Moru + WHM,BLM,RDM,PLD,SMN,GEO,RUN,SCH | job_reaction | sourced | 1.0 | Casts Refresh II on these main jobs (or any WHM subjob). | [link](https://www.bg-wiki.com/ffxi/Trusts#Koru-Moru) |
 | trust+job | Koru-Moru + RNG,COR | job_reaction | sourced | 1.0 | Casts Flurry II on these main jobs. | [link](https://www.bg-wiki.com/ffxi/Trusts#Koru-Moru) |
-| trust+job | Ulmia + WHM,BLM,RDM,SMN,GEO,SCH | job_reaction | sourced | 0.75 | Pianissimo Ballad on the player under 75% MP for these main jobs. | [link](https://www.bg-wiki.com/ffxi/Trusts#Ulmia) |
+| trust+job | Ulmia + WHM,BLM,RDM,SMN,GEO,SCH | job_reaction | sourced | 0.75 | Pianissimo Ballad on the player under 75% MP for these main jobs (wikis); observed in play at about 50% MP (player observation, not a documented value). | [link](https://www.bg-wiki.com/ffxi/Trusts#Ulmia) |
 | trust+job | Ulmia + RNG,COR | job_reaction | sourced | 0.75 | Pianissimo Prelude and Minuet on the player for these main jobs. | [link](https://www.bg-wiki.com/ffxi/Trusts#Ulmia) |
 | trust+job | Mayakov + WHM,RDM,SCH,PLD | job_reaction | sourced | 0.5 | Uses Haste Samba instead of Drain Samba when a party member is on one of these main jobs. | [link](https://www.bg-wiki.com/ffxi/Trusts#Mayakov) |
 | trust+job | Naja Salaheem + RUN | job_reaction | community_practice | 0.5 | Peacebreaker raises magic damage taken; the source names Rune Fencer as an example of a good fit (other magic jobs are not listed, so they are not encoded). | [link](https://ffxiclopedia.fandom.com/wiki/Trust:_Naja_Salaheem) |
@@ -108,4 +147,5 @@ Counts: 12 trust pairs sourced / 0 community practice; 1 trust+tag pair sourced 
 
 - `sourced`: a wiki or forum states it as game behavior.
 - `community_practice`: a common habit or a wiki recommendation. It is shown as such and never as fact, and synergies with this basis are weighted lower.
-- `confirmed: false`: not verified. Examples: the exemplar camp situation, RUN Refresh target scope, and the Limbus/Meeble Burrows source conflicts in `excluded`.
+- `player_observation`: seen in play, not documented (Ulmia's Ballad at about 50% MP). Shown as such.
+- `confirmed: false`: not verified. Examples: the exemplar camp, NM camp and dungeon link camp situations, RUN Refresh target scope, and the Limbus/Meeble Burrows source conflicts in `excluded`.

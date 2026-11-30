@@ -72,7 +72,7 @@ job_synergies=[
   'sources':[bg('Koru-Moru','Refresh II: WHM, BLM, RDM, PLD, SMN, GEO, RUN, SCH*, or any character with WHM subjob.')]},
  {'id':'koru_flurry2_jobs','trust':'Koru-Moru','jobs':['RNG','COR'],'effect':'Casts Flurry II on these main jobs.','basis':'sourced','strength':1.0,
   'sources':[bg('Koru-Moru','Flurry II: RNG, COR')]},
- {'id':'ulmia_ballad_jobs','trust':'Ulmia','jobs':['WHM','BLM','RDM','SMN','GEO','SCH'],'effect':'Pianissimo Ballad on the player under 75% MP for these main jobs.','basis':'sourced','strength':0.75,
+ {'id':'ulmia_ballad_jobs','trust':'Ulmia','jobs':['WHM','BLM','RDM','SMN','GEO','SCH'],'effect':'Pianissimo Ballad on the player for these main jobs. The wikis say under 75% MP; observed in play she sings it later, at about 50% MP (player observation, not a documented value).','observed':{'player_mp_pct':50,'approx':True,'basis':'player_observation','note':'Observed in play: Ballad comes later than at 75% MP, at about 50%. Not documented on BG-Wiki or FFXIclopedia.'},'basis':'sourced','strength':0.75,
   'sources':[bg('Ulmia',"Ballad if the player's MP is under 75% and main job is WHM, BLM, RDM, SMN, GEO, or SCH.")]},
  {'id':'ulmia_prelude_jobs','trust':'Ulmia','jobs':['RNG','COR'],'effect':'Pianissimo Prelude and Minuet on the player for these main jobs.','basis':'sourced','strength':0.75,
   'sources':[bg('Ulmia','Prelude and Minuet if main job is RNG or COR.')]},

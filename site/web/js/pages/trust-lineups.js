@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 // Trusts > "Lineups" tab: pick a main job and a situation, get three five-trust lineups built only from trusts this character
-// has learned, each pick with a one-line reason, and a Windower exec script to copy or save.
+// has learned, each pick with a one-line reason, and a Windower exec script to copy or save. A farming mode (open-field situations only)
+// says whether AoE helps (mass farming) or hurts (linking camps, dungeons); any pick can be swapped for another learned trust of the same
+// positional category (tank / healer / support / damage) and the score is recalculated on the spot, with what changed and why.
+// The player's own Refresh uses the character's real main and support job levels (status.json) against the BG-Wiki learn levels.
 // Everything about situations, roles, tags and synergies comes from web/ref/lineups/* (the Expert's spec, read by ../lib/lineup-data.js);
 // the scorer is a port of reference_scorer.py (../lib/lineups.js, pure); this file is the view. Hooked into trusts.js through lineupTabs().
 import { el, callout } from "../ui.js";
-import { buildLineups, scriptFilename, execScript } from "../lib/lineups.js";
+import { buildLineups, scriptFilename, execScript, playerFromStatus, refreshLearnLevel, explainLineup, swapOptions, scoreDelta, fmt } from "../lib/lineups.js";
 import { loadSpec, loadEffectiveWeights } from "../lib/lineup-data.js";
 
 const lsKey = (charKey, what) => `ffxi.lineups.${charKey || "-"}.${what}`;
@@ -27,13 +30,13 @@ function buildView({ rows, char, data }) {
   return host;
 }
 
-async function currentMainJob(data, char) {
+/** The character's status (main/support job and levels): status.json, else the character index entry; null when neither has jobs. */
+async function characterStatus(data, char) {
   try {
     const st = await data.section("status");
-    const a = st?.data?.mainJob?.abbr;
-    if (a) return a;
+    if (st?.data?.mainJob?.abbr) return st.data;
   } catch (e) { /* fall back to the character index */ }
-  return char?.mainJob?.abbr || null;
+  return char?.mainJob?.abbr ? { mainJob: char.mainJob, subJob: char.subJob || null } : null;
 }
 
 const words = (id) => String(id).replace(/_/g, " ");
@@ -50,6 +53,11 @@ export function prettyDriver(d, spec) {
     return { text: label + (p && p.basis === "community_practice" ? " (community practice)" : ""), title: p ? p.effect : "" };
   }
   if (d.startsWith("covers ")) return { text: words(d), title: "Fills a need your own job does not cover" };
+  if (d.startsWith("refresh coverage ")) return { text: d, title: "MP users this trust's Refresh, Ballad, Evoker's Roll or Devotion reaches (documented per job; conditional and emergency support count at a share)" };
+  if (d === "AoE pull risk") return { text: d, title: "Documented AoE attacks can pull nearby monsters in this open-field situation" };
+  if (d === "AoE helps mass farming") return { text: d, title: "Mass farming: documented AoE attacks count as a plus" };
+  if (d === "AoE-fragile (documented)") return { text: "AoE-fragile", title: "Documented as fragile to enemy AoE (BG-Wiki)" };
+  if (d.startsWith("innate DT-")) return { text: d.replace("innate DT", "innate damage taken "), title: "Documented innate damage-taken reduction while tanking" };
   const tag = spec.tags.tags[d];
   return { text: words(d), title: tag ? tag.definition : "" };
 }
@@ -65,8 +73,12 @@ async function init(host, { rows, char, data }) {
   const pool = spec.features.records.filter((r) => learned.has(r.id) || learned.has(r.name));
   const jobs = spec.jobs.jobs;
   const sits = spec.situations.situations;
-  const main = await currentMainJob(data, char);
-  const state = { job: jobs.some((j) => j.job === main) ? main : jobs[0].job, sit: sits[0].id, unity: true };
+  const status = await characterStatus(data, char);
+  const main = status?.mainJob?.abbr || null;
+  const FM = spec.defaults.farming_modes;
+  const state = { job: jobs.some((j) => j.job === main) ? main : jobs[0].job, sit: sits[0].id, unity: true, mode: FM.default };
+  const storedMode = readLS(lsKey(char?.key, "mode"), "");
+  if (Object.prototype.hasOwnProperty.call(FM.modes, storedMode)) state.mode = storedMode;
   const storedSit = readLS(lsKey(char?.key, "situation"), "");
   if (sits.some((s) => s.id === storedSit)) state.sit = storedSit;
   state.unity = readLS(lsKey(char?.key, "unity"), "1") !== "0";
@@ -82,6 +94,10 @@ async function init(host, { rows, char, data }) {
   jobSel.value = state.job;
   sitSel.value = state.sit;
   const unityLabel = el("label", { title: "Unity Concord trusts can disappear when your accolades lapse. A lineup holds at most one of them either way." }, unityBox, "Allow Unity Concord trusts");
+  const modeSel = el("select", { id: "lineup-mode", "aria-label": "Farming mode" }, Object.entries(FM.modes).map(([k, m]) => el("option", { value: k, text: m.label, title: m.explain })));
+  modeSel.value = state.mode;
+  const modeLabel = el("label", {}, "Farming mode", modeSel);
+  const levelNote = el("p", { class: "small lineup-levels", role: "status" });
   const exBoxes = new Map();
   const exList = el("div", { class: "lineup-exlist" }, pool.slice().sort((a, b) => a.name.localeCompare(b.name)).map((r) => {
     const cb = el("input", { type: "checkbox", "data-trust": r.name });
@@ -96,13 +112,18 @@ async function init(host, { rows, char, data }) {
   const out = el("div", { class: "lineup-grid" });
 
   host.replaceChildren(
-    el("div", { class: "toolbar" }, el("label", {}, "Main job", jobSel), el("label", {}, "Situation", sitSel), unityLabel, exDetails),
-    caveats, note, out,
-    el("p", { class: "small lineup-foot", text: `Dismiss your current trusts first (/refa all), then run the script; it doesn't dismiss. ${learnedRows.length} learned trusts; scored with the weights on the Scoring page. Sources: BG-Wiki and FFXIclopedia, Category:Trust.` }));
+    el("div", { class: "toolbar" }, el("label", {}, "Main job", jobSel), el("label", {}, "Situation", sitSel), modeLabel, unityLabel, exDetails),
+    caveats, levelNote, note, out,
+    el("p", { class: "small lineup-foot", text: `Dismiss your current trusts first (/refa all), then run the script; it doesn't dismiss. ${learnedRows.length} learned trusts; scored with the weights on the Scoring page. Swap any pick for another learned trust of the same kind (tank, healer, support, damage). Sources: BG-Wiki and FFXIclopedia, Category:Trust.` }),
+    el("details", { class: "lineup-howto small" }, el("summary", {}, "How Refresh and the farming mode count"),
+      el("p", { text: "Refresh: each trust's Refresh, Ballad, Evoker's Roll or Devotion counts only for the jobs its wiki entry names. Your own Refresh comes first: from your main job it counts in full once your level reaches the level the job learns Refresh (BG-Wiki: Red Mage 41, Rune Fencer 62); from your support job it counts at the share set on the Scoring page once the support job level reaches it. The more your own Refresh covers, the less a trust's Refresh for you is worth. Levels come from your character data." }),
+      el("p", { text: "Ulmia sings Ballad for you at about 50% MP: that is a player observation (she sings later than the 75% the wikis give), not a documented value." }),
+      el("p", { text: "Farming mode works in open-field situations only. Mass farming turns the AoE pull-risk penalty into a bonus; linking camps and dungeons make it stronger. In battlefields and other closed content the situation's own setting is used." })));
 
   let seq = 0;
   async function draw() {
-    state.job = jobSel.value; state.sit = sitSel.value; state.unity = unityBox.checked;
+    state.job = jobSel.value; state.sit = sitSel.value; state.unity = unityBox.checked; state.mode = modeSel.value;
+    writeLS(lsKey(char?.key, "mode"), state.mode);
     excluded = new Set([...exBoxes].filter(([, cb]) => cb.checked).map(([n]) => n));
     writeLS(lsKey(char?.key, "situation"), state.sit);
     writeLS(lsKey(char?.key, "unity"), state.unity ? "1" : "0");
@@ -121,13 +142,36 @@ async function init(host, { rows, char, data }) {
     await new Promise((r) => setTimeout(r, 0)); // let the "Building…" text paint before the search runs
     const skip = new Set(excluded);
     if (!state.unity) for (const r of pool) if (r.unity_concord) skip.add(r.name);
-    const res = buildLineups(spec, state.job, state.sit, { exclude: [...skip], weights: eff.weights, learned });
+    const player = status ? playerFromStatus(status, state.job) : null;
+    const res = buildLineups(spec, state.job, state.sit, { exclude: [...skip], weights: eff.weights, learned, player, mode: state.mode });
     if (mine !== seq) return;
+    drawLevels(res.c, player);
+    modeSel.disabled = !res.c.openField;
+    modeLabel.title = res.c.openField ? (FM.modes[state.mode].explain || "") : `${sit.name} is not an open-field situation, so the farming mode does not change its scores.`;
     note.textContent = eff.saved ? "Using your saved weights." : "";
     note.hidden = !note.textContent;
     drawCaveats(sit, job);
     const lineups = res.lineups;
     out.replaceChildren(...(lineups.length ? lineups.map((l, i) => card(l, i + 1, res.c)) : [el("p", { class: "empty", text: "Not enough learned trusts left to fill five legal slots for this job and situation." })]));
+  }
+
+  /** Plain status text: the levels used and what the player's own Refresh counts for. */
+  function drawLevels(c, player) {
+    const jobName = c.job.job;
+    const parts = [];
+    if (!player) parts.push(`No job levels in the character data; ${jobName} is scored at its Lv99 job profile.`);
+    else {
+      const lvTxt = player.main_level == null ? `${jobName} level unknown` : `${jobName}${player.main_level}`;
+      const subTxt = player.sub ? ` / ${player.sub.job}${player.sub.level}` : "";
+      const basis = player.basis === "current_main_level" ? ` (no ${jobName} level in your data; your main job level is used)` : "";
+      parts.push(`Scored for ${lvTxt}${subTxt}${basis}.`);
+    }
+    const lv = refreshLearnLevel(c.P, jobName);
+    if (c.ownRefreshFrom === "main") parts.push(`Your own Refresh counts in full (${jobName} learns it at ${lv}, BG-Wiki).`);
+    else if (c.ownRefreshFrom === "profile") parts.push(`Your own Refresh counts in full (job profile).`);
+    else if (c.ownRefreshFrom === "sub") parts.push(`Your own Refresh comes from your support job (${player.sub.job} learns it at ${refreshLearnLevel(c.P, player.sub.job)}, BG-Wiki) and counts at ${fmt(c.ownRefresh)}.`);
+    else if (c.mpUser) parts.push(lv !== null ? `Your own Refresh does not count yet (${jobName} learns it at ${lv}, BG-Wiki).` : `No Refresh of your own; trusts that refresh you count in full.`);
+    levelNote.textContent = parts.join(" ");
   }
 
   function drawCaveats(sit, job) {
@@ -143,34 +187,81 @@ async function init(host, { rows, char, data }) {
   }
 
   function card(l, n, c) {
-    const names = l.picks.map((p) => p.trust);
-    const script = execScript(names);
-    const fname = scriptFilename(char?.name || char?.key, state.job, sits.find((s) => s.id === state.sit).name, n);
+    const host = el("article", { class: "lineup-card", "data-lineup": String(n) });
+    const sitName = sits.find((s) => s.id === state.sit).name;
+    const fname = scriptFilename(char?.name || char?.key, state.job, sitName, n);
     const status = el("span", { class: "small lineup-status", role: "status", "aria-live": "polite" });
+    let cur = l;
+    let script = execScript(l.picks.map((p) => p.trust));
     const copyBtn = el("button", { type: "button", class: "btn", "data-act": "copy", text: "Copy" });
     const saveBtn = el("button", { type: "button", class: "btn primary", "data-act": "save", text: "Save…" });
     copyBtn.addEventListener("click", async () => { status.textContent = (await copyText(script)) ? "Copied." : "Copy failed; select the script and copy it."; });
     saveBtn.addEventListener("click", async () => { status.textContent = await saveText(fname, script); });
-    const uc = names.filter((x) => c.byname.get(x).unity_concord);
-    const lineupNotes = [];
-    if (uc.length) lineupNotes.push(`${uc[0]} is a Unity Concord trust and can lapse; untick Allow Unity Concord trusts if yours has.`);
-    const community = l.picks.flatMap((p) => p.drivers).filter((d) => /^(synergy|job synergy|anti-synergy): /.test(d) && prettyDriver(d, spec).text.endsWith("(community practice)"));
-    if (community.length) lineupNotes.push("Part of this score rests on community practice, not documented game behavior.");
-    return el("article", { class: "lineup-card", "data-lineup": String(n) },
-      el("div", { class: "lineup-head" }, el("h4", {}, `Lineup ${n} `, el("span", { class: "small lineup-score", title: Object.entries(l.parts).map(([k, v]) => `${words(k)} ${v}`).join(", "), text: `score ${l.score}` })), el("div", { class: "btn-row" }, copyBtn, saveBtn)),
-      el("ol", { class: "lineup-members" }, l.picks.map((p) => {
-        const rec = c.byname.get(p.trust);
-        return el("li", { class: `role-${String(rec.role).toLowerCase().replace(/[^a-z]+/g, "-")}`, "data-trust": p.trust },
-          el("span", { class: "lm-name", text: p.trust }),
-          el("span", { class: "lm-role", text: ` ${rec.role} ${rec.mainJob}/${rec.subJob} · ${p.slot}` }),
-          el("span", { class: "lm-why small" }, p.drivers.length ? p.drivers.map((d, i) => { const pd = prettyDriver(d, spec); return el("span", { title: pd.title, text: (i ? ", " : "") + pd.text }); }) : "no extra drivers"));
-      })),
-      lineupNotes.length ? el("p", { class: "small lineup-warn", text: lineupNotes.join(" ") }) : null,
-      el("pre", { class: "lineup-script", "data-script": "1", text: script }),
-      el("p", { class: "small lineup-fname", text: fname }),
-      status);
+    // swap: one pick out, another learned trust of the same positional category in; the lineup is rescored at once
+    const outSel = el("select", { class: "lineup-swap-out", "aria-label": `Lineup ${n}: trust to swap out` });
+    const inSel = el("select", { class: "lineup-swap-in", "aria-label": `Lineup ${n}: trust to swap in` });
+    const undoBtn = el("button", { type: "button", class: "btn", "data-act": "undo", text: "Undo swaps", hidden: true });
+    const change = el("p", { class: "small lineup-change", role: "status", "aria-live": "polite" });
+    const fillIn = () => {
+      const names = cur.picks.map((p) => p.trust);
+      const opts = swapOptions(c, names, outSel.value);
+      const mark = (x) => (excluded.has(x) ? " (marked not available)" : c.byname.get(x).unity_concord && !state.unity ? " (Unity Concord)" : "");
+      inSel.replaceChildren(el("option", { value: "", text: opts.length ? "swap in…" : "no other learned trust of this kind" }), ...opts.map((x) => el("option", { value: x, text: x + mark(x) })));
+      inSel.disabled = !opts.length;
+    };
+    outSel.addEventListener("change", fillIn);
+    inSel.addEventListener("change", () => {
+      if (!inSel.value) return;
+      const outName = outSel.value, inName = inSel.value;
+      const names = cur.picks.map((p) => (p.trust === outName ? inName : p.trust));
+      const before = cur;
+      cur = explainLineup(c, names);
+      const d = scoreDelta(l, cur);
+      const step = scoreDelta(before, cur);
+      const why = (pk) => (pk && pk.drivers.length ? pk.drivers.map((x) => prettyDriver(x, spec).text).join(", ") : "no extra drivers");
+      const partTxt = (o) => Object.entries(o).map(([k, v]) => `${words(k)} ${v > 0 ? "+" : ""}${v}`).join(", ") || "no part changed";
+      const sign = (v) => `${v > 0 ? "+" : ""}${v}`;
+      const changed = names.filter((x) => !l.picks.some((p) => p.trust === x)).length;
+      change.textContent = `${inName} in for ${outName}: ${sign(step.total)} (${partTxt(step.parts)}). ${inName}: ${why(cur.picks.find((p) => p.trust === inName))}. ${outName} had: ${why(before.picks.find((p) => p.trust === outName))}.`
+        + (changed > 1 ? ` ${changed} swaps against the suggested lineup: ${sign(d.total)}.` : "");
+      render(inName);
+    });
+    undoBtn.addEventListener("click", () => { cur = l; change.textContent = "Back to the suggested lineup."; render(null); });
+
+    function render(keepOut) {
+      const names = cur.picks.map((p) => p.trust);
+      script = execScript(names);
+      const swapped = names.join("\u0000") !== l.picks.map((p) => p.trust).join("\u0000");
+      undoBtn.hidden = !swapped;
+      outSel.replaceChildren(...cur.picks.map((p) => el("option", { value: p.trust, text: p.trust })));
+      if (keepOut && names.includes(keepOut)) outSel.value = keepOut;
+      fillIn();
+      const uc = names.filter((x) => c.byname.get(x).unity_concord);
+      const lineupNotes = [];
+      if (uc.length) lineupNotes.push(`${uc[0]} is a Unity Concord trust and can lapse; untick Allow Unity Concord trusts if yours has.`);
+      const community = cur.picks.flatMap((p) => p.drivers).filter((d) => /^(synergy|job synergy|anti-synergy): /.test(d) && prettyDriver(d, spec).text.endsWith("(community practice)"));
+      if (community.length) lineupNotes.push("Part of this score rests on community practice, not documented game behavior.");
+
+      host.replaceChildren(
+        el("div", { class: "lineup-head" }, el("h4", {}, `Lineup ${n} `, el("span", { class: "small lineup-score", title: Object.entries(cur.parts).map(([k, v]) => `${words(k)} ${v}`).join(", "), text: `score ${cur.score}` }), swapped ? el("span", { class: "small lineup-was", text: `swapped; suggested ${l.score}` }) : null), el("div", { class: "btn-row" }, copyBtn, saveBtn)),
+        el("ol", { class: "lineup-members" }, cur.picks.map((p) => {
+          const rec = c.byname.get(p.trust);
+          return el("li", { class: `role-${String(rec.role).toLowerCase().replace(/[^a-z]+/g, "-")}`, "data-trust": p.trust },
+            el("span", { class: "lm-name", text: p.trust }),
+            el("span", { class: "lm-role", text: ` ${rec.role} ${rec.mainJob}/${rec.subJob} · ${p.slot}` }),
+            el("span", { class: "lm-why small" }, p.drivers.length ? p.drivers.map((d, i) => { const pd = prettyDriver(d, spec); return el("span", { title: pd.title, text: (i ? ", " : "") + pd.text }); }) : "no extra drivers"));
+        })),
+        el("div", { class: "lineup-swap small" }, el("span", { text: "Swap" }), outSel, inSel, undoBtn),
+        change,
+        lineupNotes.length ? el("p", { class: "small lineup-warn", text: lineupNotes.join(" ") }) : null,
+        el("pre", { class: "lineup-script", "data-script": "1", text: script }),
+        el("p", { class: "small lineup-fname", text: fname }),
+        status);
+    }
+    render(null);
+    return host;
   }
-  [jobSel, sitSel, unityBox, exList].forEach((x) => x.addEventListener("change", draw));
+  [jobSel, sitSel, modeSel, unityBox, exList].forEach((x) => x.addEventListener("change", draw));
   draw();
 }
 

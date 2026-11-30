@@ -9,212 +9,212 @@ Checks per lineup: 5 trusts, unique `character_id`, at most 1 UC, learned only, 
 ## RDM + `ambuscade_normal`
 Expected top: Amchuchu, Karaha-Baruha, Prishe II, Star Sibyl, Ulmia. **Scorer matches: yes.** Constraint checks: pass.
 
-Why: RDM covers Haste II, Refresh II, Dispel, enfeebles and Raise itself, so trusts that only add those lose value (redundancy and no gap credit). The open gaps are tank, status removal, acc/att buffs and skillchain partners. Amchuchu fills the tank slot (enmity tools, defensive JAs, sc_partner). Karaha-Baruha is the dedicated healer (Cure VI, -na, Erase) and has a sourced synergy with Star Sibyl (+2 MP/tick refresh and stronger WS, BG/FFXIclopedia). Ulmia covers March/Madrigal (acc/att gap) and has a sourced job reaction: Ballad for an RDM main under 75% MP. Prishe II brings Curaga (Karaha has no Curaga) and has a sourced link with Ulmia (cures Ulmia). The Apururu (UC) lineup (#2) has more trait points but fewer synergy points (2.1 vs 6.75), so it ends 3.4 lower.
+Why: RDM covers Haste II, Refresh II, Dispel, enfeebles and Raise itself, so trusts that only add those lose value (redundancy and no gap credit). Its own Refresh (BG-Wiki: Red Mage learns Refresh at 41) covers its MP, so Refresh aimed at the player earns nothing; Refresh credit comes only from the MP-using trusts a refresher reaches. The open gaps are tank, status removal, acc/att buffs and skillchain partners. Amchuchu fills the tank slot (enmity tools, defensive JAs, sc_partner). Karaha-Baruha is the dedicated healer (Cure VI, -na, Erase) and has a sourced synergy with Star Sibyl (+2 MP/tick refresh and stronger WS, BG/FFXIclopedia); her documented low HP costs 0.5 at medium AoE. Ulmia covers March/Madrigal (acc/att gap) and has a sourced job reaction: Ballad for an RDM main (the wikis say under 75% MP; observed in play at about 50%). Prishe II brings Curaga (Karaha has no Curaga) and has a sourced link with Ulmia (cures Ulmia).
 
-**#1 score 114.00** {"role_fit": 58, "traits": 12.75, "gap_coverage": 26.5, "synergy": 6.75, "synergy_derived": 10.0}
+**#1 score 109.75** {"role_fit": 58, "traits": 12.75, "gap_coverage": 26.5, "synergy": 6.75, "synergy_derived": 6.25, "survivability": -0.5}
 
 | Trust | Slot | Reason |
 |---|---|---|
 | Amchuchu | tank | Tank RUN/WAR in tank slot: enmity_tools, tank_defensive, sc_partner, covers tank, covers sc_support |
-| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, covers status_removal, synergy: karaha_starsibyl |
+| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, covers status_removal, synergy: karaha_starsibyl, AoE-fragile (documented) |
 | Star Sibyl | support | Special GEO/BRD in support slot: synergy: karaha_starsibyl |
-| Ulmia | support | Support BRD/BRD in support slot: song_march, song_madrigal, covers acc_att_buffs, synergy: ulmia_prishe2, job synergy: ulmia_ballad_jobs, refresh for 4 MP users |
+| Ulmia | support | Support BRD/BRD in support slot: song_march, song_madrigal, covers acc_att_buffs, synergy: ulmia_prishe2, job synergy: ulmia_ballad_jobs, refresh coverage 1.5 |
 | Prishe II | damage | Melee Fighter MNK/WHM in damage slot: curaga, synergy: ulmia_prishe2 |
 
-**#2 score 110.60** {"role_fit": 58, "traits": 14.0, "gap_coverage": 26.5, "synergy": 2.1, "synergy_derived": 10.0}
+**#2 score 106.75** {"role_fit": 58, "traits": 10.75, "gap_coverage": 26.5, "synergy": 7.5, "synergy_derived": 4.5, "survivability": -0.5}
+
+| Trust | Slot | Reason |
+|---|---|---|
+| Gessho | tank | Tank NIN/WAR in tank slot: enmity_tools, tank_defensive, sc_partner, covers tank, covers sc_support |
+| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, covers status_removal, synergy: karaha_starsibyl, AoE-fragile (documented) |
+| Star Sibyl | support | Special GEO/BRD in support slot: synergy: karaha_starsibyl |
+| Ulmia | support | Support BRD/BRD in support slot: song_march, song_madrigal, covers acc_att_buffs, synergy: ulmia_prishe, job synergy: ulmia_ballad_jobs, refresh coverage 1 |
+| Prishe | damage | Melee Fighter MNK/WHM in damage slot: synergy: ulmia_prishe |
+
+**#3 score 106.50** {"role_fit": 58, "traits": 14.25, "gap_coverage": 26.5, "synergy": 1.5, "synergy_derived": 6.25}
 
 | Trust | Slot | Reason |
 |---|---|---|
 | Amchuchu | tank | Tank RUN/WAR in tank slot: enmity_tools, tank_defensive, sc_partner, covers tank, covers sc_support |
-| Apururu (UC) | healer | Healer WHM/RDM in healer slot: curaga, cure_tier_6, na_spells, erase, covers status_removal |
-| Qultada | support | Support COR/RNG in support slot: roll_chaos, covers acc_att_buffs, refresh for 4 MP users |
-| Ulmia | support | Support BRD/BRD in support slot: song_march, song_madrigal, job synergy: ulmia_ballad_jobs |
-| Shantotto II | damage | Offensive Caster BLM/WHM in damage slot: synergy: shantotto2_burst |
-
-**#3 score 110.25** {"role_fit": 58, "traits": 14.25, "gap_coverage": 26.5, "synergy": 1.5, "synergy_derived": 10.0}
-
-| Trust | Slot | Reason |
-|---|---|---|
-| Amchuchu | tank | Tank RUN/WAR in tank slot: enmity_tools, tank_defensive, sc_partner, covers tank, covers sc_support |
-| Nashmeira II | healer | Healer PUP/WHM in healer slot: curaga, cure_tier_6, na_spells, erase, covers status_removal |
-| Qultada | support | Support COR/RNG in support slot: roll_chaos, covers acc_att_buffs, refresh for 4 MP users |
+| Apururu (UC) | healer | Healer WHM/RDM in healer slot: curaga, cure_tier_6, na_spells, erase, covers status_removal, refresh coverage 1.5 |
+| Qultada | support | Support COR/RNG in support slot: roll_chaos, covers acc_att_buffs |
 | Ulmia | support | Support BRD/BRD in support slot: song_march, song_madrigal, job synergy: ulmia_ballad_jobs |
 | Ovjang | damage | Offensive Caster BLM/RDM in damage slot |
 
 ## WAR + `geas_fete`
-Expected top: Amchuchu, Apururu (UC), Joachim, Koru-Moru, Shantotto II. **Scorer matches: yes.** Constraint checks: pass.
+Expected top: Arciela II, Joachim, Karaha-Baruha, Mnejing, Ovjang. **Scorer matches: yes.** Constraint checks: pass.
 
-Why: WAR has Provoke but no defensive tank kit, healing, haste or refresh, so almost every need is a gap (gap_coverage 51). Apururu (UC) is the best single healer (Curaga + Cure VI + -na + Haste). Koru-Moru adds Haste II/Refresh II/Dispel and Haste II is documented for a WAR main (job synergy). Joachim covers March, enfeebles (Elegy) and acc/att. Shantotto II adds burst damage on chains (community-practice tag synergy). Amchuchu is the tank: the magic_tank rule costs 1.5 here, but her sc_partner/magic_burst tags still put her ahead. Lineup #2 (Curilla + Karaha-Baruha) is only 0.13 behind.
+Why: WAR has Provoke but no defensive tank kit, healing, haste or refresh, so almost every need is a gap (gap_coverage 51.12). WAR uses no MP, so Refresh only counts for the MP-using trusts each refresher reaches. Mnejing tanks: her documented -37.5% damage taken is worth +3.75 at high physical damage. Karaha-Baruha heals (Cure VI, sc_partner) at a 1.0 penalty for her documented low HP under high AoE. Arciela II brings Haste II, Refresh II and Dispel; Joachim covers March and -na. Lineup #2 (Amchuchu + Apururu (UC)) is 1.37 behind.
 
-**#1 score 134.35** {"role_fit": 58, "traits": 12.62, "gap_coverage": 51.12, "synergy": 2.6, "synergy_derived": 10.0}
+**#1 score 132.62** {"role_fit": 58, "traits": 11.5, "gap_coverage": 51.12, "synergy_derived": 9.25, "survivability": 2.75}
+
+| Trust | Slot | Reason |
+|---|---|---|
+| Mnejing | tank | Tank PLD/PLD in tank slot: covers tank, innate DT-37.5% |
+| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, sc_partner, covers healing, covers sc_support, AoE-fragile (documented) |
+| Arciela II | support | Support RDM/BLM in support slot: haste_ii, refresh_ii, dispel, magic_burst, covers haste_supply, covers dispel |
+| Joachim | support | Support BRD/WHM in support slot: song_march, na_spells, covers status_removal, covers acc_att_buffs |
+| Ovjang | damage | Offensive Caster BLM/RDM in damage slot |
+
+**#2 score 131.25** {"role_fit": 58, "traits": 12.88, "gap_coverage": 51.12, "synergy_derived": 9.25}
 
 | Trust | Slot | Reason |
 |---|---|---|
 | Amchuchu | tank | Tank RUN/WAR in tank slot: tank_defensive, sc_partner, magic_burst, magic_tank, covers tank, covers sc_support |
 | Apururu (UC) | healer | Healer WHM/RDM in healer slot: curaga, cure_tier_6, na_spells, covers healing, covers haste_supply, covers status_removal |
-| Joachim | support | Support BRD/WHM in support slot: song_march, covers enfeebles, covers acc_att_buffs, refresh for 4 MP users |
-| Koru-Moru | support | Support RDM/WHM in support slot: haste_ii, refresh_ii, dispel, covers dispel, job synergy: koru_haste2_jobs |
-| Shantotto II | damage | Offensive Caster BLM/WHM in damage slot: synergy: shantotto2_burst |
+| Arciela II | support | Support RDM/BLM in support slot: haste_ii, refresh_ii, dispel, covers dispel, covers enfeebles |
+| Joachim | support | Support BRD/WHM in support slot: song_march, covers acc_att_buffs |
+| Ovjang | damage | Offensive Caster BLM/RDM in damage slot |
 
-**#2 score 134.22** {"role_fit": 58, "traits": 12.5, "gap_coverage": 51.12, "synergy": 2.6, "synergy_derived": 10.0}
-
-| Trust | Slot | Reason |
-|---|---|---|
-| Curilla | tank | Tank PLD/PLD in tank slot: tank_defensive, covers tank |
-| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, sc_partner, covers healing, covers sc_support |
-| Joachim | support | Support BRD/WHM in support slot: song_march, na_spells, covers haste_supply, covers status_removal, covers enfeebles, covers acc_att_buffs |
-| Koru-Moru | support | Support RDM/WHM in support slot: haste_ii, refresh_ii, dispel, covers dispel, job synergy: koru_haste2_jobs |
-| Shantotto II | damage | Offensive Caster BLM/WHM in damage slot: magic_burst, synergy: shantotto2_burst |
-
-**#3 score 134.12** {"role_fit": 58, "traits": 12.25, "gap_coverage": 51.12, "synergy": 4.25, "synergy_derived": 8.5}
+**#3 score 131.00** {"role_fit": 58, "traits": 11.88, "gap_coverage": 49.12, "synergy": 3.0, "synergy_derived": 5.25, "survivability": 3.75}
 
 | Trust | Slot | Reason |
 |---|---|---|
-| Amchuchu | tank | Tank RUN/WAR in tank slot: tank_defensive, sc_partner, magic_burst, magic_tank, covers tank, covers sc_support |
-| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, na_spells, covers healing, covers haste_supply, covers status_removal |
-| Koru-Moru | support | Support RDM/WHM in support slot: haste_ii, refresh_ii, dispel, covers dispel, covers enfeebles, job synergy: koru_haste2_jobs |
-| Ulmia | support | Support BRD/BRD in support slot: song_march, covers acc_att_buffs, synergy: ulmia_prishe2 |
-| Prishe II | damage | Melee Fighter MNK/WHM in damage slot: curaga, synergy: ulmia_prishe2 |
+| Mnejing | tank | Tank PLD/PLD in tank slot: covers tank, innate DT-37.5% |
+| Apururu (UC) | healer | Healer WHM/RDM in healer slot: curaga, cure_tier_6, na_spells, covers healing, covers haste_supply, covers status_removal |
+| Arciela II | support | Support RDM/BLM in support slot: haste_ii, refresh_ii, covers sc_support |
+| Joachim | support | Support BRD/WHM in support slot: song_march, covers acc_att_buffs |
+| Ajido-Marujido | damage | Offensive Caster BLM/RDM in damage slot: dispel, magic_burst, covers dispel, covers enfeebles, synergy: apururu_ajido |
 
 ## BLM + `capacity_camp`
-Expected top: Ajido-Marujido, Apururu (UC), Gessho, Shantotto II, Ulmia. **Scorer matches: yes.** Constraint checks: pass.
+Expected top: Arciela II, Karaha-Baruha, Mnejing, Nashmeira, Ovjang. **Scorer matches: yes.** Constraint checks: pass.
 
-Why: BLM covers nukes/MB but not tank, healing, haste or refresh. Camps weight skillchains (sc_support 2) and burst damage. Gessho (tank, sc_partner, Darkness-property WS) beats Amchuchu because the magic_tank rule is -1.5 in physical-leaning camps. Apururu (UC) + Ajido-Marujido is a sourced pair (+25% cure potency for Apururu). Ulmia gives Ballad to a BLM main (sourced job reaction), March and Minuet. Shantotto II plus the two sc_partner trusts triggers the burst-on-chain bonus.
+Why: BLM covers nukes/MB but not tank, healing, haste or refresh, and it learns no Refresh (BG-Wiki), so Refresh for the player is a full gap. Arciela II gives Refresh II to a BLM main (BG-Wiki job list) and to the MP-using trusts. Mnejing tanks (innate -37.5% damage taken, +1.88 at medium physical damage) and has a sourced pair with Nashmeira, who also pairs with Ovjang (sourced). Karaha-Baruha heals and is a skillchain partner. Lineup #2 swaps Arciela II and Ovjang for Koru-Moru and Shantotto II (0.65 behind).
 
-**#1 score 136.22** {"role_fit": 58, "traits": 11.12, "gap_coverage": 48.0, "synergy": 5.1, "synergy_derived": 14.0}
+**#1 score 133.62** {"role_fit": 58, "traits": 11.75, "gap_coverage": 42.0, "synergy": 6.0, "synergy_derived": 14.0, "survivability": 1.88}
+
+| Trust | Slot | Reason |
+|---|---|---|
+| Mnejing | tank | Tank PLD/PLD in tank slot: enmity_tools, covers tank, synergy: nashmeira_mnejing, innate DT-37.5% |
+| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, sc_partner, covers healing, covers status_removal, covers sc_support |
+| Arciela II | support | Support RDM/BLM in support slot: haste_ii, refresh_ii, sc_level3, magic_burst, covers haste_supply, covers refresh_supply |
+| Nashmeira | damage | Melee Fighter PUP/WHM in damage slot: synergy: nashmeira_mnejing, synergy: nashmeira_ovjang |
+| Ovjang | damage | Offensive Caster BLM/RDM in damage slot: synergy: nashmeira_ovjang |
+
+**#2 score 132.97** {"role_fit": 58, "traits": 11.5, "gap_coverage": 42.0, "synergy": 5.6, "synergy_derived": 14.0, "survivability": 1.88}
+
+| Trust | Slot | Reason |
+|---|---|---|
+| Mnejing | tank | Tank PLD/PLD in tank slot: enmity_tools, covers tank, synergy: nashmeira_mnejing, innate DT-37.5% |
+| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, sc_partner, sc_level3, covers healing, covers haste_supply, covers status_removal |
+| Koru-Moru | support | Support RDM/WHM in support slot: haste_ii, refresh_ii, covers refresh_supply, job synergy: koru_refresh2_jobs, refresh coverage 4 |
+| Nashmeira | damage | Melee Fighter PUP/WHM in damage slot: synergy: nashmeira_mnejing |
+| Shantotto II | damage | Offensive Caster BLM/WHM in damage slot: magic_burst, synergy: shantotto2_burst |
+
+**#3 score 131.72** {"role_fit": 58, "traits": 12.12, "gap_coverage": 42.0, "synergy": 5.6, "synergy_derived": 14.0}
 
 | Trust | Slot | Reason |
 |---|---|---|
 | Gessho | tank | Tank NIN/WAR in tank slot: enmity_tools, sc_partner, sc_level3, covers tank, covers sc_support |
 | Apururu (UC) | healer | Healer WHM/RDM in healer slot: cure_tier_6, curaga, covers healing, covers haste_supply, covers status_removal, synergy: apururu_ajido |
-| Ulmia | support | Support BRD/BRD in support slot: song_march, song_minuet, covers refresh_supply, covers acc_att_buffs, job synergy: ulmia_ballad_jobs, refresh for 4 MP users |
+| Koru-Moru | support | Support RDM/WHM in support slot: haste_ii, refresh_ii, covers refresh_supply, job synergy: koru_refresh2_jobs |
 | Ajido-Marujido | damage | Offensive Caster BLM/RDM in damage slot: magic_burst, synergy: apururu_ajido |
-| Shantotto II | damage | Offensive Caster BLM/WHM in damage slot: synergy: shantotto2_burst |
-
-**#2 score 135.85** {"role_fit": 58, "traits": 10.75, "gap_coverage": 48.0, "synergy": 5.1, "synergy_derived": 14.0}
-
-| Trust | Slot | Reason |
-|---|---|---|
-| Mnejing | tank | Tank PLD/PLD in tank slot: enmity_tools, covers tank |
-| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, sc_partner, sc_level3, covers healing, covers haste_supply, covers status_removal |
-| Ulmia | support | Support BRD/BRD in support slot: song_march, song_minuet, covers refresh_supply, covers acc_att_buffs, synergy: ulmia_prishe, job synergy: ulmia_ballad_jobs |
-| Prishe | damage | Melee Fighter MNK/WHM in damage slot: synergy: ulmia_prishe |
-| Shantotto II | damage | Offensive Caster BLM/WHM in damage slot: magic_burst, synergy: shantotto2_burst |
-
-**#3 score 135.32** {"role_fit": 58, "traits": 9.62, "gap_coverage": 48.0, "synergy": 5.7, "synergy_derived": 14.0}
-
-| Trust | Slot | Reason |
-|---|---|---|
-| Amchuchu | tank | Tank RUN/WAR in tank slot: enmity_tools, sc_partner, sc_level3, magic_burst, magic_tank, covers tank |
-| Ferreous Coffin | healer | Healer WHM/WAR in healer slot: cure_tier_6, covers healing, covers haste_supply, covers status_removal, synergy: ferreous_light_opener |
-| Ulmia | support | Support BRD/BRD in support slot: song_march, song_minuet, covers refresh_supply, covers acc_att_buffs, synergy: ulmia_prishe, job synergy: ulmia_ballad_jobs |
-| Prishe | damage | Melee Fighter MNK/WHM in damage slot: synergy: ulmia_prishe |
 | Shantotto II | damage | Offensive Caster BLM/WHM in damage slot: synergy: shantotto2_burst |
 
 ## PLD + `unity_wanted`
 Expected top: Joachim, Karaha-Baruha, Koru-Moru, Shantotto II, Star Sibyl. **Scorer matches: yes.** Constraint checks: pass.
 
-Why: PLD tanks, so the tank slot becomes flex and a trust tank would cost 8 (extra tank). Koru-Moru has two sourced job reactions for a PLD main (Haste II and Refresh II). Karaha-Baruha heals and pairs with Star Sibyl (sourced). Joachim covers March, -na and enfeebles. Shantotto II adds magic damage. #1 and #2 tie at 120.10; the tie is broken by sorted names.
+Why: PLD tanks, so the tank slot becomes flex and a trust tank would cost 8 (extra tank). PLD learns no Refresh (BG-Wiki), so Koru-Moru's Refresh II for a PLD main (sourced job reaction) still counts. Karaha-Baruha heals and pairs with Star Sibyl (sourced). Joachim covers March, -na and enfeebles. Shantotto II adds magic damage at a 1.0 penalty for her documented AoE fragility.
 
-**#1 score 120.10** {"role_fit": 54, "traits": 10.0, "gap_coverage": 38.5, "synergy": 7.6, "synergy_derived": 10.0}
+**#1 score 117.60** {"role_fit": 54, "traits": 10.0, "gap_coverage": 38.5, "synergy": 7.6, "synergy_derived": 10.0, "survivability": -2.5}
 
 | Trust | Slot | Reason |
 |---|---|---|
-| Joachim | flex (player tanks) | Support BRD/WHM in flex (player tanks) slot: song_march, na_spells, covers haste_supply, covers refresh_supply, covers status_removal, covers enfeebles |
-| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, sc_partner, covers sc_support, synergy: karaha_starsibyl |
-| Koru-Moru | support | Support RDM/WHM in support slot: haste_ii, refresh_ii, dispel, covers dispel, job synergy: koru_haste2_jobs, job synergy: koru_refresh2_jobs |
+| Joachim | flex (player tanks) | Support BRD/WHM in flex (player tanks) slot: song_march, na_spells, covers haste_supply, covers status_removal, covers enfeebles, covers acc_att_buffs |
+| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, sc_partner, covers sc_support, synergy: karaha_starsibyl, AoE-fragile (documented) |
+| Koru-Moru | support | Support RDM/WHM in support slot: haste_ii, refresh_ii, dispel, covers refresh_supply, covers dispel, job synergy: koru_haste2_jobs |
 | Star Sibyl | support | Special GEO/BRD in support slot: synergy: karaha_starsibyl |
-| Shantotto II | damage | Offensive Caster BLM/WHM in damage slot: synergy: shantotto2_burst |
+| Shantotto II | damage | Offensive Caster BLM/WHM in damage slot: synergy: shantotto2_burst, AoE-fragile (documented) |
 
-**#2 score 120.10** {"role_fit": 54, "traits": 10.75, "gap_coverage": 38.5, "synergy": 6.85, "synergy_derived": 10.0}
-
-| Trust | Slot | Reason |
-|---|---|---|
-| Prishe II | flex (player tanks) | Melee Fighter MNK/WHM in flex (player tanks) slot: curaga, synergy: ulmia_prishe2 |
-| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, sc_partner, na_spells, covers haste_supply, covers status_removal, covers sc_support |
-| Koru-Moru | support | Support RDM/WHM in support slot: haste_ii, refresh_ii, dispel, covers refresh_supply, covers dispel, covers enfeebles |
-| Ulmia | support | Support BRD/BRD in support slot: song_march, covers acc_att_buffs, synergy: ulmia_prishe2 |
-| Shantotto II | damage | Offensive Caster BLM/WHM in damage slot: synergy: shantotto2_burst |
-
-**#3 score 118.50** {"role_fit": 54, "traits": 10.0, "gap_coverage": 38.5, "synergy": 7.0, "synergy_derived": 9.0}
+**#2 score 116.75** {"role_fit": 54, "traits": 9.75, "gap_coverage": 38.5, "synergy": 7.0, "synergy_derived": 9.0, "survivability": -1.5}
 
 | Trust | Slot | Reason |
 |---|---|---|
 | Koru-Moru | flex (player tanks) | Support RDM/WHM in flex (player tanks) slot: haste_ii, refresh_ii, dispel, covers refresh_supply, covers dispel, covers enfeebles |
-| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, sc_partner, na_spells, covers haste_supply, covers status_removal, covers sc_support |
+| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, na_spells, covers status_removal, synergy: karaha_starsibyl, AoE-fragile (documented) |
 | Star Sibyl | support | Special GEO/BRD in support slot: synergy: karaha_starsibyl |
 | Ulmia | support | Support BRD/BRD in support slot: song_march, covers acc_att_buffs |
-| Shikaree Z | damage | Melee Fighter DRG/WHM in damage slot |
+| Ingrid | damage | Offensive Caster WHM/PLD in damage slot: sc_partner, covers haste_supply, covers sc_support |
+
+**#3 score 116.35** {"role_fit": 54, "traits": 11.25, "gap_coverage": 38.5, "synergy": 4.6, "synergy_derived": 10.0, "survivability": -2.0}
+
+| Trust | Slot | Reason |
+|---|---|---|
+| Ovjang | flex (player tanks) | Offensive Caster BLM/RDM in flex (player tanks) slot: sc_partner, covers sc_support |
+| Apururu (UC) | healer | Healer WHM/RDM in healer slot: cure_tier_6, curaga, na_spells, covers haste_supply, covers status_removal, refresh coverage 4.5 |
+| Joachim | support | Support BRD/WHM in support slot: song_march, covers enfeebles, covers acc_att_buffs |
+| Koru-Moru | support | Support RDM/WHM in support slot: haste_ii, refresh_ii, dispel, covers refresh_supply, covers dispel, job synergy: koru_haste2_jobs |
+| Shantotto II | damage | Offensive Caster BLM/WHM in damage slot: synergy: shantotto2_burst, AoE-fragile (documented) |
 
 ## RDM + `ambuscade_normal` (exclude: Apururu (UC))
 Extra check (no fixed expectation). Constraint checks: pass.
 
-Exclusion test: Apururu (UC) is removed (UC trusts can lapse) and Nashmeira II takes the Curaga healer role in #2/#3.
+Exclusion test: Apururu (UC) is removed (UC trusts can lapse) and Nashmeira II takes the Curaga healer role in #3.
 
-**#1 score 114.00** {"role_fit": 58, "traits": 12.75, "gap_coverage": 26.5, "synergy": 6.75, "synergy_derived": 10.0}
+**#1 score 109.75** {"role_fit": 58, "traits": 12.75, "gap_coverage": 26.5, "synergy": 6.75, "synergy_derived": 6.25, "survivability": -0.5}
 
 | Trust | Slot | Reason |
 |---|---|---|
 | Amchuchu | tank | Tank RUN/WAR in tank slot: enmity_tools, tank_defensive, sc_partner, covers tank, covers sc_support |
-| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, covers status_removal, synergy: karaha_starsibyl |
+| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, covers status_removal, synergy: karaha_starsibyl, AoE-fragile (documented) |
 | Star Sibyl | support | Special GEO/BRD in support slot: synergy: karaha_starsibyl |
-| Ulmia | support | Support BRD/BRD in support slot: song_march, song_madrigal, covers acc_att_buffs, synergy: ulmia_prishe2, job synergy: ulmia_ballad_jobs, refresh for 4 MP users |
+| Ulmia | support | Support BRD/BRD in support slot: song_march, song_madrigal, covers acc_att_buffs, synergy: ulmia_prishe2, job synergy: ulmia_ballad_jobs, refresh coverage 1.5 |
 | Prishe II | damage | Melee Fighter MNK/WHM in damage slot: curaga, synergy: ulmia_prishe2 |
 
-**#2 score 110.60** {"role_fit": 58, "traits": 14.0, "gap_coverage": 26.5, "synergy": 2.1, "synergy_derived": 10.0}
+**#2 score 106.75** {"role_fit": 58, "traits": 10.75, "gap_coverage": 26.5, "synergy": 7.5, "synergy_derived": 4.5, "survivability": -0.5}
+
+| Trust | Slot | Reason |
+|---|---|---|
+| Gessho | tank | Tank NIN/WAR in tank slot: enmity_tools, tank_defensive, sc_partner, covers tank, covers sc_support |
+| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, covers status_removal, synergy: karaha_starsibyl, AoE-fragile (documented) |
+| Star Sibyl | support | Special GEO/BRD in support slot: synergy: karaha_starsibyl |
+| Ulmia | support | Support BRD/BRD in support slot: song_march, song_madrigal, covers acc_att_buffs, synergy: ulmia_prishe, job synergy: ulmia_ballad_jobs, refresh coverage 1 |
+| Prishe | damage | Melee Fighter MNK/WHM in damage slot: synergy: ulmia_prishe |
+
+**#3 score 106.50** {"role_fit": 58, "traits": 14.25, "gap_coverage": 26.5, "synergy": 1.5, "synergy_derived": 6.25}
 
 | Trust | Slot | Reason |
 |---|---|---|
 | Amchuchu | tank | Tank RUN/WAR in tank slot: enmity_tools, tank_defensive, sc_partner, covers tank, covers sc_support |
 | Nashmeira II | healer | Healer PUP/WHM in healer slot: curaga, cure_tier_6, na_spells, erase, covers status_removal |
-| Qultada | support | Support COR/RNG in support slot: roll_chaos, covers acc_att_buffs, refresh for 4 MP users |
+| Qultada | support | Support COR/RNG in support slot: roll_chaos, covers acc_att_buffs, refresh coverage 1.5 |
 | Ulmia | support | Support BRD/BRD in support slot: song_march, song_madrigal, job synergy: ulmia_ballad_jobs |
-| Shantotto II | damage | Offensive Caster BLM/WHM in damage slot: synergy: shantotto2_burst |
-
-**#3 score 110.25** {"role_fit": 58, "traits": 10.75, "gap_coverage": 26.5, "synergy": 7.5, "synergy_derived": 7.5}
-
-| Trust | Slot | Reason |
-|---|---|---|
-| Gessho | tank | Tank NIN/WAR in tank slot: enmity_tools, tank_defensive, sc_partner, covers tank, covers sc_support |
-| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, covers status_removal, synergy: karaha_starsibyl |
-| Star Sibyl | support | Special GEO/BRD in support slot: synergy: karaha_starsibyl |
-| Ulmia | support | Support BRD/BRD in support slot: song_march, song_madrigal, covers acc_att_buffs, synergy: ulmia_prishe, job synergy: ulmia_ballad_jobs, refresh for 3 MP users |
-| Prishe | damage | Melee Fighter MNK/WHM in damage slot: synergy: ulmia_prishe |
+| Ovjang | damage | Offensive Caster BLM/RDM in damage slot |
 
 ## RDM + `odyssey_gaol`
 Extra check (no fixed expectation). Constraint checks: pass.
 
 Sheol Gaol bans Unity Concord trusts (BG-Wiki), so Apururu (UC) is absent from all three lineups.
 
-**#1 score 119.50** {"role_fit": 58, "traits": 14.25, "gap_coverage": 30.5, "synergy": 6.75, "synergy_derived": 10.0}
+**#1 score 114.25** {"role_fit": 58, "traits": 14.25, "gap_coverage": 30.5, "synergy": 6.75, "synergy_derived": 6.25, "survivability": -1.5}
 
 | Trust | Slot | Reason |
 |---|---|---|
 | Amchuchu | tank | Tank RUN/WAR in tank slot: enmity_tools, tank_defensive, sc_partner, magic_tank, covers tank, covers sc_support |
-| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, covers status_removal, synergy: karaha_starsibyl |
+| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, covers status_removal, synergy: karaha_starsibyl, AoE-fragile (documented) |
 | Star Sibyl | support | Special GEO/BRD in support slot: synergy: karaha_starsibyl |
-| Ulmia | support | Support BRD/BRD in support slot: song_march, covers acc_att_buffs, synergy: ulmia_prishe2, job synergy: ulmia_ballad_jobs, refresh for 4 MP users |
+| Ulmia | support | Support BRD/BRD in support slot: song_march, covers acc_att_buffs, synergy: ulmia_prishe2, job synergy: ulmia_ballad_jobs, refresh coverage 1.5 |
 | Prishe II | damage | Melee Fighter MNK/WHM in damage slot: curaga, synergy: ulmia_prishe2 |
 
-**#2 score 115.25** {"role_fit": 58, "traits": 13.75, "gap_coverage": 30.5, "synergy": 3.0, "synergy_derived": 10.0}
+**#2 score 112.62** {"role_fit": 58, "traits": 9.5, "gap_coverage": 30.5, "synergy": 4.5, "synergy_derived": 6.0, "survivability": 4.12}
 
 | Trust | Slot | Reason |
 |---|---|---|
-| Amchuchu | tank | Tank RUN/WAR in tank slot: enmity_tools, tank_defensive, sc_partner, magic_tank, covers tank, covers sc_support |
-| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, synergy: karaha_starsibyl |
-| Joachim | support | Support BRD/WHM in support slot: na_spells, erase, song_march, covers status_removal, covers acc_att_buffs, refresh for 4 MP users |
+| Mnejing | tank | Tank PLD/PLD in tank slot: enmity_tools, covers tank, innate DT-37.5% |
+| Karaha-Baruha | healer | Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, sc_partner, covers status_removal, covers sc_support |
 | Star Sibyl | support | Special GEO/BRD in support slot: synergy: karaha_starsibyl |
-| Shikaree Z | damage | Melee Fighter DRG/WHM in damage slot |
+| Ulmia | support | Support BRD/BRD in support slot: song_march, covers acc_att_buffs, job synergy: ulmia_ballad_jobs, refresh coverage 2 |
+| Ovjang | damage | Offensive Caster BLM/RDM in damage slot |
 
-**#3 score 114.88** {"role_fit": 58, "traits": 14.88, "gap_coverage": 30.5, "synergy": 1.5, "synergy_derived": 10.0}
+**#3 score 111.62** {"role_fit": 58, "traits": 14.62, "gap_coverage": 30.5, "synergy": 1.5, "synergy_derived": 7.0}
 
 | Trust | Slot | Reason |
 |---|---|---|
 | Amchuchu | tank | Tank RUN/WAR in tank slot: enmity_tools, tank_defensive, sc_partner, magic_tank, covers tank, covers sc_support |
 | Nashmeira II | healer | Healer PUP/WHM in healer slot: curaga, cure_tier_6, na_spells, erase, covers status_removal |
 | Star Sibyl | support | Special GEO/BRD in support slot |
-| Ulmia | support | Support BRD/BRD in support slot: song_march, covers acc_att_buffs, job synergy: ulmia_ballad_jobs, refresh for 4 MP users |
-| Shikaree Z | damage | Melee Fighter DRG/WHM in damage slot |
+| Ulmia | support | Support BRD/BRD in support slot: song_march, covers acc_att_buffs, job synergy: ulmia_ballad_jobs, refresh coverage 2 |
+| Ovjang | damage | Offensive Caster BLM/RDM in damage slot |
 
 ## Notes
 - The search is heuristic. A lineup with a higher score could exist outside the candidate set. Deterministic output was checked with two PYTHONHASHSEED values.

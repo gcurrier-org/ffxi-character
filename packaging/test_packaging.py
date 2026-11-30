@@ -28,6 +28,7 @@ class TestForbidden(unittest.TestCase):
             "server/config.json",
             "addon/characterinfo/data/settings.xml",
             "web/ref/lineups/weights.json",
+            "web/ref/lineups/scoring_factors.json",
             "web/ref/travel/nodes.json",
             "logs",
             "logs/.gitkeep",

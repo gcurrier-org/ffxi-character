@@ -14,6 +14,7 @@ import test_server  # noqa: E402
 
 PATH = "/ref/lineups/weights.json"
 REAL = os.path.join(os.path.dirname(HERE), "web", "ref", "lineups")
+NEW_KEYS = ("refresh_conditional_factor", "refresh_emergency_factor", "refresh_subjob_factor", "fragile_aoe", "tank_innate_dt_per_10pct", "aoe_pull_risk")
 
 
 def tree_hash(d):
@@ -131,6 +132,41 @@ class TestWeightsPut(test_server.Base):
         d = self.doc(); del d["weights"]["role_fit"]
         self.assertEqual(self.wput(d)[0].status, 422)
         self.assertEqual(self.stored(), keep)
+
+    def test_new_weights_are_saved_and_checked_against_their_ranges(self):
+        r, d = self.wput(self.doc(refresh_subjob_factor=0.75, refresh_conditional_factor=0.4, refresh_emergency_factor=0.1,
+                                  fragile_aoe=-5, tank_innate_dt_per_10pct=2, aoe_pull_risk=-6))
+        self.assertEqual(r.status, 200, d)
+        self.assertEqual(self.stored()["weights"]["refresh_subjob_factor"], 0.75)
+        keep = self.stored()
+        for vals in ({"refresh_subjob_factor": 1.5}, {"refresh_conditional_factor": -0.1}, {"fragile_aoe": 1},
+                     {"tank_innate_dt_per_10pct": 6}, {"aoe_pull_risk": -25}):
+            self.assertEqual(self.wput(self.doc(**vals))[0].status, 422, vals)
+        self.assertEqual(self.stored(), keep)
+
+    def test_old_saved_weights_still_load(self):
+        # a weights.json saved before the six new keys existed is still served, and both scorers overlay it on the defaults
+        old = {k: v for k, v in self.defaults.items() if k not in NEW_KEYS}
+        old["role_fit"] = 12
+        with open(os.path.join(self.dir, "weights.json"), "w") as f:
+            json.dump({"schema": "ffxi-lineups-weights/1", "weights": old}, f)
+        r, d = self.req("GET", PATH)
+        self.assertEqual(r.status, 200)
+        self.assertEqual(json.loads(d)["weights"], old)
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("reference_scorer_t", os.path.join(self.dir, "reference_scorer.py"))
+        mod = importlib.util.module_from_spec(spec)
+        dwb, sys.dont_write_bytecode = sys.dont_write_bytecode, True  # no __pycache__ in the spec folder
+        try:
+            spec.loader.exec_module(mod)
+        finally:
+            sys.dont_write_bytecode = dwb
+        w = mod.load_weights(os.path.join(self.dir, "weights.json"))
+        self.assertEqual(w["role_fit"], 12)
+        for k in NEW_KEYS:
+            self.assertEqual(w[k], self.defaults[k], k)
+        # re-saving from the page sends the full set (defaults + saved), which the server accepts
+        self.assertEqual(self.wput({"schema": "ffxi-lineups-weights/1", "weights": {**self.defaults, **old}})[0].status, 200)
 
     def test_size_and_content_type_limits(self):
         r, _ = self.wput(b" " * (65 * 1024))

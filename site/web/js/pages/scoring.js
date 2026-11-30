@@ -90,12 +90,14 @@ initPage("scoring", async ({ main, char }) => {
 
   const fmt = (o) => Object.entries(o || {}).filter(([, v]) => v).map(([k, v]) => `${words(k)} ${v}`).join(", ") || "—";
   const sits = spec.situations.situations;
+  const pull = spec.factors.aoe_pull.pull_risk.levels;
   const sitView = el("div", { class: "score-wrap" },
-    el("p", { class: "small", text: "What each situation asks for. The trait and need numbers feed the factors above; they come from the lineup data files and are read-only here." }),
+    el("p", { class: "small", text: "What each situation asks for. The trait and need numbers feed the factors above; they come from the lineup data files and are read-only here. Pull risk is the open-field AoE pull risk (community practice); the farming mode on the Lineups tab changes it only where it is set." }),
     el("div", { class: "score-scroll" }, el("table", { class: "data" },
-      el("thead", {}, el("tr", {}, ["Situation", "Traits it wants", "Needs", "Status"].map((t) => el("th", { text: t })))),
+      el("thead", {}, el("tr", {}, ["Situation", "Traits it wants", "Needs", "Pull risk", "Status"].map((t) => el("th", { text: t })))),
       el("tbody", {}, sits.map((s) => el("tr", { "data-situation": s.id },
         el("th", { scope: "row", text: s.name }), el("td", { text: fmt(s.traits_that_matter) }), el("td", { text: fmt(s.need_weights) }),
+        el("td", { class: "num", text: Object.prototype.hasOwnProperty.call(pull, s.id) ? String(pull[s.id]) : "—" }),
         el("td", {}, s.confirmed === false ? badge("unconfirmed", "warn") : badge("confirmed", "ok"))))))));
 
   const tabs = makeTabs({ page: "scoring", charKey: char.key, label: "Scoring", tabs: [

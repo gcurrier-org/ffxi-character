@@ -145,6 +145,52 @@ add('dynamis','Dynamis (current, non-Divergence)','dynamis',[src('ffx_ae','All [
     tpl(TANK,HEAL,SUP,DMG,DMG),T(adds=th('high','community_practice','Mob groups; links are common.'),refresh_need=th('medium')),
     {'enmity_tools':2,'curaga':2,'haste_ii':1.5,'refresh_ii':1,'song_march':1,'sc_partner':1,'nuke_aoe':0.5},
     {'healing':3,'tank':2,'haste_supply':1.5,'refresh_supply':1,'status_removal':0.5,'sc_support':1})
+# --- added 2026-11-30: battlefield types and open-field types that were missing ---
+# Trust permission comes from the same two lists as above (BG-Wiki Category:Trust, FFXIclopedia Alter Egos); threat levels are community practice.
+add('skcnm','SKCNM (Macrocosmic / Microcosmic Orb battlefields)','battlefield',[ref('ffxiclopedia','Alter_Egos','All [[SCNM]] and [[SKCNM]] battles',1793143,'Battlefield Participation'),
+    src('bg_cat_trust','Trusts may not be summoned in: ... Non-Macro/ Microcosmic Orb Battlefields'),
+    ref('bg-wiki','Macrocosmic_Orb','Used to enter [[SKCNM|Sacred Kindred Crest]] fights ... All battlefields are uncapped, allow up to six members, last 30 minutes, and allow the person trading the orb to select a difficulty for the battle (Very Easy, Easy, Normal, Difficult, Very Difficult).',727214),
+    ref('bg-wiki','Microcosmic_Orb','Used in [[SKCNM|Sacred Kindred Crest]] fights.',597479)],
+    STD,T(physical_damage=th('varies','community_practice','The difficulty is chosen when the orb is traded (BG-Wiki Macrocosmic Orb).'),aoe=th('medium'),needs_skillchain=th('medium'),needs_dispel=th('medium'),needs_erase_na=th('medium'),refresh_need=th('medium')),
+    {'enmity_tools':2,'tank_defensive':1.5,'cure_tier_6':1.5,'curaga':1,'haste_ii':1.5,'refresh_ii':1,'song_march':1,'na_spells':1,'dispel':1,'sc_partner':1},
+    {'healing':3,'tank':2.5,'haste_supply':1.5,'refresh_supply':1,'status_removal':1,'dispel':1,'enfeebles':0.5,'acc_att_buffs':0.5,'sc_support':1},
+    notes=['Only Macrocosmic and Microcosmic Orb fights allow trusts; BCNM, KSNM, KCNM and HKCNM orb fights do not (BG-Wiki Category:Trust).'])
+add('delve','Delve (field NMs and fracture)','delve',[src('bg_cat_trust','[[Delve]]'),src('ffx_ae','[[Delve]]'),
+    ref('bg-wiki','Category:Delve',"Field-based delve battles take place in outdoor areas which correspond with the locations of the seven Naakuals. ... Delve Fractures take place in [[Cirdas Caverns]]",778838,'Delve Areas')],
+    STD,T(physical_damage=th('high'),aoe=th('high'),needs_skillchain=th('medium'),needs_dispel=th('medium'),needs_erase_na=th('medium'),refresh_need=th('high')),
+    {'enmity_tools':2,'tank_defensive':1.5,'curaga':1.5,'cure_tier_6':1.5,'haste_ii':2,'refresh_ii':1.5,'song_march':1.5,'roll_chaos':1,'dispel':1,'sc_partner':1,'na_spells':1},
+    {'healing':3,'tank':2.5,'haste_supply':2,'refresh_supply':1.5,'status_removal':1,'dispel':1,'enfeebles':1,'acc_att_buffs':1,'sc_support':1})
+add('incursion','Incursion','incursion',[src('bg_cat_trust','[[Incursion]]'),src('ffx_ae','[[Incursion]]')],
+    STD,T(physical_damage=th('high'),magic_damage=th('high'),aoe=th('high'),needs_dispel=th('medium'),needs_erase_na=th('medium'),refresh_need=th('high')),
+    {'enmity_tools':2,'tank_defensive':1.5,'curaga':1.5,'cure_tier_6':1.5,'haste_ii':2,'refresh_ii':1.5,'song_march':1.5,'dispel':1,'na_spells':1,'sc_partner':1},
+    {'healing':3,'tank':2.5,'haste_supply':2,'refresh_supply':1.5,'status_removal':1,'dispel':1,'enfeebles':1,'acc_att_buffs':1,'sc_support':1})
+add('legion','Legion','legion',[ref('bg-wiki','Category:Legion','Trusts may be called at anytime inside Legion, regardless of enmity.',778255),
+    src('ffx_ae','[[Legion]] (can re-summon during battle, even with enmity)')],
+    STD,T(physical_damage=th('high'),aoe=th('high'),adds=th('varies','community_practice','Legion battles bring several monsters; check the tome page.'),refresh_need=th('high')),
+    {'enmity_tools':2,'tank_defensive':1.5,'curaga':2,'cure_tier_6':1.5,'raise':1,'haste_ii':2,'refresh_ii':1.5,'song_march':1.5,'sc_partner':1},
+    {'healing':3,'tank':2.5,'haste_supply':2,'refresh_supply':1.5,'status_removal':1,'acc_att_buffs':1,'sc_support':1,'raise':0.5},
+    notes=['Trusts can be called again during battle, even with enmity (BG-Wiki, FFXIclopedia).'])
+add('walk_of_echoes','Walk of Echoes','walk_of_echoes',[src('bg_cat_trust','[[Walk of Echoes]]'),
+    ref('bg-wiki','Walk_of_Echoes','Walk of Echoes Battlefields ... Requirement=Kupofried\'s medallion |Level Cap=None |Time Limit=45 |Party Members=36',780737)],
+    STD,T(physical_damage=th('high'),magic_damage=th('high'),aoe=th('high'),needs_dispel=th('medium'),needs_erase_na=th('medium'),refresh_need=th('high')),
+    {'enmity_tools':2,'tank_defensive':1.5,'curaga':1.5,'cure_tier_6':1.5,'haste_ii':2,'refresh_ii':1.5,'song_march':1.5,'dispel':1,'na_spells':1,'sc_partner':1},
+    {'healing':3,'tank':2.5,'haste_supply':2,'refresh_supply':1.5,'status_removal':1,'dispel':1,'enfeebles':1,'acc_att_buffs':1,'sc_support':1})
+add('campaign_battle','Campaign battle','campaign',[src('bg_cat_trust','Any [[:Category:Campaign_Battle|Campaign battle]]'),src('ffx_ae','All [[Campaign Battle]]s and [[Campaign Ops]] battles')],
+    tpl(TANK,HEAL,SUP,DMG,DMG),T(adds=th('high','community_practice','Many beastmen and allied NPCs fight at once.'),aoe=th('medium'),refresh_need=th('medium')),
+    {'enmity_tools':1.5,'curaga':2,'haste_ii':1.5,'refresh_ii':1,'song_march':1,'sc_partner':1,'nuke_aoe':0.5},
+    {'healing':3,'tank':2,'haste_supply':1.5,'refresh_supply':1,'status_removal':0.5,'sc_support':1})
+FIELD_ONLY='Trusts are allowed in open-field areas by the general rule (FFXIclopedia Alter Egos); no statement specific to this kind of camp was found.'
+LINK=ref('ffxiclopedia','Link',"A link is when a [[Bestiary|monster]] you are fighting causes nearby monsters to join in the battle.",1754127)
+add('nm_camp','Open-field NM camping','camp',[FIELD],
+    tpl(TANK,HEAL,SUP,DMG,DMG),T(physical_damage=th('high'),magic_damage=th('medium'),aoe=th('medium'),adds=th('low'),needs_skillchain=th('medium'),needs_magic_burst=th('medium'),needs_dispel=th('medium'),needs_erase_na=th('medium'),refresh_need=th('high')),
+    {'enmity_tools':2,'tank_defensive':1.5,'cure_tier_6':1.5,'curaga':1,'haste_ii':2,'refresh_ii':1.5,'song_march':1.5,'roll_chaos':1,'dispel':1,'sc_partner':1.5,'magic_burst':1,'na_spells':1},
+    {'healing':3,'tank':2.5,'haste_supply':2,'refresh_supply':1.5,'status_removal':1,'dispel':1,'enfeebles':1,'acc_att_buffs':1,'sc_support':1.5,'mb_damage':1},
+    confirmed=False,unconfirmed_note=FIELD_ONLY,notes=['Other monsters (placeholders, linking families) can stand near the NM; see the farming mode.'])
+add('dungeon_link_camp','Dungeon / linking camp (open field)','camp',[FIELD,LINK],
+    tpl(TANK,HEAL,SUP,DMG,DMG),T(physical_damage=th('medium'),magic_damage=th('low'),aoe=th('low'),adds=th('high','community_practice','Monsters near the target can link (FFXIclopedia Link).'),needs_skillchain=th('high','community_practice','Chain kills reward fast kills; skillchains speed kills.'),needs_magic_burst=th('medium'),needs_dispel=th('low'),needs_erase_na=th('low'),refresh_need=th('high')),
+    {'enmity_tools':2,'cure_tier_6':1,'curaga':1,'haste_ii':2,'refresh_ii':1.5,'song_march':1.5,'song_minuet':1,'roll_chaos':1.5,'roll_fighter':1,'sc_partner':2,'sc_level3':1,'magic_burst':1.5},
+    {'healing':2.5,'tank':2,'haste_supply':2,'refresh_supply':1.5,'status_removal':0.5,'acc_att_buffs':1.5,'sc_support':2,'mb_damage':1},
+    confirmed=False,unconfirmed_note=FIELD_ONLY)
 excluded=[
  {'id':'salvage','name':'Salvage','sources':[src('bg_cat_trust','Trusts may not be summoned in: ... Salvage'),src('ffx_ae','Trust spells cannot be cast in ... [[Salvage]]')]},
  {'id':'assault','name':'Assault','sources':[src('bg_cat_trust','Trusts may not be summoned in: ... Assault'),src('ffx_ae','Trust spells cannot be cast in ... [[Assault]]')]},
@@ -155,7 +201,10 @@ excluded=[
  {'id':'ballista_brenner','name':'Ballista / Brenner','sources':[src('bg_cat_trust','Trusts may not be summoned in: ... Ballista/ Brenner')]},
  {'id':'level_restricted','name':'Content granting a level restriction','sources':[src('bg_cat_trust','Trusts may not be summoned in: Content granting a Level Restriction')]},
  {'id':'confrontations','name':'Confrontations','sources':[src('bg_cat_trust','Trusts may not be summoned in: ... Confrontations')]},
- {'id':'orb_battlefields','name':'Non-Macrocosmic / Microcosmic Orb battlefields','sources':[src('bg_cat_trust','Trusts may not be summoned in: ... Non-Macro/ Microcosmic Orb Battlefields')]},
+ {'id':'orb_battlefields','name':'Non-Macrocosmic / Microcosmic Orb battlefields (BCNM, KSNM, KCNM, HKCNM orb fights)','sources':[src('bg_cat_trust','Trusts may not be summoned in: ... Non-Macro/ Microcosmic Orb Battlefields'),
+   ref('bg-wiki','Category:Battlefields',"This classification has grown to encompass [[:Category:BSNM|BSNMs]], [[:Category:KSNM|KSNMs]], [[:Category:KCNM|KCNMs]], [[:Category:HKCNM|HKCNMs]], [[:Category:SKCNM|SKCNMs]]. These fights can be entered using special orbs, which are obtained from [[Shami]] in exchange for [[Beastmen's Seal]]s, [[Kindred's Seal]]s, [[Kindred's Crest]]s, [[High Kindred's Crest]]s, and [[Sacred Kindred's Crest]]s respectively.",762621)],
+  'note':'SKCNM fights (Sacred Kindred\'s Crest: Macrocosmic / Microcosmic Orb) are the exception and are modelled as the skcnm situation.'},
+ {'id':'enm','name':'ENM (Empty Non-Mission battlefields)','sources':[ref('ffxiclopedia','Category:ENM','[[Alter Egos]] (and [[Adventuring Fellow]]s?) may not be summoned.',1779289)]},
  {'id':'cities','name':'Cities','sources':[src('ffx_ae','Trust spells cannot be cast in cities')]},
  {'id':'dynamis_divergence_solo','name':'Dynamis - Divergence (solo)','reason':'Trusts are allowed, but entry needs 3+ players, so it is not solo content.','sources':[ref('bg-wiki','Category:Dynamis_-_Divergence','Parties must be between 3 and 18 players. ... Trusts may be called in individual parties.')]},
  {'id':'limbus','name':'Limbus','confirmed':False,'reason':'Sources conflict.','note':'BG-Wiki lists Limbus as allowed (restricted to 3 trusts); FFXIclopedia Alter Egos lists Limbus as a place trusts cannot be cast. Kept out of the generator until confirmed.',
@@ -163,8 +212,8 @@ excluded=[
  {'id':'meeble_burrows','name':'Meeble Burrows','confirmed':False,'reason':'Sources conflict.','note':'BG-Wiki allows trusts in Meeble Burrows boss fights; FFXIclopedia Alter Egos lists Meeble Burrows as a place trusts cannot be cast.',
   'sources':[src('bg_cat_trust','[[Meeble Burrows]] boss fights'),src('ffx_ae','Trust spells cannot be cast in ... [[Meeble Burrows]]')]},
 ]
-other_allowed=[{'name':n,'sources':[src('bg_cat_trust',q)]} for n,q in [('Delve','[[Delve]]'),('Incursion','[[Incursion]]'),('Legion','[[Legion]]'),('Walk of Echoes','[[Walk of Echoes]]'),('Campaign battles','Any Campaign battle'),('Campaign Ops (Splitting Heirs, Cracking Shells, Plucking Wings, Fiat Lux)','Certain [[Campaign Ops]]'),('Battlefields: The Buried God, The Blood-bathed Crown, A Malicious Manifest','Certain [[Battlefields]]')]]
-doc={'schema':'ffxi-ref/1','dataset':'lineup-situations','generatedAt':NOW,'generator':{'tool':'tools/lineups/build_situations.py','version':'1.0'},
+other_allowed=[{'name':n,'sources':[src('bg_cat_trust',q)]} for n,q in [('Campaign Ops (Splitting Heirs, Cracking Shells, Plucking Wings, Fiat Lux)','Certain [[Campaign Ops]]'),('Battlefields: The Buried God, The Blood-bathed Crown, A Malicious Manifest','Certain [[Battlefields]]')]]
+doc={'schema':'ffxi-ref/1','dataset':'lineup-situations','generatedAt':NOW,'generator':{'tool':'tools/lineups/build_situations.py','version':'1.1'},
  'note':'Retail content where trusts are allowed. Each situation cites the trust permission. Threat levels marked basis=community_practice are common practice, not game data. traits_that_matter and need_weights are scoring inputs, not game data.',
  'source_precedence':['ffxiclopedia','bg-wiki','sqex-forum'],
  'global_rules':{'max_trusts':5,'source':src('bg_cat_trust',"Completing Rhapsodies of Vana'diel Mission 2-13 allows players to summon up to five."),

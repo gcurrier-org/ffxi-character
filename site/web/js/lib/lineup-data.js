@@ -7,9 +7,9 @@ export const LINEUPS_BASE = "/ref/lineups/";
 export const WEIGHTS_URL = LINEUPS_BASE + "weights.json";
 export const WEIGHTS_SCHEMA = "ffxi-lineups-weights/1";
 // the Expert's files; scoring_weights.json holds the defaults and is never written by the site
-export const SPEC_FILES = { situations: "situations.json", features: "trust_features.json", jobs: "job_profiles.json", synergy: "synergy_pairs.json", defaults: "scoring_weights.json", tags: "tags.json" };
+export const SPEC_FILES = { situations: "situations.json", features: "trust_features.json", jobs: "job_profiles.json", synergy: "synergy_pairs.json", defaults: "scoring_weights.json", tags: "tags.json", factors: "scoring_factors.json" };
 
-/** The six spec files as { situations, features, jobs, synergy, defaults, tags, info }. Throws Error with .missing = [file names] when one is not installed. */
+/** The seven spec files as { situations, features, jobs, synergy, defaults, tags, factors, info }. Throws Error with .missing = [file names] when one is not installed. */
 export async function loadSpec() {
   const missing = [];
   const out = {};
