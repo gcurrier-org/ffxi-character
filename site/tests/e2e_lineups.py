@@ -2,14 +2,15 @@
 # SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 """Browser checks for Trusts > Lineups and the Scoring page (headless Chrome via Playwright; dev tool, box only).
 The page reads the real spec files in web/ref/lineups from the running site server. Only weights.json is intercepted (served from memory,
-PUTs captured), so the real web/ref/lineups folder is never written. Needs the site server on 127.0.0.1:8765. Run: python e2e_lineups.py"""
+PUTs captured), so the real web/ref/lineups folder is never written. Needs the site server on 127.0.0.1:8765 (or FFXI_SITE_BASE).
+Run: python e2e_lineups.py"""
 import json, os, sys, re
 from playwright.sync_api import sync_playwright
 
-BASE = "http://127.0.0.1:8765"
+BASE = os.environ.get("FFXI_SITE_BASE", "http://127.0.0.1:8765")
 HERE = os.path.dirname(os.path.abspath(__file__))
 LDIR = os.path.join(HERE, "..", "web", "ref", "lineups")
-SHOTS = "/workspace/ffxi-site-shots"
+SHOTS = os.environ.get("FFXI_SHOTS", "/workspace/ffxi-site-shots")
 results = []
 BANNED_WORD = "gl" + "en"
 
@@ -182,6 +183,50 @@ def main():
         check("lineups: the exclusion matches the reference scorer's --exclude behaviour (no Amchuchu in the pool)", "left out" in pg.inner_text(".lineup-exclude summary"))
         pg.uncheck(".lineup-exlist input[data-trust='Amchuchu']")
         pg.wait_for_timeout(400)
+        # swap: one pick for another learned trust of the same positional category; the score is recalculated on the spot
+        pick(pg, "RDM", "ambuscade_normal")
+        c0 = cards(pg).nth(0)
+        before = members(pg, 0)
+        sc_before = float(c0.locator(".lineup-score").inner_text().split()[1])
+        out_name = None
+        for name in before:
+            c0.locator("select.lineup-swap-out").select_option(name)
+            if c0.locator("select.lineup-swap-in option").count() > 1:
+                out_name = name
+                break
+        check("lineups: some pick has a same-category swap", out_name is not None)
+        in_name = c0.locator("select.lineup-swap-in option").nth(1).get_attribute("value")
+        cat = {"Tank": "tank", "Healer": "healer", "Support": "support", "Special": "support", "Melee Fighter": "damage", "Ranged Fighter": "damage", "Offensive Caster": "damage"}
+        roles = {r["name"]: r["role"] for r in rd("trust_features.json")["records"]}
+        check("lineups: swap offers only the same positional category", all(cat[roles[o.get_attribute("value")]] == cat[roles[out_name]] for o in c0.locator("select.lineup-swap-in option").all()[1:]))
+        c0.locator("select.lineup-swap-in").select_option(in_name)
+        pg.wait_for_timeout(200)
+        after = members(pg, 0)
+        check("lineups: the swapped trust takes the same place", after == [in_name if x == out_name else x for x in before], f"{after}")
+        sc_txt = c0.locator(".lineup-score").inner_text()
+        was = c0.locator(".lineup-was").inner_text()
+        check("lineups: the score is recalculated and the suggested score kept for comparison", re.fullmatch(r"score -?[\d.]+", sc_txt) is not None and was == f"swapped; suggested {sc_before:g}", f"{sc_txt} / {was}")
+        chg = c0.locator(".lineup-change").inner_text()
+        check("lineups: the breakdown says what changed and why", f"{in_name} in for {out_name}" in chg and "had:" in chg, chg)
+        check("lineups: the script follows the swap", f'input /ma "{in_name}" <me>' in script_of(pg, 0) and f'"{out_name}"' not in script_of(pg, 0))
+        c0.locator("button[data-act=undo]").click()
+        pg.wait_for_timeout(200)
+        check("lineups: Undo swaps restores the suggested lineup", members(pg, 0) == before and c0.locator(".lineup-was").count() == 0 and float(c0.locator(".lineup-score").inner_text().split()[1]) == sc_before)
+        # farming mode: open field only; mass farming and linking camps change AoE pull risk
+        check("lineups: the farming mode is disabled outside open-field situations", pg.is_disabled("#lineup-mode"))
+        check("lineups: plain status names the job levels used", re.search(r"Scored for RDM\d+", pg.inner_text(".lineup-levels")) is not None, pg.inner_text(".lineup-levels"))
+        pick(pg, "BLM", "exp_camp")
+        check("lineups: the farming mode is usable in an open-field camp", not pg.is_disabled("#lineup-mode"))
+        got_modes = {}
+        for m in ("standard", "mass", "linking"):
+            pg.select_option("#lineup-mode", m)
+            pg.wait_for_timeout(400)
+            got_modes[m] = [cards(pg).nth(i).locator(".lineup-score").inner_text() for i in range(3)] + [",".join(members(pg, i)) for i in range(3)]
+        check("lineups: mass farming changes the result (AoE counts as a plus)", got_modes["mass"] != got_modes["standard"], str(got_modes))
+        check("lineups: linking camps never score above the standard setting", all(float(a.split()[1]) <= float(b.split()[1]) for a, b in zip(got_modes["linking"][:3], got_modes["standard"][:3])), str(got_modes))
+        check("lineups: the info text explains the Refresh rule and the Ulmia observation", "Red Mage 41" in pg.text_content(".lineup-howto") and "player observation" in pg.text_content(".lineup-howto"))
+        pg.select_option("#lineup-mode", "standard")
+        pg.wait_for_timeout(300)
         # caveats from the data
         pick(pg, "RUN", "exemplar_camp")
         cav = pg.inner_text(".lineup-caveats")

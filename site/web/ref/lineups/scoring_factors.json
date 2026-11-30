@@ -1,0 +1,442 @@
+{
+ "schema": "ffxi-ref/1",
+ "dataset": "lineup-scoring-factors",
+ "note": "Sourced per-trust inputs for the reach-based Refresh credit, AoE fragility, tank innate damage reduction and AoE pull risk, plus the Refresh learn levels used for the player's own Refresh. Reach, strength and level-map numbers are design weights; the behaviours they encode are quoted from the cited pages. basis=community_practice marks common practice, not game data; basis=player_observation marks something seen in play that no wiki documents. Hand-curated; docs/scoring_spec.md explains the formulas.",
+ "refresh_reach": {
+  "def": "How reliably a trust restores MP to (a) the player, by player main job, and (b) other trusts in the party. reliability: always=1.0, conditional=W.refresh_conditional_factor, emergency=W.refresh_emergency_factor. player.subjobs: support jobs that also qualify the player (when the support job is known).",
+  "trusts": {
+   "King of Hearts": {
+    "player": {
+     "jobs": "any",
+     "reliability": "always"
+    },
+    "trusts": {
+     "jobs": [],
+     "reliability": "none"
+    },
+    "quote": [
+     "BG: Casts Haste, Refresh, and Phalanx on the player regardless of their job or enmity. Will not cast Haste or Refresh on other players or trusts.",
+     "FFX: Haste II, Refresh II, and Phalanx II on himself and his summoning player, regardless of job"
+    ],
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#King_of_Hearts",
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_King_of_Hearts"
+    ],
+    "confirmed": true
+   },
+   "Koru-Moru": {
+    "player": {
+     "jobs": [
+      "WHM",
+      "BLM",
+      "RDM",
+      "PLD",
+      "SMN",
+      "GEO",
+      "RUN",
+      "SCH"
+     ],
+     "reliability": "always",
+     "subjobs": [
+      "WHM"
+     ]
+    },
+    "trusts": {
+     "jobs": [
+      "WHM",
+      "BLM",
+      "RDM",
+      "PLD",
+      "SMN",
+      "GEO",
+      "RUN",
+      "SCH"
+     ],
+     "reliability": "always"
+    },
+    "quote": [
+     "BG: Casts buffs on party members based on job: Refresh II: WHM, BLM, RDM, PLD, SMN, GEO, RUN, SCH*, or any character with WHM subjob.",
+     "FFX: May cast refresh, flurry, or haste on you, depending on your main job"
+    ],
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Koru-Moru",
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_Koru-Moru"
+    ],
+    "confirmed": true,
+    "note": "SCH: stops once Sublimation is used (BG). The \"any character with WHM subjob\" clause is applied to the player when the character data has a support job."
+   },
+   "Arciela II": {
+    "player": {
+     "jobs": [
+      "WHM",
+      "BLM",
+      "RDM",
+      "PLD",
+      "SMN",
+      "GEO",
+      "RUN",
+      "SCH"
+     ],
+     "reliability": "always",
+     "subjobs": [
+      "WHM"
+     ]
+    },
+    "trusts": {
+     "jobs": [
+      "WHM",
+      "BLM",
+      "RDM",
+      "PLD",
+      "SMN",
+      "GEO",
+      "RUN",
+      "SCH"
+     ],
+     "reliability": "always"
+    },
+    "quote": [
+     "BG: Casts buffs on party members based on job: Refresh II: WHM, BLM, RDM, PLD, SMN, GEO, RUN, SCH*, or any character with WHM subjob."
+    ],
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Arciela_II"
+    ],
+    "confirmed": true,
+    "note": "The \"any character with WHM subjob\" clause is applied to the player when the character data has a support job."
+   },
+   "Ulmia": {
+    "player": {
+     "jobs": [
+      "WHM",
+      "BLM",
+      "RDM",
+      "SMN",
+      "GEO",
+      "SCH"
+     ],
+     "reliability": "conditional"
+    },
+    "trusts": {
+     "jobs": "mp_users",
+     "reliability": "conditional"
+    },
+    "quote": [
+     "BG: Ballad if the player's MP is under 75% and main job is WHM, BLM, RDM, SMN, GEO, or SCH.",
+     "FFX: Uses Pianissimo followed by a Ballad on her summoner when her summoner has below 75% MP."
+    ],
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Ulmia",
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_Ulmia"
+    ],
+    "confirmed": true,
+    "trigger": {
+     "player_mp_pct": 50,
+     "approx": true,
+     "basis": "player_observation",
+     "note": "Observed in play: Ulmia sings Ballad later than at 75% of the player's MP, at about 50%. This is a player observation, not a documented value; the 75% in the quotes is what the wikis state."
+    }
+   },
+   "Joachim": {
+    "player": {
+     "jobs": "mp_users",
+     "reliability": "conditional"
+    },
+    "trusts": {
+     "jobs": "mp_users",
+     "reliability": "conditional"
+    },
+    "quote": [
+     "BG: Ballad when Joachim's MP is below 75%. Casting Cure takes higher priority than songs"
+    ],
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Joachim",
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_Joachim"
+    ],
+    "confirmed": true
+   },
+   "Qultada": {
+    "player": {
+     "jobs": "mp_users",
+     "reliability": "conditional"
+    },
+    "trusts": {
+     "jobs": "mp_users",
+     "reliability": "conditional"
+    },
+    "quote": [
+     "BG: He replaces Fighter's Roll with Evoker's Roll if any party member has low MP (<66%)."
+    ],
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Qultada"
+    ],
+    "confirmed": true
+   },
+   "Apururu (UC)": {
+    "player": {
+     "jobs": "mp_users",
+     "reliability": "emergency"
+    },
+    "trusts": {
+     "jobs": "mp_users",
+     "reliability": "emergency"
+    },
+    "quote": [
+     "BG: Uses Devotion on party members that have <20% MP. Devotion and Martyr have a shorter range (10.6')"
+    ],
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Apururu_(UC)"
+    ],
+    "confirmed": true,
+    "note": "Not tagged in trust_features.json (no devotion/mp_give tag); added here only."
+   }
+  },
+  "self_only": {
+   "Rainemard": "BG: Casts Refresh when he falls below 50% MP (self only, already in self_only_buffs).",
+   "Amchuchu": "Refresh is self-only (self_only_buffs)."
+  }
+ },
+ "aoe_fragility": {
+  "def": "Documented fragility to enemy AoE. Penalty = W.fragile_aoe x strength x AOE_LEVEL[situation.threat_profile.aoe.level].",
+  "trusts": {
+   "Shantotto II": {
+    "strength": 1.0,
+    "quote": "BG: Possesses HP-10% ... she has relatively low HP and defenses making her very fragile and susceptible to dying from enemy AoE attacks.",
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Shantotto_II"
+    ]
+   },
+   "Koru-Moru": {
+    "strength": 1.0,
+    "quote": "BG: Will only use Convert at very low MP, making him susceptible to DoT or AoE death.",
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Koru-Moru"
+    ]
+   },
+   "Karaha-Baruha": {
+    "strength": 0.5,
+    "quote": "BG: HP-10% ... low HP on par with Summoner main-job. Has the lowest HP among the healers.",
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Karaha-Baruha"
+    ],
+    "note": "Low HP is documented; AoE death specifically is not, hence half strength."
+   }
+  }
+ },
+ "innate_dt": {
+  "def": "Documented innate damage-taken reduction on Tank-role trusts. Bonus = W.tank_innate_dt_per_10pct x (dt_pct/10) x PHYS_LEVEL[situation.threat_profile.physical_damage.level]. Only applied to a trust filling the tank slot.",
+  "trusts": {
+   "Mnejing": {
+    "dt_pct": 37.5,
+    "quote": [
+     "FFX: Innate -37.5% Damage Taken trait.",
+     "BG: Passive -37.5% Damage Taken Reduction."
+    ],
+    "sources": [
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_Mnejing",
+     "https://www.bg-wiki.com/ffxi/Trusts#Mnejing"
+    ]
+   },
+   "Valaineral": {
+    "dt_pct": 8,
+    "quote": "BG: ... Refresh+ ..., and Damage Taken -8%, HP+10%, MP+20%",
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Valaineral"
+    ]
+   }
+  },
+  "not_modeled": "HP+/-% modifiers on non-tanks (e.g. King of Hearts HP+25%, Balamor HP+40%) are documented but have no damage model to plug into; left out."
+ },
+ "aoe_pull": {
+  "def": "Risk that a trust's AoE nukes/weapon skills hit and link unclaimed nearby monsters. Penalty = W.aoe_pull_risk x strength x situation risk (pull_risk below).",
+  "general_source": {
+   "quote": "FFX Area of Effect: Players must be very cautious when using AoE spells, as their multi-targeting nature can often lead to unwanted or unanticipated links.",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Area_of_Effect"
+  },
+  "trusts": {
+   "Leonoyne": {
+    "strength": 1.0,
+    "quote": [
+     "BG: Favors Blizzaga III regardless of surrounding enemies.",
+     "FFX: Spells: Ice Spikes, Blizzaga I-III. Notable: Prioritizes AoE magic and abilities."
+    ],
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Leonoyne",
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_Leonoyne"
+    ]
+   },
+   "Semih Lafihna": {
+    "strength": 1.0,
+    "quote": "BG: Exercise caution when using Semih around multiple foes as Stellar Arrow is an AoE attack centered around its target.",
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Semih_Lafihna",
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_Semih_Lafihna"
+    ]
+   },
+   "Kayeel-Payeel": {
+    "strength": 0.5,
+    "quote": [
+     "BG: Quickly burns through his MP with spells like Burst II/Freeze II and -aja III spells.",
+     "FFX spells list: Blizzaga, Thundaga"
+    ],
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Kayeel-Payeel",
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_Kayeel-Payeel"
+    ],
+    "note": "When he picks AoE vs single target is not documented."
+   },
+   "Kukki-Chebukki": {
+    "strength": 0.5,
+    "quote": "FFX: Elemental Magic single target Tier I-V spells, AoE Tier I-III ~ga and ~ja spells",
+    "sources": [
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_Kukki-Chebukki"
+    ],
+    "unconfirmed": "[!] When she picks AoE over single-target spells is undocumented.",
+    "note": "Deliberately left without a nuke_aoe tag in trust_features.json (design decision, 2026-11-30); only this pull-risk strength uses her listed AoE spells."
+   },
+   "Valaineral": {
+    "strength": 0.25,
+    "quote": [
+     "FFX: Uriel Blade (AoE), Circle Blade (AoE). Will use Uriel Blade on enemies in range with enmity on his master",
+     "BG: Will not use Uriel Blade on multiple targets if the target party leader is fighting has Utsusemi buffs."
+    ],
+    "sources": [
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_Valaineral",
+     "https://www.bg-wiki.com/ffxi/Trusts#Valaineral"
+    ],
+    "note": "Mostly aimed at mobs already on the player, hence low strength."
+   },
+   "King of Hearts": {
+    "strength": 0.25,
+    "quote": "BG: Will magic burst Firaga off of Liquefaction, Fusion, or Light skillchains",
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#King_of_Hearts"
+    ],
+    "note": "Only on matching skillchains."
+   }
+  },
+  "pull_risk": {
+   "basis": "community_practice",
+   "def": "Open-field areas where unclaimed monsters stand near the target. Only situations listed here are open field for the farming-mode selector; the levels are community practice.",
+   "levels": {
+    "exp_camp": 1.0,
+    "capacity_camp": 1.0,
+    "exemplar_camp": 1.0,
+    "odyssey_sheol": 0.5,
+    "abyssea": 0.5,
+    "dynamis": 0.5,
+    "wildskeeper_reive": 0,
+    "reive_colonization_lair": 0,
+    "nm_camp": 0.5,
+    "dungeon_link_camp": 1.0
+   }
+  }
+ },
+ "level_maps": {
+  "AOE_LEVEL": {
+   "low": 0,
+   "medium": 0.5,
+   "varies": 0.5,
+   "high": 1,
+   "extreme": 1.5
+  },
+  "PHYS_LEVEL": {
+   "low": 0,
+   "medium": 0.5,
+   "varies": 0.5,
+   "high": 1,
+   "extreme": 1.5
+  },
+  "basis": "design mapping of the existing community_practice threat levels"
+ },
+ "refresh_learn_levels": {
+  "def": "Level at which each job learns Refresh, Refresh II and Refresh III, from BG-Wiki's Spell/Job Level tables. The player's own Refresh counts from the MAIN job when its level is at or above the lowest confirmed level here (full credit), else from the SUPPORT job when the support job level reaches it (credit x refresh_subjob_factor). A value that is not confirmed gives no credit.",
+  "job_tags": [
+   "refresh",
+   "refresh_ii"
+  ],
+  "spells": {
+   "Refresh": {
+    "source": "https://www.bg-wiki.com/ffxi/Refresh",
+    "revid": 767871,
+    "jobs": {
+     "RDM": {
+      "level": 41,
+      "confirmed": true,
+      "source": "https://www.bg-wiki.com/ffxi/Refresh",
+      "quote": "Spell/Job Level Information: Red Mage 41"
+     },
+     "RUN": {
+      "level": 62,
+      "confirmed": true,
+      "source": "https://www.bg-wiki.com/ffxi/Refresh",
+      "quote": "Spell/Job Level Information: Rune Fencer 62"
+     }
+    }
+   },
+   "Refresh II": {
+    "source": "https://www.bg-wiki.com/ffxi/Refresh_II",
+    "revid": 767872,
+    "jobs": {
+     "RDM": {
+      "level": 82,
+      "confirmed": true,
+      "source": "https://www.bg-wiki.com/ffxi/Refresh_II",
+      "quote": "Spell/Job Level Information: Red Mage 82"
+     }
+    }
+   },
+   "Refresh III": {
+    "source": "https://www.bg-wiki.com/ffxi/Refresh_III",
+    "revid": 767873,
+    "jobs": {
+     "RDM": {
+      "level": null,
+      "job_points": 1200,
+      "confirmed": true,
+      "source": "https://www.bg-wiki.com/ffxi/Refresh_III",
+      "quote": "Job Point Spell: RDM, 1200 job points",
+      "note": "Learned with job points, not at a level; it adds no lower level, so it does not change the level check."
+     }
+    }
+   }
+  },
+  "not_listed": "No other job has Refresh, Refresh II or Refresh III in BG-Wiki's Spell/Job Level tables (checked 2026-11-30), so every other main or support job gets no own-Refresh credit."
+ },
+ "job_levels": {
+  "def": "How the Lineups tab reads job levels from CharacterInfo status.json. The selected job's level is jobLevels[abbr or id]; mainJob.level is used only when the selected job is the current main job and jobLevels lacks it; otherwise the level is unknown (the job profile, Lv99, is assumed and the page says so). Level 0 means the job is not unlocked. The support job is the character's current subJob. When the selected job is the current main job, the captured subJob.level is used as is. For any other job the support level is capped at half the selected job's level, rounded down (source below), starting from the support job's own level in jobLevels, else the captured subJob.level; with the selected job's level unknown, the captured subJob.level is used as is and labelled. Master Level raises to the support level are not modelled for non-main jobs.",
+  "support_job_cap": {
+   "rule": "floor(main_level / 2)",
+   "source": "https://www.bg-wiki.com/ffxi/Support_Job",
+   "revid": 713554,
+   "quote": "Sub jobs do not receive experience points or skill ups and their level is limited to half that of the main job (rounded down); at the level 99 cap, sub jobs are restricted to level 49.",
+   "not_modelled": "With the introduction of Master Levels, subjobs can now be raised to as high as level 59. (same page) The status file records Master Level for the current main job only, so this is not applied to other jobs."
+  },
+  "job_ids": {
+   "source": "https://github.com/Windower/Resources/blob/master/resources_data/jobs.lua",
+   "ids": {
+    "1": "WAR",
+    "2": "MNK",
+    "3": "WHM",
+    "4": "BLM",
+    "5": "RDM",
+    "6": "THF",
+    "7": "PLD",
+    "8": "DRK",
+    "9": "BST",
+    "10": "BRD",
+    "11": "RNG",
+    "12": "SAM",
+    "13": "NIN",
+    "14": "DRG",
+    "15": "SMN",
+    "16": "BLU",
+    "17": "COR",
+    "18": "PUP",
+    "19": "DNC",
+    "20": "SCH",
+    "21": "GEO",
+    "22": "RUN"
+   }
+  }
+ }
+}

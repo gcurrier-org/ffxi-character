@@ -4,7 +4,7 @@
 import { fetchJSON, selectCharacter, CharacterData, loadRef } from "./lib/data.js";
 import { age, fmtTime, statusClass } from "./lib/format.js";
 
-export const SITE_VERSION = "0.6.0";
+export const SITE_VERSION = "0.7.0";
 
 export function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);

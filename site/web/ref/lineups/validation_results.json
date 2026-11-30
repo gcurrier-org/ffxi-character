@@ -15,13 +15,14 @@
   "failed_checks": [],
   "lineups": [
    {
-    "score": 114.0,
+    "score": 109.75,
     "parts": {
      "role_fit": 58,
      "traits": 12.75,
      "gap_coverage": 26.5,
      "synergy": 6.75,
-     "synergy_derived": 10.0
+     "synergy_derived": 6.25,
+     "survivability": -0.5
     },
     "picks": [
      {
@@ -32,7 +33,7 @@
      {
       "trust": "Karaha-Baruha",
       "slot": "healer",
-      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, covers status_removal, synergy: karaha_starsibyl"
+      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, covers status_removal, synergy: karaha_starsibyl, AoE-fragile (documented)"
      },
      {
       "trust": "Star Sibyl",
@@ -42,7 +43,7 @@
      {
       "trust": "Ulmia",
       "slot": "support",
-      "reason": "Support BRD/BRD in support slot: song_march, song_madrigal, covers acc_att_buffs, synergy: ulmia_prishe2, job synergy: ulmia_ballad_jobs, refresh for 4 MP users"
+      "reason": "Support BRD/BRD in support slot: song_march, song_madrigal, covers acc_att_buffs, synergy: ulmia_prishe2, job synergy: ulmia_ballad_jobs, refresh coverage 1.5"
      },
      {
       "trust": "Prishe II",
@@ -52,13 +53,51 @@
     ]
    },
    {
-    "score": 110.6,
+    "score": 106.75,
     "parts": {
      "role_fit": 58,
-     "traits": 14.0,
+     "traits": 10.75,
      "gap_coverage": 26.5,
-     "synergy": 2.1,
-     "synergy_derived": 10.0
+     "synergy": 7.5,
+     "synergy_derived": 4.5,
+     "survivability": -0.5
+    },
+    "picks": [
+     {
+      "trust": "Gessho",
+      "slot": "tank",
+      "reason": "Tank NIN/WAR in tank slot: enmity_tools, tank_defensive, sc_partner, covers tank, covers sc_support"
+     },
+     {
+      "trust": "Karaha-Baruha",
+      "slot": "healer",
+      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, covers status_removal, synergy: karaha_starsibyl, AoE-fragile (documented)"
+     },
+     {
+      "trust": "Star Sibyl",
+      "slot": "support",
+      "reason": "Special GEO/BRD in support slot: synergy: karaha_starsibyl"
+     },
+     {
+      "trust": "Ulmia",
+      "slot": "support",
+      "reason": "Support BRD/BRD in support slot: song_march, song_madrigal, covers acc_att_buffs, synergy: ulmia_prishe, job synergy: ulmia_ballad_jobs, refresh coverage 1"
+     },
+     {
+      "trust": "Prishe",
+      "slot": "damage",
+      "reason": "Melee Fighter MNK/WHM in damage slot: synergy: ulmia_prishe"
+     }
+    ]
+   },
+   {
+    "score": 106.5,
+    "parts": {
+     "role_fit": 58,
+     "traits": 14.25,
+     "gap_coverage": 26.5,
+     "synergy": 1.5,
+     "synergy_derived": 6.25
     },
     "picks": [
      {
@@ -69,49 +108,12 @@
      {
       "trust": "Apururu (UC)",
       "slot": "healer",
-      "reason": "Healer WHM/RDM in healer slot: curaga, cure_tier_6, na_spells, erase, covers status_removal"
+      "reason": "Healer WHM/RDM in healer slot: curaga, cure_tier_6, na_spells, erase, covers status_removal, refresh coverage 1.5"
      },
      {
       "trust": "Qultada",
       "slot": "support",
-      "reason": "Support COR/RNG in support slot: roll_chaos, covers acc_att_buffs, refresh for 4 MP users"
-     },
-     {
-      "trust": "Ulmia",
-      "slot": "support",
-      "reason": "Support BRD/BRD in support slot: song_march, song_madrigal, job synergy: ulmia_ballad_jobs"
-     },
-     {
-      "trust": "Shantotto II",
-      "slot": "damage",
-      "reason": "Offensive Caster BLM/WHM in damage slot: synergy: shantotto2_burst"
-     }
-    ]
-   },
-   {
-    "score": 110.25,
-    "parts": {
-     "role_fit": 58,
-     "traits": 14.25,
-     "gap_coverage": 26.5,
-     "synergy": 1.5,
-     "synergy_derived": 10.0
-    },
-    "picks": [
-     {
-      "trust": "Amchuchu",
-      "slot": "tank",
-      "reason": "Tank RUN/WAR in tank slot: enmity_tools, tank_defensive, sc_partner, covers tank, covers sc_support"
-     },
-     {
-      "trust": "Nashmeira II",
-      "slot": "healer",
-      "reason": "Healer PUP/WHM in healer slot: curaga, cure_tier_6, na_spells, erase, covers status_removal"
-     },
-     {
-      "trust": "Qultada",
-      "slot": "support",
-      "reason": "Support COR/RNG in support slot: roll_chaos, covers acc_att_buffs, refresh for 4 MP users"
+      "reason": "Support COR/RNG in support slot: roll_chaos, covers acc_att_buffs"
      },
      {
       "trust": "Ulmia",
@@ -132,24 +134,60 @@
   "situation": "geas_fete",
   "exclude": [],
   "expected_top": [
-   "Amchuchu",
-   "Apururu (UC)",
+   "Arciela II",
    "Joachim",
-   "Koru-Moru",
-   "Shantotto II"
+   "Karaha-Baruha",
+   "Mnejing",
+   "Ovjang"
   ],
   "top_matches_expected": true,
   "checks_passed": true,
   "failed_checks": [],
   "lineups": [
    {
-    "score": 134.35,
+    "score": 132.62,
     "parts": {
      "role_fit": 58,
-     "traits": 12.62,
+     "traits": 11.5,
      "gap_coverage": 51.12,
-     "synergy": 2.6,
-     "synergy_derived": 10.0
+     "synergy_derived": 9.25,
+     "survivability": 2.75
+    },
+    "picks": [
+     {
+      "trust": "Mnejing",
+      "slot": "tank",
+      "reason": "Tank PLD/PLD in tank slot: covers tank, innate DT-37.5%"
+     },
+     {
+      "trust": "Karaha-Baruha",
+      "slot": "healer",
+      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, sc_partner, covers healing, covers sc_support, AoE-fragile (documented)"
+     },
+     {
+      "trust": "Arciela II",
+      "slot": "support",
+      "reason": "Support RDM/BLM in support slot: haste_ii, refresh_ii, dispel, magic_burst, covers haste_supply, covers dispel"
+     },
+     {
+      "trust": "Joachim",
+      "slot": "support",
+      "reason": "Support BRD/WHM in support slot: song_march, na_spells, covers status_removal, covers acc_att_buffs"
+     },
+     {
+      "trust": "Ovjang",
+      "slot": "damage",
+      "reason": "Offensive Caster BLM/RDM in damage slot"
+     }
+    ]
+   },
+   {
+    "score": 131.25,
+    "parts": {
+     "role_fit": 58,
+     "traits": 12.88,
+     "gap_coverage": 51.12,
+     "synergy_derived": 9.25
     },
     "picks": [
      {
@@ -163,93 +201,57 @@
       "reason": "Healer WHM/RDM in healer slot: curaga, cure_tier_6, na_spells, covers healing, covers haste_supply, covers status_removal"
      },
      {
-      "trust": "Joachim",
+      "trust": "Arciela II",
       "slot": "support",
-      "reason": "Support BRD/WHM in support slot: song_march, covers enfeebles, covers acc_att_buffs, refresh for 4 MP users"
-     },
-     {
-      "trust": "Koru-Moru",
-      "slot": "support",
-      "reason": "Support RDM/WHM in support slot: haste_ii, refresh_ii, dispel, covers dispel, job synergy: koru_haste2_jobs"
-     },
-     {
-      "trust": "Shantotto II",
-      "slot": "damage",
-      "reason": "Offensive Caster BLM/WHM in damage slot: synergy: shantotto2_burst"
-     }
-    ]
-   },
-   {
-    "score": 134.22,
-    "parts": {
-     "role_fit": 58,
-     "traits": 12.5,
-     "gap_coverage": 51.12,
-     "synergy": 2.6,
-     "synergy_derived": 10.0
-    },
-    "picks": [
-     {
-      "trust": "Curilla",
-      "slot": "tank",
-      "reason": "Tank PLD/PLD in tank slot: tank_defensive, covers tank"
-     },
-     {
-      "trust": "Karaha-Baruha",
-      "slot": "healer",
-      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, sc_partner, covers healing, covers sc_support"
+      "reason": "Support RDM/BLM in support slot: haste_ii, refresh_ii, dispel, covers dispel, covers enfeebles"
      },
      {
       "trust": "Joachim",
       "slot": "support",
-      "reason": "Support BRD/WHM in support slot: song_march, na_spells, covers haste_supply, covers status_removal, covers enfeebles, covers acc_att_buffs"
+      "reason": "Support BRD/WHM in support slot: song_march, covers acc_att_buffs"
      },
      {
-      "trust": "Koru-Moru",
-      "slot": "support",
-      "reason": "Support RDM/WHM in support slot: haste_ii, refresh_ii, dispel, covers dispel, job synergy: koru_haste2_jobs"
-     },
-     {
-      "trust": "Shantotto II",
+      "trust": "Ovjang",
       "slot": "damage",
-      "reason": "Offensive Caster BLM/WHM in damage slot: magic_burst, synergy: shantotto2_burst"
+      "reason": "Offensive Caster BLM/RDM in damage slot"
      }
     ]
    },
    {
-    "score": 134.12,
+    "score": 131.0,
     "parts": {
      "role_fit": 58,
-     "traits": 12.25,
-     "gap_coverage": 51.12,
-     "synergy": 4.25,
-     "synergy_derived": 8.5
+     "traits": 11.88,
+     "gap_coverage": 49.12,
+     "synergy": 3.0,
+     "synergy_derived": 5.25,
+     "survivability": 3.75
     },
     "picks": [
      {
-      "trust": "Amchuchu",
+      "trust": "Mnejing",
       "slot": "tank",
-      "reason": "Tank RUN/WAR in tank slot: tank_defensive, sc_partner, magic_burst, magic_tank, covers tank, covers sc_support"
+      "reason": "Tank PLD/PLD in tank slot: covers tank, innate DT-37.5%"
      },
      {
-      "trust": "Karaha-Baruha",
+      "trust": "Apururu (UC)",
       "slot": "healer",
-      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, na_spells, covers healing, covers haste_supply, covers status_removal"
+      "reason": "Healer WHM/RDM in healer slot: curaga, cure_tier_6, na_spells, covers healing, covers haste_supply, covers status_removal"
      },
      {
-      "trust": "Koru-Moru",
+      "trust": "Arciela II",
       "slot": "support",
-      "reason": "Support RDM/WHM in support slot: haste_ii, refresh_ii, dispel, covers dispel, covers enfeebles, job synergy: koru_haste2_jobs"
+      "reason": "Support RDM/BLM in support slot: haste_ii, refresh_ii, covers sc_support"
      },
      {
-      "trust": "Ulmia",
+      "trust": "Joachim",
       "slot": "support",
-      "reason": "Support BRD/BRD in support slot: song_march, covers acc_att_buffs, synergy: ulmia_prishe2"
+      "reason": "Support BRD/WHM in support slot: song_march, covers acc_att_buffs"
      },
      {
-      "trust": "Prishe II",
+      "trust": "Ajido-Marujido",
       "slot": "damage",
-      "reason": "Melee Fighter MNK/WHM in damage slot: curaga, synergy: ulmia_prishe2"
+      "reason": "Offensive Caster BLM/RDM in damage slot: dispel, magic_burst, covers dispel, covers enfeebles, synergy: apururu_ajido"
      }
     ]
    }
@@ -260,23 +262,99 @@
   "situation": "capacity_camp",
   "exclude": [],
   "expected_top": [
-   "Ajido-Marujido",
-   "Apururu (UC)",
-   "Gessho",
-   "Shantotto II",
-   "Ulmia"
+   "Arciela II",
+   "Karaha-Baruha",
+   "Mnejing",
+   "Nashmeira",
+   "Ovjang"
   ],
   "top_matches_expected": true,
   "checks_passed": true,
   "failed_checks": [],
   "lineups": [
    {
-    "score": 136.22,
+    "score": 133.62,
     "parts": {
      "role_fit": 58,
-     "traits": 11.12,
-     "gap_coverage": 48.0,
-     "synergy": 5.1,
+     "traits": 11.75,
+     "gap_coverage": 42.0,
+     "synergy": 6.0,
+     "synergy_derived": 14.0,
+     "survivability": 1.88
+    },
+    "picks": [
+     {
+      "trust": "Mnejing",
+      "slot": "tank",
+      "reason": "Tank PLD/PLD in tank slot: enmity_tools, covers tank, synergy: nashmeira_mnejing, innate DT-37.5%"
+     },
+     {
+      "trust": "Karaha-Baruha",
+      "slot": "healer",
+      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, sc_partner, covers healing, covers status_removal, covers sc_support"
+     },
+     {
+      "trust": "Arciela II",
+      "slot": "support",
+      "reason": "Support RDM/BLM in support slot: haste_ii, refresh_ii, sc_level3, magic_burst, covers haste_supply, covers refresh_supply"
+     },
+     {
+      "trust": "Nashmeira",
+      "slot": "damage",
+      "reason": "Melee Fighter PUP/WHM in damage slot: synergy: nashmeira_mnejing, synergy: nashmeira_ovjang"
+     },
+     {
+      "trust": "Ovjang",
+      "slot": "damage",
+      "reason": "Offensive Caster BLM/RDM in damage slot: synergy: nashmeira_ovjang"
+     }
+    ]
+   },
+   {
+    "score": 132.97,
+    "parts": {
+     "role_fit": 58,
+     "traits": 11.5,
+     "gap_coverage": 42.0,
+     "synergy": 5.6,
+     "synergy_derived": 14.0,
+     "survivability": 1.88
+    },
+    "picks": [
+     {
+      "trust": "Mnejing",
+      "slot": "tank",
+      "reason": "Tank PLD/PLD in tank slot: enmity_tools, covers tank, synergy: nashmeira_mnejing, innate DT-37.5%"
+     },
+     {
+      "trust": "Karaha-Baruha",
+      "slot": "healer",
+      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, sc_partner, sc_level3, covers healing, covers haste_supply, covers status_removal"
+     },
+     {
+      "trust": "Koru-Moru",
+      "slot": "support",
+      "reason": "Support RDM/WHM in support slot: haste_ii, refresh_ii, covers refresh_supply, job synergy: koru_refresh2_jobs, refresh coverage 4"
+     },
+     {
+      "trust": "Nashmeira",
+      "slot": "damage",
+      "reason": "Melee Fighter PUP/WHM in damage slot: synergy: nashmeira_mnejing"
+     },
+     {
+      "trust": "Shantotto II",
+      "slot": "damage",
+      "reason": "Offensive Caster BLM/WHM in damage slot: magic_burst, synergy: shantotto2_burst"
+     }
+    ]
+   },
+   {
+    "score": 131.72,
+    "parts": {
+     "role_fit": 58,
+     "traits": 12.12,
+     "gap_coverage": 42.0,
+     "synergy": 5.6,
      "synergy_derived": 14.0
     },
     "picks": [
@@ -291,88 +369,14 @@
       "reason": "Healer WHM/RDM in healer slot: cure_tier_6, curaga, covers healing, covers haste_supply, covers status_removal, synergy: apururu_ajido"
      },
      {
-      "trust": "Ulmia",
+      "trust": "Koru-Moru",
       "slot": "support",
-      "reason": "Support BRD/BRD in support slot: song_march, song_minuet, covers refresh_supply, covers acc_att_buffs, job synergy: ulmia_ballad_jobs, refresh for 4 MP users"
+      "reason": "Support RDM/WHM in support slot: haste_ii, refresh_ii, covers refresh_supply, job synergy: koru_refresh2_jobs"
      },
      {
       "trust": "Ajido-Marujido",
       "slot": "damage",
       "reason": "Offensive Caster BLM/RDM in damage slot: magic_burst, synergy: apururu_ajido"
-     },
-     {
-      "trust": "Shantotto II",
-      "slot": "damage",
-      "reason": "Offensive Caster BLM/WHM in damage slot: synergy: shantotto2_burst"
-     }
-    ]
-   },
-   {
-    "score": 135.85,
-    "parts": {
-     "role_fit": 58,
-     "traits": 10.75,
-     "gap_coverage": 48.0,
-     "synergy": 5.1,
-     "synergy_derived": 14.0
-    },
-    "picks": [
-     {
-      "trust": "Mnejing",
-      "slot": "tank",
-      "reason": "Tank PLD/PLD in tank slot: enmity_tools, covers tank"
-     },
-     {
-      "trust": "Karaha-Baruha",
-      "slot": "healer",
-      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, sc_partner, sc_level3, covers healing, covers haste_supply, covers status_removal"
-     },
-     {
-      "trust": "Ulmia",
-      "slot": "support",
-      "reason": "Support BRD/BRD in support slot: song_march, song_minuet, covers refresh_supply, covers acc_att_buffs, synergy: ulmia_prishe, job synergy: ulmia_ballad_jobs"
-     },
-     {
-      "trust": "Prishe",
-      "slot": "damage",
-      "reason": "Melee Fighter MNK/WHM in damage slot: synergy: ulmia_prishe"
-     },
-     {
-      "trust": "Shantotto II",
-      "slot": "damage",
-      "reason": "Offensive Caster BLM/WHM in damage slot: magic_burst, synergy: shantotto2_burst"
-     }
-    ]
-   },
-   {
-    "score": 135.32,
-    "parts": {
-     "role_fit": 58,
-     "traits": 9.62,
-     "gap_coverage": 48.0,
-     "synergy": 5.7,
-     "synergy_derived": 14.0
-    },
-    "picks": [
-     {
-      "trust": "Amchuchu",
-      "slot": "tank",
-      "reason": "Tank RUN/WAR in tank slot: enmity_tools, sc_partner, sc_level3, magic_burst, magic_tank, covers tank"
-     },
-     {
-      "trust": "Ferreous Coffin",
-      "slot": "healer",
-      "reason": "Healer WHM/WAR in healer slot: cure_tier_6, covers healing, covers haste_supply, covers status_removal, synergy: ferreous_light_opener"
-     },
-     {
-      "trust": "Ulmia",
-      "slot": "support",
-      "reason": "Support BRD/BRD in support slot: song_march, song_minuet, covers refresh_supply, covers acc_att_buffs, synergy: ulmia_prishe, job synergy: ulmia_ballad_jobs"
-     },
-     {
-      "trust": "Prishe",
-      "slot": "damage",
-      "reason": "Melee Fighter MNK/WHM in damage slot: synergy: ulmia_prishe"
      },
      {
       "trust": "Shantotto II",
@@ -399,29 +403,30 @@
   "failed_checks": [],
   "lineups": [
    {
-    "score": 120.1,
+    "score": 117.6,
     "parts": {
      "role_fit": 54,
      "traits": 10.0,
      "gap_coverage": 38.5,
      "synergy": 7.6,
-     "synergy_derived": 10.0
+     "synergy_derived": 10.0,
+     "survivability": -2.5
     },
     "picks": [
      {
       "trust": "Joachim",
       "slot": "flex (player tanks)",
-      "reason": "Support BRD/WHM in flex (player tanks) slot: song_march, na_spells, covers haste_supply, covers refresh_supply, covers status_removal, covers enfeebles"
+      "reason": "Support BRD/WHM in flex (player tanks) slot: song_march, na_spells, covers haste_supply, covers status_removal, covers enfeebles, covers acc_att_buffs"
      },
      {
       "trust": "Karaha-Baruha",
       "slot": "healer",
-      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, sc_partner, covers sc_support, synergy: karaha_starsibyl"
+      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, sc_partner, covers sc_support, synergy: karaha_starsibyl, AoE-fragile (documented)"
      },
      {
       "trust": "Koru-Moru",
       "slot": "support",
-      "reason": "Support RDM/WHM in support slot: haste_ii, refresh_ii, dispel, covers dispel, job synergy: koru_haste2_jobs, job synergy: koru_refresh2_jobs"
+      "reason": "Support RDM/WHM in support slot: haste_ii, refresh_ii, dispel, covers refresh_supply, covers dispel, job synergy: koru_haste2_jobs"
      },
      {
       "trust": "Star Sibyl",
@@ -431,55 +436,19 @@
      {
       "trust": "Shantotto II",
       "slot": "damage",
-      "reason": "Offensive Caster BLM/WHM in damage slot: synergy: shantotto2_burst"
+      "reason": "Offensive Caster BLM/WHM in damage slot: synergy: shantotto2_burst, AoE-fragile (documented)"
      }
     ]
    },
    {
-    "score": 120.1,
+    "score": 116.75,
     "parts": {
      "role_fit": 54,
-     "traits": 10.75,
-     "gap_coverage": 38.5,
-     "synergy": 6.85,
-     "synergy_derived": 10.0
-    },
-    "picks": [
-     {
-      "trust": "Prishe II",
-      "slot": "flex (player tanks)",
-      "reason": "Melee Fighter MNK/WHM in flex (player tanks) slot: curaga, synergy: ulmia_prishe2"
-     },
-     {
-      "trust": "Karaha-Baruha",
-      "slot": "healer",
-      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, sc_partner, na_spells, covers haste_supply, covers status_removal, covers sc_support"
-     },
-     {
-      "trust": "Koru-Moru",
-      "slot": "support",
-      "reason": "Support RDM/WHM in support slot: haste_ii, refresh_ii, dispel, covers refresh_supply, covers dispel, covers enfeebles"
-     },
-     {
-      "trust": "Ulmia",
-      "slot": "support",
-      "reason": "Support BRD/BRD in support slot: song_march, covers acc_att_buffs, synergy: ulmia_prishe2"
-     },
-     {
-      "trust": "Shantotto II",
-      "slot": "damage",
-      "reason": "Offensive Caster BLM/WHM in damage slot: synergy: shantotto2_burst"
-     }
-    ]
-   },
-   {
-    "score": 118.5,
-    "parts": {
-     "role_fit": 54,
-     "traits": 10.0,
+     "traits": 9.75,
      "gap_coverage": 38.5,
      "synergy": 7.0,
-     "synergy_derived": 9.0
+     "synergy_derived": 9.0,
+     "survivability": -1.5
     },
     "picks": [
      {
@@ -490,7 +459,7 @@
      {
       "trust": "Karaha-Baruha",
       "slot": "healer",
-      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, sc_partner, na_spells, covers haste_supply, covers status_removal, covers sc_support"
+      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, na_spells, covers status_removal, synergy: karaha_starsibyl, AoE-fragile (documented)"
      },
      {
       "trust": "Star Sibyl",
@@ -503,9 +472,47 @@
       "reason": "Support BRD/BRD in support slot: song_march, covers acc_att_buffs"
      },
      {
-      "trust": "Shikaree Z",
+      "trust": "Ingrid",
       "slot": "damage",
-      "reason": "Melee Fighter DRG/WHM in damage slot"
+      "reason": "Offensive Caster WHM/PLD in damage slot: sc_partner, covers haste_supply, covers sc_support"
+     }
+    ]
+   },
+   {
+    "score": 116.35,
+    "parts": {
+     "role_fit": 54,
+     "traits": 11.25,
+     "gap_coverage": 38.5,
+     "synergy": 4.6,
+     "synergy_derived": 10.0,
+     "survivability": -2.0
+    },
+    "picks": [
+     {
+      "trust": "Ovjang",
+      "slot": "flex (player tanks)",
+      "reason": "Offensive Caster BLM/RDM in flex (player tanks) slot: sc_partner, covers sc_support"
+     },
+     {
+      "trust": "Apururu (UC)",
+      "slot": "healer",
+      "reason": "Healer WHM/RDM in healer slot: cure_tier_6, curaga, na_spells, covers haste_supply, covers status_removal, refresh coverage 4.5"
+     },
+     {
+      "trust": "Joachim",
+      "slot": "support",
+      "reason": "Support BRD/WHM in support slot: song_march, covers enfeebles, covers acc_att_buffs"
+     },
+     {
+      "trust": "Koru-Moru",
+      "slot": "support",
+      "reason": "Support RDM/WHM in support slot: haste_ii, refresh_ii, dispel, covers refresh_supply, covers dispel, job synergy: koru_haste2_jobs"
+     },
+     {
+      "trust": "Shantotto II",
+      "slot": "damage",
+      "reason": "Offensive Caster BLM/WHM in damage slot: synergy: shantotto2_burst, AoE-fragile (documented)"
      }
     ]
    }
@@ -523,13 +530,14 @@
   "failed_checks": [],
   "lineups": [
    {
-    "score": 114.0,
+    "score": 109.75,
     "parts": {
      "role_fit": 58,
      "traits": 12.75,
      "gap_coverage": 26.5,
      "synergy": 6.75,
-     "synergy_derived": 10.0
+     "synergy_derived": 6.25,
+     "survivability": -0.5
     },
     "picks": [
      {
@@ -540,7 +548,7 @@
      {
       "trust": "Karaha-Baruha",
       "slot": "healer",
-      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, covers status_removal, synergy: karaha_starsibyl"
+      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, covers status_removal, synergy: karaha_starsibyl, AoE-fragile (documented)"
      },
      {
       "trust": "Star Sibyl",
@@ -550,7 +558,7 @@
      {
       "trust": "Ulmia",
       "slot": "support",
-      "reason": "Support BRD/BRD in support slot: song_march, song_madrigal, covers acc_att_buffs, synergy: ulmia_prishe2, job synergy: ulmia_ballad_jobs, refresh for 4 MP users"
+      "reason": "Support BRD/BRD in support slot: song_march, song_madrigal, covers acc_att_buffs, synergy: ulmia_prishe2, job synergy: ulmia_ballad_jobs, refresh coverage 1.5"
      },
      {
       "trust": "Prishe II",
@@ -560,13 +568,51 @@
     ]
    },
    {
-    "score": 110.6,
+    "score": 106.75,
     "parts": {
      "role_fit": 58,
-     "traits": 14.0,
+     "traits": 10.75,
      "gap_coverage": 26.5,
-     "synergy": 2.1,
-     "synergy_derived": 10.0
+     "synergy": 7.5,
+     "synergy_derived": 4.5,
+     "survivability": -0.5
+    },
+    "picks": [
+     {
+      "trust": "Gessho",
+      "slot": "tank",
+      "reason": "Tank NIN/WAR in tank slot: enmity_tools, tank_defensive, sc_partner, covers tank, covers sc_support"
+     },
+     {
+      "trust": "Karaha-Baruha",
+      "slot": "healer",
+      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, covers status_removal, synergy: karaha_starsibyl, AoE-fragile (documented)"
+     },
+     {
+      "trust": "Star Sibyl",
+      "slot": "support",
+      "reason": "Special GEO/BRD in support slot: synergy: karaha_starsibyl"
+     },
+     {
+      "trust": "Ulmia",
+      "slot": "support",
+      "reason": "Support BRD/BRD in support slot: song_march, song_madrigal, covers acc_att_buffs, synergy: ulmia_prishe, job synergy: ulmia_ballad_jobs, refresh coverage 1"
+     },
+     {
+      "trust": "Prishe",
+      "slot": "damage",
+      "reason": "Melee Fighter MNK/WHM in damage slot: synergy: ulmia_prishe"
+     }
+    ]
+   },
+   {
+    "score": 106.5,
+    "parts": {
+     "role_fit": 58,
+     "traits": 14.25,
+     "gap_coverage": 26.5,
+     "synergy": 1.5,
+     "synergy_derived": 6.25
     },
     "picks": [
      {
@@ -582,7 +628,7 @@
      {
       "trust": "Qultada",
       "slot": "support",
-      "reason": "Support COR/RNG in support slot: roll_chaos, covers acc_att_buffs, refresh for 4 MP users"
+      "reason": "Support COR/RNG in support slot: roll_chaos, covers acc_att_buffs, refresh coverage 1.5"
      },
      {
       "trust": "Ulmia",
@@ -590,46 +636,9 @@
       "reason": "Support BRD/BRD in support slot: song_march, song_madrigal, job synergy: ulmia_ballad_jobs"
      },
      {
-      "trust": "Shantotto II",
+      "trust": "Ovjang",
       "slot": "damage",
-      "reason": "Offensive Caster BLM/WHM in damage slot: synergy: shantotto2_burst"
-     }
-    ]
-   },
-   {
-    "score": 110.25,
-    "parts": {
-     "role_fit": 58,
-     "traits": 10.75,
-     "gap_coverage": 26.5,
-     "synergy": 7.5,
-     "synergy_derived": 7.5
-    },
-    "picks": [
-     {
-      "trust": "Gessho",
-      "slot": "tank",
-      "reason": "Tank NIN/WAR in tank slot: enmity_tools, tank_defensive, sc_partner, covers tank, covers sc_support"
-     },
-     {
-      "trust": "Karaha-Baruha",
-      "slot": "healer",
-      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, covers status_removal, synergy: karaha_starsibyl"
-     },
-     {
-      "trust": "Star Sibyl",
-      "slot": "support",
-      "reason": "Special GEO/BRD in support slot: synergy: karaha_starsibyl"
-     },
-     {
-      "trust": "Ulmia",
-      "slot": "support",
-      "reason": "Support BRD/BRD in support slot: song_march, song_madrigal, covers acc_att_buffs, synergy: ulmia_prishe, job synergy: ulmia_ballad_jobs, refresh for 3 MP users"
-     },
-     {
-      "trust": "Prishe",
-      "slot": "damage",
-      "reason": "Melee Fighter MNK/WHM in damage slot: synergy: ulmia_prishe"
+      "reason": "Offensive Caster BLM/RDM in damage slot"
      }
     ]
    }
@@ -645,13 +654,14 @@
   "failed_checks": [],
   "lineups": [
    {
-    "score": 119.5,
+    "score": 114.25,
     "parts": {
      "role_fit": 58,
      "traits": 14.25,
      "gap_coverage": 30.5,
      "synergy": 6.75,
-     "synergy_derived": 10.0
+     "synergy_derived": 6.25,
+     "survivability": -1.5
     },
     "picks": [
      {
@@ -662,7 +672,7 @@
      {
       "trust": "Karaha-Baruha",
       "slot": "healer",
-      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, covers status_removal, synergy: karaha_starsibyl"
+      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, covers status_removal, synergy: karaha_starsibyl, AoE-fragile (documented)"
      },
      {
       "trust": "Star Sibyl",
@@ -672,7 +682,7 @@
      {
       "trust": "Ulmia",
       "slot": "support",
-      "reason": "Support BRD/BRD in support slot: song_march, covers acc_att_buffs, synergy: ulmia_prishe2, job synergy: ulmia_ballad_jobs, refresh for 4 MP users"
+      "reason": "Support BRD/BRD in support slot: song_march, covers acc_att_buffs, synergy: ulmia_prishe2, job synergy: ulmia_ballad_jobs, refresh coverage 1.5"
      },
      {
       "trust": "Prishe II",
@@ -682,29 +692,25 @@
     ]
    },
    {
-    "score": 115.25,
+    "score": 112.62,
     "parts": {
      "role_fit": 58,
-     "traits": 13.75,
+     "traits": 9.5,
      "gap_coverage": 30.5,
-     "synergy": 3.0,
-     "synergy_derived": 10.0
+     "synergy": 4.5,
+     "synergy_derived": 6.0,
+     "survivability": 4.12
     },
     "picks": [
      {
-      "trust": "Amchuchu",
+      "trust": "Mnejing",
       "slot": "tank",
-      "reason": "Tank RUN/WAR in tank slot: enmity_tools, tank_defensive, sc_partner, magic_tank, covers tank, covers sc_support"
+      "reason": "Tank PLD/PLD in tank slot: enmity_tools, covers tank, innate DT-37.5%"
      },
      {
       "trust": "Karaha-Baruha",
       "slot": "healer",
-      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, synergy: karaha_starsibyl"
-     },
-     {
-      "trust": "Joachim",
-      "slot": "support",
-      "reason": "Support BRD/WHM in support slot: na_spells, erase, song_march, covers status_removal, covers acc_att_buffs, refresh for 4 MP users"
+      "reason": "Healer WHM/SMN in healer slot: cure_tier_6, na_spells, erase, sc_partner, covers status_removal, covers sc_support"
      },
      {
       "trust": "Star Sibyl",
@@ -712,20 +718,25 @@
       "reason": "Special GEO/BRD in support slot: synergy: karaha_starsibyl"
      },
      {
-      "trust": "Shikaree Z",
+      "trust": "Ulmia",
+      "slot": "support",
+      "reason": "Support BRD/BRD in support slot: song_march, covers acc_att_buffs, job synergy: ulmia_ballad_jobs, refresh coverage 2"
+     },
+     {
+      "trust": "Ovjang",
       "slot": "damage",
-      "reason": "Melee Fighter DRG/WHM in damage slot"
+      "reason": "Offensive Caster BLM/RDM in damage slot"
      }
     ]
    },
    {
-    "score": 114.88,
+    "score": 111.62,
     "parts": {
      "role_fit": 58,
-     "traits": 14.88,
+     "traits": 14.62,
      "gap_coverage": 30.5,
      "synergy": 1.5,
-     "synergy_derived": 10.0
+     "synergy_derived": 7.0
     },
     "picks": [
      {
@@ -746,12 +757,12 @@
      {
       "trust": "Ulmia",
       "slot": "support",
-      "reason": "Support BRD/BRD in support slot: song_march, covers acc_att_buffs, job synergy: ulmia_ballad_jobs, refresh for 4 MP users"
+      "reason": "Support BRD/BRD in support slot: song_march, covers acc_att_buffs, job synergy: ulmia_ballad_jobs, refresh coverage 2"
      },
      {
-      "trust": "Shikaree Z",
+      "trust": "Ovjang",
       "slot": "damage",
-      "reason": "Melee Fighter DRG/WHM in damage slot"
+      "reason": "Offensive Caster BLM/RDM in damage slot"
      }
     ]
    }

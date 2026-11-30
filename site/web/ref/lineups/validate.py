@@ -5,10 +5,12 @@
 import json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import reference_scorer as R
+# Expected tops for WAR + geas_fete and BLM + capacity_camp were updated on 2026-11-30 for the approved scoring changes
+# (per-target Refresh reach, AoE fragility, tank innate damage reduction, AoE pull risk); see docs/scoring_spec.md.
 CASES=[
  ('RDM','ambuscade_normal',[],{'Amchuchu','Karaha-Baruha','Star Sibyl','Ulmia','Prishe II'}),
- ('WAR','geas_fete',[],{'Amchuchu','Apururu (UC)','Koru-Moru','Joachim','Shantotto II'}),
- ('BLM','capacity_camp',[],{'Gessho','Apururu (UC)','Ulmia','Shantotto II','Ajido-Marujido'}),
+ ('WAR','geas_fete',[],{'Mnejing','Karaha-Baruha','Arciela II','Joachim','Ovjang'}),
+ ('BLM','capacity_camp',[],{'Mnejing','Karaha-Baruha','Arciela II','Nashmeira','Ovjang'}),
  ('PLD','unity_wanted',[],{'Koru-Moru','Karaha-Baruha','Joachim','Star Sibyl','Shantotto II'}),
  ('RDM','ambuscade_normal',['Apururu (UC)'],None),
  ('RDM','odyssey_gaol',[],None),

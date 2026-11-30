@@ -172,3 +172,97 @@ test("no player name anywhere in the site's text, labels or data", () => {
   walk(path.join(SITE, "tests"));
   assert.deepEqual(hits, []);
 });
+
+// ---- lineup scoring v2: job levels, own Refresh, farming modes, swaps ----
+import { playerFromStatus, refreshLearnLevel, categoryOf, explainLineup, swapOptions, scoreDelta } from "../web/js/lib/lineups.js";
+const P = prepare(D);
+
+const ABBR = ["WAR", "MNK", "WHM", "BLM", "RDM", "THF", "PLD", "DRK", "BST", "BRD", "RNG", "SAM", "NIN", "DRG", "SMN", "BLU", "COR", "PUP", "DNC", "SCH", "GEO", "RUN"];
+const LV = { WAR: 1, MNK: 1, WHM: 50, BLM: 55, RDM: 99, THF: 1, NIN: 52 };
+const ST = { mainJob: { id: 5, abbr: "RDM", level: 99 }, subJob: { id: 3, abbr: "WHM", level: 49 }, jobLevels: ABBR.map((a, i) => ({ abbr: a, id: i + 1, level: LV[a] || 0 })) };
+const pfs = (st, job) => playerFromStatus(st, job, D.factors);
+
+test("job levels: the selected job's level comes from the jobLevels array, not the main job", () => {
+  assert.deepEqual(pfs(ST, "BLM"), { main_level: 55, basis: "jobLevels", unlocked: true, sub: { job: "WHM", level: 27, basis: "capped", own_level: 50 } });
+  assert.deepEqual(pfs(ST, "NIN"), { main_level: 52, basis: "jobLevels", unlocked: true, sub: { job: "WHM", level: 26, basis: "capped", own_level: 50 } });
+  // the current main job keeps the captured support level as is
+  assert.deepEqual(pfs(ST, "RDM"), { main_level: 99, basis: "jobLevels", unlocked: true, sub: { job: "WHM", level: 49, basis: "captured", own_level: 50 } });
+  assert.equal(pfs(ST, "WHM").sub, null);  // the support job can't be the selected job
+  // a low job caps the support job at half its level (BG-Wiki Support_Job)
+  assert.equal(pfs(ST, "THF").sub.level, 0);
+});
+
+test("job levels: jobLevels entries with only an id are matched through the job-id table", () => {
+  const st = { mainJob: { id: 5, level: 99 }, subJob: { id: 3, level: 49 }, jobLevels: ABBR.map((a, i) => ({ id: i + 1, level: LV[a] || 0 })) };
+  assert.deepEqual(pfs(st, "BLM"), pfs(ST, "BLM"));
+  assert.deepEqual(pfs(st, "RDM"), pfs(ST, "RDM"));
+});
+
+test("job levels: level 0 means not unlocked, with no support job", () => {
+  assert.deepEqual(pfs(ST, "PLD"), { main_level: 0, basis: "jobLevels", unlocked: false, sub: null });
+  const c = makeCtx(P, "RUN", "exp_camp", [], { player: pfs(ST, "RUN") });
+  assert.deepEqual([c.ownRefresh, c.ownRefreshFrom], [0, null]);  // RUN learns Refresh at 62: not at level 0
+});
+
+test("job levels: jobLevels null or missing: main level only for the main job, otherwise unknown (never a silent 99)", () => {
+  for (const st of [{ ...ST, jobLevels: null }, (({ jobLevels, ...r }) => r)(ST), { ...ST, jobLevels: "x" }]) {
+    assert.deepEqual(pfs(st, "RDM"), { main_level: 99, basis: "main", unlocked: true, sub: { job: "WHM", level: 49, basis: "captured", own_level: null } });
+    assert.deepEqual(pfs(st, "BLM"), { main_level: null, basis: "unknown", unlocked: null, sub: { job: "WHM", level: 49, basis: "captured_uncapped", own_level: 49 } });
+  }
+  assert.deepEqual(pfs(null, "WAR"), { main_level: null, basis: "unknown", unlocked: null, sub: null });
+  // the main job's level is only used for the main job, even when jobLevels lacks it
+  assert.deepEqual(pfs({ ...ST, jobLevels: [{ abbr: "BLM", level: 55 }] }, "RDM").main_level, 99);
+  assert.deepEqual(pfs({ ...ST, jobLevels: [{ abbr: "RDM", level: 99 }] }, "BLM").main_level, null);
+});
+
+test("Refresh learn levels are the BG-Wiki ones, and every value carries a source", () => {
+  assert.equal(refreshLearnLevel(P, "RDM"), 41);
+  assert.equal(refreshLearnLevel(P, "RUN"), 62);
+  for (const j of ["WHM", "BLM", "SCH", "BRD", "GEO", "SMN", "PLD"]) assert.equal(refreshLearnLevel(P, j), null, j);
+  for (const sp of Object.values(P.F.refresh_learn_levels.spells)) {
+    assert.match(sp.source, /^https:\/\/www\.bg-wiki\.com\/ffxi\/Refresh/);
+    for (const e of Object.values(sp.jobs)) { assert.match(e.source, /^https:\/\/www\.bg-wiki\.com\//); assert.ok(e.quote); }
+  }
+});
+
+test("own Refresh: main job in full from its learn level, support job at refresh_subjob_factor, never guessed", () => {
+  const own = (job, player) => { const c = makeCtx(P, job, "exp_camp", [], { player }); return [c.ownRefresh, c.ownRefreshFrom]; };
+  assert.deepEqual(own("RDM", { main_level: 41, sub: null }), [1, "main"]);
+  assert.deepEqual(own("RDM", { main_level: 40, sub: null })[0], 0);
+  assert.deepEqual(own("BLM", { main_level: 99, sub: { job: "RDM", level: 49 } }), [0.5, "sub"]);
+  assert.deepEqual(own("BLM", { main_level: 99, sub: { job: "RDM", level: 40 } })[0], 0);
+  assert.deepEqual(own("RUN", { main_level: 50, sub: { job: "RDM", level: 25 } })[0], 0);
+  assert.deepEqual(own("BLM", { main_level: 99, sub: { job: "WHM", level: 49 } })[0], 0);
+  const c = makeCtx(prepare(D, { weights: { refresh_subjob_factor: 0.25 } }), "BLM", "exp_camp", [], { player: { main_level: 99, sub: { job: "RDM", level: 99 } } });
+  assert.equal(c.ownRefresh, 0.25);  // the support-job share is the refresh_subjob_factor weight
+});
+
+test("farming mode changes pull risk only in open-field situations", () => {
+  const modes = D.defaults.farming_modes.modes;
+  assert.deepEqual(Object.keys(modes).sort(), ["linking", "mass", "standard"]);
+  const pr = (sid, mode) => makeCtx(P, "BLM", sid, [], { mode }).pullRisk;
+  assert.equal(pr("exp_camp", "mass"), modes.mass.pull_risk_level);
+  assert.equal(pr("exp_camp", "linking"), modes.linking.pull_risk_level);
+  assert.equal(pr("exp_camp", "standard"), P.F.aoe_pull.pull_risk.levels.exp_camp);
+  for (const m of Object.keys(modes)) assert.equal(pr("ambuscade_normal", m), 0, m);
+  const mass = buildLineups(D, "BLM", "exp_camp", { mode: "mass" }).lineups[0];
+  const link = buildLineups(D, "BLM", "exp_camp", { mode: "linking" }).lineups[0];
+  assert.ok(mass.score > link.score);
+});
+
+test("swap: same positional category, known trusts only, lineup stays legal, and the score is the scorer's", () => {
+  const { c, lineups } = buildLineups(D, "RDM", "ambuscade_normal", {});
+  const names = lineups[0].picks.map((p) => p.trust);
+  for (const out of names) {
+    const cat = categoryOf(P, c.byname.get(out).role);
+    for (const inn of swapOptions(c, names, out)) {
+      assert.equal(categoryOf(P, c.byname.get(inn).role), cat);
+      const swapped = names.map((n) => (n === out ? inn : n));
+      assert.ok(isLegal(swapped.map((n) => c.byname.get(n))));
+      const l = explainLineup(c, swapped);
+      const d = scoreDelta(lineups[0], l);
+      assert.equal(d.total, round2(l.score - lineups[0].score));
+    }
+  }
+  assert.deepEqual(explainLineup(c, names).score, lineups[0].score);  // the suggested lineup scores the same when explained
+});

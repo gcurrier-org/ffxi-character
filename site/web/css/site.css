@@ -565,3 +565,14 @@ html.page-notes .foot { margin-top: 8px; padding-top: 8px; flex: none; }
   html.page-notes .notes-layout { grid-template-columns: 1fr; }
 }
 
+/* Lineups: farming mode, levels line, swap row (2026-11-30) */
+.lineup-levels { margin: 2px 0 6px; color: var(--ink-dim); }
+.lineup-was { display: block; font-family: var(--sans, inherit); font-size: 10.5px; color: var(--ink-mute); font-weight: 400; }
+.lineup-swap { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; margin: 0 0 4px; }
+.lineup-swap select { max-width: 46%; font-size: 12px; padding: 1px 4px; }
+.lineup-swap .btn { padding: 2px 7px; font-size: 11px; }
+.lineup-change { margin: 0 0 4px; color: var(--ink-dim); font-size: 11px; line-height: 1.3; }
+.lineup-change:empty { display: none; }
+.lineup-howto { margin: 6px 0 0; color: var(--ink-dim); }
+.lineup-howto summary { cursor: pointer; }
+.lineup-howto p { margin: 4px 0; font-size: 11.5px; line-height: 1.35; }

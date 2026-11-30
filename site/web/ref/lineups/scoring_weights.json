@@ -21,11 +21,33 @@
   "refresh_per_mp_user": 1.5,
   "refresh_mp_user_cap": 4,
   "sc_pair_bonus": 3,
-  "mb_with_chain_bonus": 2
+  "mb_with_chain_bonus": 2,
+  "refresh_conditional_factor": 0.5,
+  "refresh_emergency_factor": 0.25,
+  "refresh_subjob_factor": 0.5,
+  "fragile_aoe": -2,
+  "tank_innate_dt_per_10pct": 1.0,
+  "aoe_pull_risk": -3
  },
  "exclusive_buff_tags": ["haste_ii", "refresh_ii", "flurry", "phalanx_ii", "song_march", "song_madrigal", "song_minuet", "song_ballad", "roll_chaos", "roll_fighter", "roll_hunter", "roll_evoker", "indi_regen", "indi_precision", "indi_acumen", "aoe_haste_buff"],
  "mp_user_trust_roles": ["Healer", "Offensive Caster"],
  "mp_user_trust_jobs": ["WHM", "BLM", "RDM", "SCH", "PLD", "RUN", "GEO", "SMN", "DRK"],
  "refresh_supply_tags": ["refresh", "refresh_ii", "song_ballad", "roll_evoker"],
- "search": {"per_slot_candidates": 6, "local_search_passes": 2, "lineups": 3, "min_difference": 2}
+ "search": {"per_slot_candidates": 6, "local_search_passes": 2, "lineups": 3, "min_difference": 2},
+ "positional_categories": {
+  "note": "Swap groups on the Lineups tab: the role groups of the slot templates in tools/build_situations.py (TANK, HEAL, SUP, DMG).",
+  "tank": ["Tank"],
+  "healer": ["Healer"],
+  "support": ["Support", "Special"],
+  "damage": ["Melee Fighter", "Ranged Fighter", "Offensive Caster"]
+ },
+ "farming_modes": {
+  "note": "Farming mode on the Lineups tab. It changes only the AoE pull-risk level (scoring_factors.json > aoe_pull) and only in open-field situations (those listed in aoe_pull.pull_risk.levels). null keeps the situation's own level; a negative level turns the aoe_pull_risk penalty into a bonus. Design choices, not game data.",
+  "default": "standard",
+  "modes": {
+   "standard": {"label": "Situation default", "pull_risk_level": null, "explain": "Uses the pull-risk level of the situation (community practice)."},
+   "mass": {"label": "Mass farming (AoE helps)", "pull_risk_level": -1.0, "explain": "You want to pull and kill many monsters at once: trusts that use AoE attacks earn points instead of losing them."},
+   "linking": {"label": "Linking camps / dungeons (AoE hurts)", "pull_risk_level": 1.5, "explain": "Monsters near the target link or are unclaimed: trusts that use AoE attacks lose more points than in a normal camp."}
+  }
+ }
 }

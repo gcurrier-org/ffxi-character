@@ -176,6 +176,7 @@ jobs:
             }
             if (-not (Test-Path "$($stage.FullName)\web\ref\lineups\weights.json")) { throw "web\ref\lineups\weights.json missing from the release" }
             if (-not (Test-Path "$($stage.FullName)\web\ref\lineups\situations.json")) { throw "web\ref\lineups\situations.json missing from the release" }
+            if (-not (Test-Path "$($stage.FullName)\web\ref\lineups\scoring_factors.json")) { throw "web\ref\lineups\scoring_factors.json missing from the release" }
             $bat = Get-Content "$($stage.FullName)\start-site.bat" -Raw
             if ($bat -match '\.venv' -or $bat -match 'server\.py') { throw "start-site.bat still has a developer fallback" }
             if (-not (Test-Path "$($stage.FullName)\start-site.ps1")) { throw "start-site.ps1 missing from the release" }
