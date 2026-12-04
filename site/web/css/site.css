@@ -187,6 +187,10 @@ table.data th[aria-sort="ascending"]::after { content: " \25B2"; color: var(--go
 table.data th[aria-sort="descending"]::after { content: " \25BC"; color: var(--gold); }
 table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; padding-right: 14px; }
 table.data tr.dim td { color: var(--ink-mute); }
+table.data tr.buy td:nth-child(2) { color: var(--gold); }
+details.spell-job { margin: 0 0 8px; }
+details.spell-job > summary { cursor: pointer; padding: 4px 0; color: var(--ink-dim); }
+details.spell-job[open] > summary { color: var(--ink); }
 .kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 14px; margin: 0; }
 .kv dt { color: var(--ink-mute); }
 .kv dd { margin: 0; }

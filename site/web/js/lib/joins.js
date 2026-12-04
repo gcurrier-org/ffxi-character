@@ -305,3 +305,58 @@ export function registeredWaypoints(block, catalog, zonesRef) {
     },
   };
 }
+
+/** Spell categories shown on the Stats page (ref/spells.json `type`). Trust is left out: trusts have their own page. */
+export const SPELL_CATEGORIES = [
+  ["WhiteMagic", "White Magic"], ["BlackMagic", "Black Magic"], ["BardSong", "Bard Songs"], ["Ninjutsu", "Ninjutsu"],
+  ["SummonerPact", "Summoner Pacts"], ["BlueMagic", "Blue Magic"], ["Geomancy", "Geomancy"],
+];
+
+/**
+ * Join ref/spells.json with the learned spell ids (a Set) and the per-job levels (Map jobId -> level, or null).
+ * Everything comes from the reference records: `levels` keys are job ids, values the level the job learns the spell at.
+ * -> { categories: [{type, label, total, rows}], jobs: [{id, abbr, name, level, spells, buyable}], noJob }
+ *   rows: learned spells of that category, lowest learn level first.
+ *   jobs: unlearned spells grouped by job id; each spell lists that job's learn level, lowest first.
+ *   `buyable` marks a learn level at or under the character's current level in that job (needs levelByJob).
+ *   noJob: unlearned spells whose record names no job (not listed).
+ */
+export function joinSpells(spellsRef, learned, enums, levelByJob) {
+  const jobsEnum = enums?.records?.jobs || {};
+  const elems = enums?.records?.elements || {};
+  const jobAbbr = (id) => jobsEnum[String(id)]?.abbr || `Job ${id}`;
+  const jobName = (id) => jobsEnum[String(id)]?.en || jobAbbr(id);
+  const have = learned instanceof Set ? learned : new Set(learned || []);
+  const cats = SPELL_CATEGORIES.map(([type, label]) => ({ type, label, total: 0, rows: [] }));
+  const byType = new Map(cats.map((c) => [c.type, c]));
+  const groups = new Map();
+  let noJob = 0;
+  for (const s of spellsRef?.records || []) {
+    const cat = byType.get(s.type);
+    if (!cat) continue;
+    cat.total++;
+    const jl = Object.entries(s.levels || {}).map(([j, l]) => ({ id: Number(j), abbr: jobAbbr(j), level: l })).sort((a, b) => a.level - b.level || a.id - b.id);
+    if (have.has(s.id)) {
+      cat.rows.push({ id: s.id, name: s.en, type: s.type, jobs: jl, jobsText: jl.map((j) => `${j.abbr} ${j.level}`).join(" · "), minLevel: jl.length ? jl[0].level : null,
+        element: elems[String(s.element)]?.en ?? null, mp: s.mp_cost ?? null, cast: s.cast_time ?? null });
+      continue;
+    }
+    if (!jl.length) { noJob++; continue; }
+    for (const j of jl) {
+      let g = groups.get(j.id);
+      if (!g) {
+        const lv = levelByJob instanceof Map && levelByJob.has(j.id) ? levelByJob.get(j.id) : null;
+        g = { id: j.id, abbr: j.abbr, name: jobName(j.id), level: typeof lv === "number" ? lv : null, spells: [], buyable: 0 };
+        groups.set(j.id, g);
+      }
+      const buy = g.level !== null && j.level <= g.level;
+      if (buy) g.buyable++;
+      g.spells.push({ id: s.id, name: s.en, type: s.type, category: cat.label, level: j.level, element: elems[String(s.element)]?.en ?? null, mp: s.mp_cost ?? null, buyable: buy });
+    }
+  }
+  const byLevel = (a, b) => a.level - b.level || a.name.localeCompare(b.name);
+  for (const c of cats) c.rows.sort((a, b) => (a.minLevel ?? 1e9) - (b.minLevel ?? 1e9) || a.name.localeCompare(b.name));
+  const jobs = [...groups.values()].sort((a, b) => a.id - b.id);
+  for (const g of jobs) g.spells.sort(byLevel);
+  return { categories: cats, jobs, noJob };
+}

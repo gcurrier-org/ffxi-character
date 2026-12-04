@@ -5,7 +5,7 @@ Needs the server running on 127.0.0.1:8765 with the test data. Run: python e2e_b
 import os, sys, tempfile
 from playwright.sync_api import sync_playwright
 
-BASE = "http://127.0.0.1:8765"
+BASE = os.environ.get("FFXI_SITE_BASE", "http://127.0.0.1:8765")
 results = []
 
 def check(name, cond, detail=""):
@@ -212,7 +212,7 @@ def main():
 
         # ------------------------------------------------------------ tabs (v0.5), 1024x800
         small = b.new_context(viewport={"width": 1024, "height": 800})
-        tabbed = {"stats": ("/stats.html?c=scratcht", ["overview", "skills", "equipment", "merits", "currencies"]),
+        tabbed = {"stats": ("/stats.html?c=scratcht", ["overview", "spells", "skills", "equipment", "merits", "currencies"]),
                   "inventories": ("/inventories.html?c=scratcht", None),
                   "trusts": ("/trusts.html?c=scratcht", None),
                   "travel": ("/travel.html?c=scratcht", ["route", "home-points", "survival-guides", "waypoints", "maws", "other"]),
@@ -242,37 +242,61 @@ def main():
         first = tp.locator("[role=tab]").first
         first.focus()
         tp.keyboard.press("ArrowRight")
-        check("tabs: ArrowRight selects the next tab", tp.locator("[role=tab][aria-selected=true]").get_attribute("data-tab") == "skills")
+        check("tabs: ArrowRight selects the next tab", tp.locator("[role=tablist]:not(.sub) [role=tab][aria-selected=true]").get_attribute("data-tab") == "spells")
         tp.keyboard.press("End")
-        check("tabs: End selects the last tab", tp.locator("[role=tab][aria-selected=true]").get_attribute("data-tab") == "currencies")
+        check("tabs: End selects the last tab", tp.locator("[role=tablist]:not(.sub) [role=tab][aria-selected=true]").get_attribute("data-tab") == "currencies")
         tp.keyboard.press("ArrowRight")
-        check("tabs: ArrowRight wraps to the first tab", tp.locator("[role=tab][aria-selected=true]").get_attribute("data-tab") == "overview")
+        check("tabs: ArrowRight wraps to the first tab", tp.locator("[role=tablist]:not(.sub) [role=tab][aria-selected=true]").get_attribute("data-tab") == "overview")
         tp.keyboard.press("ArrowLeft")
-        check("tabs: ArrowLeft wraps to the last tab", tp.locator("[role=tab][aria-selected=true]").get_attribute("data-tab") == "currencies")
+        check("tabs: ArrowLeft wraps to the last tab", tp.locator("[role=tablist]:not(.sub) [role=tab][aria-selected=true]").get_attribute("data-tab") == "currencies")
         tp.click("[role=tab][data-tab='equipment']")
         check("tabs: choosing a tab writes the URL hash", tp.evaluate("location.hash") == "#equipment")
         check("tabs: panel shows the selected tab's content", "Main" in tp.inner_text("[role=tabpanel]") or "slot" in tp.inner_text("[role=tabpanel]").lower())
         check("tabs: remembered per page and character in localStorage", tp.evaluate("localStorage.getItem('ffxi.tab.stats.scratcht')") == "equipment")
         tp.goto(BASE + "/stats.html?c=scratcht", wait_until="networkidle")
-        check("tabs: last tab remembered after reload", tp.locator("[role=tab][aria-selected=true]").get_attribute("data-tab") == "equipment")
+        check("tabs: last tab remembered after reload", tp.locator("[role=tablist]:not(.sub) [role=tab][aria-selected=true]").get_attribute("data-tab") == "equipment")
         tp.goto("about:blank")
         tp.goto(BASE + "/stats.html?c=scratcht#currencies", wait_until="networkidle")
-        check("tabs: URL hash beats the remembered tab", tp.locator("[role=tab][aria-selected=true]").get_attribute("data-tab") == "currencies")
+        check("tabs: URL hash beats the remembered tab", tp.locator("[role=tablist]:not(.sub) [role=tab][aria-selected=true]").get_attribute("data-tab") == "currencies")
         tp.goto("about:blank")
         tp.goto(BASE + "/stats.html?c=scratcht#nonsense", wait_until="networkidle")
-        check("tabs: unknown hash falls back to the remembered tab", tp.locator("[role=tab][aria-selected=true]").get_attribute("data-tab") == "currencies")
+        check("tabs: unknown hash falls back to the remembered tab", tp.locator("[role=tablist]:not(.sub) [role=tab][aria-selected=true]").get_attribute("data-tab") == "currencies")
         tp.evaluate("location.hash = '#skills'")
         tp.wait_for_timeout(200)
-        check("tabs: changing the hash on the open page switches tab", tp.locator("[role=tab][aria-selected=true]").get_attribute("data-tab") == "skills")
+        check("tabs: changing the hash on the open page switches tab", tp.locator("[role=tablist]:not(.sub) [role=tab][aria-selected=true]").get_attribute("data-tab") == "skills")
         tp.click("[role=tab][data-tab='skills']")
         sticky = tp.evaluate("() => { const th = document.querySelector('[role=tabpanel] table.data thead th'); return th ? getComputedStyle(th).position : null; }")
         check("tabs: table headers are sticky inside the panel", sticky == "sticky", str(sticky))
+        # ------------------------------------------------------------ stats: Spells tab
+        sp = small.new_page()
+        sp.goto(BASE + "/stats.html?c=scratcht", wait_until="networkidle")
+        sp.evaluate("localStorage.clear()")
+        sp.goto(BASE + "/stats.html?c=scratcht#spells", wait_until="networkidle")
+        sp.wait_for_timeout(500)
+        sub = sp.evaluate("() => [...document.querySelectorAll('[role=tablist].sub [role=tab]')].map(t => [t.dataset.tab, t.textContent.trim()])")
+        check("spells: one sub-tab per category, Unlearned by job last", [k for k, _ in sub] == ["whitemagic", "blackmagic", "bardsong", "ninjutsu", "summonerpact", "bluemagic", "geomancy", "unlearned"], str(sub))
+        import re as _re
+        check("spells: category tabs carry a count, no All tab", all(_re.fullmatch(r".+ \(\d+\)", t) for k, t in sub[:-1]) and sub[-1][1] == "Unlearned by job" and not any(t.lower().startswith("all") for _, t in sub), str(sub))
+        sp.click("[role=tab][data-tab=whitemagic]")
+        sp.wait_for_timeout(200)
+        wm_n = int(_re.search(r"\((\d+)\)", dict(sub)["whitemagic"]).group(1))
+        wm_head = sp.evaluate("() => [...document.querySelectorAll('.tabpanel .tabpanel table.data thead th')].map(t => t.textContent.trim())")
+        check("spells: columns are spell, level and job, element, MP, cast time", wm_head == ["Spell", "Level · job", "Element", "MP", "Cast time"], str(wm_head))
+        check("spells: row count equals the tab count", sp.locator(".tabpanel .tabpanel table.data tbody tr").count() == wm_n, str(wm_n))
+        check("spells: Cure is listed with a job and level", "Cure" in sp.inner_text(".tabpanel .tabpanel") and "WHM 1" in sp.inner_text(".tabpanel .tabpanel"))
+        check("spells: nested tab is written to the URL hash", sp.evaluate("location.hash") == "#spells/whitemagic", sp.evaluate("location.hash"))
+        sp.click("[role=tab][data-tab=unlearned]")
+        sp.wait_for_timeout(200)
+        check("spells: unlearned rows are marked when at or under the job level", sp.locator(".tabpanel .tabpanel tr.buy .badge").count() >= 1)
+        check("spells: unlearned groups are named by job", "White Mage (WHM)" in sp.inner_text(".tabpanel .tabpanel"))
+        check("spells: panel stays within about one screen at 1024x800", sp.evaluate("document.documentElement.scrollHeight") <= 800 * 1.3, str(sp.evaluate("document.documentElement.scrollHeight")))
+        sp.close()
         tp.goto(BASE + "/inventories.html?c=scratcht", wait_until="networkidle")
         tp.evaluate("localStorage.clear()")
         tp.goto(BASE + "/inventories.html?c=scratcht", wait_until="networkidle")
         tp.click("[role=tab][data-tab='satchel']")
         tp.goto(BASE + "/inventories.html?c=scratcht", wait_until="networkidle")
-        check("tabs: inventories remembers the bag tab", tp.locator("[role=tab][aria-selected=true]").get_attribute("data-tab") == "satchel")
+        check("tabs: inventories remembers the bag tab", tp.locator("[role=tablist]:not(.sub) [role=tab][aria-selected=true]").get_attribute("data-tab") == "satchel")
         ph = tp.evaluate("() => { const p = document.querySelector('[role=tabpanel]'); return [p.scrollHeight > p.clientHeight, p.clientHeight]; }")
         check("tabs: long bag table scrolls inside the panel, not the page", ph[0] is True and tp.evaluate("document.documentElement.scrollHeight") <= 1040, str(ph))
         tp.fill("#global-search", "Echo")
