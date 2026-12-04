@@ -2,16 +2,17 @@
 // SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 import { el, initPage, card, srcLine, callout, badge, na, statusBadge } from "../ui.js";
 import { loadRef } from "../lib/data.js";
+import { normalizeState } from "../lib/state.js";
 import { fmtNum, fmtTime, age } from "../lib/format.js";
-import { attributeRows, combatRows, gearChangedSince, notSentRows, magicSkills, RESISTS, skillsByCategory, currencyGroups, enchantmentBadge } from "../lib/joins.js";
+import { attributeRows, combatRows, gearChangedSince, notSentRows, magicSkills, RESISTS, skillsByCategory, currencyGroups, enchantmentBadge, joinSpells } from "../lib/joins.js";
 import { dataTable } from "../table.js";
 import { makeTabs, mountTabs } from "../tabs.js";
 
 const pretty = (k) => k.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 
 initPage("stats", async ({ main, data, char }) => {
-  const [status, profile, skills, equipment, merits, jp, currencies] = await Promise.all(
-    ["status", "profile_stats", "skills", "equipment", "merits", "job_points", "currencies"].map((k) => data.section(k)));
+  const [status, profile, skills, equipment, merits, jp, currencies, spells] = await Promise.all(
+    ["status", "profile_stats", "skills", "equipment", "merits", "job_points", "currencies", "spells"].map((k) => data.section(k)));
   let enums = null;
   try { enums = await loadRef("enums"); } catch (e) { main.append(callout("warn", "This install is incomplete.", "Re-extract the release zip into the site folder so the reference files are present. Names fall back to the addon's own.")); }
   const missing = (sec, what) => el("p", { class: "empty", text: sec.error === "missing" ? `${what} has not been captured yet.` : `${what} could not be read (${sec.error}). Reload in a moment.` });
@@ -132,12 +133,68 @@ initPage("stats", async ({ main, data, char }) => {
 
   mountTabs(main, makeTabs({ page: "stats", charKey: char.key, label: "Stats sections", tabs: [
     { key: "overview", label: "Attributes & combat", build: () => T.overview },
+    { key: "spells", label: "Spells", build: (ctx) => spellsTab({ spells, status, enums, char, ctx }) },
     { key: "skills", label: "Skills", build: () => T.skills },
     { key: "equipment", label: "Equipment", build: () => T.equipment },
     { key: "merits", label: "Merits & JP", build: () => T.merits },
     { key: "currencies", label: "Currencies", build: () => T.currencies },
   ] }));
 });
+
+// ---- spells: one sub-tab per category (learned spells), then the unlearned spells grouped by job
+function spellsTab({ spells, status, enums, char, ctx }) {
+  const wrap = el("div");
+  if (!spells.data) {
+    wrap.append(el("p", { class: "empty", text: spells.error === "missing" ? "Spells have not been captured yet." : `Spells could not be read (${spells.error}). Reload in a moment.` }));
+    return wrap;
+  }
+  const st = normalizeState({ status: status.data, spells: spells.data });
+  const levels = st.jobs.levels || new Map([st.jobs.main, st.jobs.sub].filter((j) => j && typeof j.level === "number").map((j) => [j.id, j.level]));
+  const host = el("div", {}, el("p", { class: "small" }, srcLine(spells.data.source, spells.entry?.updatedAt)));
+  wrap.append(host);
+  loadRef("spells").then((ref) => {
+    const j = joinSpells(ref, st.learnedSpells, enums, levels);
+    const tabs = j.categories.map((c) => ({ key: c.type.toLowerCase(), label: `${c.label} (${c.rows.length})`, build: () => categoryBody(c) }));
+    tabs.push({ key: "unlearned", label: "Unlearned by job", build: () => unlearnedBody(j) });
+    const t = makeTabs({ page: "stats", charKey: char.key, label: "Spell categories", tabs, level: ctx.parent ? ctx.parent.level + 1 : 0, parent: ctx.parent, parentKey: ctx.parentKey, fit: true });
+    host.append(t.root);
+    t.start();
+  }).catch(() => host.append(callout("warn", "This install is incomplete.", "Re-extract the release zip into the site folder so the reference files are present.")));
+  return wrap;
+}
+
+function categoryBody(c) {
+  if (!c.rows.length) return el("p", { class: "empty", text: `No ${c.label} learned.` });
+  return el("div", {}, el("p", { class: "small", text: `${c.rows.length} of ${c.total} ${c.label} spells learned. Level and job are the level each job learns the spell at.` }),
+    dataTable([
+      { key: "name", label: "Spell" },
+      { key: "minLevel", label: "Level · job", sort: (r) => r.minLevel, render: (r) => r.jobsText || na("no job listed") },
+      { key: "element", label: "Element" },
+      { key: "mp", label: "MP", num: true, render: (r) => (r.mp === null ? "—" : fmtNum(r.mp)) },
+      { key: "cast", label: "Cast time", num: true, render: (r) => (r.cast === null ? "—" : `${r.cast}s`) },
+    ], c.rows, { initialSort: { key: "minLevel", dir: 1 } }));
+}
+
+function unlearnedBody(j) {
+  if (!j.jobs.length) return el("p", { class: "empty", text: "No unlearned spells." });
+  const body = el("div", {}, el("p", { class: "small", text: "Spells not yet learned, by job and learn level. A spell shows once under every job that learns it. Marked rows are at or under the current level in that job." }));
+  for (const g of j.jobs) {
+    const lvl = g.level === null ? "level unknown" : `level ${g.level}`;
+    const sum = `${g.name} (${g.abbr}) · ${lvl} · ${g.spells.length} unlearned${g.buyable ? ` · ${g.buyable} at or under level` : ""}`;
+    const d = el("details", { class: "spell-job", open: g.buyable > 0 }, el("summary", { text: sum }),
+      dataTable([
+        { key: "level", label: "Learn level", num: true },
+        { key: "name", label: "Spell" },
+        { key: "category", label: "Category" },
+        { key: "element", label: "Element" },
+        { key: "mp", label: "MP", num: true, render: (r) => (r.mp === null ? "—" : fmtNum(r.mp)) },
+        { key: "buyable", label: "", sort: (r) => (r.buyable ? 0 : 1), render: (r) => (r.buyable ? badge("level reached", "ok") : "") },
+      ], g.spells, { rowClass: (r) => (r.buyable ? "buy" : null), initialSort: { key: "level", dir: 1 } }));
+    body.append(d);
+  }
+  if (j.noJob) body.append(el("p", { class: "small", text: `${j.noJob} unlearned spell${j.noJob === 1 ? " has" : "s have"} no job level in the reference data and ${j.noJob === 1 ? "is" : "are"} not listed.` }));
+  return body;
+}
 
 // /checkparam snapshot (profile_stats.combat): values exactly as the game reported them at capture time
 function snapshotBlock(p, st, equipment) {
