@@ -6,7 +6,7 @@ import { age, fmtTime, statusClass } from "./lib/format.js";
 import { Watcher, fetchVersion, baselineOf, packRefresh, takeState, noteText, PAUSED_TEXT, STATE_KEY, NOTE_KEY } from "./lib/autorefresh.js";
 import { captureUi, restoreUi } from "./lib/uistate.js";
 
-export const SITE_VERSION = "0.7.1";
+export const SITE_VERSION = "0.7.2";
 
 export function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
