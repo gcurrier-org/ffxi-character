@@ -8,6 +8,7 @@ and the Scoring weights PUT. Binds 127.0.0.1 only.
 Nothing here talks to the game or the network beyond localhost.
 """
 import argparse
+import hashlib
 import io
 import json
 import logging
@@ -67,7 +68,7 @@ MAGIC = {
 RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
 BAD_CHARS = set('/\\:*?"<>|')
 DATA_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
-SITE_VERSION = "0.7.1"
+SITE_VERSION = "0.7.2"
 MAX_NAME = 100
 MAX_PATH_DEPTH = 8
 MAX_REL_PATH = 200
@@ -100,6 +101,102 @@ def validate_weights(doc, defaults, limits=None):
     return None
 
 
+# ---------------------------------------------------------------- data-change detection (auto-refresh)
+# What the addon writes, in order (characterinfo.lua write_dirty, ci_io.lua write_atomic): each changed section file in
+# SECTION_ORDER, then the bag files, then manifest.json (write_index), then characters.json. Every file is replaced through
+# <file>.tmp -> <file>.old -> rename, so a *.tmp or *.old name means a write is in flight. The manifest normally lands last,
+# but the detector does not rely on that: it watches every data file and publishes a new version only after all of them
+# have been quiet for `settle` seconds. notes/ is not watched (the Notes page has its own upload flow).
+REFRESH_SETTLE_SECONDS = 1.5
+VERSION_FILE_RE = re.compile(r"^[A-Za-z0-9_.-]+\.json$")
+
+
+def _scan_dir(base, prefix, raw, files):
+    try:
+        it = list(os.scandir(base))
+    except OSError:
+        return
+    for e in sorted(it, key=lambda x: x.name):
+        try:
+            if e.is_symlink() or not e.is_file(follow_symlinks=False):
+                continue
+            tmp = e.name.endswith((".tmp", ".old"))
+            if not tmp and not VERSION_FILE_RE.match(e.name):
+                continue
+            st = e.stat(follow_symlinks=False)
+        except OSError:
+            continue  # replaced between listing and stat: the next look sees the new file
+        rel = prefix + e.name
+        raw.append((rel, st.st_mtime_ns, st.st_size))
+        if not tmp:
+            files.append((rel, e.path))
+
+
+def scan_data_files(ddir):
+    """Cheap look at a <name>-data folder (about 35 stats): (raw, files).
+    raw: [(relative name, mtime_ns, size)] for the top-level and bags/ *.json files plus any *.tmp / *.old siblings.
+    files: [(relative name, real path)] for the real data files only. notes/ and everything else is ignored."""
+    raw, files = [], []
+    _scan_dir(ddir, "", raw, files)
+    _scan_dir(os.path.join(ddir, "bags"), "bags/", raw, files)
+    return raw, files
+
+
+def _stat_sig(path):
+    try:
+        st = os.stat(path)
+        return (st.st_mtime_ns, st.st_size)
+    except OSError:
+        return None
+
+
+def content_version(files, extra=""):
+    """Content hash of the data files (names and bytes) plus `extra` text. Same bytes -> same version, whatever the mtimes."""
+    h = hashlib.sha1()
+    h.update(extra.encode("utf-8"))
+    for rel, path in files:
+        try:
+            with open(path, "rb") as f:
+                body = f.read()
+        except OSError:
+            continue
+        h.update(b"\0" + rel.encode("utf-8") + b"\0" + hashlib.sha1(body).digest())
+    return h.hexdigest()[:20]
+
+
+class VersionTracker:
+    """Per-key change detector with a settle (debounce) window.
+
+    observe(key, sig, compute) is called on every poll. `sig` is a cheap, hashable signature of the watched files (names, mtimes,
+    sizes, in-flight *.tmp names); `compute()` returns the content version and is only called when the signature has changed
+    and then stayed unchanged for `settle` seconds. Until then the previous version keeps being served, so a half-finished
+    write burst (some files new, the manifest still old, or the reverse) never produces a version of its own.
+    Returns (published version, settling)."""
+
+    def __init__(self, settle=REFRESH_SETTLE_SECONDS, clock=time.monotonic):
+        self.settle = settle
+        self.clock = clock
+        self._lock = threading.Lock()
+        self._st = {}
+
+    def observe(self, key, sig, compute):
+        now = self.clock()
+        with self._lock:
+            st = self._st.get(key)
+            if st is None:
+                v = compute()
+                self._st[key] = {"sig": sig, "since": now, "pub_sig": sig, "pub": v}
+                return v, False
+            if sig != st["sig"]:
+                st["sig"], st["since"] = sig, now
+            if sig == st["pub_sig"]:
+                return st["pub"], False
+            if now - st["since"] >= self.settle:
+                st["pub"], st["pub_sig"] = compute(), sig
+                return st["pub"], False
+            return st["pub"], True
+
+
 def default_config_path():
     """--config beats FFXI_SITE_CONFIG beats site/server/config.json (exe and venv share it).
     Releases ship only config.default.json, so an upgrade never overwrites a user's config.json;
@@ -128,6 +225,7 @@ def load_config(path=None):
     cfg["allowedNoteExtensions"] = [e.lower() for e in cfg.get("allowedNoteExtensions", list(NOTE_TYPES))]
     cfg.setdefault("maxUploadBytes", 25 * 1024 * 1024)
     cfg.setdefault("checkMagicBytes", True)
+    cfg.setdefault("refreshSettleSeconds", REFRESH_SETTLE_SECONDS)
     cfg.setdefault("host", "127.0.0.1")
     cfg.setdefault("port", 8765)
     cfg.setdefault("logDir", default_log_dir(cfg))
@@ -493,6 +591,8 @@ class Handler:
         if path == "/data/characters.json":
             return self.send_file(os.path.join(self.cfg["dataRoot"], "characters.json"),
                                   STATIC_TYPES[".json"], {"Cache-Control": "no-store"})
+        if path == "/api/version" or path.startswith("/api/version/"):
+            return self.get_version(path[len("/api/version/"):] if path != "/api/version" else "")
         if path.startswith("/data/"):
             return self.get_data(path[len("/data/"):])
         if path.startswith("/api/notes/"):
@@ -502,6 +602,38 @@ class Handler:
         if path.startswith("/ref/travel/"):
             return self.get_travel(path[len("/ref/travel/"):])
         return self.get_static(path)
+
+    def get_version(self, key):
+        """GET /api/version/<character key>: {"version"} for that character's data; GET /api/version: for the character list.
+        The version is a content hash that only moves after the files have been quiet for the settle window (see VersionTracker).
+        ETag + If-None-Match give a 304, so an unchanged poll carries no body."""
+        tracker = self.cfg.get("_versions")
+        if tracker is None:
+            return self.fail(404, "not found")
+        idx_path = os.path.join(self.cfg["dataRoot"], "characters.json")
+        if key == "":
+            try:
+                with open(idx_path, "rb") as f:
+                    listing = hashlib.sha1(f.read()).hexdigest()
+            except OSError:
+                listing = "none"
+            tkey, sig, compute = "*", _stat_sig(idx_path), lambda: content_version([], listing)
+        else:
+            if "/" in key or "\\" in key or len(key) > 100:
+                return self.fail(404, "not found")
+            char = self.char_by_key(key)
+            ddir = self.data_dir(char.get("dataDir")) if char else None
+            if not ddir:
+                return self.fail(404, "not found")
+            raw, files = scan_data_files(ddir)
+            entry = json.dumps(char, sort_keys=True)
+            tkey, sig, compute = "c:" + ddir, (tuple(raw), _stat_sig(idx_path)), lambda: content_version(files, entry)
+        version, _settling = tracker.observe(tkey, sig, compute)
+        etag = '"%s"' % version
+        extra = {"ETag": etag, "Cache-Control": "no-store"}
+        if self.headers.get("If-None-Match") == etag:
+            return self.send_bytes(304, b"", "application/json; charset=utf-8", extra)
+        return self.send_json(200, {"version": version}, extra)
 
     def get_travel(self, name):
         root = os.path.realpath(self.cfg["travelRefDir"])
@@ -1144,6 +1276,7 @@ def make_app(cfg):
 
     setup_request_logger(cfg)
     log_startup(cfg)
+    cfg["_versions"] = VersionTracker(float(cfg.get("refreshSettleSeconds", REFRESH_SETTLE_SECONDS)))
 
     class SiteApp:
         def __init__(self, cfg):

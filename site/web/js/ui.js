@@ -3,8 +3,10 @@
 // Shared DOM helpers and page shell. Data is always inserted as text, never as HTML.
 import { fetchJSON, selectCharacter, CharacterData, loadRef } from "./lib/data.js";
 import { age, fmtTime, statusClass } from "./lib/format.js";
+import { Watcher, fetchVersion, baselineOf, packRefresh, takeState, noteText, PAUSED_TEXT, STATE_KEY, NOTE_KEY } from "./lib/autorefresh.js";
+import { captureUi, restoreUi } from "./lib/uistate.js";
 
-export const SITE_VERSION = "0.7.1";
+export const SITE_VERSION = "0.7.2";
 
 export function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
@@ -96,13 +98,14 @@ function installErrorBanner() {
 }
 installErrorBanner();
 
-function header(page, char, manifest) {
+function header(page, char, manifest, note = "") {
   const q = char ? `?c=${encodeURIComponent(char.key)}` : "";
   const nav = el("nav", { class: "site-nav", "aria-label": "Pages" },
     NAV.map(([id, label, href]) => el("a", { class: "nav-btn", href: id === "index" ? href : href + q, "aria-current": id === page ? "page" : null, text: label })));
   const jobs = char ? [char.mainJob && `${char.mainJob.abbr}${char.mainJob.level ?? ""}`, char.subJob && `${char.subJob.abbr}${char.subJob.level ?? ""}`].filter(Boolean).join(" / ") : "";
   const kicker = char ? `${char.name}${jobs ? " · " + jobs : ""}${char.itemLevel ? " · item level " + char.itemLevel : ""}` : "FFXI Character Info · local";
   const meta = el("div", { class: "head-meta" });
+  meta.append(el("span", { class: "badge mute refresh-status", id: "refresh-status", "aria-live": "polite", text: note }));
   if (manifest) {
     meta.append(ageBadge(manifest.updatedAt, "data updated"));
     const notOk = (manifest.files || []).filter((f) => f.status && f.status !== "ok");
@@ -124,10 +127,12 @@ export function footer() {
  * Standard page bootstrap: characters.json -> character -> manifest, then render(ctx).
  * ctx = { main, char, data (CharacterData), manifest, characters }
  */
-export async function initPage(page, render, { needCharacter = true } = {}) {
+export async function initPage(page, render, { needCharacter = true, autoRefresh = true } = {}) {
   const root = document.getElementById("app");
   const wrap = el("main", { class: "wrap", id: "main" });
   let characters = [], char = null, data = null, manifest = null, index = null;
+  let baselineP = null;   // the data version this page is drawn from, asked for before the data is read
+  if (autoRefresh && !needCharacter) baselineP = fetchVersion(null, null);
   try {
     const idx = await fetchJSON("/data/characters.json");
     characters = Array.isArray(idx?.characters) ? idx.characters : [];
@@ -140,6 +145,7 @@ export async function initPage(page, render, { needCharacter = true } = {}) {
     let stored = null;
     try { stored = localStorage.getItem("ffxi.char"); } catch (e) { /* storage off */ }
     char = selectCharacter(characters, url, stored);
+    if (autoRefresh) baselineP = fetchVersion(char ? char.key : null, null);
     if (char) {
       try { localStorage.setItem("ffxi.char", char.key); } catch (e) { /* ignore */ }
       if (!url) history.replaceState(null, "", `?c=${encodeURIComponent(char.key)}`);
@@ -148,16 +154,23 @@ export async function initPage(page, render, { needCharacter = true } = {}) {
       try { manifest = await data.loadManifest(); } catch (e) { manifest = null; }
     }
   }
-  root.replaceChildren(header(page, char, manifest), wrap);
+  const charKey = char ? char.key : null;
+  let note = "";
+  let saved = null;
+  try { note = noteText(sessionStorage.getItem(NOTE_KEY), page, charKey); saved = takeState(sessionStorage.getItem(STATE_KEY), page, charKey); sessionStorage.removeItem(STATE_KEY); } catch (e) { /* storage off */ }
+  root.replaceChildren(header(page, char, manifest, note), wrap);
+  const arm = () => { if (baselineP) armRefresh({ page, charKey, note, baselineP }); };
   if (needCharacter && !char) {
     wrap.append(callout("warn", characters.length ? "Character not found." : "No characters yet.",
       characters.length ? "Pick a character on the Characters page." : "Run //ci update in game, or turn auto-update on with //ci auto zone on."));
     wrap.append(footer());
+    arm();
     return;
   }
   if (needCharacter && !manifest) {
-    wrap.append(callout("warn", "Could not read this character's manifest.", "The addon may be writing it right now. Reload the page in a moment."));
+    wrap.append(callout("warn", "Could not read this character's manifest.", "The addon may be writing it right now. The page refreshes when the files settle."));
     wrap.append(footer());
+    arm();
     return;
   }
   try {
@@ -167,6 +180,40 @@ export async function initPage(page, render, { needCharacter = true } = {}) {
     wrap.append(callout("warn", "Something went wrong drawing this page.", String(e && e.message || e)));
   }
   wrap.append(footer());
+  arm();
+  if (saved) restoreWhenReady(saved);
+}
+
+/** Put the filters, ticks, open sections and scroll positions back after a data refresh (the page draws in stages, so retry briefly). */
+function restoreWhenReady(snap) {
+  let tries = 0;
+  const run = () => { if (!restoreUi(snap, document, window) && ++tries < 20) setTimeout(run, 150); };
+  setTimeout(run, 0);
+}
+
+/**
+ * Watch the data version and reload only when it changes. The server answers with a content hash that moves once the addon's
+ * writes have settled (GET /api/version/<character>, a cheap poll). Before reloading, the filters, ticks, open sections and scroll
+ * positions are saved; the active tab and sub-tab are already kept in the URL hash and localStorage. Status goes in #refresh-status.
+ */
+async function armRefresh({ page, charKey, note, baselineP }) {
+  const statusEl = () => document.getElementById("refresh-status");
+  const say = (t) => { const e = statusEl(); if (e) e.textContent = t; };
+  const w = new Watcher({
+    key: charKey, baseline: baselineOf(await baselineP), fetchVersion,
+    isVisible: () => document.visibilityState !== "hidden",
+    onHealth: (ok) => say(ok ? note : PAUSED_TEXT),
+    onChange: () => {
+      try {
+        const rec = packRefresh({ page, char: charKey, at: Date.now(), ui: captureUi(document, window) });
+        sessionStorage.setItem(STATE_KEY, rec.state);
+        sessionStorage.setItem(NOTE_KEY, rec.note);
+      } catch (e) { /* storage off: the page still reloads, the filters just start fresh */ }
+      location.reload();
+    },
+  });
+  document.addEventListener("visibilitychange", () => w.setVisible(document.visibilityState !== "hidden"));
+  w.start();
 }
 
 export { loadRef };

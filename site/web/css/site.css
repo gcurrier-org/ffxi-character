@@ -165,6 +165,7 @@ h4 { font-size: 16px; font-weight: 600; margin: 0 0 6px; color: var(--ink); }
 .badge.bad { border-color: #8a3e3e; color: #e0a0a0; background: #2a1616; }
 .badge.gold { border-color: var(--gold-2); color: var(--gold); background: #2a2416; }
 .badge.mute { color: var(--ink-mute); }
+.refresh-status:empty { display: none; }
 .grid { display: grid; gap: 12px; }
 .grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
 .grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }

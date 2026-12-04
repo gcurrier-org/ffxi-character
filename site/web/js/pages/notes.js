@@ -564,4 +564,4 @@ initPage("notes", async ({ main, char }) => {
     });
   }
   await refresh();
-});
+}, { autoRefresh: false });   // the Notes page has its own upload flow and shows no addon data: never reload it under an upload
