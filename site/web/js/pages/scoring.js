@@ -105,4 +105,4 @@ initPage("scoring", async ({ main, char }) => {
     { key: "situations", label: "Situations", count: sits.length, build: () => sitView },
   ] });
   mountTabs(main, tabs);
-});
+}, { autoRefresh: false });   // edits to the weights are unsaved until Save: never reload the page under them
