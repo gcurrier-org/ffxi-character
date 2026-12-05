@@ -14,5 +14,7 @@
     ".gif",
     ".webp"
   ],
-  "checkMagicBytes": true
+  "checkMagicBytes": true,
+  "campaignTicker": true,
+  "campaignRegion": "eu"
 }

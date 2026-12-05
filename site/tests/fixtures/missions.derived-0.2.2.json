@@ -1,0 +1,145 @@
+{
+  "completed": [
+    {
+      "bitfieldHex": "0600000000000000",
+      "chapterKey": "san_d_oria",
+      "completed": [
+        {
+          "id": 1,
+          "name": "Test SD Mission 1"
+        },
+        {
+          "id": 2,
+          "name": "Test SD Mission 2"
+        }
+      ],
+      "count": 2,
+      "storyline": "San d'Oria",
+      "storylineKey": "san_d_oria"
+    },
+    {
+      "bitfieldHex": null,
+      "chapterKey": "a_crystalline_prophecy",
+      "completed": [
+        {
+          "id": 0,
+          "name": "Test A Crystalline Prophecy Mission 0"
+        },
+        {
+          "id": 1,
+          "name": "Test A Crystalline Prophecy Mission 1"
+        },
+        {
+          "id": 2,
+          "name": "Test A Crystalline Prophecy Mission 2"
+        }
+      ],
+      "count": 3,
+      "derivedFrom": {
+        "missionId": 3,
+        "name": "Test ACP Mission 3"
+      },
+      "note": "",
+      "source": "derived-from-current",
+      "storyline": "A Crystalline Prophecy",
+      "storylineKey": "a_crystalline_prophecy"
+    },
+    {
+      "bitfieldHex": null,
+      "chapterKey": "chains_of_promathia",
+      "completed": [
+        {
+          "id": 100,
+          "name": "Test Chains of Promathia Mission 100"
+        },
+        {
+          "id": 200,
+          "name": "Test Chains of Promathia Mission 200"
+        },
+        {
+          "id": 300,
+          "name": "Test Chains of Promathia Mission 300"
+        }
+      ],
+      "count": 3,
+      "derivedFrom": {
+        "missionId": 330,
+        "name": "Test CoP Mission 330"
+      },
+      "note": "inside The Road Forks: its parallel sub-missions are reported in a field whose layout is not verified, so only missions before The Road Forks are listed",
+      "source": "derived-from-current",
+      "storyline": "Chains of Promathia",
+      "storylineKey": "chains_of_promathia"
+    },
+    {
+      "bitfieldHex": null,
+      "chapterKey": "seekers_of_adoulin",
+      "completed": [
+        {
+          "id": 10,
+          "name": "Test Seekers of Adoulin Mission 10"
+        },
+        {
+          "id": 20,
+          "name": "Test Seekers of Adoulin Mission 20"
+        },
+        {
+          "id": 30,
+          "name": "Test Seekers of Adoulin Mission 30"
+        }
+      ],
+      "count": 3,
+      "derivedFrom": {
+        "missionId": 999,
+        "name": null
+      },
+      "note": "value 999: storyline completed",
+      "source": "derived-from-current",
+      "storyline": "Seekers of Adoulin",
+      "storylineKey": "seekers_of_adoulin"
+    },
+    {
+      "bitfieldHex": null,
+      "chapterKey": "the_voracious_resurgence",
+      "completed": [],
+      "count": 0,
+      "derivedFrom": {
+        "missionId": 7,
+        "name": null
+      },
+      "note": "current value is not a verified DAT id for this storyline; completed missions not derived",
+      "source": "not_captured",
+      "storyline": "The Voracious Resurgence",
+      "storylineKey": "the_voracious_resurgence"
+    }
+  ],
+  "current": [
+    {
+      "chapter": "A Crystalline Prophecy",
+      "chapterKey": "a_crystalline_prophecy",
+      "missionId": 3,
+      "name": "Test ACP Mission 3",
+      "note": "",
+      "state": "active"
+    },
+    {
+      "chapter": "Chains of Promathia",
+      "chapterKey": "chains_of_promathia",
+      "missionId": 330,
+      "name": "Test CoP Mission 330",
+      "note": "",
+      "state": "active"
+    },
+    {
+      "chapter": "The Voracious Resurgence",
+      "chapterKey": "the_voracious_resurgence",
+      "missionId": 7,
+      "name": null,
+      "note": "",
+      "state": "unmapped"
+    }
+  ],
+  "schemaVersion": "0.2",
+  "section": "missions",
+  "source": "packet-0x056"
+}

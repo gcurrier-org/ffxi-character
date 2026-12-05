@@ -109,6 +109,7 @@ def main():
         check("lineups: situation defaults to the first one", pg.input_value("#lineup-situation") == sits[0]["id"])
         check("lineups: weights.json is read when the lineups are built", w.gets >= 1)
         check("lineups: three lineups", cards(pg).count() == 3, str(cards(pg).count()))
+        check("lineups: no stray text node 'null' inside a lineup card (a card without notes)", not pg.evaluate("() => [...document.querySelectorAll('.lineup-card')].some(c => [...c.childNodes].some(n => n.nodeType === 3))"))
         pick(pg, "RDM", "ambuscade_normal")
         # the live page reproduces validation case 1 (RDM + ambuscade_normal) from validation_results.json
         v = VALID[0]

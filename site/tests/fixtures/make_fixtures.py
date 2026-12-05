@@ -391,6 +391,40 @@ def wp_ok_block():
     return {"status": "ok", "capturedAt": T0, "menuId": 5005, "raw": raw, "registeredOffsets": reg}
 
 
+def f_missions_022():
+    """Shape written by CharacterInfo 0.2.2 for storylines without a completed bitfield (invented ids and names)."""
+    def derived(key, name, cur, cur_name, rows, note=""):
+        return {"storylineKey": key, "chapterKey": key, "storyline": name, "count": len(rows), "bitfieldHex": None, "source": "derived-from-current",
+                "derivedFrom": {"missionId": cur, "name": cur_name}, "note": note, "completed": [{"id": i, "name": "Test %s Mission %d" % (name, i)} for i in rows]}
+    return {"schemaVersion": "0.2", "section": "missions", "source": "packet-0x056",
+            "completed": [
+                {"storylineKey": "san_d_oria", "storyline": "San d'Oria", "chapterKey": "san_d_oria", "count": 2, "bitfieldHex": bits_hex([1, 2], 8),
+                 "completed": [{"id": 1, "name": "Test SD Mission 1"}, {"id": 2, "name": "Test SD Mission 2"}]},
+                derived("a_crystalline_prophecy", "A Crystalline Prophecy", 3, "Test ACP Mission 3", [0, 1, 2]),
+                derived("chains_of_promathia", "Chains of Promathia", 330, "Test CoP Mission 330", [100, 200, 300],
+                        "inside The Road Forks: its parallel sub-missions are reported in a field whose layout is not verified, so only missions before The Road Forks are listed"),
+                derived("seekers_of_adoulin", "Seekers of Adoulin", 999, None, [10, 20, 30], "value 999: storyline completed"),
+                {"storylineKey": "the_voracious_resurgence", "chapterKey": "the_voracious_resurgence", "storyline": "The Voracious Resurgence", "count": 0, "bitfieldHex": None,
+                 "source": "not_captured", "derivedFrom": {"missionId": 7, "name": None}, "note": "current value is not a verified DAT id for this storyline; completed missions not derived", "completed": []}],
+            "current": [
+                {"chapterKey": "a_crystalline_prophecy", "chapter": "A Crystalline Prophecy", "missionId": 3, "name": "Test ACP Mission 3", "note": "", "state": "active"},
+                {"chapterKey": "chains_of_promathia", "chapter": "Chains of Promathia", "missionId": 330, "name": "Test CoP Mission 330", "note": "", "state": "active"},
+                {"chapterKey": "the_voracious_resurgence", "chapter": "The Voracious Resurgence", "missionId": 7, "name": None, "note": "", "state": "unmapped"}]}
+
+
+def f_job_points_022():
+    cats = {"enhances_magic_accuracy": 3, "enhances_cure_potency": 2}
+    zero = {"enhances_magic_accuracy": 0, "enhances_cure_potency": 0}
+    return head("job_points", source="windower-api", jobs=[
+        {"id": 5, "abbr": "RDM", "spent": 27, "unspent": 1, "capacityPoints": 120, "categories": cats, "categoriesStatus": "ok"},
+        {"id": 3, "abbr": "WHM", "spent": 12, "unspent": 0, "capacityPoints": 40, "categories": cats, "categoriesStatus": "kept_previous"},
+        {"id": 4, "abbr": "BLM", "spent": 9, "unspent": 2, "capacityPoints": 10, "categories": zero, "categoriesStatus": "not_received"}])
+
+
+def f_visited_zones_022():
+    return {"capturedAt": T0, "raw": "0f" + "00" * 47, "status": "ok", "zoneIds": [0, 1, 2, 3]}
+
+
 # ------------------------------------------------------------------ small hand-made edge-case docs
 def f_missions_partial():
     return {"schemaVersion": "0.2", "section": "missions", "current": [{"chapterKey": "the_voracious_resurgence", "chapter": "The Voracious Resurgence",
@@ -443,6 +477,9 @@ def build():
     files["missions.partial.json"] = f_missions_partial()
     files["missions.note-excerpt.json"] = f_missions_excerpt()
     files["travel.waypoints-ok.json"] = wp_ok_block()
+    files["missions.derived-0.2.2.json"] = f_missions_022()
+    files["job_points.categories-status-0.2.2.json"] = f_job_points_022()
+    files["travel.visited-zones-0.2.2.json"] = f_visited_zones_022()
     return files
 
 

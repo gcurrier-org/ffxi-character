@@ -1,0 +1,8 @@
+These files are short excerpts of public official FINAL FANTASY XI posts, saved on 2026-12-05 so the campaign parser can be tested
+without the network:
+
+  eu_topics_excerpt.xml, us_topics_excerpt.xml   https://www.playonline.com/pcd2/topics/ff11eu/topics.xml and .../ff11us/topics.xml
+  eu_detail_40477_excerpt.html                   https://www.playonline.com/pcd2/topics/ff11eu/detail/40477/detail.html
+
+The post texts are (c) SQUARE ENIX CO., LTD. and are quoted only to the extent needed for tests. This project is fan-made and not
+affiliated with the game's publisher. The excerpts are not shipped in any release.

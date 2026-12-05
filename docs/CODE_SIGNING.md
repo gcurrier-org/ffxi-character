@@ -55,5 +55,7 @@ repository in a verifiable CI workflow.
 
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
-The site binds `127.0.0.1` only (the server refuses any other listen address) and does not make
-outbound internet requests. The CharacterInfo addon writes local files only.
+The site binds `127.0.0.1` only (the server refuses any other listen address) and makes
+one kind of outbound request: the campaign bar fetches the public PlayOnline topics feed (an HTTPS GET to
+`www.playonline.com`, about once an hour, sending no data about you or your characters). With `campaignTicker` set
+to `false` in `site\server\config.json` it makes none. The CharacterInfo addon writes local files only.

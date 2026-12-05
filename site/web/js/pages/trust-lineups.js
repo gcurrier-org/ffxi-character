@@ -256,7 +256,7 @@ async function init(host, { rows, char, data }) {
         })),
         el("div", { class: "lineup-swap small" }, el("span", { text: "Swap" }), outSel, inSel, undoBtn),
         change,
-        lineupNotes.length ? el("p", { class: "small lineup-warn", text: lineupNotes.join(" ") }) : null,
+        ...(lineupNotes.length ? [el("p", { class: "small lineup-warn", text: lineupNotes.join(" ") })] : []),   // replaceChildren() would print a bare null as text
         el("pre", { class: "lineup-script", "data-script": "1", text: script }),
         el("p", { class: "small lineup-fname", text: fname }),
         status);

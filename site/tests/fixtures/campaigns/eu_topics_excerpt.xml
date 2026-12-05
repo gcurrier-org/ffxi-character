@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Test fixture: short excerpt of the public PlayOnline FFXI Topics feed (https://www.playonline.com/pcd2/topics/ff11eu/topics.xml), saved 2026-12-05. Text (c) SQUARE ENIX, quoted here only
+     so the parser can be tested; see ATTRIBUTION.txt. -->
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/">
+<channel rdf:about="https://www.playonline.com/pcd2/topics/ff11eu/topics.xml">
+    <title>FINAL FANTASY XI Official Web Site: Topics</title>
+    <link>https://www.playonline.com/ff11eu/index.html</link>
+</channel>
+<item rdf:about="https://sqex.to/N3YQR">
+    <title>Announcing the December 2026 Login Campaign</title>
+    <link>https://sqex.to/N3YQR</link>
+    <description><![CDATA[The December 2026 Login Campaign will be held during the period below.<br><br>======<br><strong>Point distribution period:</strong><br><strong><font color="red">Friday, 11 December, 2026, at 8:00 a.m. (GMT) to Monday, 4 January, 2027, at 2:00 p.m. (GMT)</font></strong><br><br><strong>Point exchange period:</strong><br><strong><font color="red">Friday, 11 December, 2026, at 8:00 a.m. (GMT) to Monday, 11 January, 2027, at 2:59 p.m. (GMT)</font></strong><br>======<br><br><a href="https://sqex.to/N3YQR" class="brlink" target="_blank">Read on</a> for details.<br>]]></description>
+    <dc:date>Fri, 04 Dec 2026 17:00:00 JST</dc:date>
+</item>
+<item rdf:about="https://sqex.to/YtJFO">
+    <title>Announcing the December Version Update</title>
+    <link>https://sqex.to/YtJFO</link>
+    <description><![CDATA[The next version update is scheduled for Thursday, 10 December. <br><br><a href="https://sqex.to/YtJFO" class="brlink" target="_blank">Read on</a> for a list of items to be added in December. ]]></description>
+    <dc:date>Thu, 03 Dec 2026 17:00:00 JST</dc:date>
+</item>
+<item rdf:about="https://www.playonline.com/pcd2/topics/ff11eu/detail/40477/detail.html">
+    <title>Autumn Adventures in Vana&apos;diel Campaign</title>
+    <link>https://www.playonline.com/pcd2/topics/ff11eu/detail/40477/detail.html</link>
+    <description><![CDATA[The following campaigns will commence on Friday, 13 November, 2026, at 8:00 a.m. (GMT).<br>This month, we are planning to split the campaign period into two different phases.<br><br>Furthermore, we&apos;ll also be adding a new Sortie Campaign to the monthly campaigns.<br><br>=====<br><strong>Campaign Period:</strong><br><strong>■ Phase 1</strong><br><strong><font color="red">Friday, 13 November, 2026, at 8:00 a.m. (GMT) to Monday, 23 November, 2026, at 2:59 p.m. (GMT)</font></strong><br><br><strong>■ Phase 2</strong><br><strong><font color="red">Sunday, 29 November, 2026, at 8:00 a.m. (GMT) to Wednesday, 9 December, 2026, at 2:59 p.m. (GMT)</font></strong><br>=====<br><br><a href="https://www.playonline.com/pcd2/topics/ff11eu/detail/40477/detail.html" class="brlink">Read on</a> for details.<br>]]></description>
+    <dc:date>Fri, 06 Nov 2026 17:00:00 JST</dc:date>
+</item>
+</rdf:RDF>

@@ -47,7 +47,7 @@ export function missionsModel(doc) {
     const count = int(s.count);
     const join = (typeof s.chapterKey === "string" && s.chapterKey) ? s.chapterKey : storylineBase(s.storylineKey);
     if (count != null && count !== rows.length) warnings.push(`${s.storyline || s.chapterKey || s.storylineKey}: count ${count} but ${rows.length} listed`);
-    return { key: join || String(s.storylineKey ?? ""), chapterKey: typeof s.chapterKey === "string" ? s.chapterKey : null, storylineKey: typeof s.storylineKey === "string" ? s.storylineKey : null, base: join || storylineBase(s.storylineKey), label: String(s.storyline ?? s.chapterKey ?? s.storylineKey ?? "?"), count: count ?? rows.length, rows, unnamed: rows.filter((r) => r.unnamed).length };
+    return { key: join || String(s.storylineKey ?? ""), chapterKey: typeof s.chapterKey === "string" ? s.chapterKey : null, storylineKey: typeof s.storylineKey === "string" ? s.storylineKey : null, base: join || storylineBase(s.storylineKey), label: String(s.storyline ?? s.chapterKey ?? s.storylineKey ?? "?"), count: count ?? rows.length, rows, source: typeof s.source === "string" ? s.source : null, note: typeof s.note === 'string' ? s.note : "", unnamed: rows.filter((r) => r.unnamed).length };
   });
   const byBase = new Map(chapters.map((c) => [c.key, c]));
   const used = new Set();

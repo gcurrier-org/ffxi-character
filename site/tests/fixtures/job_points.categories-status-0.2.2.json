@@ -1,0 +1,53 @@
+{
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "jobs": [
+    {
+      "abbr": "RDM",
+      "capacityPoints": 120,
+      "categories": {
+        "enhances_cure_potency": 2,
+        "enhances_magic_accuracy": 3
+      },
+      "categoriesStatus": "ok",
+      "id": 5,
+      "spent": 27,
+      "unspent": 1
+    },
+    {
+      "abbr": "WHM",
+      "capacityPoints": 40,
+      "categories": {
+        "enhances_cure_potency": 2,
+        "enhances_magic_accuracy": 3
+      },
+      "categoriesStatus": "kept_previous",
+      "id": 3,
+      "spent": 12,
+      "unspent": 0
+    },
+    {
+      "abbr": "BLM",
+      "capacityPoints": 10,
+      "categories": {
+        "enhances_cure_potency": 0,
+        "enhances_magic_accuracy": 0
+      },
+      "categoriesStatus": "not_received",
+      "id": 4,
+      "spent": 9,
+      "unspent": 2
+    }
+  ],
+  "schemaVersion": "0.2",
+  "section": "job_points",
+  "source": "windower-api",
+  "trigger": "manual",
+  "updatedAt": "2000-01-01T12:00:00+00:00"
+}

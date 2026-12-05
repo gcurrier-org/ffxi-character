@@ -19,7 +19,7 @@ site/
   web/                        pages, scripts, vendored libraries (web/vendor), reference data (web/ref, all of it)
   tools/                      build_ref.py, make_trust_notes.py and wiki-capture.py (wiki screenshots). Not copied into the release zip
   tests/                      unittest, node --test and optional Playwright checks. Not copied into the release zip
-  logs/                       request log. The directory is gitignored apart from .gitkeep; the zip ships it empty
+  logs/                       request log and the campaign cache. The directory is gitignored apart from .gitkeep; the zip ships it empty
 ```
 
 The addon lives at `characterinfo/` in the repository (not under `site/`). The release zip copies it to `addon/characterinfo/`.
@@ -44,6 +44,13 @@ The published exe is built by GitHub Actions. Building that exe locally is a dev
 Path rules: the config file is `--config`, else `FFXI_SITE_CONFIG`, else `server/config.json`, else
 `server/config.default.json`. `dataRoot`, `webRoot` and `travelRefDir` are relative to the config file. When frozen,
 the exe's folder is `site/` and `server/` is `<folder of the exe>/server/`. Logs go to `<webRoot>/../logs/site-requests.log`.
+
+Campaign bar: `server/campaigns.py` reads the official PlayOnline topics feed (parser, time-zone conversion and a
+background `CampaignService`), `GET /api/campaigns` only serves its in-memory copy, and `web/js/lib/ticker.js` /
+`ticker-ui.js` draw the bar. It is separate from the data auto-refresh (own thread, own cache file
+`logs/campaigns-cache.json`, own client timer, never part of `/api/version`). A developer run fetches the live feed at
+start; set `"campaignTicker": false` in `server/config.json` to stop that. Tests never touch the network: they inject a
+fetcher (`cfg["_campaign_fetcher"]`) and read saved, attributed fixtures from `tests/fixtures/campaigns/`.
 
 Travel reference files live at `web/ref/travel/` and are served read-only at `/ref/travel/`. Rebuild them with the
 travel catalog tools, writing into `site/web/ref/travel`. An optional `travelRefDir` in `server/config.json` (relative

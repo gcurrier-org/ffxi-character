@@ -279,3 +279,18 @@ test("nav count: hidden at zero, singular and plural labels, capped at 99+", () 
   assert.deepEqual(navCount(99), { text: "99", label: "99 changes since your last visit" });
   assert.equal(navCount(250).text, "99+");
 });
+
+// ---------------------------------------------------------------- CharacterInfo 0.2.2 job_points (categoriesStatus)
+import { readFileSync as _rf } from "node:fs";
+test("0.2.2 job points: categoriesStatus and categories are ignored, spent / unspent / CP are still compared", () => {
+  const doc = JSON.parse(_rf(new URL("./fixtures/job_points.categories-status-0.2.2.json", import.meta.url), "utf8"));
+  const a = takeSnapshot({ jobPoints: doc });
+  assert.deepEqual(Object.keys(a.jobPoints).sort(), ["3", "4", "5"]);
+  assert.ok(!JSON.stringify(a.jobPoints).includes("categor"));
+  const later = JSON.parse(JSON.stringify(doc));
+  later.jobs[0].spent = 28; later.jobs[2].categoriesStatus = "ok"; later.jobs[2].categories.enhances_cure_potency = 5;
+  const b = takeSnapshot({ jobPoints: later });
+  const g = JSON.stringify(diffSnapshots(a, b, {}));
+  assert.match(g, /RDM spent 27 → 28/);
+  assert.ok(!/BLM/.test(g), "a category-only change is not a change entry");
+});
