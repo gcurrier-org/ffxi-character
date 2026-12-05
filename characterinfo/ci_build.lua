@@ -21,13 +21,18 @@ local function header(ctx, section, updated)
 end
 M.header = header
 
-local function idlist(J, src, filter)  -- accepts array-of-ids or set {id=true}
+-- accepts an array of ids ({12, 40}) or a set / get_spells()-style map ({[12] = true, [13] = false}).
+-- The shape is decided from ALL entries: any boolean value => set (a false entry is simply "not learned").
+-- (It used to look at the first pairs() entry only, which read a map as an array - and came out empty - whenever
+-- that entry was false, e.g. a character who does not know spell id 1.)
+local function idlist(J, src, filter)
   local seen, out = {}, J.array({})
   if type(src) == 'table' then
     local is_set = false
-    for k, v in pairs(src) do if v == true then is_set = true end break end
+    for _, v in pairs(src) do if type(v) == 'boolean' then is_set = true; break end end
     for k, v in pairs(src) do
-      local id = is_set and (v and k) or v
+      local id
+      if is_set then if v == true then id = k end else id = v end
       if type(id) == 'number' and id >= 0 and not seen[id] and (not filter or filter(id)) then seen[id] = true; out[#out + 1] = id end
     end
   end
@@ -318,16 +323,26 @@ function M.key_items(ctx)
   return d, 'ok'
 end
 local function is_trust(ctx, id) local s = ctx.res.spells[id]; return s ~= nil and s.type == 'Trust' end
+-- Never replace a fuller list already on disk with an empty or clearly partial one (more than 10% / 2 ids smaller).
+-- get_spells() can be empty or partial at zone-in / login; a shrink that large is not a real un-learn or a res change.
+local function shrunk(ctx, sec, key, n)
+  if type(ctx.prev_ids) ~= 'function' then return false end
+  local prev = ctx.prev_ids(sec, key)
+  if type(prev) ~= 'table' or #prev == 0 then return false end
+  return n == 0 or (#prev - n) > math.max(2, #prev * 0.1)
+end
 function M.spells(ctx)
   if type(ctx.spells) ~= 'table' then return nil end
   local d = header(ctx, 'spells'); d.source = 'windower-api'
   d.spellIds = idlist(ctx.J, ctx.spells, function(id) return ctx.res.spells[id] ~= nil and id > 0 and not is_trust(ctx, id) end)
+  if shrunk(ctx, 'spells', 'spellIds', #d.spellIds) then return nil end
   return d, 'ok'
 end
 function M.trusts(ctx)
   if type(ctx.spells) ~= 'table' then return nil end
   local d = header(ctx, 'trusts'); d.source = 'windower-api'
   d.trustIds = idlist(ctx.J, ctx.spells, function(id) return is_trust(ctx, id) end)
+  if shrunk(ctx, 'trusts', 'trustIds', #d.trustIds) then return nil end
   return d, 'ok'
 end
 
