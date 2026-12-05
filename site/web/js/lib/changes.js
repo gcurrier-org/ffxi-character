@@ -340,6 +340,33 @@ export function diffSnapshots(prev, curr, names = {}) {
   return { firstVisit: false, comparedAt: prev.at ?? null, groups, count };
 }
 
+/**
+ * Plain-language state for the Changes tab when there is nothing to list.
+ * kind: "first" (this load saved the baseline), "none" (a baseline exists and nothing differs),
+ * "marked" (the user just pressed Mark as seen), "hidden" (the user pressed Hide for now).
+ * `when` is a ready-made date string or null; `name` is the character's name.
+ */
+export function changesNotice(kind, name, when) {
+  const who = name || "this character";
+  const later = "Changes will show here after CharacterInfo writes new data that differs from the snapshot.";
+  switch (kind) {
+    case "first":
+      return { title: "Snapshot saved", text: `This is the first time this browser has opened ${who}. A snapshot of the current data was saved just now, and nothing is compared yet. ${later}` };
+    case "marked":
+      return { title: "Marked as seen", text: `The current data is now the baseline for ${who} in this browser${when ? ` (saved ${when})` : ""}. ${later}` };
+    case "hidden":
+      return { title: "Hidden for now", text: "The list is hidden for this view only. The snapshot has not changed, so the changes are still there: open this tab again or reload the page to see them." };
+    default:
+      return { title: "No changes", text: `Nothing differs from the snapshot this browser saved for ${who}${when ? ` at ${when}` : ""}. ${later}` };
+  }
+}
+
+/** Short text for the small count on the Changes nav link. */
+export function navCount(count) {
+  if (!(count > 0)) return { text: "", label: "" };
+  return { text: count > 99 ? "99+" : String(count), label: count === 1 ? "1 change since your last visit" : `${count} changes since your last visit` };
+}
+
 /** Load the section files a snapshot needs from a CharacterData-like object. */
 export async function loadChangeDocs(data) {
   const pick = async (key, as) => {
