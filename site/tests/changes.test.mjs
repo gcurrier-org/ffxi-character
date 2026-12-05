@@ -7,7 +7,7 @@ import path from "node:path";
 import { data, ref, DATA } from "./helpers.mjs";
 import {
   takeSnapshot, diffSnapshots, namesFromRefs, readSnapshot, writeSnapshot,
-  memoryStore, snapKey, SNAP_VERSION, loadChangeDocs,
+  memoryStore, snapKey, SNAP_VERSION, loadChangeDocs, changesNotice, navCount,
 } from "../web/js/lib/changes.js";
 
 const bags = () => readdirSync(path.join(DATA, "bags")).filter((f) => f.endsWith(".json")).map((f) => data("bags/" + f));
@@ -246,4 +246,36 @@ test("namesFromRefs falls back to a numbered label when the reference has no row
   const n = namesFromRefs({});
   assert.equal(n.spell(999001), "spell #999001");
   assert.equal(n.trust(999002), "trust #999002");
+});
+
+test("Changes tab notices say plainly what happened and when changes will show", () => {
+  const first = changesNotice("first", "Testchar", null);
+  assert.equal(first.title, "Snapshot saved");
+  assert.match(first.text, /first time this browser has opened Testchar/);
+  assert.match(first.text, /snapshot of the current data was saved just now/);
+  assert.match(first.text, /nothing is compared yet/);
+  assert.match(first.text, /after CharacterInfo writes new data that differs from the snapshot/);
+  const none = changesNotice("none", "Testchar", "05 Dec 2026, 18:02");
+  assert.equal(none.title, "No changes");
+  assert.match(none.text, /Nothing differs from the snapshot this browser saved for Testchar at 05 Dec 2026, 18:02/);
+  assert.match(none.text, /after CharacterInfo writes new data/);
+  assert.match(changesNotice("none", "Testchar", null).text, /saved for Testchar\. Changes/);
+  const marked = changesNotice("marked", "Testchar", "05 Dec 2026, 18:05");
+  assert.equal(marked.title, "Marked as seen");
+  assert.match(marked.text, /baseline for Testchar in this browser \(saved 05 Dec 2026, 18:05\)/);
+  const hidden = changesNotice("hidden", "Testchar", null);
+  assert.equal(hidden.title, "Hidden for now");
+  assert.match(hidden.text, /this view only/);
+  assert.match(hidden.text, /snapshot has not changed/);
+  assert.match(changesNotice("first", "", null).text, /opened this character/);
+});
+
+test("nav count: hidden at zero, singular and plural labels, capped at 99+", () => {
+  assert.deepEqual(navCount(0), { text: "", label: "" });
+  assert.deepEqual(navCount(-3), { text: "", label: "" });
+  assert.deepEqual(navCount(undefined), { text: "", label: "" });
+  assert.deepEqual(navCount(1), { text: "1", label: "1 change since your last visit" });
+  assert.deepEqual(navCount(5), { text: "5", label: "5 changes since your last visit" });
+  assert.deepEqual(navCount(99), { text: "99", label: "99 changes since your last visit" });
+  assert.equal(navCount(250).text, "99+");
 });

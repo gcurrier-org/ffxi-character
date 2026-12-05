@@ -64,7 +64,9 @@ The zip is a user-only package. Full install, addon and usage docs are on the wi
 
 Included: the exe and `_internal\`, `web\` (including `web\ref\lineups\weights.json` and the lineup JSON the
 site reads), `server\config.default.json`, user launchers `start-site.bat` and `start-site.ps1` that only
-run the exe (`packaging/start-site.release.bat` and `packaging/start-site.release.ps1`), an empty `logs\`
+run the exe (`packaging/start-site.release.bat` and `packaging/start-site.release.ps1`; both first call
+`sync-characterinfo.ps1`, copied from `packaging/sync-characterinfo.ps1` to the zip root, which brings the Windower
+copy of the addon up to date and never blocks the start), an empty `logs\`
 directory, optional `examples\` (fictional Testchar data as a format reference or demo),
 `docs\LICENSING.md`, `docs\CODE_SIGNING.md`, the short
 `packaging/README.release.md` (copied as `README.md`), and `addon\characterinfo\` taken from the
@@ -98,3 +100,16 @@ node --test
 
 The tests use the fictional character in `site/tests/fixtures/`. `tests/test_build_ref.py` skips the tests that need a
 Windower `res\` folder unless `FFXI_RES_DIR` is set.
+
+## Addon sync at start
+
+`packaging/sync-characterinfo.ps1` runs before the server starts (`site\start-site.bat` for a checkout, the two
+release launchers for the zip). It compares a fingerprint of the shipped addon code files (`*.lua` and `README.md` in
+`characterinfo\`; the zip has no README.md) with the same files in the installed copy and copies only those files when
+they differ. It never touches `data\settings.xml` or anything the addon writes, makes no backups and, on any problem,
+prints one line and lets the site start. The fingerprint is defined in the script header; `test_sync_characterinfo.py`
+re-computes it in Python and runs the script (pwsh or Windows PowerShell) against temporary folders only.
+
+The installed copy is found from, in order: `-Target`, the environment variable `FFXI_CHARACTERINFO_DIR`, the first line
+of `characterinfo-path.txt` next to the launcher, then `<site folder>\..\..\Windower4\addons\characterinfo`. The default
+is relative on purpose: the release scrub rejects an absolute personal path in the zip.

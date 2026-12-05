@@ -154,6 +154,7 @@ class TestAssemble(unittest.TestCase):
                 "server/config.default.json",
                 "start-site.bat",
                 "start-site.ps1",
+                "sync-characterinfo.ps1",
                 "README.md",
                 "SHA256SUMS.txt",
                 "docs/LICENSING.md",
@@ -184,6 +185,15 @@ class TestAssemble(unittest.TestCase):
                 ps1 = z.read("start-site.ps1").decode("utf-8", "replace")
                 readme = z.read("README.md").decode("utf-8", "replace")
                 sums = z.read("SHA256SUMS.txt").decode("utf-8", "replace")
+                sync = z.read("sync-characterinfo.ps1").decode("utf-8", "replace")
+            self.assertIn("sync-characterinfo.ps1", bat)
+            self.assertIn('-ConfigDir "%~dp0."', bat)
+            self.assertIn("sync-characterinfo.ps1", ps1)
+            self.assertIn("ExecutionPolicy Bypass", bat)
+            self.assertIn("ExecutionPolicy Bypass", ps1)
+            self.assertIn("FFXI_CHARACTERINFO_DIR", sync)
+            self.assertIn("characterinfo-path.txt", sync)
+            self.assertIn("sync-characterinfo.ps1", sums)
             self.assertIn("ffxi-character-info.exe", bat)
             self.assertNotIn(".venv", bat)
             self.assertNotIn("server.py", bat)

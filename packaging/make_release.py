@@ -16,7 +16,8 @@ What the zip contains, besides the exe and _internal/:
 - server/config.default.json only (never server.py, requirements.txt, or server/config.json,
   so an upgrade does not overwrite a user's config)
 - packaging/start-site.release.bat, copied as start-site.bat, and packaging/start-site.release.ps1,
-  copied as start-site.ps1; both only run the exe
+  copied as start-site.ps1; both only run the exe (after packaging/sync-characterinfo.ps1, copied to the zip root,
+  has brought the Windower copy of the addon up to date)
 - an empty logs/ directory, LICENSE, NOTICE, licenses/, docs/LICENSING.md, docs/CODE_SIGNING.md,
   BUILDINFO, checksums, and packaging/README.release.md (copied as README.md)
 - addon/characterinfo/ copied from the repository's characterinfo/ folder, including
@@ -58,6 +59,7 @@ SITE_FILES = ["server/config.default.json"]
 SITE_DIRS = ["web"]
 RELEASE_BAT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "start-site.release.bat")
 RELEASE_PS1 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "start-site.release.ps1")
+SYNC_PS1 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sync-characterinfo.ps1")
 RELEASE_README = os.path.join(os.path.dirname(os.path.abspath(__file__)), "README.release.md")
 # tests/ and tools/ must not slip in (site/tools or repo-root tools/, e.g. wiki-capture.py).
 # Lineup builders/validation and other developer files stay in the repo; strip_from_zip removes them.
@@ -180,6 +182,9 @@ def main():
         raise SystemExit("release launcher missing: %s" % RELEASE_BAT)
     if not os.path.isfile(RELEASE_PS1):
         raise SystemExit("release launcher missing: %s" % RELEASE_PS1)
+    if not os.path.isfile(SYNC_PS1):
+        raise SystemExit("addon sync script missing: %s" % SYNC_PS1)
+    shutil.copy2(SYNC_PS1, os.path.join(stage, "sync-characterinfo.ps1"))
     shutil.copy2(RELEASE_BAT, os.path.join(stage, "start-site.bat"))
     shutil.copy2(RELEASE_PS1, os.path.join(stage, "start-site.ps1"))
     for rel in SITE_FILES:
