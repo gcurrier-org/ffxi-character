@@ -2,7 +2,9 @@
 
 A local-only website plus a Windower 4 addon that show your Final Fantasy XI characters' stats, inventories,
 trusts, missions, travel and notes in a browser. The site runs at `http://127.0.0.1:8765/` on your own PC.
-Nothing on the network can reach it, and it never contacts the internet. No Python is required.
+Nothing on the network can reach it. The only thing it fetches from the internet is the public campaign list for the
+campaign bar (the PlayOnline news feed, about once an hour; nothing about you or your characters is sent). Set
+`campaignTicker` to `false` in `site\server\config.json` and it makes no internet request. No Python is required.
 
 Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final Fantasy XI.
 

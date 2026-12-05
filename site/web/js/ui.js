@@ -6,8 +6,10 @@ import { age, fmtTime, statusClass } from "./lib/format.js";
 import { Watcher, fetchVersion, baselineOf, packRefresh, takeState, noteText, PAUSED_TEXT, STATE_KEY, NOTE_KEY } from "./lib/autorefresh.js";
 import { captureUi, restoreUi } from "./lib/uistate.js";
 import { mountChangesBadge } from "./lib/changes-ui.js";
+import { mountTicker, fetchCampaigns } from "./lib/ticker-ui.js";
+import { TICKER_PAGES } from "./lib/ticker.js";
 
-export const SITE_VERSION = "0.7.5";
+export const SITE_VERSION = "0.7.6";
 
 export function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
@@ -161,7 +163,10 @@ export async function initPage(page, render, { needCharacter = true, autoRefresh
   let note = "";
   let saved = null;
   try { note = noteText(sessionStorage.getItem(NOTE_KEY), page, charKey); saved = takeState(sessionStorage.getItem(STATE_KEY), page, charKey); sessionStorage.removeItem(STATE_KEY); } catch (e) { /* storage off */ }
-  root.replaceChildren(header(page, char, manifest, note), wrap);
+  const headEl = header(page, char, manifest, note);
+  root.replaceChildren(headEl, wrap);
+  // The campaign ticker: its own slim line under the header, its own slow timers and request; it never touches the data auto-refresh.
+  if (TICKER_PAGES.includes(page)) { try { mountTicker(headEl, { fetchDoc: fetchCampaigns }); } catch (e) { console.warn("campaign ticker not started", e); } }
   const arm = () => { if (baselineP) armRefresh({ page, charKey, note, baselineP }); };
   if (needCharacter && !char) {
     wrap.append(callout("warn", characters.length ? "Character not found." : "No characters yet.",

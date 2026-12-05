@@ -69,11 +69,12 @@ function missionsPanel(mm, char, ctx) {
   const tabs = mm.lines.map((l) => ({
     key: l.base || l.key, label: l.current?.chapter || l.label, count: l.rows.length,
     build: () => el("div", {}, curLine(l.current),
-      el("p", { class: "small", text: `${l.rows.length} completed${l.unnamed ? ` · ${l.unnamed} without a name in the addon's table (shown as Mission #id)` : ""}.` }),
+      l.source === "not_captured" ? null : el("p", { class: "small", text: `${l.rows.length} completed${l.unnamed ? ` · ${l.unnamed} without a name in the addon's table (shown as Mission #id)` : ""}.` }),
+      l.note ? el("p", { class: "small", text: l.note }) : null,
       l.rows.length
         ? dataTable([{ key: "id", label: "Id", num: true, render: (r) => String(r.id ?? "?") }, { key: "label", label: "Completed mission", render: (r) => (r.unnamed ? el("span", { class: "na", text: r.label }) : r.label) }],
           l.rows, { initialSort: { key: "id", dir: 1 } })
-        : el("p", { class: "empty", text: "No missions completed in this line." }))
+        : el("p", { class: "empty", text: l.source === "not_captured" ? "Completed missions could not be worked out for this line." : "No missions completed in this line." }))
   }));
   if (mm.currentOnly.length || mm.nothing.length) tabs.push({
     key: "current-only", label: "Current only", count: mm.currentOnly.length,

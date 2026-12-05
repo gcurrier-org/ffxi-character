@@ -27,6 +27,8 @@ from starlette.applications import Starlette
 from starlette.responses import Response
 from starlette.routing import Route
 
+import campaigns
+
 FROZEN = bool(getattr(sys, "frozen", False))
 # Frozen (PyInstaller exe): the exe sits in site/, so the shared config is site/server/config.json.
 # Never resolve web, data or logs from sys._MEIPASS (that is the bundled _internal folder).
@@ -68,7 +70,7 @@ MAGIC = {
 RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
 BAD_CHARS = set('/\\:*?"<>|')
 DATA_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
-SITE_VERSION = "0.7.5"
+SITE_VERSION = "0.7.6"
 MAX_NAME = 100
 MAX_PATH_DEPTH = 8
 MAX_REL_PATH = 200
@@ -593,6 +595,8 @@ class Handler:
                                   STATIC_TYPES[".json"], {"Cache-Control": "no-store"})
         if path == "/api/version" or path.startswith("/api/version/"):
             return self.get_version(path[len("/api/version/"):] if path != "/api/version" else "")
+        if path == "/api/campaigns":
+            return self.get_campaigns()
         if path.startswith("/data/"):
             return self.get_data(path[len("/data/"):])
         if path.startswith("/api/notes/"):
@@ -634,6 +638,19 @@ class Handler:
         if self.headers.get("If-None-Match") == etag:
             return self.send_bytes(304, b"", "application/json; charset=utf-8", extra)
         return self.send_json(200, {"version": version}, extra)
+
+    def get_campaigns(self):
+        """GET /api/campaigns: the campaign ticker's cached document ({"enabled", "asOf", "items", "source"}).
+        It only reads what the background thread last saved (see campaigns.py): it never starts a fetch or waits for one, and
+        it has nothing to do with /api/version, so a cache update does not move any page's data version."""
+        svc = self.cfg.get("_campaigns")
+        if svc is None:
+            return self.fail(404, "not found")
+        body, etag = svc.public()
+        extra = {"ETag": etag, "Cache-Control": "no-store"}
+        if self.headers.get("If-None-Match") == etag:
+            return self.send_bytes(304, b"", "application/json; charset=utf-8", extra)
+        return self.send_bytes(200, body, "application/json; charset=utf-8", extra)
 
     def get_travel(self, name):
         root = os.path.realpath(self.cfg["travelRefDir"])
@@ -1277,6 +1294,9 @@ def make_app(cfg):
     setup_request_logger(cfg)
     log_startup(cfg)
     cfg["_versions"] = VersionTracker(float(cfg.get("refreshSettleSeconds", REFRESH_SETTLE_SECONDS)))
+    # The campaign ticker's data is separate from the data auto-refresh above: its own cache file and, once started, its own
+    # background thread. Making the app only loads the cache; main() starts the thread.
+    cfg["_campaigns"] = campaigns.CampaignService.from_config(cfg, SITE_VERSION)
 
     class SiteApp:
         def __init__(self, cfg):
@@ -1418,6 +1438,7 @@ def main(argv=None):
         )
         sys.exit(1)
     app = make_app(cfg)
+    cfg["_campaigns"].start()  # background thread: the first fetch never delays start-up, a failure never stops the site
     sys.stderr.write("FFXI Character Info v%s on http://127.0.0.1:%s/  (Ctrl+C or close this window to stop)\n"
                      % (SITE_VERSION, cfg["port"]))
     if not args.no_browser:

@@ -367,3 +367,47 @@ test("maws: opened is (abysseaOpenedIds ∪ abysseaAdd) − abysseaRemove; past 
   assert.equal(missing.abysseaMaws, null);
   assert.equal(evalPredicate({ type: "feature_registered", kind: "maw", id: "maw:abyssea:217" }, missing), "unknown");
 });
+
+// ---------------------------------------------------------------- CharacterInfo 0.2.2 data (derived missions, job point guard, visited zones)
+test("0.2.2 missions: derived lines show their completed list and note; not_captured says so and is never 'whole'", () => {
+  const doc = fx("missions.derived-0.2.2.json");
+  const m = missionsModel(doc);
+  const by = Object.fromEntries(m.lines.map((l) => [l.base, l]));
+  assert.deepEqual(m.warnings, []);
+  assert.equal(by.chains_of_promathia.rows.length, 3);
+  assert.equal(by.chains_of_promathia.source, "derived-from-current");
+  assert.match(by.chains_of_promathia.note, /Road Forks/);
+  assert.equal(by.chains_of_promathia.current.text, "Test CoP Mission 330");
+  assert.equal(by.a_crystalline_prophecy.note, "");
+  assert.equal(by.the_voracious_resurgence.source, "not_captured");
+  assert.equal(by.the_voracious_resurgence.rows.length, 0);
+  assert.match(by.the_voracious_resurgence.note, /not derived/);
+  assert.equal(m.currentOnly.length, 0, "derived lines are no longer current-only");
+});
+
+test("0.2.2 missions: routing treats absent missions as 'not completed' only for lists that are whole", () => {
+  const doc = fx("missions.derived-0.2.2.json");
+  const c = completedFromSections({ missions: doc, missionsStatus: "ok" });
+  const has = (k) => c.captured.has("mission_completed:" + k);
+  assert.ok(has("san_d_oria") && has("a_crystalline_prophecy") && has("seekers_of_adoulin"), "bitfield, plain derived and 999 lists are whole");
+  assert.ok(!has("chains_of_promathia"), "derived list with a branch caveat is not whole");
+  assert.ok(!has("the_voracious_resurgence"), "not_captured is not whole");
+  assert.ok(c.done.has("mission_completed:chains_of_promathia:200"), "what is listed still counts as done");
+  const s = normalizeState({ missions: doc, missionsStatus: "ok" });
+  const pred = (k, id) => evalPredicate({ type: "mission_completed", log: k, id }, s);
+  assert.equal(pred("a_crystalline_prophecy", 1), "yes");
+  assert.equal(pred("a_crystalline_prophecy", 5), "no");
+  assert.equal(pred("chains_of_promathia", 200), "yes");
+  assert.equal(pred("chains_of_promathia", 340), "unknown");
+  assert.equal(pred("the_voracious_resurgence", 3), "unknown");
+});
+
+test("0.2.2 travel: visitedZones with real zoneIds drive zone_visited; not_received stays unknown", () => {
+  const ok = normalizeState({ travel: { visitedZones: fx("travel.visited-zones-0.2.2.json") } });
+  assert.deepEqual([...ok.visitedZones].sort(), [0, 1, 2, 3]);
+  assert.equal(evalPredicate({ type: "zone_visited", id: 2 }, ok), "yes");
+  assert.equal(evalPredicate({ type: "zone_visited", id: 50 }, ok), "no");
+  const nr = normalizeState({ travel: { visitedZones: { status: "not_received", zoneIds: null, raw: null } } });
+  assert.equal(nr.visitedZones, null);
+  assert.equal(evalPredicate({ type: "zone_visited", id: 2 }, nr), "unknown");
+});

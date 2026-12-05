@@ -11,6 +11,19 @@ import { waypointOffsetSet, waypointAttunedIds } from "./joins.js";
  * stable if Route Navigator's predicates use either. A file whose manifest status is partial / not_received
  * is never treated as a complete list.
  */
+/**
+ * Is a storyline's completed[] the whole list, so that a mission missing from it means "not completed"?
+ * CharacterInfo 0.2.2 derives completed missions for storylines without a completed bitfield (source
+ * "derived-from-current", bitfieldHex null). A derived list is whole when it carries no caveat, or when the value
+ * was 999 (storyline done). One with a caveat (e.g. the current mission sits inside a branch whose parallel
+ * sub-missions are not listed) and "not_captured" entries are not whole: absent missions stay unknown.
+ */
+function listIsWhole(st) {
+  if (st.source === "not_captured") return false;
+  if (st.source === "derived-from-current") return !(typeof st.note === "string" && st.note) || st.derivedFrom?.missionId === 999;
+  return true;
+}
+
 export function completedFromSections({ missions, quests, missionsStatus, questsStatus } = {}) {
   const done = new Set(), captured = new Set();
   let any = false;
@@ -40,7 +53,7 @@ export function completedFromSections({ missions, quests, missionsStatus, quests
       }
       if (!keys.length) continue;
       for (const m of Array.isArray(st.completed) ? st.completed : []) if (m && Number.isInteger(m.id)) for (const k of keys) done.add(`mission_completed:${k}:${m.id}`);
-      if (complete(missionsStatus)) for (const k of keys) captured.add(`mission_completed:${k}`);
+      if (complete(missionsStatus) && listIsWhole(st)) for (const k of keys) captured.add(`mission_completed:${k}`);
     }
   }
   return any ? { done, captured } : null;
