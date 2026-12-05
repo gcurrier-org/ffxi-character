@@ -15,7 +15,7 @@ and it never exports the server id, account data or the character's entity id.
 ]]
 _addon.name = 'CharacterInfo'
 _addon.author = 'FFXI Character Info contributors'
-_addon.version = '0.2.0'
+_addon.version = '0.2.1'
 _addon.commands = {'ci', 'characterinfo'}
 
 ---------------------------------------------------------------- debug trace (data/trace.log, only with debug = true)
@@ -425,7 +425,11 @@ local function build_ctx(trigger)
     char = {name = ch.name, key = ch.key}, player = windower.ffxi.get_player(), info = windower.ffxi.get_info(),
     items = items, spells = windower.ffxi.get_spells(), key_items = windower.ffxi.get_key_items(),
     abilities = windower.ffxi.get_abilities(), extdata = has_extdata and extdata or nil, state = ch.state, settings = settings,
-    user_names = load_user_names()}
+    user_names = load_user_names(),
+    prev_ids = function(sec, key)   -- ids already on disk, so a partial get_spells() never replaces a fuller list
+      local old = J.decode(read_file(ch.dir .. '/' .. section_path(sec)) or '')
+      return type(old) == 'table' and old[key] or nil
+    end}
 end
 local function encode(doc) return J.encode(doc, settings.pretty_print and '  ' or nil) end
 local function write_doc(rel, key, doc, status)
