@@ -7,7 +7,7 @@ import { Watcher, fetchVersion, baselineOf, packRefresh, takeState, noteText, PA
 import { captureUi, restoreUi } from "./lib/uistate.js";
 import { mountChanges } from "./lib/changes-ui.js";
 
-export const SITE_VERSION = "0.7.3";
+export const SITE_VERSION = "0.7.4";
 
 export function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
