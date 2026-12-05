@@ -9,7 +9,7 @@ import { mountChangesBadge } from "./lib/changes-ui.js";
 import { mountTicker, fetchCampaigns } from "./lib/ticker-ui.js";
 import { TICKER_PAGES } from "./lib/ticker.js";
 
-export const SITE_VERSION = "0.7.6";
+export const SITE_VERSION = "0.7.7";
 
 export function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);

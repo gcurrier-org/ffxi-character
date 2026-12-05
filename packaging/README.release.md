@@ -30,6 +30,8 @@ https://github.com/gcurrier-org/ffxi-character/wiki
    folder that holds `site\`; to use another folder, set the `FFXI_CHARACTERINFO_DIR` environment variable or put
    the path to the `characterinfo` folder in a text file named `characterinfo-path.txt` next to `start-site.bat`.
    If the folder is not found it says so and the site starts anyway.
+   The site shows the new addon version only once the addon has been reloaded and a new capture has run
+   (`//ci update`, or the next login or zone change).
 
 Optional: `examples\` is a fictional sample character (Testchar), included as a format reference or demo.
 It is not your data. To browse it instead of a live character, start with:
