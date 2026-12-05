@@ -7,6 +7,15 @@ rem Prefers ffxi-character-info.exe. If there is no exe, uses a developer .venv.
 setlocal
 cd /d "%~dp0"
 
+rem Keep the Windower copy of CharacterInfo in step with this checkout. It never blocks the start: every problem is one printed line.
+rem -ConfigDir ends in a dot on purpose: a path that ends in a backslash would swallow the closing quote.
+rem The Windower folder comes from FFXI_CHARACTERINFO_DIR or characterinfo-path.txt next to this file (see packaging\sync-characterinfo.ps1).
+if not exist "%~dp0..\packaging\sync-characterinfo.ps1" goto :nosync
+where powershell >nul 2>&1
+if errorlevel 1 goto :nosync
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\packaging\sync-characterinfo.ps1" -Source "%~dp0..\characterinfo" -ConfigDir "%~dp0."
+:nosync
+
 if exist "ffxi-character-info.exe" (
   "ffxi-character-info.exe" %*
   goto :done

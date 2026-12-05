@@ -22,6 +22,12 @@ https://github.com/gcurrier-org/ffxi-character/wiki
    to stop the site. You can also start it from PowerShell with `.\start-site.ps1`. Downloaded scripts may
    be blocked; if PowerShell refuses to run it, use `Unblock-File .\start-site.ps1` or
    `powershell -ExecutionPolicy Bypass -File .\start-site.ps1`.
+   Before the site starts, the start script checks your Windower copy of the addon and, if it is older or
+   different, copies the addon files from `addon\characterinfo\` over it (never `data\settings.xml` or your data).
+   If it updated the addon and you are in game, run `//lua reload characterinfo`. It expects Windower4 next to the
+   folder that holds `site\`; to use another folder, set the `FFXI_CHARACTERINFO_DIR` environment variable or put
+   the path to the `characterinfo` folder in a text file named `characterinfo-path.txt` next to `start-site.bat`.
+   If the folder is not found it says so and the site starts anyway.
 
 Optional: `examples\` is a fictional sample character (Testchar), included as a format reference or demo.
 It is not your data. To browse it instead of a live character, start with:
@@ -41,6 +47,7 @@ virus finding. How to verify the download and what to do next is in the
 
 - `ffxi-character-info.exe` and `_internal\` — the site. Keep them together.
 - `start-site.bat` and `start-site.ps1` — start the exe. Arguments are passed through.
+- `sync-characterinfo.ps1` — run by the start scripts to update the Windower copy of the addon (see step 3).
 - `web\` — pages and reference data. The Scoring page may save `web\ref\lineups\weights.json`.
 - `server\config.default.json` — default settings. Copy it to `server\config.json` if you want to change them;
   upgrades will not replace `config.json`.

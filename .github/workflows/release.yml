@@ -183,6 +183,8 @@ jobs:
             $ps1 = Get-Content "$($stage.FullName)\start-site.ps1" -Raw
             if ($ps1 -notmatch '\$PSScriptRoot' -or $ps1 -notmatch 'ffxi-character-info\.exe') { throw "start-site.ps1 does not run the exe from its folder" }
             if ($ps1 -match '\.venv' -or $ps1 -match 'server\.py') { throw "start-site.ps1 still has a developer fallback" }
+            if (-not (Test-Path "$($stage.FullName)\sync-characterinfo.ps1")) { throw "sync-characterinfo.ps1 missing from the release" }
+            if ($bat -notmatch 'sync-characterinfo\.ps1' -or $ps1 -notmatch 'sync-characterinfo\.ps1') { throw "the start scripts do not call sync-characterinfo.ps1" }
             $sums = Get-Content "$($stage.FullName)\SHA256SUMS.txt" -Raw
             if ($sums -notmatch 'start-site\.ps1') { throw "SHA256SUMS.txt is missing start-site.ps1" }
             $bytecode = Get-ChildItem "$($stage.FullName)\web" -Recurse -Force | Where-Object { $_.Name -eq '__pycache__' -or $_.Extension -eq '.pyc' }

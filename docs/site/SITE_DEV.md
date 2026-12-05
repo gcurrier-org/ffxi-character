@@ -10,6 +10,9 @@ site/
   start-site.bat              in this checkout: runs ffxi-character-info.exe if present, else .venv\Scripts\python server\server.py
                               the release zip ships packaging/start-site.release.bat as start-site.bat and
                               packaging/start-site.release.ps1 as start-site.ps1 (exe only)
+                              all three first run ../packaging/sync-characterinfo.ps1 (repo root packaging/), which updates the
+                              Windower copy of the addon if it differs; FFXI_CHARACTERINFO_DIR or characterinfo-path.txt next
+                              to the launcher sets the folder (see packaging/BUILD.md)
   server/server.py            local ASGI server (Starlette 1.10.0 + uvicorn 0.55.0), 127.0.0.1 only. Not copied into the zip
   server/config.default.json  shipped defaults; server/config.json (yours, not in the zip) wins when present
   server/requirements.txt     exact pins for a developer .venv (Python 3.14). Not copied into the zip
