@@ -1,4 +1,4 @@
-# CharacterInfo 0.2.2 (Windower 4 addon)
+# CharacterInfo 0.2.3 (Windower 4 addon)
 
 Writes one character's data as JSON files for the FFXI-Character site, following **CharacterInfo data spec v0.2**
 (`schemaVersion "0.2"`; schemas in `spec/schemas/`). It is meant to replace fullstatdump, fullcurrdump,
@@ -58,7 +58,7 @@ existing file.
 | Command | |
 |---|---|
 | `//ci` / `//ci help` | command list |
-| `//ci update [all \| <section> … \| bags [bagKey]]` | write now (`trigger:"manual"`). Requests stats/currencies first when allowed, waits `request_wait_seconds` silently, then prints ONE line: `updated 15 sections + 18 bags - site shows it on next page load.` (small updates name the sections). Anything that did not fully work gets a second line, e.g. `not fully updated - currencies: no reply from server (last known values used)`. Aliases: `stats`, `jp`, `ki`, `ws`. |
+| `//ci update [all \| <section> … \| bags [bagKey]]` | write now (`trigger:"manual"`). Requests stats/currencies first when allowed, waits silently until the game has answered, at most `request_timeout_seconds`, then prints ONE line: `updated 15 sections + 18 bags - site shows it on next page load.` (small updates name the sections). If the game did not answer a request, a calm second line says what was kept, e.g. `currencies: kept values from 4 Dec 23:39 (no reply this time)`, and that section is written with manifest status `stale` and its last-received time. Anything else that did not fully work gets a `not fully updated - ...` line. Aliases: `stats`, `jp`, `ki`, `ws`. |
 | `//ci status` | capture health per section (`ok`, or exactly which data type is not captured yet); travel also prints learned counts (`Home Points 106 learned`) which are not a problem |
 | `//ci auto [zone\|login\|jobchange] [on\|off]` | show/toggle the auto-update switches |
 | `//ci set <setting> <value>` · `//ci set sections.<name> on\|off` · `//ci settings` | change/list settings (saved to `data/settings.xml`) |
@@ -81,7 +81,8 @@ existing file.
 | `pretty_print` | `true` | |
 | `allow_packet_requests` | **`true`** | **Changed from the spec draft (`false`) by a project decision of 2026-11-28.** Lets the addon send the same info requests the client sends when you open the status/currency menus: outgoing 0x061, 0x10F, 0x115. Nothing else is ever sent. |
 | `currency_request_minutes` | `30` | throttle for the zone-change currency request (`0` = never on zone change) |
-| `request_wait_seconds` | `2` | |
+| `request_wait_seconds` | `2` | Automatic updates (login, job change): wait this long for the requested packets before writing. |
+| `request_timeout_seconds` | `6` | `//ci update`: longest wait for the game's answer to the stats / currency request. It writes as soon as both answers are in. |
 | `announce_auto_updates` | `false` | `true`: automatic updates (login, zone, job change) print the same single summary line; off = silent |
 | `import_fullstatdump_cache` | `true` | at login, fill missing mission/quest parts from `addons\fullstatdump\data\<Name>_056_cache.lua` (read-only). Parts received live always win. `//ci status` says how many parts came from there. |
 | `capture_minutes` | `30` | |
@@ -135,7 +136,7 @@ existing file.
 
 ## What is live-verified and what is not
 
-Version 0.2.0 runs in game. The 0.2.2 changes (derived missions, visited zone ids, job-point guard) are tested offline only, on packet bytes captured in game. The table below says how far each source is proven.
+Version 0.2.0 runs in game. The 0.2.2 changes (derived missions, visited zone ids, job-point guard) and the 0.2.3 request wait (reply-aware wait, `stale` status, plain no-reply wording) are tested offline only; the 0.2.2 data was checked against packet bytes captured in game. The table below says how far each source is proven.
 
 | Item | Status |
 |---|---|
@@ -170,5 +171,5 @@ has seen in its own cache, and (2) fills parts it never saw from FullStatDump's 
    Format of `name_overrides.lua`: `return { names = {[log]={[id]='Name'}}, missions = {[missionLog]={[id]='Name'}}, hide = {[log]={[id]=true}}, relocate = {{from_log=,id=,to_log=,name=}} }`.
 2. Assault/Campaign completed bitfields (0xC0 second half, 0x30/0x38) are not exported, which matches the old
    outputs. Their bit-to-mission mapping is not verified.
-3. Manifest `stale` is never emitted: the site derives staleness from `updatedAt`.
+3. Manifest `stale` (since 0.2.3) is written for `currencies` and `profile_stats` only, when the addon asked the game for fresh values and no answer has arrived. `currencies.json` then carries the last-received time as `updatedAt`; the values are the last ones received. The next answer rewrites the section as `ok`.
 4. No auto-detection of a character rename. The data folder is keyed by name.

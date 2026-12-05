@@ -15,7 +15,7 @@ and it never exports the server id, account data or the character's entity id.
 ]]
 _addon.name = 'CharacterInfo'
 _addon.author = 'FFXI Character Info contributors'
-_addon.version = '0.2.2'
+_addon.version = '0.2.3'
 _addon.commands = {'ci', 'characterinfo'}
 
 ---------------------------------------------------------------- debug trace (data/trace.log, only with debug = true)
@@ -158,7 +158,8 @@ local defaults = {
   pretty_print = true,
   allow_packet_requests = true,           -- 2026-11-28: menu-style requests allowed, default ON (spec draft said false)
   currency_request_minutes = 30,          -- zone-change currency request throttle (0 = never on zone change)
-  request_wait_seconds = 2,               -- //ci update: wait for the requested packets before writing
+  request_wait_seconds = 2,               -- automatic updates: wait for the requested packets before writing
+  request_timeout_seconds = 6,            -- //ci update: longest wait for the game's answer to the stats/currency request (writes sooner once both arrive)
   capture_minutes = 30,                   -- //ci capture on: auto-off after this many minutes
   waypoint_menu_ids = '',                 -- OPTIONAL extra Waypoint menu ids (comma list). Empty = built-in defaults only (5000-5008, 10121); never needed
   visited_zones_verified = false,         -- ignored since 0.2.2: bit n = zone id n is cited from XiPackets 0x0008 / LandSandBoat, zone ids are always written
@@ -481,7 +482,28 @@ end
 local bag_attempt = 0
 -- One summary line per update (manual updates always, automatic ones only with announce_auto_updates). No "waiting" notices.
 local report = nil          -- {wrote = {sections}, bags = n, issues = {}, req = {stats = t, currencies = t}}
-local reply_n = {stats = 0, currencies = 0}   -- live replies seen from the server: stats (0x061), currencies (0x113/0x118)
+local reply_n = {stats = 0, p113 = 0, p118 = 0}   -- live packets seen from the server: stats (0x061), currencies (0x113, 0x118)
+-- awaiting[what] is set when the addon injects the client's own request and cleared when the game's answer has arrived
+-- (stats: one 0x061; currencies: one 0x113 AND one 0x118). While set, the stored values are the last known ones, not fresh.
+local awaiting = {}
+local function note_reply()
+  for what, a in pairs(awaiting) do
+    if what == 'stats' then if reply_n.stats > a.stats then awaiting[what] = nil end
+    elseif reply_n.p113 > a.p113 and reply_n.p118 > a.p118 then awaiting[what] = nil end
+  end
+end
+local MONTHS = {'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'}
+local function kept_stamp(what)   -- "4 Dec 23:39": capture time of the oldest stored packet behind this request; nil when nothing is stored
+  if not ch then return nil end
+  local oldest
+  for _, k in ipairs(what == 'stats' and {'p061'} or {'p113', 'p118'}) do
+    local e = ch.state[k]
+    if not (type(e) == 'table' and tonumber(e.t)) then return nil end
+    if not oldest or e.t < oldest then oldest = e.t end
+  end
+  local d = os.date('*t', oldest)
+  return string.format('%d %s %02d:%02d', d.day, MONTHS[d.month], d.hour, d.min)
+end
 -- Travel section status is capture-health only. A short learned list (e.g. 106 Home Points)
 -- is normal progress, not a problem.
 local WAYPOINT_MENUS = {}   -- filled by parse_menu_list(): built-in defaults + optional settings.waypoint_menu_ids
@@ -537,15 +559,19 @@ local function section_issue(sec, doc, status)
   return sec .. ': ' .. tostring(status)
 end
 local function finish_report(rep)
-  local issues = rep.issues
+  local issues, notes = rep.issues, {}
   for _, what in ipairs({'currencies', 'stats'}) do
-    local rq = rep.req and rep.req[what]
-    if rq and reply_n[what] <= rq then
-      local dup = false
-      for _, m in ipairs(issues) do if m:sub(1, #what + 1) == what .. ':' then dup = true end end
-      if not dup then issues[#issues + 1] = what .. ': no reply from server (last known values used)' end
+    if rep.asked and rep.asked[what] and awaiting[what] then      -- asked, and still no answer: say what was kept, calmly
+      local ts = kept_stamp(what)
+      notes[#notes + 1] = what .. ': ' .. (ts and ('kept values from ' .. ts) or 'no earlier values') .. ' (no reply this time)'
     end
   end
+  local seen, uniq = {}, {}                      -- an early flush from another trigger may have listed a section or issue twice
+  for _, n in ipairs(rep.wrote) do if not seen[n] then seen[n] = true; uniq[#uniq + 1] = n end end
+  rep.wrote = uniq
+  seen, uniq = {}, {}
+  for _, m in ipairs(issues) do if not seen[m] then seen[m] = true; uniq[#uniq + 1] = m end end
+  issues = uniq
   local nsec, parts = #rep.wrote, {}
   if nsec > 0 then parts[#parts + 1] = nsec .. ' section' .. (nsec == 1 and '' or 's') end
   if (rep.bags or 0) > 0 then parts[#parts + 1] = rep.bags .. ' bag' .. (rep.bags == 1 and '' or 's') end
@@ -554,6 +580,7 @@ local function finish_report(rep)
     local names = (nsec > 0 and nsec <= 6) and (' (' .. table.concat(rep.wrote, ', ') .. ')') or ''
     chat('updated ' .. table.concat(parts, ' + ') .. names .. ' - site shows it on next page load.')
   end
+  if #notes > 0 then chat(table.concat(notes, '; '), 160) end
   if #issues > 0 then chat('not fully updated - ' .. table.concat(issues, '; '), 123) end
 end
 local function inventory_ready()
@@ -580,6 +607,16 @@ write_dirty = function()
       else
         local issue = section_issue(sec, doc or nil, status)
         if rep and issue then rep.issues[#rep.issues + 1] = issue end
+        -- asked the game for fresh values and no answer yet: the file holds the last known ones, say so in the manifest
+        local aw = (sec == 'currencies' and 'currencies') or (sec == 'profile_stats' and 'stats') or nil
+        if doc and aw and awaiting[aw] and (status == nil or status == 'ok') then
+          status = 'stale'
+          if sec == 'currencies' then
+            local t0
+            for _, k in ipairs({'p113', 'p118'}) do local e = ctx.state[k]; if e and e.t and (not t0 or e.t < t0) then t0 = e.t end end
+            if t0 then doc.updatedAt = ctx.iso(t0) end       -- "last received", not the time of this write
+          end
+        end
         if doc and write_doc(section_path(sec), sec, doc, status) then
           wrote[#wrote + 1] = sec
           if rep then rep.wrote[#rep.wrote + 1] = (sec == 'profile_stats') and 'stats' or sec end
@@ -626,8 +663,11 @@ write_dirty = function()
     save_cache()
     dbg('wrote (' .. trigger .. '): ' .. table.concat(wrote, ', '))
   end
-  report = nil
-  if rep then finish_report(rep) end
+  if rep and rep.due == false then report = rep      -- flushed early by another trigger: the reply wait still owns this report
+  else
+    report = nil
+    if rep then finish_report(rep) end
+  end
 end
 
 ---------------------------------------------------------------- packet requests (client menu requests only)
@@ -641,6 +681,7 @@ local function request(what)
     packets.inject(packets.new('outgoing', 0x10F)); packets.inject(packets.new('outgoing', 0x115))
     last_currency_request = os.time()
   else return false end
+  awaiting[what] = {stats = reply_n.stats, p113 = reply_n.p113, p118 = reply_n.p118, at = os.time()}
   dbg('requested ' .. what)
   return true
 end
@@ -921,13 +962,17 @@ local function parse_menu_list()
 end
 parse_menu_list()
 crumb('parse_menu_list done')
-local function store(key, d, n)   -- store raw hex of the first n bytes (header included) with capture time
-  local e = {hex = D.hex(d, 0, math.min(n, #d)), t = os.time()}
+local function store(key, d, n, keep_t)   -- store raw hex of the first n bytes (header included) with capture time
+  local hex = D.hex(d, 0, math.min(n, #d))
+  local old = ch and ch.state[key] or pending[key]
+  -- keep_t (seeding from the client's last packet): the same bytes as already stored keep their real capture time
+  local e = {hex = hex, t = (keep_t and type(old) == 'table' and old.hex == hex and tonumber(old.t)) or os.time()}
   if ch then ch.state[key] = e else pending[key] = e end
 end
 local function packet_dirty(list, bags)
   mark(list, bags)
   if zone_wait then return end                -- the zone flush will write them
+  if report and report.waiting then return end   -- //ci update is waiting for the game's answer: it flushes when the wait ends
   schedule_flush(settings.packet_debounce_seconds or 4, 'packet')
 end
 local function on_056(d)
@@ -943,9 +988,9 @@ end
 windower.register_event('incoming chunk', function(id, original)
   if capture.on and (id == 0x032 or id == 0x033 or id == 0x034 or id == 0x05C) then pcall(capture_packet, id, original) end
   if id == 0x061 then
-    if D.p061(original) then reply_n.stats = reply_n.stats + 1; store('p061', original, 0x70); packet_dirty({'profile_stats', 'status', 'travel', 'missions'}) end
-  elseif id == 0x113 then reply_n.currencies = reply_n.currencies + 1; store('p113', original, 0x100); packet_dirty({'currencies'})
-  elseif id == 0x118 then reply_n.currencies = reply_n.currencies + 1; store('p118', original, #original); packet_dirty({'currencies'})
+    if D.p061(original) then reply_n.stats = reply_n.stats + 1; note_reply(); store('p061', original, 0x70); packet_dirty({'profile_stats', 'status', 'travel', 'missions'}) end
+  elseif id == 0x113 then reply_n.p113 = reply_n.p113 + 1; note_reply(); store('p113', original, 0x100); packet_dirty({'currencies'})
+  elseif id == 0x118 then reply_n.p118 = reply_n.p118 + 1; note_reply(); store('p118', original, #original); packet_dirty({'currencies'})
   elseif id == 0x063 then
     local order = D.u16(original, 0x04)
     if order == 2 then store('p063_2', original, 0x10); packet_dirty({'merits'})
@@ -999,11 +1044,11 @@ local function seed_last_packets()   -- packets the client already received befo
   for _, id in ipairs({0x061, 0x113, 0x118, 0x063, 0x056, 0x008}) do
     local ok, d = pcall(windower.packets.last_incoming, id)
     if ok and type(d) == 'string' then
-      if id == 0x061 and D.p061(d) then store('p061', d, 0x70)
-      elseif id == 0x113 then store('p113', d, 0x100)
-      elseif id == 0x118 then store('p118', d, #d)
-      elseif id == 0x063 and D.u16(d, 0x04) == 2 then store('p063_2', d, 0x10)
-      elseif id == 0x063 and D.u16(d, 0x04) == 5 then store('p063_5', d, 0x0C + 6 * 24)
+      if id == 0x061 and D.p061(d) then store('p061', d, 0x70, true)
+      elseif id == 0x113 then store('p113', d, 0x100, true)
+      elseif id == 0x118 then store('p118', d, #d, true)
+      elseif id == 0x063 and D.u16(d, 0x04) == 2 then store('p063_2', d, 0x10, true)
+      elseif id == 0x063 and D.u16(d, 0x04) == 5 then store('p063_5', d, 0x0C + 6 * 24, true)
       elseif id == 0x056 then local p = D.p056(d); if p and ch then ch.state.p056[p.type] = {hex = D.hex(p.data, 0, 32), t = os.time()} end
       elseif id == 0x008 and ch then local v = D.p008(d); if v then ch.state.travel = ch.state.travel or {}; ch.state.travel.visited = {hex = D.hex(v.data, 0, 48), t = os.time()} end end
     end
@@ -1122,12 +1167,27 @@ local function cmd_update(args)
   end
   local waited = false
   local want = {}; for _, k in ipairs(list) do want[k] = true end
-  report = {wrote = {}, issues = {}, bags = 0, req = {}}
-  if all or want.profile_stats or want.status or want.travel then if request('stats') then waited = true; report.req.stats = reply_n.stats end end
-  if all or want.currencies then if request('currencies') then waited = true; report.req.currencies = reply_n.currencies end end
+  report = {wrote = {}, issues = {}, bags = 0, asked = {}}
+  if all or want.profile_stats or want.status or want.travel then if request('stats') then waited = true; report.asked.stats = true end end
+  if all or want.currencies then if request('currencies') then waited = true; report.asked.currencies = true end end
   if all then seed_last_packets() end
   mark(list, bags)
-  schedule_flush(waited and (settings.request_wait_seconds or 2) or 0, 'manual')   -- silent: one summary line is printed when the files are written
+  if not waited then schedule_flush(0, 'manual'); return end
+  -- Silent wait: poll every 0.5 s until the game has answered every request we sent, at most request_timeout_seconds.
+  -- Then flush (0.5 s grace for the rest of the answer burst). One summary line is printed when the files are written.
+  local rep, polls = report, 0
+  local max_polls = math.max(1, math.floor((tonumber(settings.request_timeout_seconds) or 6) / 0.5))
+  rep.waiting, rep.due = true, false
+  local function step()
+    if report ~= rep then return end                -- already written and reported
+    polls = polls + 1
+    local pending = false
+    for what in pairs(rep.asked) do if awaiting[what] then pending = true end end
+    if pending and polls < max_polls then later(0.5, step); return end
+    rep.due = true
+    schedule_flush(pending and 0 or 0.5, 'manual')
+  end
+  later(0.5, step)
 end
 local function cmd_status()
   chat('output: ' .. output_root() .. (ch and ('  data: ' .. ch.name .. '-data') or '  (no character)'))
@@ -1148,8 +1208,9 @@ local function cmd_status()
       if st and st ~= 'ok' then
         local msg = section_issue(k, nil, st)
         -- section_issue(nil doc) is the "no file" wording; for a written partial/not_received use the status form
-        if st == 'partial' or st == 'not_received' then
-          if k == 'currencies' then msg = (st == 'not_received') and 'currencies: not captured yet (//ci update or zone)' or 'currencies: partial reply from server'
+        if st == 'partial' or st == 'not_received' or st == 'stale' then
+          if st == 'stale' then local ts = kept_stamp(k == 'profile_stats' and 'stats' or k); msg = k .. ': ' .. (ts and ('kept values from ' .. ts) or 'values kept') .. ' (no reply to the last request)'
+          elseif k == 'currencies' then msg = (st == 'not_received') and 'currencies: not captured yet (//ci update or zone)' or 'currencies: partial reply from server'
           elseif k == 'merits' then msg = 'merits: unspent/max not captured yet (0x063 merit list not received)'
           elseif k == 'job_points' then msg = section_issue(k, {}, st)
           elseif k == 'missions' or k == 'quests' then
