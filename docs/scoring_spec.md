@@ -9,19 +9,19 @@ Retail FFXI only. This file and `scoring_weights.json` describe how the Lineups 
 | File | Contents |
 |---|---|
 | `situations.json` | Content where trusts are allowed: party template, threat profile, `traits_that_matter` and `need_weights`. Also an `excluded` list (no trusts, conflicting sources, or not solo-enterable) and `other_allowed_not_modeled`. |
-| `trust_features.json` | One record per learned trust (from `ref/trusts.json`): role, job/subjob, `character_id`, `unity_concord`, tags (each lists source `ffx` and/or `bg`), `self_only_buffs`, weapon skills with skillchain properties, and source URLs. It also holds the hard rules with quotes. |
+| `trust_features.json` | One record per trust in `ref/trusts.json` (every Trust spell; the site narrows it to the character's learned trusts): role, job/subjob, `character_id`, `unity_concord`, tags (each lists source `ffx` and/or `bg`), `self_only_buffs`, weapon skills with skillchain properties, and source URLs. It also holds the hard rules with quotes. |
 | `tags.json` | The controlled tag vocabulary with definitions, plus `needs`, which groups tags into party functions. |
 | `job_profiles.json` | All 22 jobs at Lv99: `covers` (full/partial), `gaps`, `mp_user`, ability tags and sources. |
 | `synergy_pairs.json` | Documented trust-trust pairs, trust + tag pairs, and trust + player-job reactions. Each has a basis (`sourced` or `community_practice`) and a URL. |
 | `scoring_weights.json` | The weights below, the exclusive-buff list, the search settings, the positional categories used by Swap and the farming modes. |
-| `scoring_factors.json` | Per-trust factor data for the weights added in v2: Refresh reach per target (always / conditional / emergency), AoE fragility, innate damage taken while tanking, AoE pull risk and the per-situation pull-risk levels, and the level at which each job learns Refresh, Refresh II and Refresh III (BG-Wiki, one source URL per value). |
+| `scoring_factors.json` | Per-trust factor data for the weights added in v2: Refresh reach per target (always / conditional / emergency), AoE fragility, innate damage taken while tanking, AoE pull risk and the per-situation pull-risk levels, and the level at which each job learns Refresh, Refresh II and Refresh III (BG-Wiki, one source URL per value). Its `coverage` block records that every trust was checked and why some documented effects were left out. |
 | `reference_scorer.py` | Source repository only (not in the release zip). Reference implementation (Python 3, standard library only). Run `python3 reference_scorer.py RDM ambuscade_normal [--exclude "Name,Name"] [--mode standard|mass|linking] [--status status.json] [--trusts trusts.json] [--json]`. It overlays `weights.json` (or the file named by `$LINEUP_WEIGHTS`) on the defaults, like the site. `--batch FILE` scores a list of cases with the defaults plus each case's weights (the parity test uses it). |
 | `validate.py`, `validation_results.json`, `validation.md` | Source repository only (not in the release zip). Validation cases and their results. |
 | `tools/` | Source repository only (not in the release zip). The builders that regenerate the JSON from cached wiki API responses. |
 
 ## Hard constraints (filter, never traded off)
 
-1. **Learned trusts only**: the pool is the `trust_features.json` records, which match `ref/trusts.json` one for one.
+1. **Learned trusts only**: `trust_features.json` matches `ref/trusts.json` one for one (every Trust spell); the pool is the records the character has learned (all records when no learned set is given). A trust whose role no source states has `role: null` and fills no role slot.
 2. **5 trusts plus the player** (FFXIclopedia Alter Egos: five after "Rhapsody in Crimson").
 3. **One trust per `character_id`.** Alter versions of the same person share an id: Zeid/Zeid II, Lion/Lion II, Prishe/Prishe II, Shantotto/Shantotto II, Excenmille/Excenmille [S], Nashmeira/Nashmeira II, Tenzen/Tenzen II, Lilisette/Lilisette II. D. Shantotto is its own character. Sources: BG-Wiki Category:Trust and FFXIclopedia Alter Egos, quoted in `trust_features.json > rules.same_character`.
 4. **At most one Unity Concord trust** (`unity_concord: true`; BG-Wiki Category:Trust).
@@ -119,7 +119,7 @@ The search is a heuristic and does not guarantee the global optimum. It is deter
 
 ## Synergy pairs table
 
-Counts: 12 trust pairs sourced / 0 community practice; 1 trust+tag pair sourced / 4 community practice; 6 trust+job reactions sourced / 1 community practice. Total: **19 sourced, 5 community practice**.
+Counts: 29 trust pairs sourced / 0 community practice; 1 trust+tag pair sourced / 4 community practice; 6 trust+job reactions sourced / 1 community practice. Total: **36 sourced, 5 community practice**.
 
 | Kind | Members | Type | Basis | Strength | Effect | Source |
 |---|---|---|---|---|---|---|
@@ -135,6 +135,23 @@ Counts: 12 trust pairs sourced / 0 community practice; 1 trust+tag pair sourced 
 | pair | Kukki-Chebukki + Makki-Chebukki + Cherukiki | group_ability | sourced | 1.0 | With all three present, Makki-Chebukki triggers Kukki-Chebukki's Meteor, boosted by Cherukiki; they share a small refresh from emotes. | [link](https://www.bg-wiki.com/ffxi/Trusts#Kukki-Chebukki) |
 | pair | Mildaurion + Tenzen | skillchain_sequence | sourced | 1.0 | Tenzen closes Fragmentation with Amatsu: Tsukikage after Mildaurion's Light Blade; Mildaurion then tries to magic burst. | [link](https://ffxiclopedia.fandom.com/wiki/Trust:_Tenzen) |
 | pair | Joachim + Ulmia | ability_link | sourced | 0.5 | Joachim avoids duplicating Ulmia's songs and switches to Valor Minuet V / Knight's Minne V. | [link](https://www.bg-wiki.com/ffxi/Trusts#Joachim) |
+| pair | Aldo + Lion | stat_bonus | sourced | 1.0 | Aldo gains an enhanced Dual Wield effect (level 20+) and Lion gains attack speed when both are present (Lion II does not count). | [link](https://www.bg-wiki.com/ffxi/Trusts#Aldo) |
+| pair | Aldo + Zeid | stat_bonus | sourced | 1.0 | Aldo and Zeid gain a power boost from each other; Zeid gains an attack bonus (Zeid II does not count). | [link](https://www.bg-wiki.com/ffxi/Trusts#Aldo) |
+| pair | Mumor + Uka Totlihn | stat_bonus | sourced | 1.0 | Mumor gains ~10% samba duration and Uka Totlihn ~10% waltz potency when both are present. | [link](https://www.bg-wiki.com/ffxi/Trusts#Mumor) |
+| pair | Trion + Pieuje (UC) | ability_link | sourced | 0.5 | Pieuje (UC) casts Regen only on Trion and prioritizes Trion for Haste and -na spells. | [link](https://www.bg-wiki.com/ffxi/Trusts#Pieuje_(UC)) |
+| pair | Rughadjeen + Mihli Aliapoh | stat_bonus | sourced | 1.0 | Mihli Aliapoh gains +25% Cure Potency. Rughadjeen has Damage Taken -29% in combat while another serpent general is present. | [link](https://www.bg-wiki.com/ffxi/Trusts#Rughadjeen) |
+| pair | Rughadjeen + Gadalar | stat_bonus | sourced | 1.0 | Gadalar gains +25 Magic Attack Bonus. Rughadjeen has Damage Taken -29% in combat while another serpent general is present. | [link](https://www.bg-wiki.com/ffxi/Trusts#Rughadjeen) |
+| pair | Rughadjeen + Najelith | stat_bonus | sourced | 1.0 | Najelith gains +40 ranged accuracy and better Barrage accuracy. Rughadjeen has Damage Taken -29% in combat while another serpent general is present. | [link](https://www.bg-wiki.com/ffxi/Trusts#Rughadjeen) |
+| pair | Rughadjeen + Zazarg | stat_bonus | sourced | 1.0 | Zazarg gains about 5-15% damage (the figure is marked uncertain on BG-Wiki). Rughadjeen has Damage Taken -29% in combat while another serpent general is present. | [link](https://www.bg-wiki.com/ffxi/Trusts#Rughadjeen) |
+| pair | Rughadjeen + Mihli Aliapoh + Gadalar + Zazarg + Najelith | group_ability | sourced | 0.5 | With all five serpent generals present, Rughadjeen's Enfire becomes Enlight. | [link](https://ffxiclopedia.fandom.com/wiki/Trust:_Rughadjeen) |
+| pair | Chacharoon + Zeid | ability_link | sourced | 0.5 | Zeid can steal the attack bonus from Chacharoon's Tripe Gripe with Absorb-Attri. | [link](https://www.bg-wiki.com/ffxi/Trusts#Chacharoon) |
+| pair | Chacharoon + Zeid II | ability_link | sourced | 0.5 | Zeid II can steal the attack bonus from Chacharoon's Tripe Gripe with Absorb-Attri. | [link](https://www.bg-wiki.com/ffxi/Trusts#Chacharoon) |
+| pair | Robel-Akbel + Kayeel-Payeel | stat_bonus | sourced | 0.75 | Robel-Akbel and Kayeel-Payeel cast spells much more often together (BG-Wiki marks the Fast Cast explanation as uncertain). | [link](https://www.bg-wiki.com/ffxi/Trusts#Robel-Akbel) |
+| pair | Robel-Akbel + Karaha-Baruha | skillchain_sequence | sourced | 0.75 | Robel-Akbel opens skillchains when Karaha-Baruha is at 1000 TP. | [link](https://www.bg-wiki.com/ffxi/Trusts#Robel-Akbel) |
+| pair | Arciela + Ygnas | stat_bonus | sourced | 1.0 | Ygnas gains a full-time Indi-Refresh aura (2 MP/tick) with Arciela present. | [link](https://www.bg-wiki.com/ffxi/Trusts#Ygnas) |
+| pair | Arciela II + Ygnas | stat_bonus | sourced | 1.0 | Ygnas gains a full-time Indi-Refresh aura (2 MP/tick) with Arciela II present. | [link](https://www.bg-wiki.com/ffxi/Trusts#Ygnas) |
+| pair | Darrcuiln + Morimar | ability_link | sourced | 0.5 | Darrcuiln and Morimar use TP moves more often together; Darrcuiln uses TP moves at 1000 TP whether or not Morimar can close a skillchain. | [link](https://www.bg-wiki.com/ffxi/Trusts#Darrcuiln) |
+| pair | AAHM + AAEV + AAMR + AATT + AAGK | group_ability | sourced | 1.0 | With all five Ark Angels present they gain a magic evasion bonus (BG-Wiki; its estimate of about 240 is marked unverified). FFXIclopedia describes it as a magic defense bonus. | [link](https://www.bg-wiki.com/ffxi/Trusts#Ark_Angel_HM) |
 | trust+tag | Mildaurion + any refresh/refresh_ii | anti_synergy | sourced | -0.5 | Refresh casters waste time and MP refreshing Mildaurion, who casts no spells. | [link](https://ffxiclopedia.fandom.com/wiki/Trust:_Mildaurion) |
 | trust+tag | Naja Salaheem + any nuke/magic_burst | debuff_link | community_practice | 0.5 | Peacebreaker raises magic damage taken; the source calls her a good fit with offensive magic. | [link](https://ffxiclopedia.fandom.com/wiki/Trust:_Naja_Salaheem) |
 | trust+tag | Luzaf + any sc_partner | skillchain_role | community_practice | 0.5 | Recommended for closing Distortion/Darkness chains with other trusts. | [link](https://www.bg-wiki.com/ffxi/Trusts#Luzaf) |
@@ -143,7 +160,7 @@ Counts: 12 trust pairs sourced / 0 community practice; 1 trust+tag pair sourced 
 | trust+job | Koru-Moru + WAR,MNK,THF,PLD,DRK,BST,SAM,NIN,DRG,BLU,PUP,DNC,RUN | job_reaction | sourced | 1.0 | Casts Haste II on these main jobs. | [link](https://www.bg-wiki.com/ffxi/Trusts#Koru-Moru) |
 | trust+job | Koru-Moru + WHM,BLM,RDM,PLD,SMN,GEO,RUN,SCH | job_reaction | sourced | 1.0 | Casts Refresh II on these main jobs (or any WHM subjob). | [link](https://www.bg-wiki.com/ffxi/Trusts#Koru-Moru) |
 | trust+job | Koru-Moru + RNG,COR | job_reaction | sourced | 1.0 | Casts Flurry II on these main jobs. | [link](https://www.bg-wiki.com/ffxi/Trusts#Koru-Moru) |
-| trust+job | Ulmia + WHM,BLM,RDM,SMN,GEO,SCH | job_reaction | sourced | 0.75 | Pianissimo Ballad on the player under 75% MP for these main jobs (wikis); observed in play at about 50% MP (player observation, not a documented value). | [link](https://www.bg-wiki.com/ffxi/Trusts#Ulmia) |
+| trust+job | Ulmia + WHM,BLM,RDM,SMN,GEO,SCH | job_reaction | sourced | 0.75 | Pianissimo Ballad on the player for these main jobs. The wikis say under 75% MP; observed in play she sings it later, at about 50% MP (player observation, not a documented value). | [link](https://www.bg-wiki.com/ffxi/Trusts#Ulmia) |
 | trust+job | Ulmia + RNG,COR | job_reaction | sourced | 0.75 | Pianissimo Prelude and Minuet on the player for these main jobs. | [link](https://www.bg-wiki.com/ffxi/Trusts#Ulmia) |
 | trust+job | Mayakov + WHM,RDM,SCH,PLD | job_reaction | sourced | 0.5 | Uses Haste Samba instead of Drain Samba when a party member is on one of these main jobs. | [link](https://www.bg-wiki.com/ffxi/Trusts#Mayakov) |
 | trust+job | Naja Salaheem + RUN | job_reaction | community_practice | 0.5 | Peacebreaker raises magic damage taken; the source names Rune Fencer as an example of a good fit (other magic jobs are not listed, so they are not encoded). | [link](https://ffxiclopedia.fandom.com/wiki/Trust:_Naja_Salaheem) |

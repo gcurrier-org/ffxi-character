@@ -4,11 +4,13 @@
 """Build trust_features.json + tags.json from BG-Wiki BGWiki:Trusts compendium and FFXIclopedia Trust pages.
 Inputs cached under /workspace/ffxi/lineup-src (bg_parsed.json, bgtrusts.json, ffx/<id>.json)."""
 import json,re,os,datetime
-SRC='/workspace/ffxi/lineup-src'; REF='/workspace/ffxi-site/site/web/ref'; OUT=REF+'/lineups'
+SRC=os.environ.get('LINEUP_SRC','/workspace/ffxi/lineup-src'); REF=os.environ.get('LINEUP_REF','/workspace/ffxi-site/site/web/ref'); OUT=REF+'/lineups'
 trusts=json.load(open(REF+'/trusts.json')); notes=json.load(open(REF+'/trust_notes.json'))
 bg=json.load(open(SRC+'/bg_parsed.json'))
 bgrev=json.load(open(SRC+'/bgtrusts.json'))['parse'].get('revid')
-ALIAS={'Excenmille [S]':'Excenmille (S)','D. Shantotto':'Domina Shantotto'}
+ALIAS={'Excenmille [S]':'Excenmille (S)','D. Shantotto':'Domina Shantotto','AAHM':'Ark Angel HM','AAEV':'Ark Angel EV','AAMR':'Ark Angel MR',
+       'AATT':'Ark Angel TT','AAGK':'Ark Angel GK','Babban':'Babban Mheillea','I. Shield (UC)':'Invincible Shield (UC)',
+       'Jakoh (UC)':'Jakoh Wahcondalo (UC)','Naja (UC)':'Naja Salaheem (UC)'}
 NOW=datetime.datetime.now().astimezone().isoformat(timespec='seconds')
 
 TAGS={ # tag: (group, definition)
@@ -189,7 +191,7 @@ for r in trusts['records']:
         'tags':dict(sorted(tags.items())),'self_only_buffs':dict(sorted(self_buffs.items())),
         'weapon_skills':ws,'sc_properties':props,
         'display_tags_from_trusts_json':r.get('tags',[]),'summary':r.get('summary',''),
-        'sources':srcs,'overrides':ov,'confirmed':True,'unconfirmed_notes':list(r.get('unconfirmed',[]))})
+        'sources':srcs,'overrides':ov,'confirmed':not r.get('unconfirmed'),'unconfirmed_notes':list(r.get('unconfirmed',[]))})
 # see OVERRIDES applied below (each with a quote from the source)
 json.dump({'records':recs,'tagcount':tagcount},open(SRC+'/features_raw.json','w'),indent=1)
 print(len(recs)); print(sorted(tagcount.items(),key=lambda x:-x[1]))
@@ -210,13 +212,13 @@ RULES={
  'max_trusts':{'rule':'Up to 5 trusts plus the player (after Rhapsodies of Vana\'diel 2-13).','sources':[{'wiki':'ffxiclopedia','url':'https://ffxiclopedia.fandom.com/wiki/Alter_Egos','quote':'Up to three alter egos can be summoned once you unlock alter egos. This is bumped up to four after obtaining "Rhapsody in White", and five after obtaining "Rhapsody in Crimson".'}]},
 }
 doc={'schema':'ffxi-ref/1','dataset':'lineup-trust-features','generatedAt':NOW,'generator':{'tool':'tools/lineups/build_trust_features.py','version':'1.0'},
- 'note':'Feature model for every learned trust in ref/trusts.json (no more, no fewer). Tags come only from the cited FFXIclopedia trust page and BG-Wiki BGWiki:Trusts section; each tag lists which of the two sources (ffx, bg) states it. self_only_buffs are enhancing spells the trust only casts on itself (per source) and are not party buffs. display_tags_from_trusts_json are the site UI tags, kept for reference.',
+ 'note':'Feature model for every trust in ref/trusts.json, i.e. every Trust spell in res (no more, no fewer); a lineup only ever uses the ones the character has learned. Tags come only from the cited FFXIclopedia trust page and BG-Wiki BGWiki:Trusts section; each tag lists which of the two sources (ffx, bg) states it. self_only_buffs are enhancing spells the trust only casts on itself (per source) and are not party buffs. display_tags_from_trusts_json are the site UI tags, kept for reference.',
  'tag_source_keys':{'ffx':'FFXIclopedia trust page (sources.ffx.url)','bg':'BG-Wiki BGWiki:Trusts section (sources.bg.url)'},
- 'rules':RULES,'duplicate_character_groups_in_learned':dup_groups,
+ 'rules':RULES,'duplicate_character_groups':dup_groups,
  'count':len(recs),'records':recs}
 json.dump(doc,open(OUTD+'/trust_features.json','w'),indent=1,ensure_ascii=False)
 tagdoc={'schema':'ffxi-ref/1','dataset':'lineup-tags','generatedAt':NOW,
  'note':'Controlled vocabulary for trust_features.json, job_profiles.json and situations.json. Needs group tags into party functions.',
- 'tags':{t:{'group':g,'definition':d,'learned_trusts_with_tag':tagcount.get(t,0)} for t,(g,d) in TAGS.items()}}
+ 'tags':{t:{'group':g,'definition':d,'trusts_with_tag':tagcount.get(t,0)} for t,(g,d) in TAGS.items()}}
 json.dump(tagdoc,open(OUTD+'/tags.json','w'),indent=1,ensure_ascii=False)
 print('dup groups',dup_groups,'tags',len(TAGS))

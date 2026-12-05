@@ -17,7 +17,9 @@ const SITE = path.join(WEB, "..");
 // ---- the 6 validation cases from validation_results.json (reference_scorer.py output) ----
 for (const [i, v] of validation().entries()) {
   test(`validation case ${i + 1}: ${v.job} + ${v.situation}${v.exclude.length ? " excluding " + v.exclude : ""} matches the reference scorer exactly`, () => {
-    const { lineups } = buildLineups(D, v.job, v.situation, { exclude: v.exclude });
+    // the cases keep the pool they were written for (the Trust Guide's 77 trusts), stored with each case
+    assert.ok(Array.isArray(v.learned) && v.learned.length === 77, "validation pool stored with the case");
+    const { lineups } = buildLineups(D, v.job, v.situation, { exclude: v.exclude, learned: new Set(v.learned) });
     // same lineups, same order, same scores, same slots, same reasons, same score parts
     assert.deepEqual(noDrivers(lineups), v.lineups);
     assert.deepEqual(lineups.map((l) => l.score), v.lineups.map((l) => l.score));
@@ -145,7 +147,7 @@ test("filename: <character>-<mainjob>-<situation>.txt, lowercase, hyphens", () =
 });
 
 // ---- data ----
-test("trust_features records are the learned trusts in ref/trusts.json, one for one", () => {
+test("trust_features records are every trust in ref/trusts.json (every Trust spell), one for one", () => {
   const t = JSON.parse(fs.readFileSync(path.join(WEB, "ref", "trusts.json"), "utf8")).records;
   assert.deepEqual(D.features.records.map((r) => r.name).sort(), t.map((r) => r.en).sort());
 });

@@ -61,6 +61,29 @@ class TestTrusts(unittest.TestCase):
         self.assertEqual(rec["summary"], "verified")
         self.assertIn("ffx:Shantotto", [x["id"] for x in env["sources"]])
 
+    @needs_res
+    def test_every_trust_spell_has_a_record(self):
+        # trusts outside the guide (e.g. the Ark Angels) get a record too, with the overlay's notes when it has them
+        tmp = tempfile.mkdtemp()
+        for i, rows in enumerate([[["Shantotto", "Offensive Caster", "BLM", None, "d", "", "", "", ""]], [], []], 1):
+            pathlib.Path(tmp, f"_part_trusts{i}.py").write_text("TRUST_ROWS = " + repr(rows))
+        pathlib.Path(tmp, "_part_meta.py").write_text("CATS=['Tank']\nTAG_LABELS={}\n")
+        ov = pathlib.Path(tmp, "ov.json")
+        ov.write_text(json.dumps({"sources": [], "records": [{"id": 992, "en": "AAHM", "role": "Tank", "mainJob": "NIN", "subJob": "WAR",
+                                                              "summary": "from source", "traits": [], "tags": [], "tip": "", "note": "", "src": [],
+                                                              "unconfirmed": [{"field": "traits[0]", "reason": "r"}]}]}))
+        env = build_ref.build_trusts(RES, tmp, [], str(ov))
+        sp = build_ref.load_res(RES, "spells")
+        trust_ids = sorted(k for k, v in sp.items() if v.get("type") == "Trust")
+        ids = [r["id"] for r in env["records"]]
+        self.assertEqual(sorted(ids), trust_ids)
+        self.assertEqual(ids[0], 896, "guide rows come first")
+        aa = next(r for r in env["records"] if r["id"] == 992)
+        self.assertEqual(aa["summary"], "from source")
+        self.assertEqual(aa["unconfirmed"], [{"field": "traits[0]", "reason": "r"}])
+        other = next(r for r in env["records"] if r["id"] == 993)
+        self.assertEqual((other["summary"], other["role"], other["src"]), ("", None, []))
+
     def test_refuses_priv_res(self):
         with self.assertRaises(SystemExit):
             build_ref.main(["--res", "/x/priv_res", "--out", tempfile.mkdtemp()])

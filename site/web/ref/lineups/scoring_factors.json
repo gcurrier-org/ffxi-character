@@ -188,6 +188,99 @@
     ],
     "confirmed": true,
     "note": "Not tagged in trust_features.json (no devotion/mp_give tag); added here only."
+   },
+   "Moogle": {
+    "player": {
+     "jobs": "any",
+     "reliability": "always"
+    },
+    "trusts": {
+     "jobs": "mp_users",
+     "reliability": "always"
+    },
+    "quote": [
+     "FFX: Has full-time Indi-Refresh that affects both the player and other summoned Alter Egos, but not Adventuring Fellows.",
+     "BG: Indi-Refresh (3 MP/tick at lv. 99) stacks with player-cast Indi-Refresh."
+    ],
+    "sources": [
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_Moogle",
+     "https://www.bg-wiki.com/ffxi/Trusts#Moogle"
+    ],
+    "confirmed": true
+   },
+   "Sylvie (UC)": {
+    "player": {
+     "jobs": [
+      "PLD",
+      "RUN",
+      "BLM",
+      "RDM",
+      "SCH",
+      "WHM",
+      "BRD",
+      "SMN",
+      "GEO",
+      "BLU",
+      "DRK"
+     ],
+     "reliability": "always"
+    },
+    "trusts": {
+     "jobs": [],
+     "reliability": "none"
+    },
+    "quote": [
+     "BG: Indi-Haste (+28.8% haste) and Entrust Indi-Refresh (+5/tick): PLD and RUN",
+     "BG: Indi-Acumen (+21 Magic Attack) or Indi-Focus (+55 Magic Accuracy) and Entrust Indi-Refresh (+5/tick): BLM, RDM, SCH",
+     "BG: Indi-Refresh (+8/tick) and Entrust Indi-Acumen (+12 Magic Attack): WHM, BRD, SMN",
+     "BG: Indi-Refresh (+8/tick) and Entrust Indi-Languor: GEO",
+     "BG: Indi-Refresh available at Level 30. Used instead of Indi-Regen if your main job has MP: WHM, RDM, BLM, SCH, SMN, GEO, PLD, RUN, BLU, DRK."
+    ],
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Sylvie_(UC)",
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_Sylvie_(UC)"
+    ],
+    "confirmed": true,
+    "note": "The sources give the player's main job as the trigger; whether other trusts in range also count is not stated, so no trust reach is encoded."
+   },
+   "Arciela": {
+    "player": {
+     "jobs": "any",
+     "reliability": "always"
+    },
+    "trusts": {
+     "jobs": [],
+     "reliability": "none"
+    },
+    "quote": [
+     "BG: Uses Refresh and Haste only on the player and herself, prioritizing the player.",
+     "FFX: Up to Protect V, Shell V, Haste II, and Refresh II when Bellatrix of Light is active."
+    ],
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Arciela",
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_Arciela"
+    ],
+    "confirmed": true
+   },
+   "Monberaux": {
+    "player": {
+     "jobs": "mp_users",
+     "reliability": "conditional"
+    },
+    "trusts": {
+     "jobs": "mp_users",
+     "reliability": "conditional"
+    },
+    "quote": [
+     "FFX: Uses Ethers when party members are ~50% MP.",
+     "FFX: Mix: Dry Ether Concoction - Restores 160 MP to a single party member.",
+     "BG: Mix: Dry Ether Concoction: Restores 160 MP."
+    ],
+    "sources": [
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_Monberaux",
+     "https://www.bg-wiki.com/ffxi/Trusts#Monberaux"
+    ],
+    "confirmed": true
    }
   },
   "self_only": {
@@ -241,6 +334,25 @@
     "quote": "BG: ... Refresh+ ..., and Damage Taken -8%, HP+10%, MP+20%",
     "sources": [
      "https://www.bg-wiki.com/ffxi/Trusts#Valaineral"
+    ]
+   },
+   "Rughadjeen": {
+    "dt_pct": 5,
+    "quote": [
+     "BG: Possesses Fast Cast, Cure Potency Received +30%, Damage Taken -5%, HP+20%, MP+20%.",
+     "FFX Job Traits: Damage Taken-"
+    ],
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Rughadjeen",
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_Rughadjeen"
+    ],
+    "note": "The -29% with another serpent general present is a synergy (synergy_pairs.json rughadjeen_*), not innate; it is not added here."
+   },
+   "AAEV": {
+    "dt_pct": 10,
+    "quote": "BG: Possesses Fast Cast, Cure Potency Bonus+50%, Damage Taken-10%, HP+20%, MP+50%, Converts 5% of Damage Taken to MP.",
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Ark_Angel_EV"
     ]
    }
   },
@@ -312,6 +424,63 @@
      "https://www.bg-wiki.com/ffxi/Trusts#King_of_Hearts"
     ],
     "note": "Only on matching skillchains."
+   },
+   "Gadalar": {
+    "strength": 1.0,
+    "quote": [
+     "BG: Favors Firaga III regardless of surrounding enemies.",
+     "FFX: Spams Firaga spells up to Firaga III with no regard for safety."
+    ],
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Gadalar",
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_Gadalar"
+    ]
+   },
+   "AATT": {
+    "strength": 0.5,
+    "quote": [
+     "BG: At the start of the fight and each time after using Amon Drive, he casts Sleepga, augmented by Elemental Seal if the recast is ready."
+    ],
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Ark_Angel_TT",
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_AATT"
+    ],
+    "note": "Sleepga is an area spell; whether it reaches unclaimed monsters near the target is not documented, hence half strength."
+   },
+   "Mumor II": {
+    "strength": 0.25,
+    "quote": [
+     "BG: -ja Spells (Magic Burst + Aura only)",
+     "FFX: AoE -ja spells when available at highest levels"
+    ],
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Mumor_II",
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_Mumor_II"
+    ],
+    "note": "Only when magic bursting."
+   },
+   "Teodor": {
+    "strength": 0.25,
+    "quote": [
+     "BG: -ja Spells, -ga Spells (Magic Burst only)",
+     "FFX: Magic Bursts with -ja, -ga spells."
+    ],
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Teodor",
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_Teodor"
+    ],
+    "note": "Only when magic bursting."
+   },
+   "Robel-Akbel": {
+    "strength": 0.25,
+    "quote": [
+     "FFX: Magic Bursts with -ja and -ga spells."
+    ],
+    "sources": [
+     "https://www.bg-wiki.com/ffxi/Trusts#Robel-Akbel",
+     "https://ffxiclopedia.fandom.com/wiki/Trust:_Robel-Akbel"
+    ],
+    "note": "Only when magic bursting."
    }
   },
   "pull_risk": {
@@ -438,5 +607,13 @@
     "22": "RUN"
    }
   }
+ },
+ "coverage": {
+  "checked": "Every Trust spell in res (122 trusts, ref/trusts.json) was checked against its FFXIclopedia page and BG-Wiki section (snapshot of 2026-11-28) for each factor on 2026-12-06. A trust missing from a factor has nothing documented for it.",
+  "not_added": [
+   "aoe_fragility: Babban (HP-10%), Chacharoon (HP-10%, MP-10%) and Iroha II (HP-5%) have only an HP modifier; death to AoE is not documented (same rule as innate_dt.not_modeled).",
+   "innate_dt: Invincible Shield (UC) (Damage Taken -20%) and Sylvie (UC) (Damage Taken -25%) are not Tank-role trusts; August's Daybreak (-50% PDT) is a temporary effect, not innate.",
+   "refresh_reach: Pieuje (UC), Robel-Akbel and Ygnas have Auto Refresh (self only). Ygnas's Indi-Refresh aura with Arciela/Arciela II is a synergy (synergy_pairs.json)."
+  ]
  }
 }

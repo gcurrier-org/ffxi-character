@@ -6,6 +6,8 @@ The expected top lineups come from applying `docs/scoring_spec.md` to the data (
 
 Checks per lineup: 5 trusts, unique `character_id`, at most 1 UC, learned only, required slots filled, at least 2 trusts different from earlier picks, exclusions honoured, and no UC in Sheol Gaol.
 
+Pool: the 77 trusts of the Trust Guide, the learned set these expectations were written for (their ids are stored as `learned` in `validation_results.json`). `trust_features.json` itself covers every Trust spell.
+
 ## RDM + `ambuscade_normal`
 Expected top: Amchuchu, Karaha-Baruha, Prishe II, Star Sibyl, Ulmia. **Scorer matches: yes.** Constraint checks: pass.
 

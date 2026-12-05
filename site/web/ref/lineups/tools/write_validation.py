@@ -10,7 +10,7 @@ WHY={
 }
 L=['# Lineup generator validation','','Run: `python3 validate.py` (in `ref/lineups/`). It runs the reference scorer for each case, checks the hard constraints on all 3 lineups, and compares the top lineup to the expected set. Full output, including the one-line reason per pick, is in `validation_results.json`.','',
 'The expected top lineups come from applying `docs/scoring_spec.md` to the data (component totals shown). They are what the weights imply, not a claim about what is best in practice.','',
-'Checks per lineup: 5 trusts, unique `character_id`, at most 1 UC, learned only, required slots filled, at least 2 trusts different from earlier picks, exclusions honoured, and no UC in Sheol Gaol.','']
+'Checks per lineup: 5 trusts, unique `character_id`, at most 1 UC, learned only, required slots filled, at least 2 trusts different from earlier picks, exclusions honoured, and no UC in Sheol Gaol.','','Pool: the 77 trusts of the Trust Guide, the learned set these expectations were written for (their ids are stored as `learned` in `validation_results.json`). `trust_features.json` itself covers every Trust spell.','']
 for o in R:
     L.append('## %s + `%s`%s'%(o['job'],o['situation'],(' (exclude: %s)'%', '.join(o['exclude'])) if o['exclude'] else ''))
     if o['expected_top']: L.append('Expected top: %s. **Scorer matches: %s.** Constraint checks: %s.'%(', '.join(o['expected_top']),'yes' if o['top_matches_expected'] else 'NO','pass' if o['checks_passed'] else 'FAIL: '+', '.join(o['failed_checks'])))

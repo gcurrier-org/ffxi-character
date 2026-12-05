@@ -534,7 +534,7 @@ export function reason(t, w) {
   const seen = dedupe(w);
   const slot = seen.filter((x) => x.endsWith(" slot"));
   const rest = seen.filter((x) => !x.endsWith(" slot"));
-  const head = `${t.role} ${t.mainJob}/${t.subJob}`;
+  const head = `${t.role || "role unconfirmed"} ${t.mainJob || "?"}/${t.subJob || "?"}`; // a role or job no source states
   return head + (slot.length ? " in " + slot[0] : "") + (rest.length ? ": " + rest.slice(0, 6).join(", ") : "");
 }
 

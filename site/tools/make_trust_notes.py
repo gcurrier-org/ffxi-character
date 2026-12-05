@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
 # SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
-"""Build web/ref/trust_notes.json: the verified Trust Guide notes overlay (dev-time tool, runs on the box).
+"""Build web/ref/trust_notes.json: notes for every Trust spell in res (dev-time tool, runs on the box).
 
 Inputs
   * Trust Guide rows (--trustguide) = the unverified draft text
@@ -9,9 +9,13 @@ Inputs
     MediaWiki API, one page per trust, "Trust: <Name>") and bgtrusts.json (BG-Wiki "Trusts" page, one section per trust)
   * the res spell list (--res) for spell ids
 
-Rules: FFXIclopedia first, BG-Wiki second. A claim stays only if a source backs it. A claim that conflicts is
-rewritten to the source text (FIXES) and logged in "audit"; a claim nothing backs is dropped and logged.
-Nothing in the output is marked unconfirmed: what is not backed is not present.
+Two kinds of record, one per res Trust spell (joined by spell id):
+  * trusts with a Trust Guide row: the guide text, verified. FFXIclopedia first, BG-Wiki second. A claim stays only if
+    a source backs it; a claim that conflicts is rewritten to the source text (FIXES) and logged in "audit"; a claim
+    nothing backs is dropped and logged. These records have nothing unconfirmed.
+  * every other trust (basis "source-text"): compiled by tools/trust_source_notes.py from the cleaned FFXIclopedia and
+    BG-Wiki lines only; nothing is paraphrased or added. A field no source states is left empty and listed in
+    "unconfirmed" with the reason; a line the wiki itself flags as unverified is kept, marked "(unverified)" and listed.
 """
 import argparse, datetime, hashlib, json, os, pathlib, re, sys
 
@@ -67,7 +71,11 @@ FIXES = {
 JOBFIX = {"Nashmeira II": {"role": "Healer", "mainJob": "PUP", "subJob": "WHM"}, "Prishe II": {"mainJob": "MNK", "subJob": "WHM"},
           "Ovjang": {"mainJob": "BLM", "subJob": "RDM"}, "Ingrid": {"subJob": "PLD"}, "Leonoyne": {"subJob": "DRK"},
           "Maximilian": {"subJob": "WAR"}, "Mnejing": {"mainJob": "PLD", "subJob": "PLD"}}
-ALIAS_BG = {"D. Shantotto": "Domina Shantotto"}
+ALIAS_BG = {"D. Shantotto": "Domina Shantotto", "AAHM": "Ark Angel HM", "AAEV": "Ark Angel EV", "AAMR": "Ark Angel MR",
+            "AATT": "Ark Angel TT", "AAGK": "Ark Angel GK", "Babban": "Babban Mheillea", "I. Shield (UC)": "Invincible Shield (UC)",
+            "Jakoh (UC)": "Jakoh Wahcondalo (UC)", "Naja (UC)": "Naja Salaheem (UC)"}
+# res short names whose FFXIclopedia page title is the long name
+ALIAS_FFX = {"I. Shield (UC)": "Invincible Shield (UC)", "Jakoh (UC)": "Jakoh Wahcondalo (UC)", "Naja (UC)": "Naja Salaheem (UC)"}
 
 
 def sha(s):
@@ -187,10 +195,33 @@ def main(argv=None):
                "page": {"kind": FFX, "url": url, "retrievedAt": stamp}, "pageBg": ({"kind": BG, "url": bgurl, "retrievedAt": stamp} if bgurl else None),
                "provenance": prov}
         records.append(rec)
+    # every other Trust spell in res: notes compiled from the source text only (tools/trust_source_notes.py)
+    import trust_source_notes as TS  # noqa: E402
+    roles = list(build_ref._load_module(pathlib.Path(a.trustguide) / "_part_meta.py").CATS)
+    done = {r["id"] for r in records}
+    cnt["sourceText"] = 0
+    for rid in sorted(k for k, v in sp.items() if v.get("type") == "Trust" and k not in done):
+        name = sp[rid]["en"]
+        title = P.ffx_for(ALIAS_FFX.get(name, name)) or P.ffx_for(name)
+        bgname = P.bg_for(ALIAS_BG.get(name, name)) or P.bg_for(name)
+        page = P.ffx[title]["text"] if title else None
+        sid = None
+        url = None
+        if title:
+            url = "https://ffxiclopedia.fandom.com/wiki/" + title.replace(" ", "_")
+            sid = "ffx:" + title[len("Trust: "):]
+            if not any(x["id"] == sid for x in sources):
+                sources.append({"id": sid, "kind": FFX, "url": url, "retrievedAt": stamp, "hash": sha(page), "revision": P.ffx[title]["revid"],
+                                "via": "MediaWiki API action=query&prop=revisions"})
+        bgurl = "https://www.bg-wiki.com/ffxi/Trusts#" + bgname.replace(" ", "_") if bgname else None
+        rec = TS.build_record(name, rid, page, P.secs.get(bgname) if bgname else None, bgrole.get(bgname or name), roles,
+                              url, bgurl, stamp, sid, log)
+        records.append(rec)
+        cnt["sourceText"] += 1
     audit["counts"] = cnt
     env = build_ref.envelope("trust_notes", sources, records, extra={
         "vocabFrom": "trusts.json (roles, tag labels)",
-        "note": "Verified Trust Guide notes. FFXIclopedia (MediaWiki API) first, BG-Wiki second. Joined by res spell id. Claims no source backs are dropped, conflicts are rewritten to the source; see audit.",
+        "note": "Notes for every Trust spell in res, joined by res spell id. FFXIclopedia (MediaWiki API) first, BG-Wiki second. Trusts with a Trust Guide row carry the guide text verified against both wikis (claims no source backs are dropped, conflicts are rewritten to the source; see audit). Trusts without one (basis source-text) carry only cleaned lines of the two wiki pages; a field no source states is empty and listed in unconfirmed with the reason. Wiki text is credited in place: each record names its FFXIclopedia page (page) and BG-Wiki section (pageBg); see docs/LICENSING.md.",
         "audit": audit})
     env["precedence"] = [FFX, "ffxiclopedia-via-search", BG]
     env["generatedAt"] = datetime.datetime.now().astimezone().isoformat(timespec="seconds")

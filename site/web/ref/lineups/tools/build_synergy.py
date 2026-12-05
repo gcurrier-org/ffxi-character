@@ -47,6 +47,57 @@ pairs=[
  {'id':'joachim_ulmia','members':['Joachim','Ulmia'],'type':'ability_link','basis':'sourced','strength':0.5,
   'effect':'Joachim avoids duplicating Ulmia\'s songs and switches to Valor Minuet V / Knight\'s Minne V.',
   'sources':[bg('Joachim','Minuet: sometimes Ulmia plays both Marches, and Joachim does Valor Minuet V for his second song. Minne: when both Marches and Madrigals are performed by other Bards, Knight\'s Minne V.')]},
+ # ---- interactions that involve trusts outside the original learned set (full-coverage pass, every Trust spell in res) ----
+ {'id':'aldo_lion','members':['Aldo','Lion'],'type':'stat_bonus','basis':'sourced','strength':1.0,
+  'effect':'Aldo gains an enhanced Dual Wield effect (level 20+) and Lion gains attack speed when both are present (Lion II does not count).',
+  'sources':[bg('Aldo','Aldo/Lion/Zeid: When two or three of them are in a party together, they gain a power boost from each of the others in the party. Aldo gains an "enhances Dual Wield effect" bonus (Requires level 20 or greater). Lion gains an attack speed increase ~6%/~12%.'),
+             fx('Aldo','Synergy: When teamed up with Lion (at level 20 minimum), he gains enhanced Dual Wield. With Zeid, he gains enhanced attack. Lion II and Zeid II do not work.'),se(SEDD,'Official synergy hint cited by BG-Wiki.')]},
+ {'id':'aldo_zeid','members':['Aldo','Zeid'],'type':'stat_bonus','basis':'sourced','strength':1.0,
+  'effect':'Aldo and Zeid gain a power boost from each other; Zeid gains an attack bonus (Zeid II does not count).',
+  'sources':[bg('Aldo','Aldo/Lion/Zeid: When two or three of them are in a party together, they gain a power boost from each of the others in the party. ... Zeid gains an attack bonus ~10%/~20%.'),
+             fx('Aldo','With Zeid, he gains enhanced attack. Lion II and Zeid II do not work.'),se(SEDD,'Official synergy hint cited by BG-Wiki.')]},
+ {'id':'mumor_uka','members':['Mumor','Uka Totlihn'],'type':'stat_bonus','basis':'sourced','strength':1.0,
+  'effect':'Mumor gains ~10% samba duration and Uka Totlihn ~10% waltz potency when both are present.',
+  'sources':[bg('Mumor','Uka Totlihn: By summoning them both at the same time, the stats of the abilities they use will increase. Mumor gains ~10% enhanced samba duration. Uka gains ~10% enhanced waltz potency.'),
+             fx('Mumor','Gains increased Samba effect duration with Trust: Uka Totlihn present'),fx('Uka Totlihn','Synergy: Gains enhanced waltz potency with Trust: Mumor.'),
+             se('https://forum.square-enix.com/ffxi/threads/43262-%E2%80%9CFreshly-Picked-Vana%E2%80%99diel-9%E2%80%9D-Digest?p=515770&viewfull=1#post515770','Official synergy hint cited by BG-Wiki.')]},
+ {'id':'trion_pieuje','members':['Trion','Pieuje (UC)'],'type':'ability_link','basis':'sourced','strength':0.5,
+  'effect':'Pieuje (UC) casts Regen only on Trion and prioritizes Trion for Haste and -na spells.',
+  'sources':[bg('Pieuje (UC)','Trion: Pieuje only uses Regen on Trion. Pieuje prioritizes Trion > Player > Others when casting Haste and -na Spells'),
+             fx('Pieuje (UC)','Synergy: Casts Regen on his PLD brother Trion.')]},
+ *[{'id':'rughadjeen_'+k,'members':['Rughadjeen',m],'type':'stat_bonus','basis':'sourced','strength':1.0,
+    'effect':gain+' Rughadjeen has Damage Taken -29% in combat while another serpent general is present.',
+    'sources':[bg('Rughadjeen','Mihli Aliapoh/Gadalar/Zazarg/Najelith: Rughadjeen empowers the other serpent generals. '+q+' When any other serpent generals are in the party, Rughadjeen has Damage Taken -29% while in combat with a foe.'),
+               se('https://forum.square-enix.com/ffxi/threads/45544-Freshly-Picked-Vana-diel-14-Digest?p=535931&viewfull=1#post535931','Official synergy hint cited by BG-Wiki.')]}
+   for k,m,gain,q in [('mihli','Mihli Aliapoh','Mihli Aliapoh gains +25% Cure Potency.','Mihli Aliapoh gains +25% Cure Potency increase.'),
+                      ('gadalar','Gadalar','Gadalar gains +25 Magic Attack Bonus.','Gadalar gains +25 Magic Attack Bonus.'),
+                      ('najelith','Najelith','Najelith gains +40 ranged accuracy and better Barrage accuracy.','Najelith gains +40 ranged accuracy and enhanced Barrage accuracy.'),
+                      ('zazarg','Zazarg','Zazarg gains about 5-15% damage (the figure is marked uncertain on BG-Wiki).','Zazarg gains ~5-15% (?) damage.')]],
+ {'id':'serpent_generals_all','members':['Rughadjeen','Mihli Aliapoh','Gadalar','Zazarg','Najelith'],'type':'group_ability','basis':'sourced','strength':0.5,'requires_all_members':True,
+  'effect':'With all five serpent generals present, Rughadjeen\'s Enfire becomes Enlight.',
+  'sources':[fx('Rughadjeen','Synergy: Enfire effect changes to Enlight when all 4 other serpent generals are present. Sentinel also only available with the other generals.')]},
+ *[{'id':'chacharoon_'+k,'members':['Chacharoon',z],'type':'ability_link','basis':'sourced','strength':0.5,
+    'effect':z+' can steal the attack bonus from Chacharoon\'s Tripe Gripe with Absorb-Attri.',
+    'sources':[bg('Chacharoon','Zeid / Zeid II: Zeid can Absorb-Attri to steal the attack bonus granted by Chacharoon\'s Tripe Gripe.'),bg('Zeid II','Chacharoon: Zeid can Absorb-Attri to steal the attack bonus granted by Chacharoon\'s Tripe Gripe.')]}
+   for k,z in [('zeid','Zeid'),('zeid2','Zeid II')]],
+ {'id':'robel_kayeel','members':['Robel-Akbel','Kayeel-Payeel'],'type':'stat_bonus','basis':'sourced','strength':0.75,
+  'effect':'Robel-Akbel and Kayeel-Payeel cast spells much more often together (BG-Wiki marks the Fast Cast explanation as uncertain).',
+  'sources':[bg('Robel-Akbel','Kayeel-Payeel: Robel-Akbel and Kayeel-Payeel will cast spells much more frequently: improved Fast Cast effect (?)'),bg('Kayeel-Payeel','Robel-Akbel: Robel-Akbel and Kayeel-Payeel will cast spells much more frequently: improved Fast Cast effect (?)')]},
+ {'id':'robel_karaha','members':['Robel-Akbel','Karaha-Baruha'],'type':'skillchain_sequence','basis':'sourced','strength':0.75,
+  'effect':'Robel-Akbel opens skillchains when Karaha-Baruha is at 1000 TP.',
+  'sources':[bg('Robel-Akbel','Karaha-Baruha: Robel-Akbel opens skillchains when Karaha-Baruha is at 1000 TP.')]},
+ *[{'id':k,'members':[a,'Ygnas'],'type':'stat_bonus','basis':'sourced','strength':1.0,
+    'effect':'Ygnas gains a full-time Indi-Refresh aura (2 MP/tick) with '+a+' present.',
+    'sources':[bg('Ygnas','Arciela or Arciela II: Ygnas will gain a 2/tick Indi-Refresh.'),fx('Ygnas','Gains a full-time Indi-Refresh aura (2 MP/tick) if either Trust: Arciela or Trust: Arciela II are present.')]}
+   for k,a in [('arciela_ygnas','Arciela'),('arciela2_ygnas','Arciela II')]],
+ {'id':'darrcuiln_morimar','members':['Darrcuiln','Morimar'],'type':'ability_link','basis':'sourced','strength':0.5,
+  'effect':'Darrcuiln and Morimar use TP moves more often together; Darrcuiln uses TP moves at 1000 TP whether or not Morimar can close a skillchain.',
+  'sources':[bg('Darrcuiln','Morimar: Darrcuiln and Morimar will uses TP moves more often when summoned together. Darrcuiln will use TP moves with 1000 TP, regardless of whether Morimar is ready to complete a skillchain or not.')]},
+ {'id':'ark_angels_all','members':['AAHM','AAEV','AAMR','AATT','AAGK'],'type':'group_ability','basis':'sourced','strength':1.0,'requires_all_members':True,
+  'effect':'With all five Ark Angels present they gain a magic evasion bonus (BG-Wiki; its estimate of about 240 is marked unverified). FFXIclopedia describes it as a magic defense bonus.',
+  'sources':[bg('Ark Angel HM','ArkEV / ArkHM / ArkMR / ArkGK / ArkTT: When all 5 Ark Angels are summoned, they possess a Magic Evasion bonus (see: Resist). Estimated 240 Magic Evasion (unverified), a 50% increase.'),
+             fx('AAHM','Synergy: When all five Ark Angels trusts are present, they gain a bonus to magic defense (this is related to an update to Divine Might).'),
+             se('https://forum.square-enix.com/ffxi/threads/53227','Official synergy hint cited by BG-Wiki.')]},
 ]
 tag_pairs=[ # trust + any trust carrying a tag
  {'id':'mildaurion_vs_refreshers','trust':'Mildaurion','partner_tag_any':['refresh','refresh_ii'],'type':'anti_synergy','basis':'sourced','strength':-0.5,
@@ -81,12 +132,14 @@ job_synergies=[
  {'id':'naja_magic_jobs','trust':'Naja Salaheem','jobs':['RUN'],'effect':'Peacebreaker raises magic damage taken; the source names Rune Fencer as an example of a good fit (other magic jobs are not listed, so they are not encoded).','basis':'community_practice','strength':0.5,
   'sources':[fx('Naja Salaheem','Peacebreaker increases Magic Damage Taken on the target (~2x Magic Damage), making Naja a good fit with offensive magic jobs such as Rune Fencer.')]},
 ]
-learned={r['en'] for r in json.load(open('/workspace/ffxi-site/site/web/ref/trusts.json'))['records']}
-for p in pairs: assert all(m in learned for m in p['members']),p
-for p in tag_pairs+job_synergies: assert p['trust'] in learned,p
+REF=os.environ.get('LINEUP_REF','/workspace/ffxi-site/site/web/ref')
+known={r['en'] for r in json.load(open(REF+'/trusts.json'))['records']}  # every Trust spell in res
+for p in pairs: assert all(m in known for m in p['members']),p
+for p in tag_pairs+job_synergies: assert p['trust'] in known,p
+assert len({p['id'] for p in pairs+tag_pairs+job_synergies})==len(pairs+tag_pairs+job_synergies)
 def cnt(lst,b): return sum(1 for p in lst if p['basis']==b)
 doc={'schema':'ffxi-ref/1','dataset':'lineup-synergy-pairs','generatedAt':NOW,'generator':{'tool':'tools/lineups/build_synergy.py','version':'1.0'},
- 'note':'Documented trust interactions among learned trusts only. basis=sourced: the wiki/forum states the interaction as behavior. basis=community_practice: the wiki states a recommendation/opinion; weighted lower. Scoring multipliers are in scoring_weights.json.',
+ 'note':'Documented trust interactions among all trusts in ref/trusts.json (every Trust spell in res); a lineup only uses the ones the character has learned. basis=sourced: the wiki/forum states the interaction as behavior. basis=community_practice: the wiki states a recommendation/opinion; weighted lower. Scoring multipliers are in scoring_weights.json.',
  'pairs':pairs,'tag_pairs':tag_pairs,'job_synergies':job_synergies,
  'counts':{'pairs_sourced':cnt(pairs,'sourced'),'pairs_community':cnt(pairs,'community_practice'),'tag_pairs_sourced':cnt(tag_pairs,'sourced'),'tag_pairs_community':cnt(tag_pairs,'community_practice'),
    'job_synergies_sourced':cnt(job_synergies,'sourced'),'job_synergies_community':cnt(job_synergies,'community_practice')}}

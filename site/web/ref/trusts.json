@@ -1,7 +1,7 @@
 {
  "schema": "ffxi-ref/1",
  "dataset": "trusts",
- "generatedAt": "2026-11-28T21:29:26+01:00",
+ "generatedAt": "2026-12-06T00:27:47+01:00",
  "generator": {
   "tool": "tools/build_ref.py",
   "version": "0.3"
@@ -719,6 +719,411 @@
    "retrievedAt": "2026-11-28T21:21:28+01:00",
    "hash": "80d18b604514fba98c9fb31cdb784a16b636dbb1cb3f5803d03806cd599e1a50",
    "revision": 1781424,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Gadalar",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Gadalar",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "3d356b9556af597f40fb0c53546385395e3975e584f35d4478a4bbfc8bccbf52",
+   "revision": 1781387,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Lehko Habhoka",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lehko_Habhoka",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "2f5d57c4894f0fbacf40ad1e778bf5a3e55cd7bc6cf373210b4d32bb042c9fda",
+   "revision": 1781420,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Zazarg",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Zazarg",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "1be5a21bb4cde850e7cee4bcfcf98ea963e1bc89ed9fffaa658e5dc70541a7bb",
+   "revision": 1781386,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Najelith",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Najelith",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "16b289adfb31145663fa02ead8dcffbabcd076cbfe106d838eb2847d6b8f4991",
+   "revision": 1781422,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Aldo",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Aldo",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "b9a4f480c2b39b035264af05dd97efd05cacf228a2783c7d966f151cea05a495",
+   "revision": 1781472,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Moogle",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Moogle",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "4944610f3e37f156b990c6d6777be310ce0d8eda7cbd013860c8142f8d919884",
+   "revision": 1781470,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Fablinix",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Fablinix",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "17a59789ed78c33affb07f9c9aba03e83bd62a7d54c66b85d472ab7ed68cd07a",
+   "revision": 1781471,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Maat",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Maat",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "35b5c30d4f8e8103604084a2549ec701fa719e68d7a103e20bdf11b3c8c1990b",
+   "revision": 1781391,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Mumor",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Mumor",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "417cb253eb18d8a45a83219cfdfaa3fb1501cdfc917ba91c98b360e7258c5d2f",
+   "revision": 1806525,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Rahal",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Rahal",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "7e9caf80fa1085de46c3db52226cad7b0d51d781d108c084d74fa961d3de31a1",
+   "revision": 1798577,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Pieuje (UC)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Pieuje_(UC)",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "deed2316cf4a931e809d6218eae1ac50dfd747a8397ecf8acb3bb68cf72a3798",
+   "revision": 1797321,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Invincible Shield (UC)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Invincible_Shield_(UC)",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "acf7a66fed962f6eb00f3ec3d52ae2f757f55942ef19a1059e5843d5f70946f2",
+   "revision": 1781410,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Jakoh Wahcondalo (UC)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Jakoh_Wahcondalo_(UC)",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "350cf87fc8e59723fb5314b3621df5367cd22fd2b0460a3637472cb9ee6b07d3",
+   "revision": 1781411,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Flaviria (UC)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Flaviria_(UC)",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "3388a9d4a6ccf61fec224aaad86f4f0fe97d3d234f2fefe5c04b0585d87e8b52",
+   "revision": 1781409,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Babban",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Babban",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "0ac68ef43de1567019183432256a4336c58f224c28c72ecea7e7d1ba7001d393",
+   "revision": 1781469,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Abenzio",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Abenzio",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "417b6f62cd560f7e9f0851264142f542bccb7b854d0ad175469076e3e56c20bd",
+   "revision": 1781429,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Rughadjeen",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Rughadjeen",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "91de3d98c77a7ddf0bb6c5854e8e824a6fd21547bb5a7985d0f9dddce137d11d",
+   "revision": 1783934,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Chacharoon",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Chacharoon",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "46f3756a03fef5e0928e3414d88828e53985434d3390d821cfe56ceda869611d",
+   "revision": 1795237,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Arciela",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Arciela",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "c813a22d15b86c6cbd8edaaebe163b91cdeca9c90f56680788c64c50d6d9ecb5",
+   "revision": 1781393,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Brygid",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Brygid",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "f51a42d49ff10dd854d050ecd63833d4a4b2ead6c4de78cc9227b7d1d13e2fa4",
+   "revision": 1781434,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Robel-Akbel",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Robel-Akbel",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "9a125749f052fd98bafa1e4010fcc65594cc0cb3cced1afddcb00f5c40c04c51",
+   "revision": 1781437,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Kupofried",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Kupofried",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "54ba03514529ca7f72a8708f63311fa1f2d3fd6b6961d10c619e31047951d718",
+   "revision": 1781473,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Yoran-Oran (UC)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Yoran-Oran_(UC)",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "afe8548a947d218b2ab44d1a9729eed91abf0b59f101e1bcc1076bac57df0336",
+   "revision": 1781416,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Sylvie (UC)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Sylvie_(UC)",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "2e529456a52dbfe20f01764bb971aaf88c956bc5bd371124bd8ef502a55825bc",
+   "revision": 1781415,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:August",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_August",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "8b7881eb9f6e1bdaaf6eb4e1fab78903b61a2a76649032926ab25a7e22a01ff0",
+   "revision": 1795247,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Rosulatia",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Rosulatia",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "1df98ce7cba5a69ab2ce5970c8ac26a9c885df76f7e504812ebb41a6662d52bc",
+   "revision": 1795248,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Teodor",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Teodor",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "48b5bb32232dc101d1460cb92cec3e675800b68826072f97a54aff39be37d963",
+   "revision": 1795819,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Morimar",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Morimar",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "3b5700444df9b9d612347d5f6a1ae791ad80c10c71bf7b32c2d52702b04fd6ad",
+   "revision": 1795198,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Darrcuiln",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Darrcuiln",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "4bec273a3107b1c70db5374ad90d65770fba3e4b4e00126e6e7954e3d0eb8b04",
+   "revision": 1781439,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:AAHM",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_AAHM",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "3d1e1aa7ce88b2c5e4264ea4652cfd0fe4956b6620a466cfdcd2e4a7b76dd0cd",
+   "revision": 1784016,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:AAEV",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_AAEV",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "2e65f48f1ea99e7f700d7b57e199e9a1ea0ac08821f025ee1d7e1b40d6a2a2e3",
+   "revision": 1784021,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:AAMR",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_AAMR",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "3fb2c27a6dd555f5ce8dab318eba40c490ca47475b8c8fd44f11eb130ca8ef10",
+   "revision": 1784018,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:AATT",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_AATT",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "3fd40c18e038eba2d1f07e652e6c39fad45306e19aa18273227b120b4137a7ad",
+   "revision": 1784017,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:AAGK",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_AAGK",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "57d518bc0e4713f6aa4979279870a1fab1a99bb31ffaf9b36db066557c785621",
+   "revision": 1784019,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Ygnas",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ygnas",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "e2c447b3a9bfd6f0d5c61b9330d33056f51c507c6f3e42ae311130aedaf78c2a",
+   "revision": 1781404,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Monberaux",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Monberaux",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "7ecbeee9c004b3e7bdd2125a6a39c43a2b7ed934260eb7e42c21c8ad2d0f8eca",
+   "revision": 1781405,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Cornelia",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Cornelia",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "ac1cc69446b1f634119a89e55cf67921577d9431223037566c1dc79a68c47d69",
+   "revision": 1781474,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Matsui-P",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Matsui-P",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "dbe1ae8b919a71ce3ed6a2b4da41cf95ce4d87479f5d77d1085fab80b8929dcf",
+   "revision": 1781353,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Ayame (UC)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ayame_(UC)",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "50ba0713d5781190f0c87fe2bac973b6ab2f2583e9909036763a0efe6e59f3f3",
+   "revision": 1781408,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Maat (UC)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Maat_(UC)",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "3c3d1ccfecbf32d0d0a8b4cf22ebabc25a659f6cd5b13c44ed9df7a35061eda4",
+   "revision": 1781412,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Aldo (UC)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Aldo_(UC)",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "94f56856af6394e4ba7f63eb214e7c43d340e3eea34b1fd1fe5c80303d56463b",
+   "revision": 1781406,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Naja Salaheem (UC)",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Naja_Salaheem_(UC)",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "616579f472a3de3b1a64ba49a168ab02cbc5aca526c69471f35f9d7e491a1ce8",
+   "revision": 1781413,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Mumor II",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Mumor_II",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "e0e4e267362a341f997b0c0d0613d7aade17b8e2c46f6acd6534ebcbcf5a0b1b",
+   "revision": 1806816,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Ingrid II",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ingrid_II",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "54a8cd9b66956a01fb03a43fab6e3081dd0ae16ba87d9870a70ba4d1d3adf9b1",
+   "revision": 1784014,
+   "via": "MediaWiki API action=query&prop=revisions"
+  },
+  {
+   "id": "ffx:Iroha II",
+   "kind": "ffxiclopedia",
+   "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Iroha_II",
+   "retrievedAt": "2026-11-28T21:21:28+01:00",
+   "hash": "7acef74a17121c1a5bb8f9fc01b742bd03b33013673aa1d2fcfbaad5a9f8344a",
+   "revision": 1781382,
    "via": "MediaWiki API action=query&prop=revisions"
   }
  ],
@@ -3370,6 +3775,2144 @@
    "pageBg": {
     "kind": "bg-wiki",
     "url": "https://www.bg-wiki.com/ffxi/Trusts#Star_Sibyl",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 919,
+   "en": "Gadalar",
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "BLM",
+   "summary": "Spells: Firaga I - III, Blaze Spikes. Weapon skills: Spinning Scythe, Spiral Hell, Salamander Flame (aoe fire), Vorpal Scythe.",
+   "traits": [
+    "Runs into melee range to use his scythe.",
+    "Spams Firaga spells up to Firaga III with no regard for safety.",
+    "Regains a small amount of MP when he is hit with physical attacks.",
+    "Possesses MP+25%, Magic Attack Bonus+25.",
+    "Favors Firaga III regardless of surrounding enemies. Avoids casting spells that would have a low Magic Hit Rate, also uses lower tier spells depending on magic accuracy and level.",
+    "Gadalar recovers MP when he is hit with physical attacks.",
+    "Uses TP as soon as he gets it.",
+    "Favors Salamander Flame, a unique AoE weapon skill that also applies Dia III for 30 seconds.",
+    "Synergy: Rughadjeen empowers the other serpent generals. Gadalar gains +25 Magic Attack Bonus. For a total +90 MAB at level 99 (+40 BLM job traits. +25 Gadalar trait. +25 Synergy). Rughadjeen has Damage Taken -29% while in combat with a foe."
+   ],
+   "tags": [
+    "debuff",
+    "mb",
+    "aoe"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Gadalar",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Gadalar",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Gadalar",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 922,
+   "en": "Lehko Habhoka",
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "BLM",
+   "summary": "Spells: Single-target elemental nukes I - II. Weapon skills: Iridal Pierce (AoE), Lunar Revolution (Conal), Debonair Rush, Inspirit (AoE HP+MP restore+Erase).",
+   "traits": [
+    "Weapon Skills: Lunar Revolution: Conal damage, Iridal Pierce: Light-elemental AoE damage, Debonair Rush: Single-target damage, Inspirit: AoE HP recovery.",
+    "Spells: Tier I and II single-target elemental spells based on target's weaknesses.",
+    "Uses Ranged Attacks very frequently. Always runs to stay in melee range. (unverified)",
+    "Per the December 10, 2015 update: Maximum MP has been increased. The attribute \"Enhanced Magic Accuracy\" has been added.",
+    "Has an abnormally high Double/Triple attack rate.",
+    "Tends to use a weapon skill right when he hits 1000TP.",
+    "Regularly uses a throwing Ranged Attack in conjunction with his auto-attacks. Spells are used more frequently against enemies resistant to piercing damage, such as elementals.",
+    "Occasionally uses elemental magic for moderate damage. (Does not attempt to magic burst)",
+    "Use of Inspirit does not appear to be triggered by party condition (i.e. he can use it if everyone is at full HP)."
+   ],
+   "tags": [
+    "mb",
+    "aoe"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Lehko Habhoka",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[2]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lehko_Habhoka",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Lehko_Habhoka",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 924,
+   "en": "Zazarg",
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "WAR",
+   "summary": "Abilities: Focus. Weapon skills: Howling Fist, Dragon Kick, Asuran Fists, Meteoric Impact.",
+   "traits": [
+    "Uses the unique weapon skill Meteoric Impact.",
+    "Focuses when needed based on high enemy evasion.",
+    "Uses TP as soon as he gets it.",
+    "Synergy: Rughadjeen empowers the other serpent generals. Zazarg gains ~5-15% (unverified) damage. Rughadjeen has Damage Taken -29% while in combat with a foe."
+   ],
+   "tags": [],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Zazarg",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[3]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Zazarg",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Zazarg",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 929,
+   "en": "Najelith",
+   "role": "Ranged Fighter",
+   "mainJob": "RNG",
+   "subJob": "RNG",
+   "summary": "Abilities: Barrage, Double Shot. Weapon skills: Cyclone, Sidewinder, Empyreal Arrow, Typhonic Arrow (Conal AoE).",
+   "traits": [
+    "Job Traits: Store TP, enhanced Critical Hit Rate.",
+    "Weapon Skills: Dagger: Cyclone, Bow: Sidewinder, Typhonic Arrow, Empyreal Arrow.",
+    "Uses ranged attacks every couple of melee swings.",
+    "Per the December 10, 2015 update: \" \"Store TP\" atrribute effects have been increased. \"Enhanced critical hit rate\" attribute added. Combat logic has been adjusted. Will avoid initiating melee attacks with monsters. To have Najelith's alter ego perform melee attacks on a monster, lure the monster close to her.\"",
+    "Holds position while engaged and performs ranged attacks.",
+    "Melee attacks and performs ranged attacks if in melee range.",
+    "Holds TP till about 1500% in an attempt to close a skillchain.",
+    "Tends to use Cyclone if allowed to weapon skill outside of a skillchain.",
+    "Synergy: Rughadjeen empowers the other serpent generals. Najelith gains +40 ranged accuracy and enhanced Barrage accuracy. Rughadjeen has Damage Taken -29% while in combat with a foe."
+   ],
+   "tags": [
+    "aoe",
+    "sc"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Najelith",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Najelith",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Najelith",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 930,
+   "en": "Aldo",
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "NIN",
+   "summary": "Abilities: Bully, Sneak Attack, Assassin's Charge. Weapon skills: Lock and Load, Shockstorm Edge (AoE), Iniquitous Stab, Choreographed Carnage.",
+   "traits": [
+    "Weapon skills: Dagger: Iniquitous Stab, Shockstorm Edge (AOE, Detonation and Impaction attributes), Choreographed Carnage. (more information needed), Gun: Lock and Load (Light attribute). (more information needed)",
+    "Synergy: When teamed up with Lion (at level 20 minimum), he gains enhanced Dual Wield. With Zeid, he gains enhanced attack. Lion II and Zeid II do not work.",
+    "Melees Dual Wielding 2 different daggers, but also has Marksmanship ranged skill with a gun which uses the Coffinmaker model.",
+    "Uses Sneak Attack, after the enemy is positioned so he's facing the enemy's back. At higher levels, he appears to be able to do extra damage regardless of positioning. (unverified)",
+    "Per the Nov. 11, 2017 Version Update under Battle-related: \"The potencies of the following weapon skills have been increased: Iniquitous Stab / Shockstorm Edge / Choreographed Carnage / Lock and Load\".",
+    "Possesses THF/NIN traits, limited to Treasure Hunter I.",
+    "Holds up to 2000 TP in order to close skillchains. If he's not able to close a skillchain, will use Assassin's Charge in combination with the WS.",
+    "Can be made to spam Shockstorm Edge (to close) by opening with a Weapon Skill that leaves no alternative (like Cyclone)",
+    "Lock and Load is a marksmanship weapon skill, which Aldo seems to have a lower proficiency in since this weapon skill misses more often than others.",
+    "Uses Sneak Attack regardless of positioning and does not try to combine it with weapon skills. Will use Bully before Sneak Attack (to remove the directional requirement on Sneak Attack), so try readying a skillchain when you see Aldo use Bully. Sneak Attack does not work on ranged or magic weapon skills.",
+    "Gains TP quickly with Dual Wield and Triple Attack trait: 50 TP/hit x2.",
+    "Synergy: Aldo/Lion/Zeid: When two or three of them are in a party together, they gain a power boost from each of the others in the party. Aldo gains an “enhances Dual Wield effect” bonus (Requires level 20 or greater). Adds a chance for extra attacks instead of reducing delay: his TP gain is still multiples of 50. (similar to Hattori Garb Set) Reference:Patch Notes. Lion gains an attack speed increase ~6%/~12%. Zeid gains an attack bonus ~10%/~20%."
+   ],
+   "tags": [
+    "aoe",
+    "th"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Aldo",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[0]",
+     "reason": "FFXIclopedia asks for more information on this line"
+    },
+    {
+     "field": "traits[3]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Aldo",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Aldo",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 931,
+   "en": "Moogle",
+   "role": "Special",
+   "mainJob": "GEO",
+   "subJob": "BRD",
+   "summary": "",
+   "traits": [
+    "Has full-time Indi-Refresh that affects both the player and other summoned Alter Egos, but not Adventuring Fellows. This Indi-Refresh stacks with all forms of Refresh (Status Effect), even a player-generated Indi-Refresh effect. In other words, it is possible to have 2 Indi-Refresh statuses stacked by using Moogle along with the GEO spell Indi-Refresh.",
+    "MP/tick depends on level. All below levels have been individually confirmed. 1 MP/tick: Level 1-58. 2 MP/tick: Level 59-98. 3 MP/tick: Level 99. Player stats and Item Level does not appear to affect MP/tick. (unverified)",
+    "Increases magic skill up rate. Officially confirmed. For physical combat skills, see Trust: Sakura.",
+    "Indi-Refresh (3 MP/tick at lv. 99) stacks with player-cast Indi-Refresh. This Indi-Refresh also grants an increase to magical skill gain rate."
+   ],
+   "tags": [
+    "buff"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Moogle",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[1]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Moogle",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Moogle",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 932,
+   "en": "Fablinix",
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "RDM",
+   "summary": "Spells: Stun, Enwater, Cure I - IV. Weapon skills: Bomb Toss (AoE), Goblin Rush.",
+   "traits": [
+    "Job Traits: Gilfinder, Treasure Hunter I, Triple Attack (starting at level 55).",
+    "Weapon Skills: Bomb Toss (Area of Effect, Liquefaction property), Goblin Rush (Fusion property).",
+    "Spells: Up to Cure IV, Enwater, Stun (starting at level 45).",
+    "Fablinix has dual main jobs of Thief and Black Mage. Subjob is Red Mage. He does not use Cure until 8 and Cure II until 28. He casts up to Cure IV and keeps Enwater up full time.",
+    "Compared to other healers like Trust: Ajido-Marujido and Trust: Prishe, Fablinix is more generous, sometimes curing you while you are in yellow HP.",
+    "Uses ranged attacks with a crossbow every couple of swings.",
+    "Possesses MP+250%.",
+    "Occasionally uses his crossbow in addition to dagger melee attacks. The long ranged attack delay can cause him to miss Stun opportunities.",
+    "Casts Stun to interrupt enemy TP moves.",
+    "Uses Cure spells on party members in orange HP (<50%) or asleep, with higher priority for the tank (<75%).",
+    "Holds up to 1500 TP in order to close skillchains.",
+    "Fablinix's high MP pool and access to Stun at the BLM level (lv.42) may give the impression that he is a BLM or has multiple main jobs. However, if you use him in area with subjob restrictions he will have 0 MP. If you give him at least +8MP through AoE Food (before applying his +350%) or by raising your item level, he will still be able to cast Stun but none of the other spells. He might have a different version of Stun than players, which may explain reports of his Stun recast being shorter."
+   ],
+   "tags": [
+    "heal",
+    "stun",
+    "aoe",
+    "sc",
+    "th"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Fablinix",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Fablinix",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Fablinix",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 933,
+   "en": "Maat",
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "THF",
+   "summary": "Abilities: Mantra, Perfect Counter, Formless Strikes. Weapon skills: Asuran Fists, One-Ilm Punch, Combo, Dragon Kick, Howling Fist, Bear Killer (Conal).",
+   "traits": [
+    "Weapon Skills: Hand-to-Hand weapon skills up to Asuran Fists(250), as well as the exclusive Bear Killer((more information needed)).",
+    "Per the Nov. 11, 2017 Version Update under Battle-related: \"The effects of TP on the following weapon skills are now the same as those for players.",
+    "Combo / One Inch Punch / Howling Fist / Dragon Kick / Asuran Fists The potency of the weapon skill Bear Killer has been increased.\"",
+    "Possesses Treasure Hunter.",
+    "Mantra gives both an HP boost as well as Haste.",
+    "Uses weapon skills at 1000 TP.",
+    "Uses Formless Strikes for enemies resistance to blunt damage (slimes, leeches)."
+   ],
+   "tags": [
+    "aoe",
+    "th"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Maat",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[0]",
+     "reason": "FFXIclopedia asks for more information on this line"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Maat",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Maat",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 946,
+   "en": "Mumor",
+   "role": "Melee Fighter",
+   "mainJob": "DNC",
+   "subJob": "WAR",
+   "summary": "Abilities: Stutter Step, Haste Samba, Drain Samba/II/III, Saber Dance, Violent Flourish. Weapon skills: Skullbreaker.",
+   "traits": [
+    "Job Traits: Double Attack.",
+    "Sambas: Up to Drain Samba III, depending on her level.",
+    "Sambas: Haste Samba.",
+    "Waltzes: None.",
+    "Steps: Stutter Step.",
+    "Flourishes: Violent Flourish to stun enemy's TP moves at level 45 and higher.",
+    "Saber Dance at level 75 and above.",
+    "Synergy: Gains increased Samba effect duration with Trust: Uka Totlihn present.",
+    "She uses her weapon skill less often than most alter egos use theirs due to her using TP for sambas, steps and flourishes.",
+    "Always uses Saber Dance and does not use waltzes.",
+    "Will attempt to use Violent Flourish to stun TP moves.",
+    "Once Stutter Step is at daze lv.5, only re-applies it when it's <10s from expiring.",
+    "Uses Skullbreaker when at 1000 TP.",
+    "Uses Haste Samba when another party member is on a main job with access to Cure (WHM,RDM,SCH,PLD) or when the enemy is undead, otherwise uses Drain Samba.",
+    "Synergy: Uka Totlihn: By summoning them both at the same time, the stats of the abilities they use will increase. Mumor gains ~10% enhanced samba duration. (Stacks with Saber Dance: 108s -> 120s) Uka gains ~10% enhanced waltz potency. (Curing Waltz V: 1067 HP -> 1173 HP)"
+   ],
+   "tags": [
+    "heal",
+    "buff",
+    "debuff",
+    "stun",
+    "undead"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Mumor",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Mumor",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Mumor",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 951,
+   "en": "Rahal",
+   "role": "Tank",
+   "mainJob": "PLD",
+   "subJob": "WAR",
+   "summary": "Spells: Cure I - IV, Flash, Phalanx, Enlight. Abilities: Sentinel, Berserk, Provoke, Shield Bash. Weapon skills: Fast Blade, Seraph Blade, Swift Blade, Savage Blade.",
+   "traits": [
+    "Job Traits: Dragon Killer.",
+    "Job Abilities: Provoke, Berserk, Sentinel, Rampart.",
+    "Spells: Up to Cure IV, Flash, Phalanx, Enlight.",
+    "Closes skillchains. If he can't, he'll use Fast Blade or Swift Blade at 2000+ TP.",
+    "Casts Cure on party members who have been slept to wake them up.",
+    "As of the November 2021 Update his shield has higher stats if the player who called him is item level 100 or higher.",
+    "Possesses Dragon Killer.",
+    "Rahal is an aggressive tank who uses Berserk.",
+    "Prioritizes Flash over Provoke.",
+    "Will only cast Cure when a party member is below 33% health and will use the highest tier available.",
+    "Will only use Sentinel when he is below 33% health.",
+    "He tries to interrupt TP-abilities and high-tier spells with Shield Bash.",
+    "Holds up to 2500 TP to close skillchains."
+   ],
+   "tags": [
+    "tank",
+    "heal",
+    "buff",
+    "sc"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Rahal",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Rahal",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Rahal",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 953,
+   "en": "Pieuje (UC)",
+   "role": "Healer",
+   "mainJob": "WHM",
+   "subJob": "PLD",
+   "summary": "Spells: Cure I - VI, -na Spells, Erase, Esuna, Protect/ra I - V, Shell/ra I - V, Auspice, Haste. Abilities: Afflatus Misery, Sacrosanctity. Weapon skills: (5) Starlight, (25) Moonlight, (50) Nott.",
+   "traits": [
+    "Unity Concord (UC):.",
+    "Job Traits: Auto Refresh, Regain.",
+    "Weapon Skills: Starlight, Moonlight, Nott (recovers somewhat more HP than MP)",
+    "Spells: Cure I-VI, Status Recovery (-na) spells, Protectra I-V, Shellra I-V, Erase, Haste, Flash, Auspice, Esuna.",
+    "Synergy: Casts Regen on his PLD brother Trion.",
+    "Light elemental damage is added to his melee attack (akin to Enlight II) when Afflatus Misery & Auspice are active together (which is almost constantly).",
+    "Remains stationary after the battle starts except, when the mob moves out of Flash casting range, he will move back into range. Strategy: Casting him 1st or 2nd increases the chances of him being close enough to melee. Conversely, casting him last decreases his chances of meleeing.",
+    "Per the December 10, 2015 update: \"Behavior for casting Cure in emergency situations has been added. Casting priority of Cure has been lowered. Logic for using the ability Nott has been added. Weapon skill usage conditions have been adjusted. \"Regain\" attribute has been added.\"",
+    "Possesses Regain (34tp/tick), WHM/PLD traits including Auto Refresh and Resist Sleep.",
+    "Stays in place after engaging, but will attack with a club if the enemy is nearby. When positioned in attack range, he'll be able to use MP recovery moves more often, making up for his lower max MP compared to Tarutaru trusts.",
+    "Afflatus Misery and Auspice together give him an Enlight effect, increasing his accuracy.",
+    "Will use Esuna in Misery stance, removing 2 debuffs from himself and any other party members in range with the same debuff.",
+    "Casts Haste on players regardless of job.",
+    "Sacrosanctity defends your party from enemy SP abilities like Manafont, Chainspell, and Astral Flow.",
+    "Uses TP for MP recovery. Prefers Nott.",
+    "Synergy: Trion: Pieuje only uses Regen on Trion. Pieuje prioritizes Trion > Player > Others when casting Haste and -na Spells."
+   ],
+   "tags": [
+    "heal",
+    "buff",
+    "debuff"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Pieuje (UC)",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Pieuje_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Pieuje_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 954,
+   "en": "I. Shield (UC)",
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "COR",
+   "summary": "Abilities: Provoke, Aggressor, Restraint, Retaliation, Warcry, Blood Rage, Tomahawk, Savagery. Weapon skills: (5) Raging Rush, (25) Steel Cyclone, (50) Soturi's Fury.",
+   "traits": [
+    "Weapon Skills: Raging Rush, Steel Cyclone, Soturi's Fury. Soturi's Fury has the Fragmentation Fragmentation property which can potentially skillchain into Light.",
+    "Uses Tomahawk on monsters when it will allow for more damage (e.g. Skeletons).",
+    "Possesses Damage Taken -20%. WAR/traits.",
+    "Depending on Unity Ranking: HP+20%~+30%.",
+    "Uses Warcry then Blood Rage as soon as Warcry ends.",
+    "Uses Tomahawk on Skeletons, Slimes, and Elementals.",
+    "He is a damage dealer who Provokes. When you don't need a tank, he'll do more damage with Retaliation. To get the most out of Retaliation, this version of Ginuva does not have his shield.",
+    "Holds up to 1500 TP to close skillchains.",
+    "At item level, he gets the same ilvl stat increase as the tanks and Monberaux."
+   ],
+   "tags": [
+    "sc"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Invincible Shield (UC)",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Invincible_Shield_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Invincible_Shield_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 956,
+   "en": "Jakoh (UC)",
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "WAR",
+   "summary": "Abilities: Conspirator, Trick Attack, Sneak Attack, Feint. Weapon skills: (5) Dancing Edge, (25) Evisceration, (50) Sarva's Storm.",
+   "traits": [
+    "Has Double Attack and Triple Attack.",
+    "Uses Sarva's Storm (functionally identical to Rudra's Storm). Will stack Sneak Attack with it if she's behind the monster.",
+    "Uses weapon skills at >2000 TP with Trick Attack and/or Sneak Attack. Holds up to 3000 TP to wait for positioning. Weapon skill used is random. Does not try to close skillchains.",
+    "Will open with Feint and uses it on cooldown.",
+    "Wields a knife. Gains 55 TP on hit."
+   ],
+   "tags": [],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Jakoh Wahcondalo (UC)",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Jakoh_Wahcondalo_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Jakoh_Wahcondalo_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 957,
+   "en": "Flaviria (UC)",
+   "role": "Melee Fighter",
+   "mainJob": "DRG",
+   "subJob": "WAR",
+   "summary": "Abilities: Jump, High Jump, Super Jump, Angon, Berserk. Weapon skills: (5) Skewer, (25) Impulse Drive, (50) Celidon's Torment.",
+   "traits": [
+    "Uses Berserk, Angon, Jump, High Jump.",
+    "Uses Super Jump if she gets hate.",
+    "Has Double Attack.",
+    "Possesses merits in Jump recast down, High Jump recast down, and Angon at level 75.",
+    "Uses weapon skills at 1000 TP. Does not try to skillchain.",
+    "Celidon's Torment is a Unity Leader version of Camlann's Torment which has a similar Ignores Defense property.",
+    "Aggressive weapon skill usage and Jumps enhanced by Berserk, boosted Unity Leader stats (and Flaviria Unity Shirt), and early access to higher level weapon skills make Flaviria a strong physical damage dealer to have while leveling. An advantage of the Piercing Damage Type, is that enemies weak to it like Mandragora, Birds, and Flys are common across Vana'diel."
+   ],
+   "tags": [],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Flaviria (UC)",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Flaviria_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Flaviria_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 958,
+   "en": "Babban",
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "MNK",
+   "summary": "Weapon skills: Wild Oats, Headbutt, Photosynthesis (Grants Regen), Petal Pirouette (Resets foe's TP to zero) (AoE).",
+   "traits": [
+    "Uses mandragora monster skills.",
+    "Possesses Job Traits but no Job Abilities. HP-10%.",
+    "Guards and Counters melee attacks directed at her.",
+    "As a Plantoid, she is subject to Plantoid Killer (intimidated by Vermin).",
+    "Uses TP randomly and does not try to skillchain.",
+    "Has a large HP pool common to non-humanoids.",
+    "Petal Pirouette: normally reduces enemy TP to 0, but it has a reduced effect on NMs: enemy's remaining TP will be written in the log.",
+    "Photosynthesis: will only be used during daytime (6:00~18:00).",
+    "Summoning, Dismiss and death text can only be understood if the summoner is wearing (or lockstyle) mandragora costume gear (Mandragora Suit and Mansque, etc)."
+   ],
+   "tags": [
+    "heal",
+    "aoe"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Babban",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Babban",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Babban_Mheillea",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 959,
+   "en": "Abenzio",
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "WAR",
+   "summary": "Weapon skills: Blank Gaze (Conal paralysis), Antiphase (AoE silence), Uppercut, Blow (Damage + Stun).",
+   "traits": [
+    "Massive HP. Greater than MNK Trust like Trust: Naja Salaheem.",
+    "Standard MNK 2 hits per round. Can Double Attack. Appears to have Triple Attack too. Normal delay appears to be 5 seconds. Saw plenty of DAs per 5 second rounds. Occasionally saw him attack 5 times in 1 \"round\", which can only be explained by a Triple Attack thrown in. Could also be a Kick Attacks.",
+    "Can Counter.",
+    "Can benefit from Sambas.",
+    "Monster Traits: Beast Killer. Can intimidate beasts or be inimidated by vermin.",
+    "Weapon Skills: Antiphase: AoE Silence, Blow: Single Target Damage, Blank Gaze: Conal Paralyze if Target is facing Abenzio, Uppercut: Single Target Damage.",
+    "Possesses HP+20%.",
+    "Abenzio's job is Monk unlike most Goobbue which are Warriors. He has the normal MNK/WAR traits, but he does Kick Attacks with his arm vines because Goobbue don't have a kick animation.",
+    "Possesses a monstrous Max HP Boost among other Job Traits, but doesn't use Job Abilities.",
+    "As a Plantoid, he intimidates beasts, is intimidated by vermin, and is subject to Plantoid Killer.",
+    "Uses TP randomly and does not try to skillchain.",
+    "Summoning, Dismiss and death text can only be understood if summoner is wearing (or lockstyled) mandragora costume gear (Mandragora Suit and Mansque, etc)."
+   ],
+   "tags": [
+    "debuff",
+    "stun",
+    "aoe"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Abenzio",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Abenzio",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Abenzio",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 960,
+   "en": "Rughadjeen",
+   "role": "Tank",
+   "mainJob": "PLD",
+   "subJob": "PLD",
+   "summary": "Spells: Holy, Flash, Cure I - IV, Raise. Abilities: Sentinel, Divine Emblem, Holy Circle, Chivalry. Weapon skills: Power Slash, Sickle Moon, Ground Strike, Victory Beacon (Conal AoE).",
+   "traits": [
+    "Job Traits: Fast Cast, Potency of Cure Effect Received, Damage Taken-.",
+    "Weapon Skills: Power Slash, Sickle Moon, Ground Strike, Victory Beacon (AoE)",
+    "Spells: Up to Cure IV, Flash, Raise, Holy. During Divine Emblem, will cast Flash instead of Holy.",
+    "Synergy: Enfire effect changes to Enlight when all 4 other serpent generals are present.",
+    "Synergy: Sentinel also only available with the other generals.",
+    "Has a fairly potent Enfire effect.",
+    "Per the December 10, 2015 update: Behavior for casting Cure in emergency situations has been added. Casting priority of Cure has been lowered. Conditions for using the ability Chivalry have been adjusted. Maximum HP has been increased. The attribute \"Potency of 'Cure' effects received increased\" has been added. The \"Fast Cast\" attribute has been added.",
+    "He wields the Algol and so has an enfire effect and a 3% triple attack rate.",
+    "Uses Holy Circle if the enemy is Undead.",
+    "Will only cast Cure I - IV when a party member is below 75% (yellow) HP or asleep.",
+    "Tries to use weapon skills at 1000 TP, but it is lower priority.",
+    "Uses Chivalry at 50% MP if it's available.",
+    "Will cast Raise on KO'd party members in casting range.",
+    "Synergy: Mihli Aliapoh/Gadalar/Zazarg/Najelith: Rughadjeen empowers the other serpent generals. Mihli Aliapoh gains +25% Cure Potency increase. Gadalar gains +25 Magic Attack Bonus. For a total +90 MAB at level 99 (+40 BLM job traits. +25 Gadalar trait. +25 Synergy). Najelith gains +40 ranged accuracy and enhanced Barrage accuracy. Zazarg gains ~5-15% (unverified) damage.",
+    "Synergy: When any other serpent generals are in the party, Rughadjeen has Damage Taken -29% while in combat with a foe."
+   ],
+   "tags": [
+    "tank",
+    "heal",
+    "raise",
+    "aoe",
+    "undead"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Rughadjeen",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[13]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Rughadjeen",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Rughadjeen",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 963,
+   "en": "Chacharoon",
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "RNG",
+   "summary": "Weapon skills: Sharp Eye (Conal), Tripe Gripe, Pocket Sand (Conal).",
+   "traits": [
+    "Has Triple Attack.",
+    "Occasionally uses ranged attacks.",
+    "Uses Pocket Sand (cone earth damage + Blind).",
+    "Uses Tripe Gripe (single target short duration Amnesia).",
+    "Uses Sharp Eye (varies between Defense Down or Weight).",
+    "Possesses HP-10%, MP-10%.",
+    "Very low delay, but also has relatively low base damage.",
+    "Occasionally performs a throwing ranged attack on the enemy.",
+    "Chacharoon's Sharp Eye resembles a Gaze attack but it has no directional requirement.",
+    "The status effects Chacharoon applies could be used in kiting or evasion strategies. The effect may be difficult to land on higher level enemies. Gravity and Defense Down are wind-based status effects. If half-resisted, duration will be halved.",
+    "Uses weapon skills at 1000 TP.",
+    "Tripe Gripe and Sharp Eye do not deal damage, only applying status effects: Tripe Gripe applies Amnesia (30s?) and Attack Boost effects to an enemy. Sharp Eye applies Gravity II (60s) and 25% Defense Down (30s or 60s (unverified)). The Defense Down effect will show in the log when Gravity is fully resisted. Pocket Sand applies Blind (Up to -50 Accuracy, 60s) and deals damage.",
+    "Synergy: Zeid / Zeid II: Zeid can Absorb-Attri to steal the attack bonus granted by Chacharoon's Tripe Gripe."
+   ],
+   "tags": [
+    "debuff",
+    "aoe"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Chacharoon",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[11]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Chacharoon",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Chacharoon",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 965,
+   "en": "Arciela",
+   "role": "Support",
+   "mainJob": "RDM",
+   "subJob": "PLD",
+   "summary": "Spells: Refresh/II, Haste/II, Protect I - V, Shell I - V, Slow/II, Paralyze/II, Addle, Dispel. Abilities: Bellatrix of Light, Bellatrix of Shadows. Weapon skills: Guiding Light (AoE Atk+Def+M.Atk+M.Def Up), Illustrious Aid, Dynastic Gravitas.",
+   "traits": [
+    "Job Traits: 25 TP/tick Regain.",
+    "Job Abilities: Switches between light and dark elemental spells using Bellatrix of Light and Bellatrix of Shadows, respectively.",
+    "Weapon Skills: Dynastic Gravitas, an AoE weapon skill which may inflict Amnesia on targets, Guiding Light, granting Attack Bonus, Defense Bonus, Magic Attack Bonus, and Magic Defense Bonus to the party, Illustrious Aid (rarely), which is a fairly strong AoE HP restore (can heal for upwards of 800 HP).",
+    "Spells: Up to Protect V, Shell V, Haste II, and Refresh II when Bellatrix of Light is active. Will only cast these on herself and her summoner; will not cast them on other Trusts or party members, Slow II and Paralyze II when Bellatrix of Shadows is active.",
+    "Per the December 11, 2018 update: \"The following alter egos are now considered to wield great swords because of the addition of the Damage Limit+ job trait. Arciela / Balamor / August / Rosulatia / Teodor / Darrcuiln\"",
+    "Possesses MP+20%, Regain (25 TP/tick), RDM/PLD traits including Auto-Refresh I.",
+    "Tends to behave more as a support as opposed to Arciela II.",
+    "Uses Refresh and Haste only on the player and herself, prioritizing the player.",
+    "Will always overwrite Haste with Haste II.",
+    "Auto-attacks seem to be light elemental regardless of stance, and are effected by MAB/MDB.",
+    "Bellatrix of Light: - Enables enhancing magic and Illustrious Aid.",
+    "Bellatrix of Shadows: - Enables enfeebling magic and Dynastic Gravitas. No cooldown on changing between the two stances, she will switch as needed to cast spells based on priority.",
+    "Dynastic Gravitas: - Inflicts amnesia on nearby enemies.",
+    "Guiding Light: - Nearby party members gain increased attack, defense, magic attack, and magic defense for 30 seconds. Usable from either stance. The effect overwrites and prevents application of Cocoon and Saline Coat.",
+    "Illustrious Aid: - Restores HP to nearby party members. Used when multiple party members are in yellow HP (<75%).",
+    "Stationary Behavior: will stay in place after engaging. If allies/enemies are out of her casting range and in line of sight, she will slowly inch toward them until they're in casting range. Haste II grants 307/1024 Magical Haste.",
+    "Synergy: Ygnas: Ygnas will gain a 2/tick Indi-Refresh."
+   ],
+   "tags": [
+    "debuff",
+    "aoe"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Arciela",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Arciela",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Arciela",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 970,
+   "en": "Brygid",
+   "role": "Special",
+   "mainJob": "GEO",
+   "subJob": "BRD",
+   "summary": "",
+   "traits": [
+    "Has full-time Indi-CHR that affects both the player and other summoned Alter Egos, but not Adventuring Fellows. Grants 5 CHR at level 99.",
+    "Also gives a minor Defense Bonus (~9.66%), and presumably the same amount of Magic Defense Bonus.",
+    "Indi-CHR stacks with player Indi-CHR.",
+    "This Indi-CHR grants a +9.7% Defense Bonus and +5 Magic Defense Bonus and +5 CHR at lv. 99."
+   ],
+   "tags": [
+    "buff"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Brygid",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Brygid",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Brygid",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 977,
+   "en": "Robel-Akbel",
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "SMN",
+   "summary": "Spells: Single-target elemental nukes I - V, -aja, Stun. Weapon skills: Spirit Taker, Null Blast (restores MP equal to damage dealt), Quietus Sphere (AOE Dark).",
+   "traits": [
+    "Job Traits: Auto Refresh.",
+    "Weapon Skills: Spirit Taker, Quietus Sphere (AOE dark damage), Null Blast (damage dealt restores MP, like Mystic Boon with Skillchain properties).",
+    "Spells: Stone/Water/Aero/Fire/Blizzard/Thunder I through V, Stun. Magic Bursts with -ja and -ga spells.",
+    "Opens up skillchains for Karaha-Baruha.",
+    "Weather, day, and the target's elemental weaknesses/resistances affect his spell choices. This makes him excellent for determining any of an enemy's elemental weaknesses (other than light and dark). Possibly strengths as well if he won't cast certain elements, even on their days or during their weather, on enemies with no elemental weaknesses.",
+    "Will not cast spells on enemies that check Incredibly Tough or Very Tough, so he is limited to Tough or weaker, or Impossible To Gauge, if you want him to cast.",
+    "Robel-Akbel avoids casting elemental magic that his target would resist. Does not accurately target weaknesses.",
+    "Attempts to magic burst off skillchains using -aja tier spells. Robel will often try to double burst a skillchain but rarely succeeds without some kind of external fast cast bonus.",
+    "Robel-Akbel will use elemental magic of a tier that is sufficient to KO his current target (assuming the attack is not resisted), thus conserving his MP for future battles.",
+    "Unlike most magic wielding trusts, Robel-Akbel can sustain his magic attacks for long periods of time due to Occult Acumen and Null Blast (which he prioritizes when low on MP).",
+    "Casts Stun in response to enemy TP moves.",
+    "Will stand in place after engaging, only attacking enemies with his staff if they are within melee range.",
+    "Gains TP from casting spells and can use certain weapon skills at range.",
+    "Uses weapon skills at 2000 TP. Does not try to skillchain. - Converts damage dealt to MP. Additional effect: Magic evasion down.",
+    "Synergy: Kayeel-Payeel: Robel-Akbel and Kayeel-Payeel will cast spells much more frequently: improved Fast Cast effect (unverified)",
+    "Synergy: Karaha-Baruha: Robel-Akbel opens skillchains when Karaha-Baruha is at 1000 TP."
+   ],
+   "tags": [
+    "stun",
+    "mb",
+    "sc"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Robel-Akbel",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[14]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Robel-Akbel",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Robel-Akbel",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 978,
+   "en": "Kupofried",
+   "role": "Special",
+   "mainJob": "GEO",
+   "subJob": "BRD",
+   "summary": "",
+   "traits": [
+    "Grants a special Dedication effect which boosts EXP gain by 20%. Stacks with EXP rings (both have their individual Dedication icon)",
+    "Also increases Capacity Points by an undetermined amount.",
+    "For both experience and capacity, the amount gained is calculated in addition to other modifiers before it is modified by regular Dedication. For example, if a monster gives 1000 Capacity Points and the player has a 50% bonus in Records of Eminence and a 50% Mecistopins Mantle, it would give 2000 natively and Capacity Ring would give 50% on top of that to a total of 3000. If Kupofried gives 20%, the monster would give 2200 natively (120% bonus) and be turned into 3300 by Dedication. The same goes for regular experience.",
+    "This stacks with other forms of dedication such as that gained from a Capacity Ring."
+   ],
+   "tags": [],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Kupofried",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Kupofried",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Kupofried",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 980,
+   "en": "Yoran-Oran (UC)",
+   "role": null,
+   "mainJob": "WHM",
+   "subJob": "BLM",
+   "summary": "Spells: Protectra I - V, Shellra I - V, -na spells, Cure I - VI, Erase, Stoneskin. Abilities: Afflatus Solace. Weapon skills: (50) Nott.",
+   "traits": [
+    "Does not melee.",
+    "Casts single-target Cure spells, Protectra and Shellra spells, Stoneskin. -na spells. (more information needed).",
+    "Has a latent Regain effect and uses Nott.",
+    "A flaw in his artificial intelligence makes it so if he has Refresh or Indi-Refresh on and somebody is in yellow or lower health, he'll keep casting Cure I over and over again since his MP will replenish enough for recast.",
+    "As of the November 2021 Update his shield has higher stats if the player who called him is item level 100 or higher.",
+    "Possesses Cure Potency Bonus+50%, Fast Cast, Regain (50/tick).",
+    "Depending on Unity rank: MP+15%~+25%.",
+    "Does not melee or cast spells on enemies, relying on Regain for TP.",
+    "Uses TP to recover MP. It is a low priority, and at 3000 TP he may continue casting Cure until he is out of MP.",
+    "Very high magic evasion for a trust. Will occasionally sleep but avoids silence and other enfeebles with a very high success rate.",
+    "Is very mana efficient thanks to Afflatus Solace, Conserve MP, and capped Cure Potency.",
+    "Tries to keep himself buffed with Stoneskin.",
+    "Stays at a distance from enemies while healing."
+   ],
+   "tags": [
+    "heal",
+    "buff"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Yoran-Oran (UC)",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "role",
+     "reason": "FFXIclopedia gives no role; BG-Wiki files it under 'Unity Concord', which is not a role"
+    },
+    {
+     "field": "traits[1]",
+     "reason": "FFXIclopedia asks for more information on this line"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Yoran-Oran_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Yoran-Oran_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 981,
+   "en": "Sylvie (UC)",
+   "role": null,
+   "mainJob": "GEO",
+   "subJob": "WHM",
+   "summary": "Spells: Cure I - IV, -na Spells, Erase, Haste, Indi-Haste, Indi-Fury, Indi-Precision, Indi-Refresh, Indi-Regen, Indi-Acumen, Indi-Languor. Abilities: Entrust. Weapon skills: (50) Nott.",
+   "traits": [
+    "Does not melee and will follow the player when not casting.",
+    "Casts Indi- spells and uses Entrust. Currently does not summon Luopans, likely due to technical limitations. Spells cast depends on player job as well as the relative accuracy/evasion stats between player and monster. If the player changes weapons that shift the accuracy, she will cast a new spell to compensate. If the player already has the Entrust spell effect from someone else (either a prior summon of her or another player), she will wait until it expires.",
+    "Sylvie's combined Geomancy and Handbell skill is 746, with a Geomancy +3 bonus to her songs. Her spells have the same potency at 99 as they do at item level 119. Indi-Fury (+37.3%) or Indi-Precision (+56), Entrust Indi-Frailty (-12.5%): WAR, MNK, THF, DRK, BST, RNG, SAM, DRG, BLU, COR, PUP, DNC. Indi-Haste (+28.8%), Entrust Indi-Refresh (+5): PLD, RUN. Indi-Haste (+28.8%), Entrust Indi-Regen (+30): NIN. Indi-Refresh (+5), Entrust Indi-Acumen (+41): WHM, BRD, SMN. Indi-Acumen (+41) or Indi-Focus (<+65), Entrust Indi-Refresh (+5): BLM, RDM, SCH. Indi-Refresh (+5) without Entrust: GEO.",
+    "Casts Cure spells up to IV, -na spells, Haste.",
+    "Does not cast offensive magic. She sometimes talks about not being good at it in Unity chat.",
+    "Does not cast Protect or Shell Spells.",
+    "Has a latent Regain effect and uses Nott.",
+    "Possesses Regain+50, Damage Taken-25%, Enhanced Indicolure duration (6 minutes total, includes Entrust effects).",
+    "Will change Indicolure spells based on accuracy requirements, and the main job of the player.",
+    "Does not melee or cast spells on enemies, relying on Regain for TP.",
+    "Follows the player or trust in front of her in the party lineup.",
+    "Casts Haste on the player who summoned her (regardless of job) and any physical melee damage dealers in the party.",
+    "Uses Entrust on the player unless their main job is GEO where she will Entrust the first PLD, RUN, or NIN in the party instead. Even if the player's Entrust is on that target, Sylvie will overwrite it with her Entrust.",
+    "Will cast Indicolure spells based on the player's job and hit rate, ranged hit rate, or item level:.",
+    "Indi-Fury: or Indi-Precision (+56 Accuracy/Ranged Accuracy) and Entrust Indi-Frailty (-12.5% Defense): &nbsp;&nbsp;&nbsp;&nbsp;WAR, MNK, THF, BST, DRK, DRG, SAM, BLU, PUP, DNC based on hit rate &nbsp;&nbsp;&nbsp;&nbsp;RNG, COR based on ranged hit rate.",
+    "Indi-Acumen: or Indi-Focus (+55 Magic Accuracy (unverified)) and Entrust Indi-Refresh (+5/tick): BLM, RDM, SCH based on the difference between your level or item level and the enemy's level. Indi-Focus is used when the enemy's level is higher than the player's level or item level by 5 or more.",
+    "Indi-Refresh: and Entrust Indi-Acumen (+12 Magic Attack): WHM, BRD, SMN.",
+    "Indi-Refresh: and Entrust Indi-Languor (-41 Magic Evasion (unverified)): GEO. Sylvie only uses Entrust with a player GEO who does not have an Indicolure on themself, but Sylvie's Indi-Languor will go on the first PLD, RUN, or NIN in the party.",
+    "Below level 93, Sylvie won't use any of the above Indi- spells until everything's available, regardless of your job. (i.e., she is waiting until Indi-Haste's level, whether you need it or not) Indi-Regen available at Level 20. Provides about level÷3 hp/tick, reaching the maximum +30hp @ 89. About equivalent potency to the highest level Regen Spells available. Indi-Refresh available at Level 30. Used instead of Indi-Regen if your main job has MP: WHM, RDM, BLM, SCH, SMN, GEO, PLD, RUN, BLU, DRK. Provides +2mp @ 32, +3mp @ 58, +4mp @ 84, +5mp @ 98. Gains Geomancy+3 at level 99.",
+    "Uses TP to recover MP."
+   ],
+   "tags": [
+    "heal",
+    "buff"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Sylvie (UC)",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "role",
+     "reason": "FFXIclopedia gives no role; BG-Wiki files it under 'Unity Concord', which is not a role"
+    },
+    {
+     "field": "traits[15]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    },
+    {
+     "field": "traits[17]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Sylvie_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Sylvie_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 984,
+   "en": "August",
+   "role": "Tank",
+   "mainJob": "PLD",
+   "subJob": "WAR",
+   "summary": "Spells: Cure I - IV, Flash, Holy II, Reprisal. Abilities: Sentinel, Provoke, Divine Emblem, Palisade, Daybreak (Wings). Weapon skills: Neutral: Alabaster Burst, Null Field, Tartaric Sigil, *Daybreak: Fulminous Fury, Noble Frenzy, No Quarter.",
+   "traits": [
+    "Alabaster Burst: Scythe. (more information needed)",
+    "Daybreak: Flute. Does single target damage, cures August, restores MP, and gives him wings. Appears to have some factor besides random luck to whether or not he uses it.",
+    "Fuliminous Fury: Staff and Club. Does magic damage. Might be Drain related (did zero to a Dullahan). May or may not require wings (unverified).",
+    "No Quarter: Single target damage. Removes wings. Unlike the Sinister Reign version, it does not do much more damage than other weapon skills.",
+    "Noble Frenzy: Great Katana. Single target damage. May or may not require wings (unverified).",
+    "Null Field: Polearm. (more information needed)",
+    "Tartaric Sigil: Great Sword. (more information needed)",
+    "Spells: Cure spells on both himself and others, Flash, Reprisal, Holy II.",
+    "Uses numerous Alluvion Skirmish weapons in both regular hits and weapon skills. Despite animations, all standard hits count as one. This include: Sword slash and shield bash. Five hits with knuckles. Wide slash with dagger and axe. Arching shot with bow. Despite the animation, it only hits the engaged target.",
+    "Per the December 11, 2018 update: \"The following alter egos are now considered to wield great swords because of the addition of the Damage Limit+ job trait. Arciela / Balamor / August / Rosulatia / Teodor / Darrcuiln\" August's Magic Accuracy now scales with the item level of the party leader.",
+    "As of the November 2021 Update his shield has higher stats if the player who called him is item level 100 or higher.",
+    "Possesses HP+10%.",
+    "Uses Divine Emblem to enhance Holy II.",
+    "August's attacks are not affected by Sambas.",
+    "August wears the Founder's Gear and has accordingly all Killer Effects and high resistance to Terror.",
+    "August can switch weapons at will while auto attacking and performing weapon skills, it is unknown if this changes his damage type or is merely cosmetic.",
+    "He has been observed wielding H2H, Dagger and Axe, Bow (Auto Attacks), Great Axe and Scythe (Alabaster Burst), Great Sword (Tartaric Sigil), Dual Katanas and Great Katana (Noble Frenzy) Club and Staff (Fulminous Fury), All Weapons combined (No Quarter), and Flute (Daybreak) in addition to his default Sword and Shield.",
+    "August is considered to be wielding a Great Sword for the purposes of Damage Limit+ and Inundation. Reference:Patch Notes.",
+    "Uses weapon skills at 1000 TP and does not try to skillchain.",
+    "Daybreak: When August's HP drops below a certain threshold (~66%), he uses Daybreak if it's available which partially restores some HP and MP, resets his TP, and activates an aura with wings of light.",
+    "Daybreak: Daybreak is a -50% PDT effect, full Erase, Stats boost, Regen, and Store TP.",
+    "Daybreak: During Daybreak, August's next weapon skill will be Fulminous Fury or Noble Frenzy, followed by No Quarter.",
+    "Daybreak: Daybreak is removed after the use of No Quarter.",
+    "Daybreak: Daybreak's cooldown may start when No Quarter is used (meaning it's about a 1.5min cooldown) (more information needed)"
+   ],
+   "tags": [
+    "tank",
+    "heal"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:August",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[0]",
+     "reason": "FFXIclopedia asks for more information on this line"
+    },
+    {
+     "field": "traits[2]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    },
+    {
+     "field": "traits[4]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    },
+    {
+     "field": "traits[5]",
+     "reason": "FFXIclopedia asks for more information on this line"
+    },
+    {
+     "field": "traits[6]",
+     "reason": "FFXIclopedia asks for more information on this line"
+    },
+    {
+     "field": "traits[23]",
+     "reason": "BG-Wiki asks for more information on this line"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_August",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#August",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 985,
+   "en": "Rosulatia",
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "DRK",
+   "summary": "Spells: Stone I-V. Weapon skills: Baneful Blades, Depraved Dandia, Dryad Kiss (Haste+Regen), Matriarchal Fiat (AoE), Wildwood Indignation.",
+   "traits": [
+    "Job Abilities: Dryad's Kiss: Rosulatia gains the effect of Haste.",
+    "Weapon Skills: Baneful Blades: Single-target hit, Depraved Dandia: Single-target hit, Matriarchal Fiat: AOE, Wildwood Indignation: Single-target hit. Seems to be very situational, possibly contingent on specific magic/abilities used by other party members.",
+    "Spells: Up to Tier V Earth-based nukes. All 3 Stonega Spells. Stonera.",
+    "Per the December 11, 2018 update: \"The following alter egos are now considered to wield great swords because of the addition of the Damage Limit+ job trait. Arciela / Balamor / August / Rosulatia / Teodor / Darrcuiln\"",
+    "Possesses HP+30%, MP+100%.",
+    "Casts only earth elemental magic spells.",
+    "Like other non-humanoids, has a large amount of max HP and MP.",
+    "Stops casting spells when in the top enmity slot.",
+    "Melee attacks are special moves; she does not benefit from Sambas or Haste, but likewise is not affected by Slow or Spikes. Tree Spike:Earth, Vines: Earth +Bind, Twister: Slashing +Silence.",
+    "Uses Dryad Kiss at yellow HP (<75%) to gain a strong Regen (amount depends on lvl)",
+    "Uses TP randomly.",
+    "Does not try to magic burst.",
+    "Rosulatia is a plantoid, so she can intimidate beasts and is intimidated by vermin."
+   ],
+   "tags": [
+    "heal",
+    "buff",
+    "mb",
+    "aoe"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Rosulatia",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Rosulatia",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Rosulatia",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 986,
+   "en": "Teodor",
+   "role": "Melee Fighter",
+   "mainJob": "BLM",
+   "subJob": "DRK",
+   "summary": "Spells: -ja Spells, -ga Spells (Magic Burst only). Abilities: Start from Scratch. Weapon skills: Sinner's Cross, Ravenous Assault (Drain), Frenzied Thrust, Open Coffin, Hemocladis (Restores Teodor's HP).",
+   "traits": [
+    "Job Traits: Possesses some level of Fast Cast, Possesses some form of Treasure Hunter (unverified), Has Arcana Killer; can be intimidated by Undead Killer.",
+    "Weapon Skills: Open Coffin: Fusion/Compression skillchain properties and inflicts Bio & Darkness damage, Frenzied Thrust: Fragmentation/Transfixion skillchain properties. Will close some distance if he's at range, Sinner's Cross: Gravitation/Scission skillchain properties, Ravenous Assault: HP Drain, Start from Scratch: Grants a shadow flame aura which has shadows. Triggered at below 50% HP and grants Regen effect. Removes all his status down effects, Hemocladis: Distortion skillchain property and AoE damage (might only use it with the aura (unverified)). Heals him to full.",
+    "Spells: Magic Bursts with -ja, -ga spells.",
+    "Classed as undead - cannot be healed, (can be healed with Healing Breath)",
+    "Teodor's auto attacks can switch between physical damage and dark magic damage.",
+    "If you can keep Teodor at Range he will spam his VERY powerful ranged attack (Dark damage), which looks like he's force-pushing an explosion on the enemy. This deals 2x or more damage than his melee. This attack doesn't seem to gain him much enmity. (unverified)",
+    "His attack that shows a swipe animation inflicts Silence. May be a great Trust against casters. He only uses this if within melee range.",
+    "Despite wielding his iconic weapon Vampirism, he doesn't gain the Additional Effects of Drain HP, MP, or TP.",
+    "Per the December 11, 2018 update: \"The following alter egos are now considered to wield great swords because of the addition of the Damage Limit+ job trait. Arciela / Balamor / August / Rosulatia / Teodor / Darrcuiln\"",
+    "Teodor cannot be healed via curative magic. (Trusts with healing magic will not attempt to heal him) Regen spells, Indi-Regen, Blue Magic, and curative Blood Pacts () all can heal him.",
+    "Normal attacks have different attributes depending on their motion. A slash with his cane is slashing. An attack causing an explosion with his left hand is a darkness attribute special attack. Horizontal striking attack has a Silence Additional Effect.",
+    "Since his attacks are treated as special techniques, his attack interval is not affected or influenced by Haste, Slow, En-spell, Samba, Spikes, etc.",
+    "Uses TP randomly and does not try to skillchain.",
+    "Uses Start from Scratch under 50%, which consumes TP, erases negative status effects, and gives him a dark aura.",
+    "When he has the dark aura on, he will build TP to 2000 and use Hemocladis, and loses the aura.",
+    "Only uses his elemental magic to magic burst.",
+    "Synergy: Morimar: Unknown."
+   ],
+   "tags": [
+    "debuff",
+    "mb"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Teodor",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[0]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    },
+    {
+     "field": "traits[1]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    },
+    {
+     "field": "traits[5]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Teodor",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Teodor",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 990,
+   "en": "Morimar",
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "BST",
+   "summary": "Abilities: Vehement Resolution. Weapon skills: 12 Blades of Remorse (AoE), Into the Light, Arduous Decision (Silence), Camaraderie of the Crevasse.",
+   "traits": [
+    "Job Traits: Beast Killer.",
+    "Weapon Skills: Arduous Decision: Fragmentation/Compression skillchain properties, Camaraderie of the Crevasse: Detonation/ Impaction skillchain properties, Into the Light: Fusion/Impaction skillchain properties, 12 Blades of Remorse: Light skillchain property and AoE damage (might only be used during aura. (unverified)), Vehement Resolution: Only used at less than 50% HP, fully heals Morimar, removes debuffs on Morimar and gives him an aura.",
+    "Per the December 11, 2018 update: \"Morimar is now considered to wield a great axe because of the addition of the Damage Limit+ job trait.\"",
+    "Possesses HP+10%.",
+    "Vehement Resolution consumes Morimar's TP, fully heals him, erases his debuffs, and makes him glow. (3 minute cooldown)",
+    "Morimar will not attempt to close skillchains in this glow-state and his next WS will be 12 Blades of Remorse with 2000 TP.",
+    "Since his attacks are special moves, he does not benefit from Sambas or Haste, but likewise is not affected by Slow or Spikes.",
+    "Saves up to 2000 TP waiting to close a skillchain.",
+    "Synergy: Darrcuiln: Darrcuiln and Morimar will uses TP moves more often when summoned together. Darrcuiln will use TP moves with 1000 TP, regardless of whether Morimar is ready to complete a skillchain or not. If Morimar's aura is up, Darrcuiln behaves normally and saves its TP until 1500-2000.",
+    "Synergy: Teodor: Unknown."
+   ],
+   "tags": [
+    "debuff",
+    "aoe",
+    "sc"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Morimar",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[1]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Morimar",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Morimar",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 991,
+   "en": "Darrcuiln",
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "RDM",
+   "summary": "Weapon skills: Howling Gust, Starward Yowl, Righteous Rasp, Aurous Charge, Stalking Prey (AoE).",
+   "traits": [
+    "Job Traits: Lizard Killer; conversely, can be intimidated by Plantoids. Strong Auto Regen when not fighting.",
+    "Weapon Skills: Aurous Charge: Liquefaction/Transfixion skillchain properties, Howling Gust: Fragmentation/Compression skillchain properties and deals Wind damage, Righteous Rasp: Fusion/Transfixion skillchain properties, Stalking Prey: Light/Fragmentation skillchain properties and AoE damage, Starward Yowl: Gravitation/Reverberation skillchain properties.",
+    "Has a TON of HP, similar to MNK Trusts.",
+    "At least one of its regular attacks is AoE.",
+    "Switches between physical and non-elemental magic damage (damages PLD during Invincible). (more information needed) Does not benefit from Sambas, so attacks likely aren't considered normal, physical attacks.",
+    "Can parry.",
+    "Appears to have quite low evasion.",
+    "Per the December 11, 2018 update: \"The following alter egos are now considered to wield great swords because of the addition of the Damage Limit+ job trait. Arciela / Balamor / August / Rosulatia / Teodor / Darrcuiln\"",
+    "Possesses HP+~42%.",
+    "Has several auto-attack animations. Although none can miss, only the roar appears to do magic damage (element unknown). He will exclusively roar if the monster is out of range.",
+    "Since his attacks are special moves, he does not benefit from Sambas or Haste, but likewise is not affected by Slow or Spikes.",
+    "Has a large HP pool common to non-humanoids.",
+    "Can treat as a Warrior for job interaction purposes (buffs/behaviors of other trusts).",
+    "Holds TP randomly between (1500-2000), but does not attempt to close skillchains.",
+    "Synergy: Morimar: Darrcuiln and Morimar will uses TP moves more often when summoned together. Darrcuiln will use TP moves with 1000 TP, regardless of whether Morimar is ready to complete a skillchain or not. If Morimar's aura is up, Darrcuiln behaves normally and saves its TP until 1500-2000."
+   ],
+   "tags": [
+    "aoe",
+    "sc"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Darrcuiln",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[4]",
+     "reason": "FFXIclopedia asks for more information on this line"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Darrcuiln",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Darrcuiln",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 992,
+   "en": "AAHM",
+   "role": "Tank",
+   "mainJob": "NIN",
+   "subJob": "WAR",
+   "summary": "Spells: Migawari: Ichi, Utsusemi: Ichi/Ni, Hojo: Ichi/Ni, Kurayami: Ichi/Ni. Abilities: Innin, Yonin, Provoke, Berserk, Warcry. Weapon skills: Chant du Cygne, Swift Blade, Cross Reaver (Unique Conal Stun).",
+   "traits": [
+    "Casts Utsusemi: Ni, Migawari: Ichi, Kurayami: Ni, Hojo: Ni.",
+    "Seems to gain TP very quickly. Uses it whenever he hits 1000 regardless of player TP. Casts Ninjutsu VERY quickly. WS selection is sadly super random.",
+    "Synergy: When all five Ark Angels trusts are present, they gain a bonus to magic defense (this is related to an update to Divine Might).",
+    "Possesses HP+20%.",
+    "Possesses an Utsusemi +1 trait which grants AA HM an extra shadow.",
+    "If there is a NIN, PLD, or RUN in the party, behaves as a damage dealer: Uses Innin, Berserk.",
+    "If there are no other tanks in the party, behaves as a tank: Uses Yonin, Warcry.",
+    "Uses Provoke in both situations in order to be sub tank.",
+    "Casts debuffs when does not have hate.",
+    "Starts fights with Migawari if available.",
+    "Uses weapon skills at 1000 TP and does not try to skillchain.",
+    "Synergy: ArkEV / ArkHM / ArkMR / ArkGK / ArkTT: When all 5 Ark Angels are summoned, they possess a Magic Evasion bonus (see: Resist). Estimated 240 Magic Evasion (unverified), a 50% increase. The bonus is a reference to the Accumulative Magic Resistance that was added to counter the strategy of clearing Divine Might with an alliance of Black Mages."
+   ],
+   "tags": [
+    "tank",
+    "debuff",
+    "stun",
+    "aoe"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:AAHM",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[11]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_AAHM",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Ark_Angel_HM",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 993,
+   "en": "AAEV",
+   "role": "Tank",
+   "mainJob": "PLD",
+   "subJob": "WHM",
+   "summary": "Spells: Flash, Phalanx, Cure I - IV, Enlight, Reprisal. Abilities: Chivalry, Palisade, Sentinel, Divine Emblem, Rampart, Shield Strike. Weapon skills: Chant du Cygne, Vorpal Blade, Dominion Slash (AoE), Arrogance Incarnate (AoE Spirits Within).",
+   "traits": [
+    "Job Traits: High Cure Potency (roughly +50% (unverified)).",
+    "Weapon Skills: Arrogance Incarnate (renamed Spirits Within), Vorpal Blade, Dominion Slash (AoE Silence), Chant du Cygne.",
+    "Spells: Cure I-IV, Flash, Holy I-II, Reprisal, Phalanx, Enlight. During Divine Emblem will cast Flash instead of Holy.",
+    "Synergy: When all five Ark Angels trusts are present, they gain a bonus to magic defense (this is related to an update to Divine Might).",
+    "Possesses Fast Cast, Cure Potency Bonus+50%, Damage Taken-10%, HP+20%, MP+50%, Converts 5% of Damage Taken to MP.",
+    "Lacks Provoke; however, AAEV's additional Fast Cast trait reduces the recast time on Flash and Reprisal for solid enmity control. Recast times can be improved further by providing Haste.",
+    "AAEV has improved Shield stats compared to other trusts, implied by the Nov 2021 Patch Notes. This would also make her Reprisal better.",
+    "Ark Angel Elvaan doesn't use any WHM-only abilities or spells, but /WHM has Auto-Regen and Magic Defense Bonus, making her a good physical/magical hybrid tank.",
+    "Uses Rampart when her target is under the effects of Chainspell, Manafont, or Astral Flow.",
+    "Uses Shield Strike to interrupt enemies casting high tier spells.",
+    "Holds up to 2000 TP to try to close skillchains.",
+    "With two weapon skills that have no skillchain properties, tends to not interrupt skillchains performed by other party members.",
+    "Synergy: ArkEV / ArkHM / ArkMR / ArkGK / ArkTT: When all 5 Ark Angels are summoned, they possess a Magic Evasion bonus (see: Resist). Estimated 240 Magic Evasion (unverified), a 50% increase. The bonus is a reference to the Accumulative Magic Resistance that was added to counter the strategy of clearing Divine Might with an alliance of Black Mages."
+   ],
+   "tags": [
+    "tank",
+    "heal",
+    "buff",
+    "debuff",
+    "aoe",
+    "sc"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:AAEV",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[0]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    },
+    {
+     "field": "traits[12]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_AAEV",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Ark_Angel_EV",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 994,
+   "en": "AAMR",
+   "role": "Melee Fighter",
+   "mainJob": "BST",
+   "subJob": "THF",
+   "summary": "Abilities: Sneak Attack, Trick Attack. Weapon skills: Cloudsplitter, Calamity, Rampage, Havoc Spiral (AoE).",
+   "traits": [
+    "Has Treasure Hunter I, Triple Attack.",
+    "Synergy: When all five Ark Angels trusts are present, they gain a bonus to magic defense (this is related to an update to Divine Might).",
+    "Possesses HP+20%, BST/THF Traits except TH is limited to Treasure Hunter I.",
+    "Will Sneak Attack + Weapon Skill if behind the enemy.",
+    "Will Trick Attack + Weapon Skill if behind a player or trust.",
+    "If conditions for both are possible will Sneak Attack + Trick Attack + Weapon Skill.",
+    "AAMR's Cloudsplitter can deal massive damage (~8000+) at ilvl119.",
+    "Rarely ever uses Havoc Spiral which does AoE damage (~100-300) and Additional Effect: Sleep.",
+    "Uses weapon skill as soon as Sneak Attack or Trick Attack are possible with 1000+ TP: favoring Calamity.",
+    "When in front of the target without Trick Attack, uses weapon skill with 1000+ TP: favoring Cloudsplitter.",
+    "Holds TP up to 3000 to wait for the previously mentioned conditions, does not try to skillchain.",
+    "Synergy: ArkEV / ArkHM / ArkMR / ArkGK / ArkTT: When all 5 Ark Angels are summoned, they possess a Magic Evasion bonus (see: Resist). Estimated 240 Magic Evasion (unverified), a 50% increase. The bonus is a reference to the Accumulative Magic Resistance that was added to counter the strategy of clearing Divine Might with an alliance of Black Mages."
+   ],
+   "tags": [
+    "debuff",
+    "aoe",
+    "th"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:AAMR",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[11]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_AAMR",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Ark_Angel_MR",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 995,
+   "en": "AATT",
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "DRK",
+   "summary": "Spells: Single-target elemental nukes I - V, Sleepga/II, Bio/II, Poison/II, Aspir, Stun. Abilities: Elemental Seal, Last Resort, Souleater. Weapon skills: Guillotine, Amon Drive (AoE Paralyze+Petrify).",
+   "traits": [
+    "Casts Poison I-II, Bio I-II, Aspir I-II, Stun, Sleepga I-II, up to Tier V Elemental Magic.",
+    "Synergy: When all five Ark Angels trusts are present, they gain a bonus to magic defense (this is related to an update to Divine Might).",
+    "Possesses HP+20%, MP+50%.",
+    "Ark Angel Tarutaru uses Last Resort and Souleater whenever the recast is ready and tries to keep up Poison and Bio fulltime on the enemy.",
+    "At the start of the fight and each time after using Amon Drive, he casts Sleepga, augmented by Elemental Seal if the recast is ready.",
+    "He only uses elemental spells to magic burst skillchains, often trying to burst two spells on the same skillchain (the second burst failing most of the time due to high casting times).",
+    "Aspir is used to burst Compression-skillchains and also casted freely when his MP is below 50%, but are only used against enemies which have MP.",
+    "Will also Sleep/Sleep II single target enemies.",
+    "Casts Stun based on enemy TP moves.",
+    "Uses weapon skills at 2000 TP and does not try to skillchain.",
+    "Avoids casting spells that would be resisted. Elemental Seal prioritized Sleep spells, but can be used for Poison II on Sleep-immune enemies.",
+    "Does not magic burst targets where he doesn't have enough magic accuracy.",
+    "Synergy: ArkEV / ArkHM / ArkMR / ArkGK / ArkTT: When all 5 Ark Angels are summoned, they possess a Magic Evasion bonus (see: Resist). Estimated 240 Magic Evasion (unverified), a 50% increase. The bonus is a reference to the Accumulative Magic Resistance that was added to counter the strategy of clearing Divine Might with an alliance of Black Mages."
+   ],
+   "tags": [
+    "debuff",
+    "stun",
+    "mb",
+    "aoe",
+    "sc"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:AATT",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[12]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_AATT",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Ark_Angel_TT",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 996,
+   "en": "AAGK",
+   "role": "Melee Fighter",
+   "mainJob": "SAM",
+   "subJob": "DRG",
+   "summary": "Abilities: Hasso, Konzen-ittai, Hagakure, Meditate, Sekkanoki, Jump, High Jump. Weapon skills: Tachi: Fudo, Tachi: Gekko, Tachi: Kasha, Tachi: Yukikaze, Dragonfall (AoE Damage + Bind).",
+   "traits": [
+    "Job Abilities: Jump, Hasso, Meditate, High Jump, Sekkanoki, Konzen-ittai, Hagakure.",
+    "Weapon Skills: Tachi: Yukikaze, Tachi: Gekko, Tachi: Kasha, Tachi: Fudo (at level 71), Dragonfall (ability used as a weapon skill)",
+    "Synergy: When all five Ark Angels trusts are present, they gain a bonus to magic defense (this is related to an update to Divine Might).",
+    "Possesses HP+20%.",
+    "Occassionally able to use Weapon Skills without consuming TP. Can do this to close Skillchains under 1000 TP or to use Dragonfall twice at high TP. There is a short delay before he can use it again.",
+    "Has a high TP return on Jump (790 TP), uses it at low TP.",
+    "Uses High Jump when in the top enmity slot.",
+    "He will use Konzen-ittai if available when the player has 1000 TP but he does not. Never tries to close a Skillchain with it.",
+    "Holds up to 3000 TP to try to close skillchains.",
+    "If Sekkanoki and Meditate are available, self-skillchains at 2000 TP.",
+    "Synergy: ArkEV / ArkHM / ArkMR / ArkGK / ArkTT: When all 5 Ark Angels are summoned, they possess a Magic Evasion bonus (see: Resist). Estimated 240 Magic Evasion (unverified), a 50% increase. The bonus is a reference to the Accumulative Magic Resistance that was added to counter the strategy of clearing Divine Might with an alliance of Black Mages."
+   ],
+   "tags": [
+    "debuff",
+    "aoe",
+    "sc"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:AAGK",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[10]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_AAGK",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Ark_Angel_GK",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 998,
+   "en": "Ygnas",
+   "role": "Healer",
+   "mainJob": "WHM",
+   "subJob": "PLD",
+   "summary": "Spells: Cure I - VI, Protect/ra I - V, Shell/ra I - V, -na Spells, Erase, Haste. Weapon skills: Deific Gambol (AoE), Phototropic Blessing, Phototropic Wrath, Sacred Caper.",
+   "traits": [
+    "Casts up to Cure VI.",
+    "Casts Erase and -na spells.",
+    "Casts up to Protect V/Shell V and Protectra V/Shellra V. His Protectra provides more Defense than his Protect.",
+    "Keeps his distance and does not attack or enfeeble.",
+    "Uses four unique weapon skills. Phototrophic Blessing: AoE heal that also gives Regen (30 HP/tick), Defense Bonus (+25%), and Magic Defense Bonus for 60 seconds. Phototrophic Wrath: AoE Haste, Attack Boost (+25%), Enlight, and Magic Attack Boost for 60 seconds. As per normal, the Enlight effect also grants an increase in Accuracy. Deific Gambol: deals AoE damage, inflicts some form of DoT. Sacred Caper: deals single target damage, inflicts some form of DoT.",
+    "Has Regain to use TP moves.",
+    "Has Auto Refresh.",
+    "Has the Beast Killer Job Trait.",
+    "Compared to other White Mage Alter Egos, Ygnas has high HP and moderate MP.",
+    "Gains a full-time Indi-Refresh aura (2 MP/tick) if either Trust: Arciela or Trust: Arciela II are present.",
+    "Possesses HP+10%, MP+10%, Cure Potency +50%, Fast Cast +50%, Converts 5% of \"Cure\" amount to MP, Regain (30 TP/tick). MP cost reduction can be over 50% for Cure III and over 30% for Cure VI before Day/Weather/Cure Potency Received+ bonuses.",
+    "Ygnas prefers to heal with his most mp-efficient healing spell, which is Cure III at level 99. Uses Cure III on the tank at yellow HP(<75%) or other party members at orange HP(<66%). Uses Cure VI on party members at low HP (<45%).",
+    "Can be intimidated when curing party members who have Plantoid Killer.",
+    "Will not engage, and stands out of range.",
+    "Will not use a weaponskill until reaching 3,000 TP unless party members have taken damage, much like Selh'teus. Deific Gambol causes AoE Damage. Phototropic Blessing is an AoE Heal, 30/tick Regen, +25% Defense, and MDB+ for 60 seconds. Phototrophic Wrath is an AoE Haste II (unverified), attack +25%, MAB + (unverified), and 23 damage Enlight (decays by 1 each hit) for 60 seconds. Sacred Caper inflicts Light damage and Rasp.",
+    "Synergy: Arciela or Arciela II: Ygnas will gain a 2/tick Indi-Refresh.",
+    "Synergy: Darrcuiln/Morimar/August/Teodor/Rosulatia: (more information needed)."
+   ],
+   "tags": [
+    "heal",
+    "buff",
+    "aoe"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Ygnas",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[14]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    },
+    {
+     "field": "traits[16]",
+     "reason": "BG-Wiki asks for more information on this line"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ygnas",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Ygnas",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 999,
+   "en": "Monberaux",
+   "role": "Support",
+   "mainJob": "PLD",
+   "subJob": "RUN",
+   "summary": "Abilities: Cover, Mix (See Below).",
+   "traits": [
+    "Job Abilities: Uses Cover when the opportunity arises, which isn't often. Furthermore, uses a unique set of \"Mix:\" abilities corresponding to his one-of-a-kind Chemist job. His abilities can be enhanced temporarily if you visit him at Upper Jeuno (G-10) and donate 10% of your current gil (up to a maximum of 100,000 gil), an Elixir or a Hi-Elixir. Mix: Guard Drink - Applies Protect (+220 Defense) and Shell to all party members for 5 minutes. Mix: Dragon Shield - Applies Magic Defense Bonus to all party members for 60 seconds. Mix: Elemental Power - Applies Magic Attack Bonus to all party members for 60 seconds. Mix: Samson's Strength - Gives all primary stats +10 for 60 seconds. Hyper Potion - Restores 250 HP. Max Potion - Restores 500 HP. Mix: Max Potion - Restores 700 HP. Note the subtle name difference from 'Max Potion' above. This feels like a localization error otherwise. Mix: Dry Ether Concoction - Restores 160 MP to a single party member. Mix: Life Water - Applies Regen (20 HP/3 seconds) to all party members for 1 minute. Mix: Antidote - Removes Poison Monberaux will not remove the effects of Poison Potion or other consumables like it. Mix: Eye Drops - Removes Blindness. Mix: Para-b-gone - Removes Paralysis. Mix: Holy Water - Removes Curse. Mix: Vaccine - Removes Plague. Mix: Gold Needle - Removes Petrification. Mix: Panacea-1 - Removes anything a Panacea can remove. Mix: Insomniant - Negates Sleep. Monberaux only uses this on himself when hit with an attack that causes sleep. Mix: Dark Potion - Deals 666 damage to a single enemy. - Restores all HP/MP to party members. Used once per elixir donation. He will need a refill to use it again.",
+    "Weapon Skills: none.",
+    "Spells: none.",
+    "Except for the occasional application of Dark Potion, does not attack or cast spells.",
+    "Has a very short cooldown between uses of his healing and status-removal Mix abilities, making him the fastest trust at status-removal in the game.",
+    "Tends to be particular about which potions to use. Seems to favor healing for just the right amount of HP instead of defaulting to the highest-rank potion.",
+    "Seems to only use Elemental Power with an offensive caster in the group.",
+    "Uses Ethers when party members are ~50% MP.",
+    "Uses Life Water when multiple party members hit yellow HP.",
+    "Makes no effort to position himself relative to a foe.",
+    "Other Trust AI will interact with him as if he were a tank, even though he doesn't really behave like one.",
+    "Possesses MP-90%. His ilvl stat gains are the same as a tank's. Fashioned after the Final Fantasy V job, Chemists have high stamina and a magic penalty. Has typical PLD/RUN traits such as Resist Sleep and Tenacity. Internal PLD job impacts behavior of trust supports like Koru-Moru or off-tanks like Ark HM and behavior of certain enemies like Bozetto Necronura.",
+    "If you drew enmity and are being targeted, Monberaux will use Cover if you stand behind him.",
+    "Does not engage.",
+    "Functionally immune to Paralyze. Can be affected by the Paralysis status, but it cannot proc in any meaningful way as all weaponskills (which Monberaux's item uses count as) cannot be paralyzed.",
+    "Muddle, the status preventing usage of items, will prevent him from using Chemist abilities. Chemist abilities can still be used while under the effect of Amnesia.",
+    "Status removal abilities (listed below) become AoE after donating Gil to Monberaux. Donation amount is 10% of the Gil you currently have on hand, with a 10,000g lower limit and 100,000g upper limit. Donating more does not change the effect. Upgrade lasts until the next Conquest Tally. This can be manipulated to always get the lower price - temporarily move Gil into your Mog Garden Gil repository chest, or an alt character, and keep just 100,000 Gil (or less) on you. You can move your Gil back after the trade.",
+    "Uses one ability every 3-4 seconds as needed.",
+    "Uses the following abilities: Restores 50 HP. Restores 150 HP. Restores 250 HP. Restores 500 HP. Restores 700 HP. Restores HP/MP fully in an area up to two times. Requires Elixir and Hi-Elixir donation to Monberaux in Upper Jeuno. Used when a party member is asleep. Removes erasable ailments. Removes Petrification. Removes Plague. Removes Paralyze. Removes Poison. Removes Blind. Removes Plague. Removes Silence. Removes Curse, Zombie, and Doom. Grants Protect (220 defense, 5 minutes, AoE) and Shell (-29% MDT, 5 Minutes, AoE). Sheltered Ring and Brachyura Earring do not apply. Grants Monberaux Negate Sleep.",
+    "Mix II: These potions share a 60 second cooldown. Used with high priority. Grants Regen (20/tick, 1 minute, AoE). Grants Magic Attack Boost (+20, 1 minute, AoE). Grants Magic Defense Boost (+10, 1 minute, AoE). Mix: Samson's Strength: Grants STR/DEX/VIT/AGI/INT/MND/CHR Boost (+10, 1 minute, AoE). Deals Dark magical damage (666 fixed damage, ignores resistance and magic defense).",
+    "Mix III: Potions with a separate 90 second cooldown. Restores 160 MP."
+   ],
+   "tags": [
+    "debuff",
+    "aoe"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Monberaux",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Monberaux",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Monberaux",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 1002,
+   "en": "Cornelia",
+   "role": "Special",
+   "mainJob": "GEO",
+   "subJob": "BRD",
+   "summary": "",
+   "traits": [
+    "Access to Trust: Cornelia is a limited-time trust only available during certain periods. From the September 2017 version update to the May 2018 update. From the May 2022 Version Update to the November 2022 Version Update. From the June 2024 Version Update to the December 2024 Version Update.",
+    "Players receive no message about obtaining Cornelia. Players who complete the Trust quest after September 11 2017 will need to zone before Cornelia appears on their list.",
+    "Grants the following aura benefits: Haste+ (Indi-Haste), Accuracy+ (Indi-Precision), Range Accuracy+, Magic Accuracy+ (Indi-Focus). Only shows the icon for Haste, but the other 3 beneficial effects are also automatically applied. Potency of benefits is dependent on your current level. At Level 99, her benefit to Accuracy, Ranged Accuracy, and Magic Accuracy is +30. The haste potency is 20%."
+   ],
+   "tags": [],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Cornelia",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Cornelia",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Cornelia",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 1003,
+   "en": "Matsui-P",
+   "role": "Melee Fighter",
+   "mainJob": "NIN",
+   "subJob": "BLM",
+   "summary": "Spells: Utsusemi: Ichi/Ni/San, Elemental Ninjutsu (San), Single-target elemental nukes I, Burn, Migawari: Ichi, Kakka: Ichi, Myoshu: Ichi, Yurin: Ichi, Aisha: Ichi, Aspir, Stun. Abilities: Innin, Sange, Elemental Seal, Futae, Mana Wall. Weapon skills: (1) Blade: Rin, (9) Blade: Retsu, (55) Blade: Ei, (60) Blade: Jin, (66) Blade: Ten, (72) Blade: Ku, (75) Blade: Kamu, (85) Blade: Hi, (91) Blade: Shun.",
+   "traits": [
+    "Only available for a limited time. There is no permanent way to maintain this Trust magic. From the December 2020 Version Update to the May 2021 Version Update. From the November 2022 Version Update to the April 2023 Version Update. From the March 2025 Version Update to the September 2025 Version Update.",
+    "Traits: Dual Wield, Daken - Occasionally attacks with a shuriken when auto-attacking, Magic Attack Bonus - Increases damage dealt by spells.",
+    "Abilities: Innin - Reduces enmity and impairs evasion. Grants a bonus to accuracy, critical hit rate, and ninjutsu damage when striking target from behind, Sange - Daken will always activate but consumes shuriken while active, Futae - Increases the damage dealt by the next elemental ninjutsu spell, Issekigan - Increases chance of parrying and gives an enmity bonus upon a successful parry attempt.",
+    "Weapon Skills: Blade: Rin - Delivers a single-hit attack. Chance of critical varies with TP, Blade: Retsu - Delivers a two-hit attack. Paralyzes enemy. Duration of paralysis varies with TP, Blade: Ei - Delivers a dark elemental attack. Damage varies with TP, Blade: Jin - Delivers a three-hit attack. Chance of critical varies with TP, Blade: Ten - Delivers a single-hit attack. Damage varies with TP, Blade: Ku - Delivers a five-hit attack. Accuracy varies with TP, Blade: Shun - Delivers a fivefold attack. Attack power varies with TP, Blade: Kamu - Lowers target's accuracy. Duration of effect varies with TP.",
+    "Ninjutsu: Utsusemi: Ichi - Grants 3 Copy Images.",
+    "Ninjutsu: Utsusemi: Ni - Grants 4 Copy Images.",
+    "Ninjutsu: Utsusemi: San - Grants 5 Copy Images.",
+    "Ninjutsu: Katon: Ichi/Ni/San - Deals fire damage to an enemy and lowers its resistance against water.",
+    "Ninjutsu: Hyoton: Ichi/Ni/San - Deals ice damage to an enemy and lowers its resistance against fire.",
+    "Ninjutsu: Huton: Ichi/Ni/San - Deals wind damage to an enemy and lowers its resistance against ice.",
+    "Ninjutsu: Doton: Ichi/Ni/San - Deals earth damage to an enemy and lowers its resistance against wind.",
+    "Ninjutsu: Raiton: Ichi/Ni/San - Deals lightning damage to an enemy and lowers its resistance against earth.",
+    "Ninjutsu: Suiton: Ichi/Ni/San - Deals water damage to an enemy and lowers its resistance against lightning.",
+    "Ninjutsu: Aisha: Ichi - Weakens an enemy's attack.",
+    "Ninjutsu: Yurin: Ichi - Reduces an enemy's TP gain.",
+    "Ninjutsu: Myoshu: Ichi - Subtle Blow Plus effect. Reduces TP dealt when striking an enemy.",
+    "Ninjutsu: Migawari: Ichi - Makes him immune to severely damaging attacks.",
+    "Ninjutsu: Kakka: Ichi - Store TP effect. Increases his TP gain.",
+    "Black Magic: Stone - Deals earth damage to an enemy.",
+    "Black Magic: Water - Deals water damage to an enemy.",
+    "Black Magic: Aero - Deals wind damage to an enemy.",
+    "Black Magic: Fire - Deals fire damage to an enemy.",
+    "Black Magic: Blizzard - Deals ice damage to an enemy.",
+    "Black Magic: Thunder - Deals lightning damage to an enemy.",
+    "Black Magic: Burn - Deals fire damage that lowers an enemy's intelligence and gradually reduces its HP.",
+    "Black Magic: Drain - Steals an enemy's HP. Ineffective against undead.",
+    "Black Magic: Aspir - Steals an enemy's MP.",
+    "Black Magic: Stun - Temporarily prevents an enemy from acting.",
+    "Synergy: None.",
+    "Prefers to open skillchains. Will remember the last weapon skill used by the party leader and will open the highest-tier skillchain possible. Will not open skillchains for other trusts in the party.",
+    "Does the most damage by magic bursting skillchains twice, with Ninjutsu and tier 1 elemental Black Magic, MP permitting.",
+    "Prioritizes self buffs and debuffing his current target at the start of combat.",
+    "Ranged Attack - Uses shuriken.",
+    "Matsui-P is named after Akihiko Matsui, FFXI Producer.",
+    "Prioritizes elemental ninjutsu and black magic spells.",
+    "Magic bursts skillchains with Ninjutsu tier San and elemental magic tier I enhanced by Futae.",
+    "Under specific conditions outlined below, uses weapon skills when the player reaches 1000 TP in order to open skillchains.",
+    "Has callouts in party chat, making him easy to use. Announces when his TP is 1000. Before using a weapon skill, he will announce the skillchain property you can follow up with for a Light or Darkness skillchain. You can see these callouts when the Chat Filter option for \"Messages from alter egos\" says OFF.",
+    "Casts Burn to lower enemy INT and prime them for Magical Damage.",
+    "Casts Stun to interrupt enemy TP moves, and reduces monster TP gain with Myoshu.",
+    "Generates TP rapidly with Daken, enhanced by Sange, though he often stops attacking to cast spells.",
+    "High accuracy and damage for a trust.",
+    "Prioritizes reapplying shadows and doesn't perform weaponskills if shadows are removed.",
+    "Skillchains: Once the player uses a Weapon Skill with Level 2 Skillchain Properties while Matsui-P is summoned, he will use weapon skills when the player has 1000 or more TP. He only starts skillchains that would create Light or Darkness skillchains with the previously used weapon skill. He has no Distortion weapon skills, so he has no reaction to players using Gravitation weapon skills. Holds TP until 3000 to open skillchains for the player. Uses a random weapon skill at 3000 TP if conditions are not met.",
+    "Matsui-P's skills and behavior were decided by the winner of the \"Alter Ego Design Campaign – One Venturous Tarutaru!\" competition. The development team made this comment on the contest entry: \"This alter ego would be able deal lots of damage at once by using Ninjutsu to magic burst! Mana Wall doesn't seem possible due to the support job's level..\" SE stated that any equipment would be cosmetic."
+   ],
+   "tags": [
+    "debuff",
+    "stun",
+    "mb",
+    "sc",
+    "undead"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Matsui-P",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Matsui-P",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Matsui-P",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 1005,
+   "en": "Ayame (UC)",
+   "role": "Melee Fighter",
+   "mainJob": "SAM",
+   "subJob": "WAR",
+   "summary": "Abilities: Blade Bash, Sengikori, Hasso, Third Eye, Shikikoyo, Meditate. Weapon skills: (5) Tachi: Jinpu, (25) Tachi: Koki, (50) Tachi: Mudo, (60) Tachi: Kasha, (70) Tachi: Ageha.",
+   "traits": [
+    "Completes skillchains while using Sengikori if ready. Does not seem to do so with any Dagger skillchains so far. (unverified)",
+    "Uses Hasso when she doesn't have hate. If she gets hate, she uses Seigan and Third Eye.",
+    "When she has 2000+ TP, she uses Shikikoyo on the party leader after they use a weapon skill. Appears to top off to 3000 TP if she can't close skillchain, but limits to 2000 if she can close.",
+    "Possesses 5/5 Shikikoyo merits at level 75 (shared TP +48%)",
+    "Skillchains. Specializes in two-person 3-step or 5-step skillchains with the player, resulting in higher Skillchain damage and Magic Burst Damage Bonus with each step. Completes skillchains while using Sengikori if ready. Only closes skillchains started by the player (or their pet). Waits at 3000 TP until conditions are met. Always closes a higher level skillchain, ignores the skillchain if she can't. Due to the weapon skills available, cannot close skillchains started with Distortion or Fusion. Does not close Level 4 Light skillchains, Tachi: Mudo is only used to close Darkness. Always chooses Tachi: Ageha following a Detonation opener. Level 1 Chainbound (Status) will be closed by Tachi: Koki for Fragmentation. Abilities are used based on skillchain level and battle condition, so she may Meditate before a weaponskill instead of waiting for you to reach 1000 TP.",
+    "Ayame's consistent weapon skill choice and timing make her a good choice for parties who want to set up magic bursts of a specific element boosted by Sengikori (+25% Magic Burst Damage).",
+    "High TP gain rate with Hasso/Zanshin and >250 TP per hit depending on level of SAM Store TP trait.",
+    "Tachi: Ageha is the **Defense Down could need more TP and Magic Accuracy than the player's version to land on high-level enemies. Trust weapon skills have different IDs than the ones players use and have a separate implementation.",
+    "When she has 2000+ TP, she uses Shikikoyo on the party leader after they use a weapon skill. After summoning Ayame, if she reaches 2000 TP before the party leader has used a weapon skill, uses Shikikoyo immediately.",
+    "Stuns enemies with Blade Bash, only to interrupt spellcasting."
+   ],
+   "tags": [
+    "debuff",
+    "mb"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Ayame (UC)",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[0]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ayame_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Ayame_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 1006,
+   "en": "Maat (UC)",
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "WAR",
+   "summary": "Abilities: Chakra, Counterstance, Impetus. Weapon skills: (50) Hollow Smite.",
+   "traits": [
+    "Uses Hollow Smite (functionally the same as Victory Smite).",
+    "Has Double Attack, Kick Attacks.",
+    "Can perform Light (Skillchain) with Trust: Lion II at level 50.",
+    "Possesses increased Kick Attacks rate.",
+    "Exclusively uses Hollow Smite as his weaponskill. If called below level 50, he will not have a way to spend TP.",
+    "Uses Hollow Smite under any the following conditions: To open skillchains for the player when they have 1000 TP. To close a skillchain started by other party members if possible. When Maat (UC) has 3000 TP."
+   ],
+   "tags": [
+    "sc"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Maat (UC)",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Maat_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Maat_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 1007,
+   "en": "Aldo (UC)",
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "NIN",
+   "summary": "Abilities: Bully, Sneak Attack. Weapon skills: (50) Sarva's Storm.",
+   "traits": [
+    "Uses Sneak Attack when facing the enemy's back. If he uses Bully first while facing the enemy's back and the monster turns around, he'll still use it.",
+    "Uses Sarva's Storm (functionally identical to Rudra's Storm).",
+    "Has Triple Attack.",
+    "Possesses 5/5 Triple Attack Rate merits at lv75.",
+    "Excellent skillchain partner with thieves using Rudra's Storm.",
+    "Uses Sneak Attack when behind the target or after using Bully, but does not try to combine it with weapon skills.",
+    "Uses Sarva's Storm whenever another party member has 1000 TP in order to open skillchains.",
+    "If no other party members gain TP, will use Sarva's Storm at 3000 TP."
+   ],
+   "tags": [
+    "sc"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Aldo (UC)",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Aldo_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Aldo_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 1008,
+   "en": "Naja (UC)",
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "WAR",
+   "summary": "Weapon skills: (5) Peacebreaker, (25) Hexa Strike, (50) Nott, (60) Black Halo, (70) Justicebreaker.",
+   "traits": [
+    "Melees and uses weapon skills exclusively.",
+    "Has Double Attack and Triple Attack.",
+    "Chooses one weapon skill when summoned and uses it exclusively. Re-summoning will change the selected weapon skill, although there is a 1/5 chance of it being the same one again. Her TP gain is very high, so with songs or Haste II, she'll frequently self-skillchain with Justicebreaker. She will not intentionally close skillchains, however. Alternatively, using Black Halo or Hexa Strike will open Light skillchains for the player or other trusts to close resulting in long strings of multiple consecutive Light skillchains and magic bursts. Against higher level enemies her usefulness may wane, as she often does 0 damage against them even at iLevel 119, resulting in no TP gain. Peacebreaker: Distortion skillchain property. Justicebreaker: Darkness/Gravitation skillchain property. Black Halo: Fragmentation skillchain property. Hexa Strike: Fusion skillchain property. Knott: Recovers HP.",
+    "Possesses Quadruple Attack, Triple Attack, Store TP, and Gilfinder traits.",
+    "On summoning will pick a club weapon skill from her list and use that exclusively, re-summoning her will randomize the choice of weapon skill again, in this way you can \"pick\" her weapon skill.",
+    "200 TP per hit.",
+    "Uses weapon skills when another party member has 1000 TP, otherwise holds TP indefinitely.",
+    "Her Multi-Attack rate is very high. She can be a great skillchain partner for other trusts or yourself.",
+    "But the damage is low to balance out the number of swings, and you may worry about feeding TP (Monster TP Gain).",
+    "Peacebreaker applies a 20% Defense Down and 20% Magic Defense Down to the target for up to 30 seconds.",
+    "Justicebreaker applies a 10% Defense Down and 10% Magic Defense Down to the target for up to 60 seconds.",
+    "She has no MP so Nott only serves to restore her HP, which can make her very survivable if she has the required accuracy.",
+    "With another party member like Ajido-Marujido who builds but doesn't spend TP, you may get Naja to self-skillchain Darkness with Justicebreaker."
+   ],
+   "tags": [
+    "debuff",
+    "sc"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Naja Salaheem (UC)",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Naja_Salaheem_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Naja_Salaheem_(UC)",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 1015,
+   "en": "Mumor II",
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "DNC",
+   "summary": "Spells: Single-target elemental nukes I - V, Stun, -ja Spells (Magic Burst + Aura only). Abilities: Firesday Night Fever (boost to all status, grants visible aura). Weapon skills: Lovely Miracle Waltz, Shining Summer Samba, Neo Crystal Jig, Super Crusher Jig, Eternal Vana Illusion, Final Eternal Heart (AoE).",
+   "traits": [
+    "Job Traits: Occult Acumen.",
+    "Weapon Skills: Shining Summer Samba - single target damage, magic and physical defense down, Lovely Miracle Waltz - single target damage, knockback and terror, Neo Crystal Jig - AoE damage, knockback, magic and physical attack down, Super Crusher Jig - single target damage, knockback and full dispel, Firesday Night Fever, Final Eternal Heaven.",
+    "Spells: Single target elemental spells, AoE -ja spells when available at highest levels, Stun.",
+    "Even though she Dual Wields, she only hits with one.",
+    "Casts spells based on mob's weaknesses (like Robel-Akbel).",
+    "Stun is seen only during Firesday Night Fever mode (unverified).",
+    "Firesday Night Fever is followed by Final Eternal Heaven.",
+    "Possesses HP+15%.",
+    "Uses highest-tier elemental magic spell available, avoids casting spells that the enemy is resistant to but doesn't accurately target enemy weaknesses. Tends to run out of MP very quickly. Firesday Night Fever will fully recover MP, but she only uses it at low HP.",
+    "Stays in melee range and attacks with her wands, does not appear to be affected by Haste (unverified)",
+    "Casts Stun to interrupt enemy TP moves.",
+    "Firesday Night Fever (5 min cooldown, ~4 min duration) When her HP drops below 50%, uses Firesday Night Fever if it's available which fully recovers her HP and MP. Has a pink sparkling aura. No longer freely casts single target nukes. Only casts during magic burst using -ja spells or to cast Stun. Will use her weapon skills in this order: Neo Crystal Jig -> Super Crusher Jig -> Eternal Vana Illusion-> Final Eternal Heart (aoe) Firesday Night Fever ends when she uses Final Eternal Heart. Firesday Night Fever lasts about 4 minutes, based on her low attack rate and TP gain. There is a glitch where if Mumor lands the finishing blow on an enemy with Final Eternal Heart: the aura does not stop, she no longer uses weapon skills, and cannot re-activate Firesday Night Fever to heal herself."
+   ],
+   "tags": [
+    "stun",
+    "mb",
+    "aoe"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Mumor II",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[5]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    },
+    {
+     "field": "traits[9]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Mumor_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Mumor_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 1016,
+   "en": "Ingrid II",
+   "role": "Melee Fighter",
+   "mainJob": "WHM",
+   "subJob": "WAR",
+   "summary": "Spells: Banish I - III, Cursna, Holy. Abilities: Self-Aggrandizement. Weapon skills: Merciless Strike, Moonlight, Inexorable Strike, Ruthlessness (Conal Drain).",
+   "traits": [
+    "Job Traits: Undead Killer, Double Attack.",
+    "Weapon Skills: Inexorable Strike, Moonlight, Merciless Strike (corrolates to True Strike), Self-Aggrandizement (self-cure), Ruthlessness (AOE HP Drain)",
+    "Spells: Up to Banish III, Cursna, Holy.",
+    "Will get Refresh from Trust: Koru-Moru.",
+    "May magic burst Light skillchains with Banish spells.",
+    "She's an exorcist, explaining her spell choices.",
+    "Possesses Undead Killer, Banish effectiveness vs Undead +10 (28/256).",
+    "Saves up to 2500 TP while waiting to close a skillchain.",
+    "Ingrid II's weapon skills are especially effective at creating Light-based skillchains.",
+    "Ingrid II only casts spells in order to Magic Burst, doing so with the Banish line of Divine Magic.",
+    "Moonlight use doesn't appear to be triggered by anything specific (such as her or party members lacking MP).",
+    "Self-Aggrandizement: Recovers HP and removes one status ailment for the entire party. Used when 3 or more party members are in yellow HP (<75%) or a party member is asleep. Recast: 00:30.",
+    "Ingrid II is especially effective against undead enemies due to her propensity to create Light skillchains and magic bursting with powerful Banish spells."
+   ],
+   "tags": [
+    "mb",
+    "aoe",
+    "sc",
+    "undead"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Ingrid II",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ingrid_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Ingrid_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   }
+  },
+  {
+   "id": 1018,
+   "en": "Iroha II",
+   "role": "Melee Fighter",
+   "mainJob": "SAM",
+   "subJob": "WHM",
+   "summary": "Spells: Protectra V, Shellra V, Flare II. Abilities: Hasso, Save TP (400), Meditate, Third Eye. Weapon skills: Amatsu: Kyori (Fire), Amatsu: Hanadoki (Light + Chance to Dispel), Amatsu: Suien (Fire), Amatsu: Gachirin (Light), Rise From Ashes (AoE Restore HP + MP + Stoneskin).",
+   "traits": [
+    "Casts Protectra V and Shellra V, and will attempt to Magic Burst with Flare II.",
+    "Does not cast Any Cure Spells.",
+    "Uses five unique weapon skills: Amatsu: Kyori: Induration skillchain property. Deals magic damage. Based on the animation, it may be light-elemental. (unverified) Amatsu: Hanadoki: Reverberation/Impaction skillchain properties. Amatsu: Suien: Fusion skillchain property. Amatsu: Gachirin: Light/Fragmentation skillchain properties. Deals magic damage. Based on the animation, it may be fire-elemental. (unverified) Rise from Ashes: AOE heal roughly equivalent to Selh'teus' Rejuvenation, restoring around 500 to 700 HP and granting a Stoneskin effect.",
+    "Possesses HP-5%, MP+250%.",
+    "Gains 205 TP per hit.",
+    "Has access to Protectra V and Shellra V at level 75 but no lower tier versions.",
+    "Iroha will normally hold her TP in order to close any potential skillchains.",
+    "When Iroha has 2000+ TP and Meditate is ready, she will attempt to perform a 4 part Double Light skillchain.",
+    "Iroha will magic burst fire-based skillchains using a near instant cast Flare II.",
+    "This version of Iroha has taken on a fiery new appearance and the blessing of Phoenix was upgraded; her Reraise was replaced with the AoE healing skill, Rise From Ashes.",
+    "Rise from Ashes: is a weapon skill that restores 25% HP of all party members, restores MP, and provides a 500HP Stoneskin buff. She will use Rise From Ashes if 3 or more party members are at yellow HP (75%) or if a party member is asleep."
+   ],
+   "tags": [
+    "buff",
+    "debuff",
+    "mb",
+    "aoe",
+    "sc"
+   ],
+   "tip": "",
+   "note": "",
+   "src": [
+    "ffx:Iroha II",
+    "bg-wiki-trusts"
+   ],
+   "unconfirmed": [
+    {
+     "field": "traits[2]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    }
+   ],
+   "page": {
+    "kind": "ffxiclopedia",
+    "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Iroha_II",
+    "retrievedAt": "2026-11-28T21:21:28+01:00"
+   },
+   "pageBg": {
+    "kind": "bg-wiki",
+    "url": "https://www.bg-wiki.com/ffxi/Trusts#Iroha_II",
     "retrievedAt": "2026-11-28T21:21:28+01:00"
    }
   }
