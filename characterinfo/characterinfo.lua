@@ -15,7 +15,7 @@ and it never exports the server id, account data or the character's entity id.
 ]]
 _addon.name = 'CharacterInfo'
 _addon.author = 'FFXI Character Info contributors'
-_addon.version = '0.2.1'
+_addon.version = '0.2.2'
 _addon.commands = {'ci', 'characterinfo'}
 
 ---------------------------------------------------------------- debug trace (data/trace.log, only with debug = true)
@@ -161,7 +161,7 @@ local defaults = {
   request_wait_seconds = 2,               -- //ci update: wait for the requested packets before writing
   capture_minutes = 30,                   -- //ci capture on: auto-off after this many minutes
   waypoint_menu_ids = '',                 -- OPTIONAL extra Waypoint menu ids (comma list). Empty = built-in defaults only (5000-5008, 10121); never needed
-  visited_zones_verified = false,         -- true only after bit n == zone id n was verified in game
+  visited_zones_verified = false,         -- ignored since 0.2.2: bit n = zone id n is cited from XiPackets 0x0008 / LandSandBoat, zone ids are always written
   maw_inference = true,
   import_fullstatdump_cache = true,       -- fill missing 0x056 mission/quest parts from FullStatDump's own cache file (read-only, never overrides live data)
   announce_auto_updates = false,          -- true: one summary line after automatic updates too
@@ -483,7 +483,7 @@ local bag_attempt = 0
 local report = nil          -- {wrote = {sections}, bags = n, issues = {}, req = {stats = t, currencies = t}}
 local reply_n = {stats = 0, currencies = 0}   -- live replies seen from the server: stats (0x061), currencies (0x113/0x118)
 -- Travel section status is capture-health only. A short learned list (e.g. 106 Home Points)
--- or visitedZones.zoneIds == null (mapping unverified) is normal progress, not a problem.
+-- is normal progress, not a problem.
 local WAYPOINT_MENUS = {}   -- filled by parse_menu_list(): built-in defaults + optional settings.waypoint_menu_ids
 local TRAVEL_CAPTURE = {
   {key = 'homePointSet',   name = 'home point set',        hint = 'zone once or //ci update'},
@@ -532,6 +532,7 @@ local function section_issue(sec, doc, status)
   if sec == 'missions' or sec == 'quests' then return sec .. ': only some log parts received - zone once, then //ci update' end
   if sec == 'currencies' then return 'currencies: partial reply from server' end
   if sec == 'merits' then return 'merits: unspent/max not captured yet (0x063 merit list not received)' end
+  if sec == 'job_points' then return 'job_points: category ranks not received yet for some jobs (they arrive later by themselves; zone, then //ci update)' end
   if sec == 'travel' then return travel_issue_text(doc) end
   return sec .. ': ' .. tostring(status)
 end
@@ -950,6 +951,7 @@ windower.register_event('incoming chunk', function(id, original)
     if order == 2 then store('p063_2', original, 0x10); packet_dirty({'merits'})
     elseif order == 5 then store('p063_5', original, 0x0C + 6 * 24); packet_dirty({'job_points'}) end
   elseif id == 0x056 then on_056(original)
+  elseif id == 0x08D then packet_dirty({'job_points'})   -- job point ranks arrived (fields.lua 0x08D); get_player().job_points has them now
   elseif id == 0x008 then
     local v = D.p008(original)
     if v and ch then ch.state.travel = ch.state.travel or {}; ch.state.travel.visited = {hex = D.hex(v.data, 0, 48), t = os.time()}; packet_dirty({'travel'}) end
@@ -1149,6 +1151,7 @@ local function cmd_status()
         if st == 'partial' or st == 'not_received' then
           if k == 'currencies' then msg = (st == 'not_received') and 'currencies: not captured yet (//ci update or zone)' or 'currencies: partial reply from server'
           elseif k == 'merits' then msg = 'merits: unspent/max not captured yet (0x063 merit list not received)'
+          elseif k == 'job_points' then msg = section_issue(k, {}, st)
           elseif k == 'missions' or k == 'quests' then
             msg = (st == 'not_received') and (k .. ': not captured yet - zone once, then //ci update')
               or (k .. ': only some log parts received - zone once, then //ci update')

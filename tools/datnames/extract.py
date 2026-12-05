@@ -60,6 +60,7 @@ def main(argv=None):
     current = lualit.load_file(a.compare_names)[0] if a.compare_names else {"quests": {}, "missions": {}}
     names, held = emit.candidate_names(maps, current)
     emit.write_ci_names(os.path.join(out, "ci_names.lua"), names, prov)
+    emit.write_mission_order(os.path.join(out, "ci_mission_order.lua"), emit.mission_order(tabs), prov)
     emit.write_json(os.path.join(out, "json", "names.json"),
                     {"generated": now, "quests": {str(l): {str(i): n for i, n in sorted(m.items())} for l, m in sorted(names["quests"].items())},
                      "missions": {str(l): {str(i): n for i, n in sorted(m.items())} for l, m in sorted(names["missions"].items())},

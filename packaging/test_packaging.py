@@ -150,6 +150,7 @@ class TestAssemble(unittest.TestCase):
                 "addon/characterinfo/data/settings.xml",
                 "addon/characterinfo/ci_name_overrides.lua",
                 "addon/characterinfo/ci_names.lua",
+                "addon/characterinfo/ci_mission_order.lua",
                 "logs/.gitkeep",
                 "server/config.default.json",
                 "start-site.bat",

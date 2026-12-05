@@ -13,6 +13,7 @@ derived from LandSandBoat (https://github.com/LandSandBoat/server), GNU General 
     Copyright (c) 2021-2026 LandSandBoat Dev Teams (the copyright lines in LandSandBoat's file headers)
 and the id layout still follows the addon's existing log and packet-id scheme. The file is GPL-3.0-only.
 characterinfo/ci_name_overrides.lua ships with the addon and keeps only what the DATs do not settle on their own.
+characterinfo/ci_mission_order.lua (since CharacterInfo 0.2.2) holds the story order of seven mission storylines, generated the same way.
 tools/datnames follows the structure of Windower ResourceExtractor (https://github.com/Windower/ResourceExtractor), which
 publishes no licence file; see tools/datnames/README.md. No game files are in this repository.
 Other community sources (FFXIclopedia, BG-Wiki and similar) are credited in the files that use them. That text is included.

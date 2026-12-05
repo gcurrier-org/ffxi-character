@@ -1,4 +1,4 @@
-# CharacterInfo 0.2.1 (Windower 4 addon)
+# CharacterInfo 0.2.2 (Windower 4 addon)
 
 Writes one character's data as JSON files for the FFXI-Character site, following **CharacterInfo data spec v0.2**
 (`schemaVersion "0.2"`; schemas in `spec/schemas/`). It is meant to replace fullstatdump, fullcurrdump,
@@ -46,7 +46,7 @@ Status: **built and tested offline only (2026-11-28). Installed on PC1 as a new 
 | `load` (logged in) / `login` (+10 s) | recover files, read caches, seed packets the client already has (`windower.packets.last_incoming`), request 0x061 + currencies (if allowed), write everything |
 | `zone change` | all sections. Written `zone_debounce_seconds` (3) after the first 0x056 of the zone-in burst, or after `zone_fallback_seconds` (12). Currencies are requested at most every `currency_request_minutes` (30). Maw inference (below). |
 | `job change` | status, profile_stats, abilities, skills, job_points, weaponskills, equipment after `job_change_delay_seconds` (4) |
-| incoming 0x061 / 0x113 / 0x118 / 0x063 / 0x056 / 0x055 / 0x008 / 0x034 (HP/SG menus) | cache the packet, then rewrite only the affected sections after `packet_debounce_seconds` (4) |
+| incoming 0x061 / 0x113 / 0x118 / 0x063 / 0x056 / 0x055 / 0x008 / 0x08D / 0x034 (HP/SG menus) | cache the packet, then rewrite only the affected sections after `packet_debounce_seconds` (4) |
 | `logout` / `unload` | save caches |
 
 Bags: if the inventory is not ready, the addon retries `bag_retry_count` × `bag_retry_delay_seconds` (3 × 3 s).
@@ -86,7 +86,7 @@ existing file.
 | `import_fullstatdump_cache` | `true` | at login, fill missing mission/quest parts from `addons\fullstatdump\data\<Name>_056_cache.lua` (read-only). Parts received live always win. `//ci status` says how many parts came from there. |
 | `capture_minutes` | `30` | |
 | `waypoint_menu_ids` | empty | optional EXTRA Waypoint menu ids (comma list). Empty is fine: the built-in defaults (5000-5008 per waypoint, 10121 Lower Jeuno; layout verified on retail with 5005 in Western Adoulin) are always active, never need editing, and sync automatically whenever a Waypoint teleport list opens (capture mode not needed). |
-| `visited_zones_verified` | `false` | set to `true` only after bit n = zone id n is confirmed. Until then `visitedZones.zoneIds` is `null` and only `raw` is written. |
+| `visited_zones_verified` | `false` | **Ignored since 0.2.2.** The bit order of 0x008 is now cited (bit n = zone id n, see Data sources), so `visitedZones.zoneIds` is always written. Kept only so older settings files still load. |
 | `maw_inference` | `true` | |
 | `debug` | `false` | extra chat lines |
 | `sections.<name>` | all `true` | per-section on/off (`status` … `travel`, `bags`) |
@@ -103,13 +103,31 @@ existing file.
     master level.
   * 0x063 order 2: merits unspent/max and limit points. Order 5: JP/CP per job, which overrides the API like
     fullstatdump does.
+  * Job-point category ranks come from `get_player().job_points`, which only has them after the 0x08D Job Points
+    packets arrived (fields.lua 0x08D; XiPackets `world/server/0x008D`). 0x063 order 5 can arrive first, so a write can
+    see `spent > 0` with every rank 0 (seen once: a `//ci update` wrote RDM spent 27 with all ranks 0). Since 0.2.2 such
+    all-zero ranks never replace the ranks already in `job_points.json` for that job (`categoriesStatus:
+    "kept_previous"`; with nothing on disk: `"not_received"`, section `partial`). Spent/unspent/CP still update, and an
+    incoming 0x08D rewrites `job_points.json`.
   * 0x113/0x118: 191 currencies (`ci_currency_fields.lua`, generated from fields.lua with offsets summed from the
     field sizes). Deeds is read as uint16 at 0xF8, the fullcurrdump fix. fields.lua's "E0" comment for Lightning
     Crystals is a typo for F0.
-  * 0x056: quest logs and missions.
+  * 0x056: quest logs and missions. Completed bitfields exist only for the nations and Zilart (type 0x00D0) and
+    ToAU/WotG (0x00D8). CoP, ACP, AMK, ASA, SoA, RoV and TVR send only the current mission (0xFFFF / 0xFFFE); the client
+    itself shows their completed missions from that value (XiPackets `world/server/0x0056`, fields.lua 0x056 comment).
+    Since 0.2.2 `missions.json` lists those as `completed[]` entries with `source: "derived-from-current"`: every
+    mission before the current one in story order, taken from `ci_mission_order.lua` (DAT row order, which the datnames
+    extractor checks rises with the mission id; LandSandBoat's mission enums agree). Chapter-heading rows are not
+    missions and are skipped. Value 0 = nothing; 999 (SoA/RoV/TVR) = whole storyline completed. Inside The Road Forks
+    and Three Paths only the missions before the branch are listed (the branch progress field is not decoded). TVR is
+    `source: "not_captured"` while active (its packet value is not proven to be the DAT id). Bitfield entries carry
+    `source: "packet-0x056"`.
   * 0x034: menus 8700–8704 give Home Points (index = bit − 32). Menus 8500/8501 give Survival Guides
     (offset = bit − 96; Rhapsody in White = p1 & 0x2000). All 8 raw words are kept.
-  * 0x008: visited zones (raw only).
+  * 0x008: visited zones. Bit n = zone id n, least significant bit first: the client tests
+    `EnterZoneTbl[zid >> 3] & (1 << (zid & 7))` (XiPackets `world/server/0x0008`), and LandSandBoat copies its
+    zone-id-indexed visited list straight into the packet. `zoneIds` is written with `raw`; an all-zero table is
+    `not_received`.
 * **Not available** (2026-11-28): Accuracy, Evasion, Magic Accuracy, Magic Evasion and the rest of
   `profile_stats.notProvided`. No /checkparam parsing.
 * Maws: a zone change between a past (S) zone and its present twin marks the present zone opened. Manual
@@ -117,17 +135,17 @@ existing file.
 
 ## What is live-verified and what is not
 
-Nothing in this addon has run in game yet. The table below says how far each source is proven.
+Version 0.2.0 runs in game. The 0.2.2 changes (derived missions, visited zone ids, job-point guard) are tested offline only, on packet bytes captured in game. The table below says how far each source is proven.
 
 | Item | Status |
 |---|---|
 | 0x034 HP/SG bit decoding | layout proven by NavRouter on a retail client (121/121 HP, 98/98 SG); CharacterInfo's own decoder is tested offline only |
 | 0x113/0x118 currencies, 0x061 attributes/attack/defense, 0x063 merits, 0x056 bitfields | same layouts as fullcurrdump/fullstatdump/NavRouter, which work on PC1. Offline test: quest/mission counts and hex match the spec examples taken from the old outputs. |
 | 0x061 resistances, master level (0x65), home point field meaning, Unity bit order | **unverified** (fields.lua only) |
-| 0x063 order 5 (JP/CP per job) | **unverified** (fields.lua only) |
+| 0x063 order 5 (JP/CP per job) | matches the in-game totals (RDM spent 27 = the cost of the ranks the API reports) |
 | Enchanted-item charges (extdata) | **unverified**: no real enchanted-item capture yet |
 | HP-menu Rhapsody in White | not decoded (`null`) |
-| visitedZones bit→zone | raw only, by design |
+| visitedZones bit→zone | cited (XiPackets client handler, LandSandBoat); a retail capture decodes to 224 real zone ids, no Abyssea zones (not started) |
 | Mission/quest **names** | bundled from the local FFXI client DAT title tables (1121 quest names, 595 mission names), with a short `ci_name_overrides.lua` for nation-mission disambiguation and Adoulin quest relocations. See Known gaps. |
 | Windows atomic rename sequence | same pattern as NavRouter (`navrouter.lua:427-428`); tested on Linux Lua 5.1 only |
 | NavRouter import | file formats verified against copies of the real files from PC1 (`navrouter\hp_index.lua`/`sg_index.lua` rows with `index`/`offset` + `learned`, `Nav-Points.lua` `character`, `maws_opened` zone names, `hp_synced_t`/`sg_synced_t`); import test uses those real copies; the chat line reports home points, survival guides and maws read from the files |
@@ -151,6 +169,6 @@ has seen in its own cache, and (2) fills parts it never saw from FullStatDump's 
    `ci_name_overrides.lua` (bundled) > `ci_names.lua`.
    Format of `name_overrides.lua`: `return { names = {[log]={[id]='Name'}}, missions = {[missionLog]={[id]='Name'}}, hide = {[log]={[id]=true}}, relocate = {{from_log=,id=,to_log=,name=}} }`.
 2. Assault/Campaign completed bitfields (0xC0 second half, 0x30/0x38) are not exported, which matches the old
-   outputs.
+   outputs. Their bit-to-mission mapping is not verified.
 3. Manifest `stale` is never emitted: the site derives staleness from `updatedAt`.
 4. No auto-detection of a character rename. The data folder is keyed by name.

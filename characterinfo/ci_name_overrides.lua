@@ -1,4 +1,4 @@
--- CharacterInfo bundled name overrides (CANDIDATE written by datnames 0.1.0; not installed).
+-- CharacterInfo bundled name overrides (DAT-derived: written by datnames 0.1.0 from the client's own d_msg tables; ships with the addon).
 -- Generated 2026-12-05T17:14:36+01:00 from the FFXI client folder.
 -- Sources: d_msg tables ROM/176/60.DAT, ROM/176/61.DAT, ROM/176/62.DAT, ROM/176/63.DAT, ROM/176/64.DAT, ROM/176/65.DAT, ROM/176/66.DAT, ROM/196/6.DAT, ROM/242/64.DAT, ROM/293/70.DAT, ROM/293/71.DAT, ROM/176/67.DAT, ROM/176/68.DAT, ROM/176/69.DAT, ROM/176/70.DAT, ROM/176/71.DAT, ROM/176/73.DAT, ROM/196/7.DAT, ROM/222/18.DAT, ROM/223/12.DAT, ROM/223/13.DAT, ROM/293/69.DAT, ROM/333/4.DAT, ROM/364/36.DAT, ROM/176/72.DAT, ROM/196/8.DAT (SHA256 in dat-manifest.json).
 -- names come from the client DATs now (ci_names.lua). What is left here:
