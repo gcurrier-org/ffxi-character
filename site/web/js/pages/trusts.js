@@ -20,8 +20,7 @@ initPage("trusts", async ({ main, data, char }) => {
   const noteById = new Map((notes?.records || []).filter((n) => Number.isInteger(n.id)).map((n) => [n.id, n]));
   const { rows, learnedCount, total } = joinTrusts(sec.data.trustIds, spells, trusts);
   if (notes) for (const r of rows) if (r.learned) r.info = noteById.get(r.id) || null;
-  // a trust only counts as having notes when it has a role to file it under
-  for (const r of rows) if (r.info && !r.info.role) r.info = null;
+  // a note without a role (no source states one) is still shown, under "Role unconfirmed"
   const roles = trusts.vocab?.roles || [];
   const tagLabels = trusts.vocab?.tagLabels || {};
 
@@ -35,10 +34,13 @@ initPage("trusts", async ({ main, data, char }) => {
   const tag = el("select", { "aria-label": "Situation" }, el("option", { value: "", text: "Any situation" }), Object.entries(tagLabels).map(([k, v]) => el("option", { value: k, text: v })));
   main.append(el("div", { class: "toolbar" }, q, tag, el("span", { class: "small", text: "Tabs are trust roles (learned trusts only); unlearned trusts are listed under Not learned." })));
 
-  // tabs: one per role, plus learned trusts without notes (only if any), plus the not-learned list. No "All" tab.
+  // tabs: one per role, plus learned trusts whose role no source states, plus learned trusts without notes (each only
+  // if any), plus the not-learned list. No "All" tab.
   const inRole = (r) => r.info && roles.includes(r.info.role);
-  const noInfo = rows.filter((r) => r.learned && !inRole(r));
-  const tabDefs = [...roles.map((r) => ({ key: r, label: r })), ...(noInfo.length ? [{ key: "no-guide-notes", label: "No notes" }] : []), { key: "not-learned", label: "Not learned" }];
+  const noRole = rows.filter((r) => r.learned && r.info && !inRole(r));
+  const noInfo = rows.filter((r) => r.learned && !r.info);
+  const tabDefs = [...roles.map((r) => ({ key: r, label: r })), ...(noRole.length ? [{ key: "role-unconfirmed", label: "Role unconfirmed" }] : []),
+    ...(noInfo.length ? [{ key: "no-guide-notes", label: "No notes" }] : []), { key: "not-learned", label: "Not learned" }];
   const lists = Object.fromEntries(tabDefs.map((t) => [t.key, el("div", { class: "trust-list" })]));
   const unlearnedTable = dataTable([{ key: "name", label: "Trust" }, { key: "id", label: "Spell id", num: true }], [], { empty: "No unlearned trusts match." });
   lists["not-learned"] = el("div", {}, el("p", { class: "small", text: "Details are shown only for trusts the character has learned." }), unlearnedTable);
@@ -46,7 +48,7 @@ initPage("trusts", async ({ main, data, char }) => {
   mountTabs(main, strip);
   main.append(el("p", {}, srcLine(sec.data.source || "windower-api", sec.entry?.updatedAt)));
 
-  const tabOf = (r) => (!r.learned ? "not-learned" : inRole(r) ? r.info.role : "no-guide-notes");
+  const tabOf = (r) => (!r.learned ? "not-learned" : inRole(r) ? r.info.role : r.info ? "role-unconfirmed" : "no-guide-notes");
   function draw() {
     const term = q.value.trim().toLowerCase();
     const vis = rows.filter((r) => {
@@ -74,13 +76,14 @@ initPage("trusts", async ({ main, data, char }) => {
     if (!i) return el("article", { class: "trust-card" }, el("div", { class: "trust-top" }, el("h4", { class: "trust-name", text: r.name }), learnedBadge()), el("p", { class: "empty", text: "No notes for this trust." }));
     return el("article", { class: `trust-card ${ROLE_CLASS[i.role] || ""}` },
       el("div", { class: "trust-top" }, el("h4", { class: "trust-name", text: r.name }),
-        el("span", { class: "trust-jobs", text: `${i.role || "?"} · ${i.mainJob || "?"}${i.subJob ? " / " + i.subJob : ""}` }),
+        el("span", { class: "trust-jobs", text: `${i.role || "Role unconfirmed"} · ${i.mainJob || "?"}${i.subJob ? " / " + i.subJob : ""}` }),
         learnedBadge()),
       el("div", { class: "tags" }, (i.tags || []).map((t) => el("span", { class: "tag", text: tagLabels[t] || t }))),
       i.summary ? el("p", { class: "trust-desc", text: i.summary }) : null,
       (i.traits || []).length ? el("ul", { class: "traits" }, i.traits.map((t) => el("li", { text: t }))) : null,
       i.tip ? el("p", { class: "note", text: `Tip: ${i.tip}` }) : null,
       i.note ? el("p", { class: "note", text: i.note }) : null,
+      unconfirmedList(i),
       sourceLinks(i));
   }
   [q, tag].forEach((x) => x.addEventListener("input", draw));
@@ -91,6 +94,16 @@ initPage("trusts", async ({ main, data, char }) => {
 function learnedBadge() {
   return el("span", { class: "learned-wrap", title: "Learned status is read from the character's spell list" },
     badge("Learned", "ok"), el("span", { class: "learned-src", text: "spell list" }));
+}
+
+// What no source states (or what the wiki itself flags), with the reason. Empty for verified Trust Guide notes.
+const FIELD_LABEL = { role: "Role", job: "Job", summary: "What it does", all: "Everything" };
+function unconfirmedList(i) {
+  const u = (i.unconfirmed || []).filter((x) => x && typeof x === "object");
+  if (!u.length) return null;
+  const label = (f) => FIELD_LABEL[f] || (/^traits\[(\d+)\]$/.test(f) ? `Line ${Number(f.match(/\d+/)[0]) + 1}` : f);
+  return el("div", { class: "trust-unconfirmed" }, el("p", { class: "small", text: "Unconfirmed:" }),
+    el("ul", { class: "small" }, u.map((x) => el("li", { text: `${label(x.field)}: ${x.reason}` }))));
 }
 
 // Where the notes on a card were read: the wiki pages (FFXIclopedia first, BG-Wiki second).

@@ -1,12 +1,12 @@
 {
  "schema": "ffxi-ref/1",
  "dataset": "lineup-trust-features",
- "generatedAt": "2026-11-28T21:59:25+01:00",
+ "generatedAt": "2026-12-06T00:28:32+01:00",
  "generator": {
   "tool": "tools/lineups/build_trust_features.py",
   "version": "1.0"
  },
- "note": "Feature model for every learned trust in ref/trusts.json (no more, no fewer). Tags come only from the cited FFXIclopedia trust page and BG-Wiki BGWiki:Trusts section; each tag lists which of the two sources (ffx, bg) states it. self_only_buffs are enhancing spells the trust only casts on itself (per source) and are not party buffs. display_tags_from_trusts_json are the site UI tags, kept for reference.",
+ "note": "Feature model for every trust in ref/trusts.json, i.e. every Trust spell in res (no more, no fewer); a lineup only ever uses the ones the character has learned. Tags come only from the cited FFXIclopedia trust page and BG-Wiki BGWiki:Trusts section; each tag lists which of the two sources (ffx, bg) states it. self_only_buffs are enhancing spells the trust only casts on itself (per source) and are not party buffs. display_tags_from_trusts_json are the site UI tags, kept for reference.",
  "tag_source_keys": {
   "ffx": "FFXIclopedia trust page (sources.ffx.url)",
   "bg": "BG-Wiki BGWiki:Trusts section (sources.bg.url)"
@@ -62,10 +62,18 @@
    ]
   }
  },
- "duplicate_character_groups_in_learned": {
+ "duplicate_character_groups": {
+  "arciela": [
+   "Arciela II",
+   "Arciela"
+  ],
   "excenmille": [
    "Excenmille [S]",
    "Excenmille"
+  ],
+  "naja_salaheem": [
+   "Naja Salaheem",
+   "Naja (UC)"
   ],
   "prishe": [
    "Prishe",
@@ -83,6 +91,14 @@
    "Zeid",
    "Zeid II"
   ],
+  "ayame": [
+   "Ayame",
+   "Ayame (UC)"
+  ],
+  "iroha": [
+   "Iroha",
+   "Iroha II"
+  ],
   "tenzen": [
    "Tenzen",
    "Tenzen II"
@@ -91,12 +107,28 @@
    "Lilisette",
    "Lilisette II"
   ],
+  "ingrid": [
+   "Ingrid",
+   "Ingrid II"
+  ],
   "shantotto": [
    "Shantotto",
    "Shantotto II"
+  ],
+  "aldo": [
+   "Aldo",
+   "Aldo (UC)"
+  ],
+  "maat": [
+   "Maat",
+   "Maat (UC)"
+  ],
+  "mumor": [
+   "Mumor",
+   "Mumor II"
   ]
  },
- "count": 77,
+ "count": 122,
  "records": [
   {
    "id": 969,
@@ -6373,6 +6405,3648 @@
    "overrides": [],
    "confirmed": true,
    "unconfirmed_notes": []
+  },
+  {
+   "id": 919,
+   "name": "Gadalar",
+   "bg_name": "Gadalar",
+   "character_id": "gadalar",
+   "unity_concord": false,
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "BLM",
+   "tags": {
+    "nuke_aoe": [
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Spinning Scythe",
+     "sc": [
+      "Reverberation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Spiral Hell",
+     "sc": [
+      "Distortion",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Salamander Flame",
+     "sc": [
+      "Fusion",
+      "Light"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Vorpal Scythe",
+     "sc": [
+      "Scission",
+      "Transfixion"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Distortion",
+    "Fusion",
+    "Light",
+    "Reverberation",
+    "Scission",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "debuff",
+    "mb",
+    "aoe"
+   ],
+   "summary": "Spells: Firaga I - III, Blaze Spikes. Weapon skills: Spinning Scythe, Spiral Hell, Salamander Flame (aoe fire), Vorpal Scythe.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Gadalar",
+     "revid": 1781387,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Gadalar",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Gadalar"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 922,
+   "name": "Lehko Habhoka",
+   "bg_name": "Lehko Habhoka",
+   "character_id": "lehko_habhoka",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "BLM",
+   "tags": {
+    "nuke": [
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Iridal Pierce",
+     "sc": [
+      "Fragmentation",
+      "Light"
+     ],
+     "aoe": true
+    },
+    {
+     "name": "Lunar Revolution",
+     "sc": [
+      "Gravitation",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Debonair Rush",
+     "sc": [
+      "Detonation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Inspirit",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Fragmentation",
+    "Gravitation",
+    "Light",
+    "Reverberation",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "mb",
+    "aoe"
+   ],
+   "summary": "Spells: Single-target elemental nukes I - II. Weapon skills: Iridal Pierce (AoE), Lunar Revolution (Conal), Debonair Rush, Inspirit (AoE HP+MP restore+Erase).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Lehko_Habhoka",
+     "revid": 1781420,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Lehko_Habhoka",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Lehko Habhoka"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[2]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    }
+   ]
+  },
+  {
+   "id": 924,
+   "name": "Zazarg",
+   "bg_name": "Zazarg",
+   "character_id": "zazarg",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "WAR",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Howling Fist",
+     "sc": [
+      "Impaction",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Dragon Kick",
+     "sc": [
+      "Fragmentation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Asuran Fists",
+     "sc": [
+      "Gravitation",
+      "Liquefaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Meteoric Impact",
+     "sc": [
+      "Darkness",
+      "Fragmentation"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Darkness",
+    "Fragmentation",
+    "Gravitation",
+    "Impaction",
+    "Liquefaction",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [],
+   "summary": "Abilities: Focus. Weapon skills: Howling Fist, Dragon Kick, Asuran Fists, Meteoric Impact.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Zazarg",
+     "revid": 1781386,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Zazarg",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Zazarg"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[3]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ]
+  },
+  {
+   "id": 929,
+   "name": "Najelith",
+   "bg_name": "Najelith",
+   "character_id": "najelith",
+   "unity_concord": false,
+   "role": "Ranged Fighter",
+   "mainJob": "RNG",
+   "subJob": "RNG",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Cyclone",
+     "sc": [
+      "Detonation",
+      "Impaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Sidewinder",
+     "sc": [
+      "Detonation",
+      "Reverberation",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Empyreal Arrow",
+     "sc": [
+      "Fusion",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Typhonic Arrow",
+     "sc": [
+      "Fragmentation",
+      "Light"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Fragmentation",
+    "Fusion",
+    "Impaction",
+    "Light",
+    "Reverberation",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "aoe",
+    "sc"
+   ],
+   "summary": "Abilities: Barrage, Double Shot. Weapon skills: Cyclone, Sidewinder, Empyreal Arrow, Typhonic Arrow (Conal AoE).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Najelith",
+     "revid": 1781422,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Najelith",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Najelith"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 930,
+   "name": "Aldo",
+   "bg_name": "Aldo",
+   "character_id": "aldo",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "NIN",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "treasure_hunter": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Lock and Load",
+     "sc": [
+      "Fusion",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Shockstorm Edge",
+     "sc": [
+      "Detonation",
+      "Impaction"
+     ],
+     "aoe": true
+    },
+    {
+     "name": "Iniquitous Stab",
+     "sc": [
+      "Gravitation",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Choreographed Carnage",
+     "sc": [
+      "Darkness",
+      "Distortion"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Darkness",
+    "Detonation",
+    "Distortion",
+    "Fusion",
+    "Gravitation",
+    "Impaction",
+    "Reverberation",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "aoe",
+    "th"
+   ],
+   "summary": "Abilities: Bully, Sneak Attack, Assassin's Charge. Weapon skills: Lock and Load, Shockstorm Edge (AoE), Iniquitous Stab, Choreographed Carnage.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Aldo",
+     "revid": 1781472,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Aldo",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Aldo"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[0]",
+     "reason": "FFXIclopedia asks for more information on this line"
+    },
+    {
+     "field": "traits[3]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    }
+   ]
+  },
+  {
+   "id": 931,
+   "name": "Moogle",
+   "bg_name": "Moogle",
+   "character_id": "moogle",
+   "unity_concord": false,
+   "role": "Special",
+   "mainJob": "GEO",
+   "subJob": "BRD",
+   "tags": {},
+   "self_only_buffs": {},
+   "weapon_skills": [],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "buff"
+   ],
+   "summary": "",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Moogle",
+     "revid": 1781470,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Moogle",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Moogle"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[1]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    }
+   ]
+  },
+  {
+   "id": 932,
+   "name": "Fablinix",
+   "bg_name": "Fablinix",
+   "character_id": "fablinix",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "RDM",
+   "tags": {
+    "cure_tier_4": [
+     "ffx",
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "stun": [
+     "ffx",
+     "bg"
+    ],
+    "treasure_hunter": [
+     "ffx"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Bomb Toss",
+     "sc": [
+      "Detonation",
+      "Liquefaction"
+     ],
+     "aoe": true
+    },
+    {
+     "name": "Goblin Rush",
+     "sc": [
+      "Fusion",
+      "Impaction"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Fusion",
+    "Impaction",
+    "Liquefaction"
+   ],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "stun",
+    "aoe",
+    "sc",
+    "th"
+   ],
+   "summary": "Spells: Stun, Enwater, Cure I - IV. Weapon skills: Bomb Toss (AoE), Goblin Rush.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Fablinix",
+     "revid": 1781471,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Fablinix",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Fablinix"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 933,
+   "name": "Maat",
+   "bg_name": "Maat",
+   "character_id": "maat",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "THF",
+   "tags": {
+    "sc_ws": [
+     "bg"
+    ],
+    "treasure_hunter": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Asuran Fists",
+     "sc": [
+      "Gravitation",
+      "Liquefaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "One-Ilm Punch",
+     "sc": [
+      "Compression"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Combo",
+     "sc": [
+      "Impaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Dragon Kick",
+     "sc": [
+      "Fragmentation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Howling Fist",
+     "sc": [
+      "Impaction",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Bear Killer",
+     "sc": [
+      "Impaction",
+      "Reverberation"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Fragmentation",
+    "Gravitation",
+    "Impaction",
+    "Liquefaction",
+    "Reverberation",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "aoe",
+    "th"
+   ],
+   "summary": "Abilities: Mantra, Perfect Counter, Formless Strikes. Weapon skills: Asuran Fists, One-Ilm Punch, Combo, Dragon Kick, Howling Fist, Bear Killer (Conal).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Maat",
+     "revid": 1781391,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Maat",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Maat"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[0]",
+     "reason": "FFXIclopedia asks for more information on this line"
+    }
+   ]
+  },
+  {
+   "id": 946,
+   "name": "Mumor",
+   "bg_name": "Mumor",
+   "character_id": "mumor",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "DNC",
+   "subJob": "WAR",
+   "tags": {
+    "sc_ws": [
+     "bg"
+    ],
+    "step_debuff": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Skullbreaker",
+     "sc": [
+      "Induration",
+      "Reverberation"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Induration",
+    "Reverberation"
+   ],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "buff",
+    "debuff",
+    "stun",
+    "undead"
+   ],
+   "summary": "Abilities: Stutter Step, Haste Samba, Drain Samba/II/III, Saber Dance, Violent Flourish. Weapon skills: Skullbreaker.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Mumor",
+     "revid": 1806525,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Mumor",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Mumor"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 951,
+   "name": "Rahal",
+   "bg_name": "Rahal",
+   "character_id": "rahal",
+   "unity_concord": false,
+   "role": "Tank",
+   "mainJob": "PLD",
+   "subJob": "WAR",
+   "tags": {
+    "cure_tier_4": [
+     "ffx",
+     "bg"
+    ],
+    "enmity_tools": [
+     "ffx",
+     "bg"
+    ],
+    "phalanx": [
+     "ffx",
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "tank_defensive": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Fast Blade",
+     "sc": [
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Seraph Blade",
+     "sc": [
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Swift Blade",
+     "sc": [
+      "Gravitation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Savage Blade",
+     "sc": [
+      "Fragmentation",
+      "Scission"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Fragmentation",
+    "Gravitation",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "tank",
+    "heal",
+    "buff",
+    "sc"
+   ],
+   "summary": "Spells: Cure I - IV, Flash, Phalanx, Enlight. Abilities: Sentinel, Berserk, Provoke, Shield Bash. Weapon skills: Fast Blade, Seraph Blade, Swift Blade, Savage Blade.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Rahal",
+     "revid": 1798577,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Rahal",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Rahal"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 953,
+   "name": "Pieuje (UC)",
+   "bg_name": "Pieuje (UC)",
+   "character_id": "pieuje",
+   "unity_concord": true,
+   "role": "Healer",
+   "mainJob": "WHM",
+   "subJob": "PLD",
+   "tags": {
+    "cure_tier_6": [
+     "bg"
+    ],
+    "enmity_tools": [
+     "ffx"
+    ],
+    "erase": [
+     "ffx",
+     "bg"
+    ],
+    "haste": [
+     "ffx",
+     "bg"
+    ],
+    "na_spells": [
+     "bg"
+    ],
+    "protect": [
+     "ffx",
+     "bg"
+    ],
+    "shell": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Starlight",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Moonlight",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Nott",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "buff",
+    "debuff"
+   ],
+   "summary": "Spells: Cure I - VI, -na Spells, Erase, Esuna, Protect/ra I - V, Shell/ra I - V, Auspice, Haste. Abilities: Afflatus Misery, Sacrosanctity. Weapon skills: (5) Starlight, (25) Moonlight, (50) Nott.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Pieuje_(UC)",
+     "revid": 1797321,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Pieuje_(UC)",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Pieuje (UC)"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 954,
+   "name": "I. Shield (UC)",
+   "bg_name": "Invincible Shield (UC)",
+   "character_id": "i_shield",
+   "unity_concord": true,
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "COR",
+   "tags": {
+    "enmity_tools": [
+     "ffx",
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Raging Rush",
+     "sc": [
+      "Induration",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Steel Cyclone",
+     "sc": [
+      "Detonation",
+      "Distortion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Soturi's Fury",
+     "sc": [
+      "Fragmentation",
+      "Light"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Distortion",
+    "Fragmentation",
+    "Induration",
+    "Light",
+    "Reverberation"
+   ],
+   "display_tags_from_trusts_json": [
+    "sc"
+   ],
+   "summary": "Abilities: Provoke, Aggressor, Restraint, Retaliation, Warcry, Blood Rage, Tomahawk, Savagery. Weapon skills: (5) Raging Rush, (25) Steel Cyclone, (50) Soturi's Fury.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Invincible_Shield_(UC)",
+     "revid": 1781410,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Invincible_Shield_(UC)",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Invincible Shield (UC)"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 956,
+   "name": "Jakoh (UC)",
+   "bg_name": "Jakoh Wahcondalo (UC)",
+   "character_id": "jakoh",
+   "unity_concord": true,
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "WAR",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Dancing Edge",
+     "sc": [
+      "Detonation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Evisceration",
+     "sc": [
+      "Gravitation",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Sarva's Storm",
+     "sc": [
+      "Darkness",
+      "Distortion"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Darkness",
+    "Detonation",
+    "Distortion",
+    "Gravitation",
+    "Scission",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [],
+   "summary": "Abilities: Conspirator, Trick Attack, Sneak Attack, Feint. Weapon skills: (5) Dancing Edge, (25) Evisceration, (50) Sarva's Storm.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Jakoh_Wahcondalo_(UC)",
+     "revid": 1781411,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Jakoh_Wahcondalo_(UC)",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Jakoh Wahcondalo (UC)"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 957,
+   "name": "Flaviria (UC)",
+   "bg_name": "Flaviria (UC)",
+   "character_id": "flaviria",
+   "unity_concord": true,
+   "role": "Melee Fighter",
+   "mainJob": "DRG",
+   "subJob": "WAR",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Skewer",
+     "sc": [
+      "Impaction",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Impulse Drive",
+     "sc": [
+      "Gravitation",
+      "Induration"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Celidon's Torment",
+     "sc": [
+      "Fragmentation",
+      "Light"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Fragmentation",
+    "Gravitation",
+    "Impaction",
+    "Induration",
+    "Light",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [],
+   "summary": "Abilities: Jump, High Jump, Super Jump, Angon, Berserk. Weapon skills: (5) Skewer, (25) Impulse Drive, (50) Celidon's Torment.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Flaviria_(UC)",
+     "revid": 1781409,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Flaviria_(UC)",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Flaviria (UC)"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 958,
+   "name": "Babban",
+   "bg_name": "Babban Mheillea",
+   "character_id": "babban",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "MNK",
+   "tags": {
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Wild Oats",
+     "sc": [
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Headbutt",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Photosynthesis",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Petal Pirouette",
+     "sc": [],
+     "aoe": true
+    }
+   ],
+   "sc_properties": [
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "aoe"
+   ],
+   "summary": "Weapon skills: Wild Oats, Headbutt, Photosynthesis (Grants Regen), Petal Pirouette (Resets foe's TP to zero) (AoE).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Babban",
+     "revid": 1781469,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Babban_Mheillea",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Babban Mheillea"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 959,
+   "name": "Abenzio",
+   "bg_name": "Abenzio",
+   "character_id": "abenzio",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "WAR",
+   "tags": {
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Blank Gaze",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Antiphase",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Uppercut",
+     "sc": [
+      "Impaction",
+      "Liquefaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Blow",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Impaction",
+    "Liquefaction"
+   ],
+   "display_tags_from_trusts_json": [
+    "debuff",
+    "stun",
+    "aoe"
+   ],
+   "summary": "Weapon skills: Blank Gaze (Conal paralysis), Antiphase (AoE silence), Uppercut, Blow (Damage + Stun).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Abenzio",
+     "revid": 1781429,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Abenzio",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Abenzio"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 960,
+   "name": "Rughadjeen",
+   "bg_name": "Rughadjeen",
+   "character_id": "rughadjeen",
+   "unity_concord": false,
+   "role": "Tank",
+   "mainJob": "PLD",
+   "subJob": "PLD",
+   "tags": {
+    "cure_tier_4": [
+     "ffx",
+     "bg"
+    ],
+    "enmity_tools": [
+     "ffx",
+     "bg"
+    ],
+    "raise": [
+     "ffx",
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "tank_defensive": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Power Slash",
+     "sc": [
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Sickle Moon",
+     "sc": [
+      "Impaction",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Ground Strike",
+     "sc": [
+      "Distortion",
+      "Fragmentation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "20px|link=:Light",
+     "sc": [
+      "Distortion",
+      "Light"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Distortion",
+    "Fragmentation",
+    "Impaction",
+    "Light",
+    "Scission",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "tank",
+    "heal",
+    "raise",
+    "aoe",
+    "undead"
+   ],
+   "summary": "Spells: Holy, Flash, Cure I - IV, Raise. Abilities: Sentinel, Divine Emblem, Holy Circle, Chivalry. Weapon skills: Power Slash, Sickle Moon, Ground Strike, Victory Beacon (Conal AoE).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Rughadjeen",
+     "revid": 1783934,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Rughadjeen",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Rughadjeen"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[13]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ]
+  },
+  {
+   "id": 963,
+   "name": "Chacharoon",
+   "bg_name": "Chacharoon",
+   "character_id": "chacharoon",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "RNG",
+   "tags": {
+    "blind": [
+     "ffx"
+    ],
+    "non_engaging": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Sharp Eye",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Tripe Gripe",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Pocket Sand",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "debuff",
+    "aoe"
+   ],
+   "summary": "Weapon skills: Sharp Eye (Conal), Tripe Gripe, Pocket Sand (Conal).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Chacharoon",
+     "revid": 1795237,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Chacharoon",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Chacharoon"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[11]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ]
+  },
+  {
+   "id": 965,
+   "name": "Arciela",
+   "bg_name": "Arciela",
+   "character_id": "arciela",
+   "unity_concord": false,
+   "role": "Support",
+   "mainJob": "RDM",
+   "subJob": "PLD",
+   "tags": {
+    "addle": [
+     "bg"
+    ],
+    "dispel": [
+     "bg"
+    ],
+    "haste": [
+     "bg"
+    ],
+    "haste_ii": [
+     "ffx",
+     "bg"
+    ],
+    "paralyze": [
+     "ffx",
+     "bg"
+    ],
+    "protect": [
+     "ffx",
+     "bg"
+    ],
+    "refresh": [
+     "bg"
+    ],
+    "refresh_ii": [
+     "ffx",
+     "bg"
+    ],
+    "shell": [
+     "ffx",
+     "bg"
+    ],
+    "slow": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Guiding Light",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Illustrious Aid",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Dynastic Gravitas",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "debuff",
+    "aoe"
+   ],
+   "summary": "Spells: Refresh/II, Haste/II, Protect I - V, Shell I - V, Slow/II, Paralyze/II, Addle, Dispel. Abilities: Bellatrix of Light, Bellatrix of Shadows. Weapon skills: Guiding Light (AoE Atk+Def+M.Atk+M.Def Up), Illustrious Aid, Dynastic Gravitas.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Arciela",
+     "revid": 1781393,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Arciela",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Arciela"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 970,
+   "name": "Brygid",
+   "bg_name": "Brygid",
+   "character_id": "brygid",
+   "unity_concord": false,
+   "role": "Special",
+   "mainJob": "GEO",
+   "subJob": "BRD",
+   "tags": {},
+   "self_only_buffs": {},
+   "weapon_skills": [],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "buff"
+   ],
+   "summary": "",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Brygid",
+     "revid": 1781434,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Brygid",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Brygid"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 977,
+   "name": "Robel-Akbel",
+   "bg_name": "Robel-Akbel",
+   "character_id": "robel_akbel",
+   "unity_concord": false,
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "SMN",
+   "tags": {
+    "magic_burst": [
+     "ffx",
+     "bg"
+    ],
+    "nuke": [
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "stun": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Spirit Taker",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Null Blast",
+     "sc": [
+      "Compression",
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Quietus Sphere",
+     "sc": [
+      "Darkness",
+      "Gravitation"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Darkness",
+    "Fusion",
+    "Gravitation"
+   ],
+   "display_tags_from_trusts_json": [
+    "stun",
+    "mb",
+    "sc"
+   ],
+   "summary": "Spells: Single-target elemental nukes I - V, -aja, Stun. Weapon skills: Spirit Taker, Null Blast (restores MP equal to damage dealt), Quietus Sphere (AOE Dark).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Robel-Akbel",
+     "revid": 1781437,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Robel-Akbel",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Robel-Akbel"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[14]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ]
+  },
+  {
+   "id": 978,
+   "name": "Kupofried",
+   "bg_name": "Kupofried",
+   "character_id": "kupofried",
+   "unity_concord": false,
+   "role": "Special",
+   "mainJob": "GEO",
+   "subJob": "BRD",
+   "tags": {},
+   "self_only_buffs": {},
+   "weapon_skills": [],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [],
+   "summary": "",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Kupofried",
+     "revid": 1781473,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Kupofried",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Kupofried"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 980,
+   "name": "Yoran-Oran (UC)",
+   "bg_name": "Yoran-Oran (UC)",
+   "character_id": "yoran_oran",
+   "unity_concord": true,
+   "role": null,
+   "mainJob": "WHM",
+   "subJob": "BLM",
+   "tags": {
+    "cure_tier_6": [
+     "bg"
+    ],
+    "erase": [
+     "bg"
+    ],
+    "na_spells": [
+     "bg"
+    ],
+    "non_engaging": [
+     "bg"
+    ],
+    "protect": [
+     "ffx",
+     "bg"
+    ],
+    "shell": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Nott",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "buff"
+   ],
+   "summary": "Spells: Protectra I - V, Shellra I - V, -na spells, Cure I - VI, Erase, Stoneskin. Abilities: Afflatus Solace. Weapon skills: (50) Nott.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Yoran-Oran_(UC)",
+     "revid": 1781416,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Yoran-Oran_(UC)",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Yoran-Oran (UC)"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "role",
+     "reason": "FFXIclopedia gives no role; BG-Wiki files it under 'Unity Concord', which is not a role"
+    },
+    {
+     "field": "traits[1]",
+     "reason": "FFXIclopedia asks for more information on this line"
+    }
+   ]
+  },
+  {
+   "id": 981,
+   "name": "Sylvie (UC)",
+   "bg_name": "Sylvie (UC)",
+   "character_id": "sylvie",
+   "unity_concord": true,
+   "role": null,
+   "mainJob": "GEO",
+   "subJob": "WHM",
+   "tags": {
+    "cure_tier_4": [
+     "bg"
+    ],
+    "erase": [
+     "bg"
+    ],
+    "haste": [
+     "ffx",
+     "bg"
+    ],
+    "indi_acumen": [
+     "ffx",
+     "bg"
+    ],
+    "indi_precision": [
+     "ffx",
+     "bg"
+    ],
+    "indi_regen": [
+     "ffx",
+     "bg"
+    ],
+    "na_spells": [
+     "bg"
+    ],
+    "non_engaging": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Nott",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "buff"
+   ],
+   "summary": "Spells: Cure I - IV, -na Spells, Erase, Haste, Indi-Haste, Indi-Fury, Indi-Precision, Indi-Refresh, Indi-Regen, Indi-Acumen, Indi-Languor. Abilities: Entrust. Weapon skills: (50) Nott.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Sylvie_(UC)",
+     "revid": 1781415,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Sylvie_(UC)",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Sylvie (UC)"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "role",
+     "reason": "FFXIclopedia gives no role; BG-Wiki files it under 'Unity Concord', which is not a role"
+    },
+    {
+     "field": "traits[15]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    },
+    {
+     "field": "traits[17]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ]
+  },
+  {
+   "id": 984,
+   "name": "August",
+   "bg_name": "August",
+   "character_id": "august",
+   "unity_concord": false,
+   "role": "Tank",
+   "mainJob": "PLD",
+   "subJob": "WAR",
+   "tags": {
+    "cure_tier_4": [
+     "bg"
+    ],
+    "enmity_tools": [
+     "ffx",
+     "bg"
+    ],
+    "erase": [
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "tank_defensive": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Alabaster Burst",
+     "sc": [
+      "Detonation",
+      "Distortion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Null Field",
+     "sc": [
+      "Fusion",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tartaric Sigil",
+     "sc": [
+      "Compression",
+      "Fragmentation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Noble Frenzy",
+     "sc": [
+      "Gravitation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "No Quarter",
+     "sc": [
+      "Distortion",
+      "Light"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Detonation",
+    "Distortion",
+    "Fragmentation",
+    "Fusion",
+    "Gravitation",
+    "Light",
+    "Scission",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "tank",
+    "heal"
+   ],
+   "summary": "Spells: Cure I - IV, Flash, Holy II, Reprisal. Abilities: Sentinel, Provoke, Divine Emblem, Palisade, Daybreak (Wings). Weapon skills: Neutral: Alabaster Burst, Null Field, Tartaric Sigil, *Daybreak: Fulminous Fury, Noble Frenzy, No Quarter.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_August",
+     "revid": 1795247,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#August",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section August"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[0]",
+     "reason": "FFXIclopedia asks for more information on this line"
+    },
+    {
+     "field": "traits[2]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    },
+    {
+     "field": "traits[4]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    },
+    {
+     "field": "traits[5]",
+     "reason": "FFXIclopedia asks for more information on this line"
+    },
+    {
+     "field": "traits[6]",
+     "reason": "FFXIclopedia asks for more information on this line"
+    },
+    {
+     "field": "traits[23]",
+     "reason": "BG-Wiki asks for more information on this line"
+    }
+   ]
+  },
+  {
+   "id": 985,
+   "name": "Rosulatia",
+   "bg_name": "Rosulatia",
+   "character_id": "rosulatia",
+   "unity_concord": false,
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "DRK",
+   "tags": {},
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Baneful Blades",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Depraved Dandia",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Dryad Kiss",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Matriarchal Fiat",
+     "sc": [],
+     "aoe": true
+    },
+    {
+     "name": "Wildwood Indignation",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "buff",
+    "mb",
+    "aoe"
+   ],
+   "summary": "Spells: Stone I-V. Weapon skills: Baneful Blades, Depraved Dandia, Dryad Kiss (Haste+Regen), Matriarchal Fiat (AoE), Wildwood Indignation.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Rosulatia",
+     "revid": 1795248,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Rosulatia",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Rosulatia"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 986,
+   "name": "Teodor",
+   "bg_name": "Teodor",
+   "character_id": "teodor",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "BLM",
+   "subJob": "DRK",
+   "tags": {
+    "magic_burst": [
+     "ffx",
+     "bg"
+    ],
+    "nuke": [
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "silence": [
+     "ffx"
+    ],
+    "treasure_hunter": [
+     "ffx"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Sinner's Cross",
+     "sc": [
+      "Gravitation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Ravenous Assault",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Frenzied Thrust",
+     "sc": [
+      "Fragmentation",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Open Coffin",
+     "sc": [
+      "Compression",
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Hemocladis",
+     "sc": [
+      "Darkness",
+      "Distortion"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Darkness",
+    "Distortion",
+    "Fragmentation",
+    "Fusion",
+    "Gravitation",
+    "Scission",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "debuff",
+    "mb"
+   ],
+   "summary": "Spells: -ja Spells, -ga Spells (Magic Burst only). Abilities: Start from Scratch. Weapon skills: Sinner's Cross, Ravenous Assault (Drain), Frenzied Thrust, Open Coffin, Hemocladis (Restores Teodor's HP).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Teodor",
+     "revid": 1795819,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Teodor",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Teodor"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[0]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    },
+    {
+     "field": "traits[1]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    },
+    {
+     "field": "traits[5]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    }
+   ]
+  },
+  {
+   "id": 990,
+   "name": "Morimar",
+   "bg_name": "Morimar",
+   "character_id": "morimar",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "BST",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "12 Blades of Remorse",
+     "sc": [
+      "Distortion",
+      "Light"
+     ],
+     "aoe": true
+    },
+    {
+     "name": "Into the Light",
+     "sc": [
+      "Fusion",
+      "Impaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Arduous Decision",
+     "sc": [
+      "Compression",
+      "Fragmentation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Camaraderie of the Crevasse",
+     "sc": [
+      "Detonation",
+      "Impaction"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Detonation",
+    "Distortion",
+    "Fragmentation",
+    "Fusion",
+    "Impaction",
+    "Light"
+   ],
+   "display_tags_from_trusts_json": [
+    "debuff",
+    "aoe",
+    "sc"
+   ],
+   "summary": "Abilities: Vehement Resolution. Weapon skills: 12 Blades of Remorse (AoE), Into the Light, Arduous Decision (Silence), Camaraderie of the Crevasse.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Morimar",
+     "revid": 1795198,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Morimar",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Morimar"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[1]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    }
+   ]
+  },
+  {
+   "id": 991,
+   "name": "Darrcuiln",
+   "bg_name": "Darrcuiln",
+   "character_id": "darrcuiln",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "WAR",
+   "subJob": "RDM",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Howling Gust",
+     "sc": [
+      "Compression",
+      "Fragmentation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Starward Yowl",
+     "sc": [
+      "Gravitation",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Righteous Rasp",
+     "sc": [
+      "Fusion",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Aurous Charge",
+     "sc": [
+      "Liquefaction",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Stalking Prey",
+     "sc": [
+      "Fragmentation",
+      "Light"
+     ],
+     "aoe": true
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Fragmentation",
+    "Fusion",
+    "Gravitation",
+    "Light",
+    "Liquefaction",
+    "Reverberation",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "aoe",
+    "sc"
+   ],
+   "summary": "Weapon skills: Howling Gust, Starward Yowl, Righteous Rasp, Aurous Charge, Stalking Prey (AoE).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Darrcuiln",
+     "revid": 1781439,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Darrcuiln",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Darrcuiln"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[4]",
+     "reason": "FFXIclopedia asks for more information on this line"
+    }
+   ]
+  },
+  {
+   "id": 992,
+   "name": "AAHM",
+   "bg_name": "Ark Angel HM",
+   "character_id": "aahm",
+   "unity_concord": false,
+   "role": "Tank",
+   "mainJob": "NIN",
+   "subJob": "WAR",
+   "tags": {
+    "enmity_tools": [
+     "ffx",
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "shadows": [
+     "ffx",
+     "bg"
+    ],
+    "stun": [
+     "bg"
+    ],
+    "tank_defensive": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Chant du Cygne",
+     "sc": [
+      "Distortion",
+      "Light"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Swift Blade",
+     "sc": [
+      "Gravitation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Cross Reaver",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Distortion",
+    "Gravitation",
+    "Light"
+   ],
+   "display_tags_from_trusts_json": [
+    "tank",
+    "debuff",
+    "stun",
+    "aoe"
+   ],
+   "summary": "Spells: Migawari: Ichi, Utsusemi: Ichi/Ni, Hojo: Ichi/Ni, Kurayami: Ichi/Ni. Abilities: Innin, Yonin, Provoke, Berserk, Warcry. Weapon skills: Chant du Cygne, Swift Blade, Cross Reaver (Unique Conal Stun).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_AAHM",
+     "revid": 1784016,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Ark_Angel_HM",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Ark Angel HM"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[11]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ]
+  },
+  {
+   "id": 993,
+   "name": "AAEV",
+   "bg_name": "Ark Angel EV",
+   "character_id": "aaev",
+   "unity_concord": false,
+   "role": "Tank",
+   "mainJob": "PLD",
+   "subJob": "WHM",
+   "tags": {
+    "cure_tier_4": [
+     "ffx",
+     "bg"
+    ],
+    "enmity_tools": [
+     "ffx",
+     "bg"
+    ],
+    "phalanx": [
+     "ffx",
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "silence": [
+     "ffx"
+    ],
+    "tank_defensive": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Chant du Cygne",
+     "sc": [
+      "Distortion",
+      "Light"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Vorpal Blade",
+     "sc": [
+      "Impaction",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Dominion Slash",
+     "sc": [],
+     "aoe": true
+    },
+    {
+     "name": "Arrogance Incarnate",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Distortion",
+    "Impaction",
+    "Light",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "tank",
+    "heal",
+    "buff",
+    "debuff",
+    "aoe",
+    "sc"
+   ],
+   "summary": "Spells: Flash, Phalanx, Cure I - IV, Enlight, Reprisal. Abilities: Chivalry, Palisade, Sentinel, Divine Emblem, Rampart, Shield Strike. Weapon skills: Chant du Cygne, Vorpal Blade, Dominion Slash (AoE), Arrogance Incarnate (AoE Spirits Within).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_AAEV",
+     "revid": 1784021,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Ark_Angel_EV",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Ark Angel EV"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[0]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    },
+    {
+     "field": "traits[12]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ]
+  },
+  {
+   "id": 994,
+   "name": "AAMR",
+   "bg_name": "Ark Angel MR",
+   "character_id": "aamr",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "BST",
+   "subJob": "THF",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "treasure_hunter": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Cloudsplitter",
+     "sc": [
+      "Darkness",
+      "Fragmentation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Calamity",
+     "sc": [
+      "Impaction",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Rampage",
+     "sc": [
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Havoc Spiral",
+     "sc": [],
+     "aoe": true
+    }
+   ],
+   "sc_properties": [
+    "Darkness",
+    "Fragmentation",
+    "Impaction",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "debuff",
+    "aoe",
+    "th"
+   ],
+   "summary": "Abilities: Sneak Attack, Trick Attack. Weapon skills: Cloudsplitter, Calamity, Rampage, Havoc Spiral (AoE).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_AAMR",
+     "revid": 1784018,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Ark_Angel_MR",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Ark Angel MR"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[11]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ]
+  },
+  {
+   "id": 995,
+   "name": "AATT",
+   "bg_name": "Ark Angel TT",
+   "character_id": "aatt",
+   "unity_concord": false,
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "DRK",
+   "tags": {
+    "magic_burst": [
+     "bg"
+    ],
+    "nuke": [
+     "ffx",
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "sleep": [
+     "ffx",
+     "bg"
+    ],
+    "stun": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Guillotine",
+     "sc": [
+      "Induration"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Amon Drive",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Induration"
+   ],
+   "display_tags_from_trusts_json": [
+    "debuff",
+    "stun",
+    "mb",
+    "aoe",
+    "sc"
+   ],
+   "summary": "Spells: Single-target elemental nukes I - V, Sleepga/II, Bio/II, Poison/II, Aspir, Stun. Abilities: Elemental Seal, Last Resort, Souleater. Weapon skills: Guillotine, Amon Drive (AoE Paralyze+Petrify).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_AATT",
+     "revid": 1784017,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Ark_Angel_TT",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Ark Angel TT"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[12]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ]
+  },
+  {
+   "id": 996,
+   "name": "AAGK",
+   "bg_name": "Ark Angel GK",
+   "character_id": "aagk",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "SAM",
+   "subJob": "DRG",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Tachi: Fudo",
+     "sc": [
+      "Distortion",
+      "Light"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Gekko",
+     "sc": [
+      "Distortion",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Kasha",
+     "sc": [
+      "Compression",
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Yukikaze",
+     "sc": [
+      "Detonation",
+      "Induration"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Dragonfall",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Detonation",
+    "Distortion",
+    "Fusion",
+    "Induration",
+    "Light",
+    "Reverberation"
+   ],
+   "display_tags_from_trusts_json": [
+    "debuff",
+    "aoe",
+    "sc"
+   ],
+   "summary": "Abilities: Hasso, Konzen-ittai, Hagakure, Meditate, Sekkanoki, Jump, High Jump. Weapon skills: Tachi: Fudo, Tachi: Gekko, Tachi: Kasha, Tachi: Yukikaze, Dragonfall (AoE Damage + Bind).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_AAGK",
+     "revid": 1784019,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Ark_Angel_GK",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Ark Angel GK"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[10]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ]
+  },
+  {
+   "id": 998,
+   "name": "Ygnas",
+   "bg_name": "Ygnas",
+   "character_id": "ygnas",
+   "unity_concord": false,
+   "role": "Healer",
+   "mainJob": "WHM",
+   "subJob": "PLD",
+   "tags": {
+    "cure_tier_6": [
+     "ffx",
+     "bg"
+    ],
+    "erase": [
+     "ffx",
+     "bg"
+    ],
+    "haste": [
+     "ffx",
+     "bg"
+    ],
+    "na_spells": [
+     "bg"
+    ],
+    "protect": [
+     "ffx",
+     "bg"
+    ],
+    "regen": [
+     "ffx"
+    ],
+    "shell": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Deific Gambol",
+     "sc": [],
+     "aoe": true
+    },
+    {
+     "name": "Phototropic Blessing",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Phototropic Wrath",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Sacred Caper",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "heal",
+    "buff",
+    "aoe"
+   ],
+   "summary": "Spells: Cure I - VI, Protect/ra I - V, Shell/ra I - V, -na Spells, Erase, Haste. Weapon skills: Deific Gambol (AoE), Phototropic Blessing, Phototropic Wrath, Sacred Caper.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ygnas",
+     "revid": 1781404,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Ygnas",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Ygnas"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[14]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    },
+    {
+     "field": "traits[16]",
+     "reason": "BG-Wiki asks for more information on this line"
+    }
+   ]
+  },
+  {
+   "id": 999,
+   "name": "Monberaux",
+   "bg_name": "Monberaux",
+   "character_id": "monberaux",
+   "unity_concord": false,
+   "role": "Support",
+   "mainJob": "PLD",
+   "subJob": "RUN",
+   "tags": {
+    "erase": [
+     "bg"
+    ],
+    "non_engaging": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [
+    "debuff",
+    "aoe"
+   ],
+   "summary": "Abilities: Cover, Mix (See Below).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Monberaux",
+     "revid": 1781405,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Monberaux",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Monberaux"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 1002,
+   "name": "Cornelia",
+   "bg_name": "Cornelia",
+   "character_id": "cornelia",
+   "unity_concord": false,
+   "role": "Special",
+   "mainJob": "GEO",
+   "subJob": "BRD",
+   "tags": {
+    "indi_precision": [
+     "ffx"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [],
+   "sc_properties": [],
+   "display_tags_from_trusts_json": [],
+   "summary": "",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Cornelia",
+     "revid": 1781474,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Cornelia",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Cornelia"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 1003,
+   "name": "Matsui-P",
+   "bg_name": "Matsui-P",
+   "character_id": "matsui_p",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "NIN",
+   "subJob": "BLM",
+   "tags": {
+    "magic_burst": [
+     "ffx",
+     "bg"
+    ],
+    "nuke": [
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "shadows": [
+     "ffx",
+     "bg"
+    ],
+    "stun": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Blade: Rin",
+     "sc": [
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Blade: Retsu",
+     "sc": [
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Blade: Ei",
+     "sc": [
+      "Compression"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Blade: Jin",
+     "sc": [
+      "Detonation",
+      "Impaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Blade: Ten",
+     "sc": [
+      "Gravitation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Blade: Ku",
+     "sc": [
+      "Gravitation",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Blade: Kamu",
+     "sc": [
+      "Compression",
+      "Fragmentation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Blade: Hi",
+     "sc": [
+      "Darkness",
+      "Gravitation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Blade: Shun",
+     "sc": [
+      "Fusion",
+      "Impaction"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Darkness",
+    "Detonation",
+    "Fragmentation",
+    "Fusion",
+    "Gravitation",
+    "Impaction",
+    "Scission",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "debuff",
+    "stun",
+    "mb",
+    "sc",
+    "undead"
+   ],
+   "summary": "Spells: Utsusemi: Ichi/Ni/San, Elemental Ninjutsu (San), Single-target elemental nukes I, Burn, Migawari: Ichi, Kakka: Ichi, Myoshu: Ichi, Yurin: Ichi, Aisha: Ichi, Aspir, Stun. Abilities: Innin, Sange, Elemental Seal, Futae, Mana Wall. Weapon skills: (1) Blade: Rin, (9) Blade: Retsu, (55) Blade: Ei, (60) Blade: Jin, (66) Blade: Ten, (72) Blade: Ku, (75) Blade: Kamu, (85) Blade: Hi, (91) Blade: Shun.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Matsui-P",
+     "revid": 1781353,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Matsui-P",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Matsui-P"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 1005,
+   "name": "Ayame (UC)",
+   "bg_name": "Ayame (UC)",
+   "character_id": "ayame",
+   "unity_concord": true,
+   "role": "Melee Fighter",
+   "mainJob": "SAM",
+   "subJob": "WAR",
+   "tags": {
+    "magic_burst": [
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Tachi: Jinpu",
+     "sc": [
+      "Detonation",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Koki",
+     "sc": [
+      "Impaction",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Mudo",
+     "sc": [
+      "Distortion",
+      "Light"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Kasha",
+     "sc": [
+      "Compression",
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Tachi: Ageha",
+     "sc": [
+      "Compression",
+      "Scission"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Detonation",
+    "Distortion",
+    "Fusion",
+    "Impaction",
+    "Light",
+    "Reverberation",
+    "Scission"
+   ],
+   "display_tags_from_trusts_json": [
+    "debuff",
+    "mb"
+   ],
+   "summary": "Abilities: Blade Bash, Sengikori, Hasso, Third Eye, Shikikoyo, Meditate. Weapon skills: (5) Tachi: Jinpu, (25) Tachi: Koki, (50) Tachi: Mudo, (60) Tachi: Kasha, (70) Tachi: Ageha.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ayame_(UC)",
+     "revid": 1781408,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Ayame_(UC)",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Ayame (UC)"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[0]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    }
+   ]
+  },
+  {
+   "id": 1006,
+   "name": "Maat (UC)",
+   "bg_name": "Maat (UC)",
+   "character_id": "maat",
+   "unity_concord": true,
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "WAR",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Hollow Smite",
+     "sc": [
+      "Fragmentation",
+      "Light"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Fragmentation",
+    "Light"
+   ],
+   "display_tags_from_trusts_json": [
+    "sc"
+   ],
+   "summary": "Abilities: Chakra, Counterstance, Impetus. Weapon skills: (50) Hollow Smite.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Maat_(UC)",
+     "revid": 1781412,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Maat_(UC)",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Maat (UC)"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 1007,
+   "name": "Aldo (UC)",
+   "bg_name": "Aldo (UC)",
+   "character_id": "aldo",
+   "unity_concord": true,
+   "role": "Melee Fighter",
+   "mainJob": "THF",
+   "subJob": "NIN",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Sarva's Storm",
+     "sc": [
+      "Darkness",
+      "Distortion"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Darkness",
+    "Distortion"
+   ],
+   "display_tags_from_trusts_json": [
+    "sc"
+   ],
+   "summary": "Abilities: Bully, Sneak Attack. Weapon skills: (50) Sarva's Storm.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Aldo_(UC)",
+     "revid": 1781406,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Aldo_(UC)",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Aldo (UC)"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 1008,
+   "name": "Naja (UC)",
+   "bg_name": "Naja Salaheem (UC)",
+   "character_id": "naja_salaheem",
+   "unity_concord": true,
+   "role": "Melee Fighter",
+   "mainJob": "MNK",
+   "subJob": "WAR",
+   "tags": {
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Peacebreaker",
+     "sc": [
+      "Distortion",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Hexa Strike",
+     "sc": [
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Nott",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Black Halo",
+     "sc": [
+      "Compression",
+      "Fragmentation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Justicebreaker",
+     "sc": [
+      "Darkness",
+      "Gravitation"
+     ],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Compression",
+    "Darkness",
+    "Distortion",
+    "Fragmentation",
+    "Fusion",
+    "Gravitation",
+    "Reverberation"
+   ],
+   "display_tags_from_trusts_json": [
+    "debuff",
+    "sc"
+   ],
+   "summary": "Weapon skills: (5) Peacebreaker, (25) Hexa Strike, (50) Nott, (60) Black Halo, (70) Justicebreaker.",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Naja_Salaheem_(UC)",
+     "revid": 1781413,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Naja_Salaheem_(UC)",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Naja Salaheem (UC)"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 1015,
+   "name": "Mumor II",
+   "bg_name": "Mumor II",
+   "character_id": "mumor",
+   "unity_concord": false,
+   "role": "Offensive Caster",
+   "mainJob": "BLM",
+   "subJob": "DNC",
+   "tags": {
+    "nuke": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "stun": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Lovely Miracle Waltz",
+     "sc": [
+      "Impaction",
+      "Liquefaction",
+      "Scission"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Shining Summer Samba",
+     "sc": [
+      "Liquefaction",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Neo Crystal Jig",
+     "sc": [
+      "Fusion",
+      "Transfixion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Super Crusher Jig",
+     "sc": [
+      "Gravitation",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Eternal Vana Illusion",
+     "sc": [
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Final Eternal Heart",
+     "sc": [
+      "Fragmentation"
+     ],
+     "aoe": true
+    }
+   ],
+   "sc_properties": [
+    "Fragmentation",
+    "Fusion",
+    "Gravitation",
+    "Impaction",
+    "Liquefaction",
+    "Reverberation",
+    "Scission",
+    "Transfixion"
+   ],
+   "display_tags_from_trusts_json": [
+    "stun",
+    "mb",
+    "aoe"
+   ],
+   "summary": "Spells: Single-target elemental nukes I - V, Stun, -ja Spells (Magic Burst + Aura only). Abilities: Firesday Night Fever (boost to all status, grants visible aura). Weapon skills: Lovely Miracle Waltz, Shining Summer Samba, Neo Crystal Jig, Super Crusher Jig, Eternal Vana Illusion, Final Eternal Heart (AoE).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Mumor_II",
+     "revid": 1806816,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Mumor_II",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Mumor II"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[5]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    },
+    {
+     "field": "traits[9]",
+     "reason": "BG-Wiki flags this line as needing verification"
+    }
+   ]
+  },
+  {
+   "id": 1016,
+   "name": "Ingrid II",
+   "bg_name": "Ingrid II",
+   "character_id": "ingrid",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "WHM",
+   "subJob": "WAR",
+   "tags": {
+    "banish": [
+     "ffx",
+     "bg"
+    ],
+    "cursna": [
+     "ffx",
+     "bg"
+    ],
+    "magic_burst": [
+     "ffx",
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_partner": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Merciless Strike",
+     "sc": [
+      "Detonation",
+      "Impaction"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Moonlight",
+     "sc": [],
+     "aoe": false
+    },
+    {
+     "name": "Inexorable Strike",
+     "sc": [
+      "Fusion",
+      "Light"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Ruthlessness",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Detonation",
+    "Fusion",
+    "Impaction",
+    "Light"
+   ],
+   "display_tags_from_trusts_json": [
+    "mb",
+    "aoe",
+    "sc",
+    "undead"
+   ],
+   "summary": "Spells: Banish I - III, Cursna, Holy. Abilities: Self-Aggrandizement. Weapon skills: Merciless Strike, Moonlight, Inexorable Strike, Ruthlessness (Conal Drain).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ingrid_II",
+     "revid": 1784014,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Ingrid_II",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Ingrid II"
+    }
+   },
+   "overrides": [],
+   "confirmed": true,
+   "unconfirmed_notes": []
+  },
+  {
+   "id": 1018,
+   "name": "Iroha II",
+   "bg_name": "Iroha II",
+   "character_id": "iroha",
+   "unity_concord": false,
+   "role": "Melee Fighter",
+   "mainJob": "SAM",
+   "subJob": "WHM",
+   "tags": {
+    "magic_burst": [
+     "ffx",
+     "bg"
+    ],
+    "protect": [
+     "ffx",
+     "bg"
+    ],
+    "sc_level3": [
+     "bg"
+    ],
+    "sc_ws": [
+     "bg"
+    ],
+    "shell": [
+     "ffx",
+     "bg"
+    ]
+   },
+   "self_only_buffs": {},
+   "weapon_skills": [
+    {
+     "name": "Amatsu: Kyori",
+     "sc": [
+      "Induration"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Amatsu: Hanadoki",
+     "sc": [
+      "Impaction",
+      "Reverberation"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Amatsu: Suien",
+     "sc": [
+      "Fusion"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Amatsu: Gachirin",
+     "sc": [
+      "Fragmentation",
+      "Light"
+     ],
+     "aoe": false
+    },
+    {
+     "name": "Rise From Ashes",
+     "sc": [],
+     "aoe": false
+    }
+   ],
+   "sc_properties": [
+    "Fragmentation",
+    "Fusion",
+    "Impaction",
+    "Induration",
+    "Light",
+    "Reverberation"
+   ],
+   "display_tags_from_trusts_json": [
+    "buff",
+    "debuff",
+    "mb",
+    "aoe",
+    "sc"
+   ],
+   "summary": "Spells: Protectra V, Shellra V, Flare II. Abilities: Hasso, Save TP (400), Meditate, Third Eye. Weapon skills: Amatsu: Kyori (Fire), Amatsu: Hanadoki (Light + Chance to Dispel), Amatsu: Suien (Fire), Amatsu: Gachirin (Light), Rise From Ashes (AoE Restore HP + MP + Stoneskin).",
+   "sources": {
+    "ffx": {
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Iroha_II",
+     "revid": 1781382,
+     "via": "FFXIclopedia MediaWiki API action=parse"
+    },
+    "bg": {
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Iroha_II",
+     "revid": 780107,
+     "via": "BG-Wiki MediaWiki API action=parse page=BGWiki:Trusts, section Iroha II"
+    }
+   },
+   "overrides": [],
+   "confirmed": false,
+   "unconfirmed_notes": [
+    {
+     "field": "traits[2]",
+     "reason": "FFXIclopedia flags this line as needing verification"
+    }
+   ]
   }
  ]
 }

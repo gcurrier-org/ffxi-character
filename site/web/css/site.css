@@ -118,6 +118,9 @@ h4 { font-size: 16px; font-weight: 600; margin: 0 0 6px; color: var(--ink); }
 .traits { margin: 0; padding-left: 18px; color: var(--ink-dim); font-size: 14px; }
 .traits li { margin: 2px 0; }
 .note { margin: 8px 0 0; font-size: 13px; color: #d4c7a0; border-left: 2px solid var(--gold-2); padding-left: 10px; }
+.trust-unconfirmed { margin: 8px 0 0; border-left: 2px solid var(--line); padding-left: 10px; color: var(--ink-mute); }
+.trust-unconfirmed p, .trust-unconfirmed ul { margin: 0; }
+.trust-unconfirmed ul { padding-left: 18px; }
 .empty { color: var(--ink-mute); font-style: italic; padding: 16px 0; }
 
 .lineup { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin: 0 0 16px; }

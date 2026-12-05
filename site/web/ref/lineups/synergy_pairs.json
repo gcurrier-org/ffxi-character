@@ -1,12 +1,12 @@
 {
  "schema": "ffxi-ref/1",
  "dataset": "lineup-synergy-pairs",
- "generatedAt": "2026-11-30T22:44:31+01:00",
+ "generatedAt": "2026-12-06T00:30:50+01:00",
  "generator": {
   "tool": "tools/lineups/build_synergy.py",
   "version": "1.0"
  },
- "note": "Documented trust interactions among learned trusts only. basis=sourced: the wiki/forum states the interaction as behavior. basis=community_practice: the wiki states a recommendation/opinion; weighted lower. Scoring multipliers are in scoring_weights.json.",
+ "note": "Documented trust interactions among all trusts in ref/trusts.json (every Trust spell in res); a lineup only uses the ones the character has learned. basis=sourced: the wiki/forum states the interaction as behavior. basis=community_practice: the wiki states a recommendation/opinion; weighted lower. Scoring multipliers are in scoring_weights.json.",
  "pairs": [
   {
    "id": "rainemard_curilla",
@@ -286,6 +286,434 @@
      "quote": "Minuet: sometimes Ulmia plays both Marches, and Joachim does Valor Minuet V for his second song. Minne: when both Marches and Madrigals are performed by other Bards, Knight's Minne V."
     }
    ]
+  },
+  {
+   "id": "aldo_lion",
+   "members": [
+    "Aldo",
+    "Lion"
+   ],
+   "type": "stat_bonus",
+   "basis": "sourced",
+   "strength": 1.0,
+   "effect": "Aldo gains an enhanced Dual Wield effect (level 20+) and Lion gains attack speed when both are present (Lion II does not count).",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Aldo",
+     "via": "BGWiki:Trusts section Aldo",
+     "quote": "Aldo/Lion/Zeid: When two or three of them are in a party together, they gain a power boost from each of the others in the party. Aldo gains an \"enhances Dual Wield effect\" bonus (Requires level 20 or greater). Lion gains an attack speed increase ~6%/~12%."
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Aldo",
+     "quote": "Synergy: When teamed up with Lion (at level 20 minimum), he gains enhanced Dual Wield. With Zeid, he gains enhanced attack. Lion II and Zeid II do not work."
+    },
+    {
+     "wiki": "sqex-forum",
+     "url": "https://forum.square-enix.com/ffxi/threads/41421-DD-Trusts-are-terrible?p=508133&viewfull=1#post508133",
+     "quote": "Official synergy hint cited by BG-Wiki."
+    }
+   ]
+  },
+  {
+   "id": "aldo_zeid",
+   "members": [
+    "Aldo",
+    "Zeid"
+   ],
+   "type": "stat_bonus",
+   "basis": "sourced",
+   "strength": 1.0,
+   "effect": "Aldo and Zeid gain a power boost from each other; Zeid gains an attack bonus (Zeid II does not count).",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Aldo",
+     "via": "BGWiki:Trusts section Aldo",
+     "quote": "Aldo/Lion/Zeid: When two or three of them are in a party together, they gain a power boost from each of the others in the party. ... Zeid gains an attack bonus ~10%/~20%."
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Aldo",
+     "quote": "With Zeid, he gains enhanced attack. Lion II and Zeid II do not work."
+    },
+    {
+     "wiki": "sqex-forum",
+     "url": "https://forum.square-enix.com/ffxi/threads/41421-DD-Trusts-are-terrible?p=508133&viewfull=1#post508133",
+     "quote": "Official synergy hint cited by BG-Wiki."
+    }
+   ]
+  },
+  {
+   "id": "mumor_uka",
+   "members": [
+    "Mumor",
+    "Uka Totlihn"
+   ],
+   "type": "stat_bonus",
+   "basis": "sourced",
+   "strength": 1.0,
+   "effect": "Mumor gains ~10% samba duration and Uka Totlihn ~10% waltz potency when both are present.",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Mumor",
+     "via": "BGWiki:Trusts section Mumor",
+     "quote": "Uka Totlihn: By summoning them both at the same time, the stats of the abilities they use will increase. Mumor gains ~10% enhanced samba duration. Uka gains ~10% enhanced waltz potency."
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Mumor",
+     "quote": "Gains increased Samba effect duration with Trust: Uka Totlihn present"
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Uka_Totlihn",
+     "quote": "Synergy: Gains enhanced waltz potency with Trust: Mumor."
+    },
+    {
+     "wiki": "sqex-forum",
+     "url": "https://forum.square-enix.com/ffxi/threads/43262-%E2%80%9CFreshly-Picked-Vana%E2%80%99diel-9%E2%80%9D-Digest?p=515770&viewfull=1#post515770",
+     "quote": "Official synergy hint cited by BG-Wiki."
+    }
+   ]
+  },
+  {
+   "id": "trion_pieuje",
+   "members": [
+    "Trion",
+    "Pieuje (UC)"
+   ],
+   "type": "ability_link",
+   "basis": "sourced",
+   "strength": 0.5,
+   "effect": "Pieuje (UC) casts Regen only on Trion and prioritizes Trion for Haste and -na spells.",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Pieuje_(UC)",
+     "via": "BGWiki:Trusts section Pieuje (UC)",
+     "quote": "Trion: Pieuje only uses Regen on Trion. Pieuje prioritizes Trion > Player > Others when casting Haste and -na Spells"
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Pieuje_(UC)",
+     "quote": "Synergy: Casts Regen on his PLD brother Trion."
+    }
+   ]
+  },
+  {
+   "id": "rughadjeen_mihli",
+   "members": [
+    "Rughadjeen",
+    "Mihli Aliapoh"
+   ],
+   "type": "stat_bonus",
+   "basis": "sourced",
+   "strength": 1.0,
+   "effect": "Mihli Aliapoh gains +25% Cure Potency. Rughadjeen has Damage Taken -29% in combat while another serpent general is present.",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Rughadjeen",
+     "via": "BGWiki:Trusts section Rughadjeen",
+     "quote": "Mihli Aliapoh/Gadalar/Zazarg/Najelith: Rughadjeen empowers the other serpent generals. Mihli Aliapoh gains +25% Cure Potency increase. When any other serpent generals are in the party, Rughadjeen has Damage Taken -29% while in combat with a foe."
+    },
+    {
+     "wiki": "sqex-forum",
+     "url": "https://forum.square-enix.com/ffxi/threads/45544-Freshly-Picked-Vana-diel-14-Digest?p=535931&viewfull=1#post535931",
+     "quote": "Official synergy hint cited by BG-Wiki."
+    }
+   ]
+  },
+  {
+   "id": "rughadjeen_gadalar",
+   "members": [
+    "Rughadjeen",
+    "Gadalar"
+   ],
+   "type": "stat_bonus",
+   "basis": "sourced",
+   "strength": 1.0,
+   "effect": "Gadalar gains +25 Magic Attack Bonus. Rughadjeen has Damage Taken -29% in combat while another serpent general is present.",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Rughadjeen",
+     "via": "BGWiki:Trusts section Rughadjeen",
+     "quote": "Mihli Aliapoh/Gadalar/Zazarg/Najelith: Rughadjeen empowers the other serpent generals. Gadalar gains +25 Magic Attack Bonus. When any other serpent generals are in the party, Rughadjeen has Damage Taken -29% while in combat with a foe."
+    },
+    {
+     "wiki": "sqex-forum",
+     "url": "https://forum.square-enix.com/ffxi/threads/45544-Freshly-Picked-Vana-diel-14-Digest?p=535931&viewfull=1#post535931",
+     "quote": "Official synergy hint cited by BG-Wiki."
+    }
+   ]
+  },
+  {
+   "id": "rughadjeen_najelith",
+   "members": [
+    "Rughadjeen",
+    "Najelith"
+   ],
+   "type": "stat_bonus",
+   "basis": "sourced",
+   "strength": 1.0,
+   "effect": "Najelith gains +40 ranged accuracy and better Barrage accuracy. Rughadjeen has Damage Taken -29% in combat while another serpent general is present.",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Rughadjeen",
+     "via": "BGWiki:Trusts section Rughadjeen",
+     "quote": "Mihli Aliapoh/Gadalar/Zazarg/Najelith: Rughadjeen empowers the other serpent generals. Najelith gains +40 ranged accuracy and enhanced Barrage accuracy. When any other serpent generals are in the party, Rughadjeen has Damage Taken -29% while in combat with a foe."
+    },
+    {
+     "wiki": "sqex-forum",
+     "url": "https://forum.square-enix.com/ffxi/threads/45544-Freshly-Picked-Vana-diel-14-Digest?p=535931&viewfull=1#post535931",
+     "quote": "Official synergy hint cited by BG-Wiki."
+    }
+   ]
+  },
+  {
+   "id": "rughadjeen_zazarg",
+   "members": [
+    "Rughadjeen",
+    "Zazarg"
+   ],
+   "type": "stat_bonus",
+   "basis": "sourced",
+   "strength": 1.0,
+   "effect": "Zazarg gains about 5-15% damage (the figure is marked uncertain on BG-Wiki). Rughadjeen has Damage Taken -29% in combat while another serpent general is present.",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Rughadjeen",
+     "via": "BGWiki:Trusts section Rughadjeen",
+     "quote": "Mihli Aliapoh/Gadalar/Zazarg/Najelith: Rughadjeen empowers the other serpent generals. Zazarg gains ~5-15% (?) damage. When any other serpent generals are in the party, Rughadjeen has Damage Taken -29% while in combat with a foe."
+    },
+    {
+     "wiki": "sqex-forum",
+     "url": "https://forum.square-enix.com/ffxi/threads/45544-Freshly-Picked-Vana-diel-14-Digest?p=535931&viewfull=1#post535931",
+     "quote": "Official synergy hint cited by BG-Wiki."
+    }
+   ]
+  },
+  {
+   "id": "serpent_generals_all",
+   "members": [
+    "Rughadjeen",
+    "Mihli Aliapoh",
+    "Gadalar",
+    "Zazarg",
+    "Najelith"
+   ],
+   "type": "group_ability",
+   "basis": "sourced",
+   "strength": 0.5,
+   "requires_all_members": true,
+   "effect": "With all five serpent generals present, Rughadjeen's Enfire becomes Enlight.",
+   "sources": [
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Rughadjeen",
+     "quote": "Synergy: Enfire effect changes to Enlight when all 4 other serpent generals are present. Sentinel also only available with the other generals."
+    }
+   ]
+  },
+  {
+   "id": "chacharoon_zeid",
+   "members": [
+    "Chacharoon",
+    "Zeid"
+   ],
+   "type": "ability_link",
+   "basis": "sourced",
+   "strength": 0.5,
+   "effect": "Zeid can steal the attack bonus from Chacharoon's Tripe Gripe with Absorb-Attri.",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Chacharoon",
+     "via": "BGWiki:Trusts section Chacharoon",
+     "quote": "Zeid / Zeid II: Zeid can Absorb-Attri to steal the attack bonus granted by Chacharoon's Tripe Gripe."
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Zeid_II",
+     "via": "BGWiki:Trusts section Zeid II",
+     "quote": "Chacharoon: Zeid can Absorb-Attri to steal the attack bonus granted by Chacharoon's Tripe Gripe."
+    }
+   ]
+  },
+  {
+   "id": "chacharoon_zeid2",
+   "members": [
+    "Chacharoon",
+    "Zeid II"
+   ],
+   "type": "ability_link",
+   "basis": "sourced",
+   "strength": 0.5,
+   "effect": "Zeid II can steal the attack bonus from Chacharoon's Tripe Gripe with Absorb-Attri.",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Chacharoon",
+     "via": "BGWiki:Trusts section Chacharoon",
+     "quote": "Zeid / Zeid II: Zeid can Absorb-Attri to steal the attack bonus granted by Chacharoon's Tripe Gripe."
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Zeid_II",
+     "via": "BGWiki:Trusts section Zeid II",
+     "quote": "Chacharoon: Zeid can Absorb-Attri to steal the attack bonus granted by Chacharoon's Tripe Gripe."
+    }
+   ]
+  },
+  {
+   "id": "robel_kayeel",
+   "members": [
+    "Robel-Akbel",
+    "Kayeel-Payeel"
+   ],
+   "type": "stat_bonus",
+   "basis": "sourced",
+   "strength": 0.75,
+   "effect": "Robel-Akbel and Kayeel-Payeel cast spells much more often together (BG-Wiki marks the Fast Cast explanation as uncertain).",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Robel-Akbel",
+     "via": "BGWiki:Trusts section Robel-Akbel",
+     "quote": "Kayeel-Payeel: Robel-Akbel and Kayeel-Payeel will cast spells much more frequently: improved Fast Cast effect (?)"
+    },
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Kayeel-Payeel",
+     "via": "BGWiki:Trusts section Kayeel-Payeel",
+     "quote": "Robel-Akbel: Robel-Akbel and Kayeel-Payeel will cast spells much more frequently: improved Fast Cast effect (?)"
+    }
+   ]
+  },
+  {
+   "id": "robel_karaha",
+   "members": [
+    "Robel-Akbel",
+    "Karaha-Baruha"
+   ],
+   "type": "skillchain_sequence",
+   "basis": "sourced",
+   "strength": 0.75,
+   "effect": "Robel-Akbel opens skillchains when Karaha-Baruha is at 1000 TP.",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Robel-Akbel",
+     "via": "BGWiki:Trusts section Robel-Akbel",
+     "quote": "Karaha-Baruha: Robel-Akbel opens skillchains when Karaha-Baruha is at 1000 TP."
+    }
+   ]
+  },
+  {
+   "id": "arciela_ygnas",
+   "members": [
+    "Arciela",
+    "Ygnas"
+   ],
+   "type": "stat_bonus",
+   "basis": "sourced",
+   "strength": 1.0,
+   "effect": "Ygnas gains a full-time Indi-Refresh aura (2 MP/tick) with Arciela present.",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Ygnas",
+     "via": "BGWiki:Trusts section Ygnas",
+     "quote": "Arciela or Arciela II: Ygnas will gain a 2/tick Indi-Refresh."
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ygnas",
+     "quote": "Gains a full-time Indi-Refresh aura (2 MP/tick) if either Trust: Arciela or Trust: Arciela II are present."
+    }
+   ]
+  },
+  {
+   "id": "arciela2_ygnas",
+   "members": [
+    "Arciela II",
+    "Ygnas"
+   ],
+   "type": "stat_bonus",
+   "basis": "sourced",
+   "strength": 1.0,
+   "effect": "Ygnas gains a full-time Indi-Refresh aura (2 MP/tick) with Arciela II present.",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Ygnas",
+     "via": "BGWiki:Trusts section Ygnas",
+     "quote": "Arciela or Arciela II: Ygnas will gain a 2/tick Indi-Refresh."
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_Ygnas",
+     "quote": "Gains a full-time Indi-Refresh aura (2 MP/tick) if either Trust: Arciela or Trust: Arciela II are present."
+    }
+   ]
+  },
+  {
+   "id": "darrcuiln_morimar",
+   "members": [
+    "Darrcuiln",
+    "Morimar"
+   ],
+   "type": "ability_link",
+   "basis": "sourced",
+   "strength": 0.5,
+   "effect": "Darrcuiln and Morimar use TP moves more often together; Darrcuiln uses TP moves at 1000 TP whether or not Morimar can close a skillchain.",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Darrcuiln",
+     "via": "BGWiki:Trusts section Darrcuiln",
+     "quote": "Morimar: Darrcuiln and Morimar will uses TP moves more often when summoned together. Darrcuiln will use TP moves with 1000 TP, regardless of whether Morimar is ready to complete a skillchain or not."
+    }
+   ]
+  },
+  {
+   "id": "ark_angels_all",
+   "members": [
+    "AAHM",
+    "AAEV",
+    "AAMR",
+    "AATT",
+    "AAGK"
+   ],
+   "type": "group_ability",
+   "basis": "sourced",
+   "strength": 1.0,
+   "requires_all_members": true,
+   "effect": "With all five Ark Angels present they gain a magic evasion bonus (BG-Wiki; its estimate of about 240 is marked unverified). FFXIclopedia describes it as a magic defense bonus.",
+   "sources": [
+    {
+     "wiki": "bg-wiki",
+     "url": "https://www.bg-wiki.com/ffxi/Trusts#Ark_Angel_HM",
+     "via": "BGWiki:Trusts section Ark Angel HM",
+     "quote": "ArkEV / ArkHM / ArkMR / ArkGK / ArkTT: When all 5 Ark Angels are summoned, they possess a Magic Evasion bonus (see: Resist). Estimated 240 Magic Evasion (unverified), a 50% increase."
+    },
+    {
+     "wiki": "ffxiclopedia",
+     "url": "https://ffxiclopedia.fandom.com/wiki/Trust:_AAHM",
+     "quote": "Synergy: When all five Ark Angels trusts are present, they gain a bonus to magic defense (this is related to an update to Divine Might)."
+    },
+    {
+     "wiki": "sqex-forum",
+     "url": "https://forum.square-enix.com/ffxi/threads/53227",
+     "quote": "Official synergy hint cited by BG-Wiki."
+    }
+   ]
   }
  ],
  "tag_pairs": [
@@ -548,7 +976,7 @@
   }
  ],
  "counts": {
-  "pairs_sourced": 12,
+  "pairs_sourced": 29,
   "pairs_community": 0,
   "tag_pairs_sourced": 1,
   "tag_pairs_community": 4,

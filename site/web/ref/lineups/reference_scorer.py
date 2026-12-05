@@ -347,7 +347,7 @@ class Ctx:
 def reason(t,w):
     seen=[];[seen.append(x) for x in w if x not in seen]
     slot=[x for x in seen if x.endswith(' slot')]; rest=[x for x in seen if not x.endswith(' slot')]
-    head='%s %s/%s'%(t['role'],t['mainJob'],t['subJob'])
+    head='%s %s/%s'%(t['role'] or 'role unconfirmed',t['mainJob'] or '?',t['subJob'] or '?')  # a role or job no source states
     return head+(' in '+slot[0] if slot else '')+(': '+', '.join(rest[:6]) if rest else '')
 
 def run_batch(cases):

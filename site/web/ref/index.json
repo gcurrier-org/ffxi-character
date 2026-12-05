@@ -1,6 +1,6 @@
 {
  "schema": "ffxi-ref-index/1",
- "generatedAt": "2026-11-28T21:29:26+01:00",
+ "generatedAt": "2026-12-06T00:27:47+01:00",
  "generator": {
   "tool": "tools/build_ref.py",
   "version": "0.3"
@@ -26,14 +26,14 @@
   {
    "file": "trusts.json",
    "dataset": "trusts",
-   "records": 77,
-   "sha256": "2ca072dfd13931e0a3d3cc5b9fb54f606946a637f345bd5f9f3d425776852262"
+   "records": 122,
+   "sha256": "27a6e883ec8b3619b2c634eeb0da13ee0e3f8f8f582aafb90c085e9436ab7755"
   },
   {
    "file": "trust_notes.json",
    "dataset": "trust_notes",
-   "records": 77,
-   "sha256": "fa9689785e52f284592c4f266215f236fca0bab373ff59b4b2fd109ad241be35"
+   "records": 122,
+   "sha256": "6fcba7209e037fce5937297e7aa9081bcafc3484b01efd1ccba15f59f64e7669"
   },
   {
    "file": "key_items.json",

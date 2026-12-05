@@ -15,10 +15,16 @@ CASES=[
  ('RDM','ambuscade_normal',['Apururu (UC)'],None),
  ('RDM','odyssey_gaol',[],None),
 ]
-learned={r['en'] for r in json.load(open('/workspace/ffxi-site/site/web/ref/trusts.json'))['records']} if os.path.exists('/workspace/ffxi-site/site/web/ref/trusts.json') else None
+# The expected tops were written for the 77 trusts of the Trust Guide (the learned set the spec was built on), so the
+# cases keep that pool now that trust_features.json covers every Trust spell: the trust_notes.json records that are not
+# basis "source-text". The ids are stored with each case in validation_results.json (the JS test uses the same pool).
+HERE=os.path.dirname(os.path.abspath(__file__))
+_notes=json.load(open(os.path.join(HERE,'..','trust_notes.json'),encoding='utf-8'))['records']
+POOL=sorted(r['id'] for r in _notes if r.get('basis')!='source-text')
+learned={r['name'] for r in R.TF['records'] if r['id'] in POOL}
 out=[];ok=True
 for job,sid,exc,exp in CASES:
-    c=R.Ctx(job,sid,exc); res=c.search(); checks=[]
+    c=R.Ctx(job,sid,exc,learned=set(POOL)); res=c.search(); checks=[]
     for i,lu in enumerate(res):
         names=[p['trust'] for p in lu['picks']]; recs=[c.byname[n] for n in names]
         checks.append(('5 trusts',len(names)==5))
@@ -33,7 +39,7 @@ for job,sid,exc,exp in CASES:
     match=None if exp is None else ({p['trust'] for p in res[0]['picks']}==exp)
     allok=all(v for _,v in checks) and (match is not False)
     ok&=allok
-    out.append({'job':job,'situation':sid,'exclude':exc,'expected_top':sorted(exp) if exp else None,'top_matches_expected':match,'checks_passed':all(v for _,v in checks),'failed_checks':[k for k,v in checks if not v],'lineups':res})
+    out.append({'job':job,'situation':sid,'exclude':exc,'learned':POOL,'expected_top':sorted(exp) if exp else None,'top_matches_expected':match,'checks_passed':all(v for _,v in checks),'failed_checks':[k for k,v in checks if not v],'lineups':res})
 json.dump(out,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'validation_results.json'),'w'),indent=1)
 for o in out: print(o['job'],o['situation'],'exclude=%s'%o['exclude'],'match=%s'%o['top_matches_expected'],'checks=%s'%o['checks_passed'],o['failed_checks'])
 print('ALL OK' if ok else 'FAILURES')

@@ -257,9 +257,10 @@ ENRICH_FIELDS = ["role", "mainJob", "subJob", "summary", "traits", "tags", "tip"
 
 
 def build_trusts(res_dir, tg_dir, report, notes_path=None):
-    """Trust reference records. Names/ids come from res; the guide rows only supply the display vocabulary and the
-    draft text. Draft text is never published on its own: a record carries role/jobs/summary/traits/tip only when
-    the verified overlay (web/ref/trust_notes.json, made by tools/make_trust_notes.py) has it, joined by res spell id."""
+    """Trust reference records: one per Trust spell in res (guide rows first, in guide order, then every other Trust
+    spell by id). Names/ids come from res; the guide rows only supply the display vocabulary and the draft text. Draft
+    text is never published on its own: a record carries role/jobs/summary/traits/tip only when the notes overlay
+    (web/ref/trust_notes.json, made by tools/make_trust_notes.py) has it, joined by res spell id."""
     sp = load_res(res_dir, "spells")
     by_name = {}
     for k, v in sp.items():
@@ -268,10 +269,12 @@ def build_trusts(res_dir, tg_dir, report, notes_path=None):
     rows = load_trust_rows(tg_dir)
     overlay = {}
     osrc = []
+    ov_prec = None
     if notes_path and pathlib.Path(notes_path).exists():
         ov = json.loads(pathlib.Path(notes_path).read_text(encoding="utf-8"))
         osrc = ov.get("sources", [])
         overlay = {r["id"]: r for r in ov.get("records", []) if isinstance(r.get("id"), int)}
+        ov_prec = ov.get("precedence")
     recs = []
     for r in rows:
         name = r[0]
@@ -290,10 +293,25 @@ def build_trusts(res_dir, tg_dir, report, notes_path=None):
             elif notes_path:
                 report.append(f"trusts: no verified notes for {name!r} (id {rid}); published without guide text")
         recs.append(rec)
+    keep = ("id", "en", "role", "mainJob", "subJob", "summary", "traits", "tags", "tip", "note", "src", "unconfirmed", "page", "pageBg")
+    seen = {r["id"] for r in recs}
+    for rid in sorted(k for k, v in sp.items() if v.get("type") == "Trust" and k not in seen):
+        o = overlay.get(rid)
+        if o:
+            rec = {k: o[k] for k in keep if k in o}
+        else:
+            rec = {"id": rid, "en": sp[rid]["en"], "role": None, "mainJob": None, "subJob": None, "summary": "", "traits": [],
+                   "tags": [], "tip": "", "note": "", "src": [], "unconfirmed": []}
+            if notes_path:
+                report.append(f"trusts: no notes for {sp[rid]['en']!r} (id {rid})")
+        recs.append(rec)
     meta = _load_module(pathlib.Path(tg_dir) / "_part_meta.py")
     vocab = {"roles": list(meta.CATS), "tagLabels": dict(meta.TAG_LABELS),
              "note": "UI filter labels (display vocabulary, not game data)"}
-    return envelope("trusts", [res_source(res_dir, "spells")] + osrc, recs, extra={"vocab": vocab})
+    env = envelope("trusts", [res_source(res_dir, "spells")] + osrc, recs, extra={"vocab": vocab})
+    if ov_prec:  # the trust text comes from the notes overlay, so its source order is the overlay's
+        env["precedence"] = ov_prec
+    return env
 
 
 def _load_module(p):
