@@ -5,8 +5,9 @@ import { fetchJSON, selectCharacter, CharacterData, loadRef } from "./lib/data.j
 import { age, fmtTime, statusClass } from "./lib/format.js";
 import { Watcher, fetchVersion, baselineOf, packRefresh, takeState, noteText, PAUSED_TEXT, STATE_KEY, NOTE_KEY } from "./lib/autorefresh.js";
 import { captureUi, restoreUi } from "./lib/uistate.js";
+import { mountChanges } from "./lib/changes-ui.js";
 
-export const SITE_VERSION = "0.7.3";
+export const SITE_VERSION = "0.7.4";
 
 export function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
@@ -106,6 +107,7 @@ function header(page, char, manifest, note = "") {
   const kicker = char ? `${char.name}${jobs ? " · " + jobs : ""}${char.itemLevel ? " · item level " + char.itemLevel : ""}` : "FFXI Character Info · local";
   const meta = el("div", { class: "head-meta" });
   meta.append(el("span", { class: "badge mute refresh-status", id: "refresh-status", "aria-live": "polite", text: note }));
+  meta.append(el("a", { class: "badge gold changes-badge", id: "changes-badge", href: "#changes-panel", hidden: true }));
   if (manifest) {
     meta.append(ageBadge(manifest.updatedAt, "data updated"));
     const notOk = (manifest.files || []).filter((f) => f.status && f.status !== "ok");
@@ -179,6 +181,7 @@ export async function initPage(page, render, { needCharacter = true, autoRefresh
     console.error(e);
     wrap.append(callout("warn", "Something went wrong drawing this page.", String(e && e.message || e)));
   }
+  try { await mountChanges({ main: wrap, char, data, characters, store: localStorage, el, badge }); } catch (e) { /* panel is optional */ }
   wrap.append(footer());
   arm();
   if (saved) restoreWhenReady(saved);
