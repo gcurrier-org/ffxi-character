@@ -79,6 +79,34 @@ class Synthetic(unittest.TestCase):
         self.assertEqual(compare.classify("A Squire's Test II", "A Squires Test Ii"), "apostrophe/punctuation dropped (+case)")
         self.assertTrue(compare.classify("Message on the Wind", "Message on the Winds").startswith("text differs"))
 
+class MissionOrder(unittest.TestCase):
+    def tab(self, log, area, rows):
+        recs = []
+        for i, (rid, name, lvl) in enumerate(rows):
+            recs.append({"row": i, "datId": rid, "name": name, "level": lvl, "placeholder": False,
+                         "chapterHeading": lvl == 0 and rid not in extract.SPECIAL_MISSION_IDS,
+                         **({"special": "x"} if rid in extract.SPECIAL_MISSION_IDS else {})})
+        return {"kind": "missions", "log": log, "area": area, "records": recs}
+
+    def test_headings_and_specials(self):
+        o = emit.mission_order([self.tab(10, "Seekers of Adoulin", [(110, "The Sacred City of Adoulin", 0),
+              (110, "Rumors from the West", 1), (112, "The Geomagnetron", 1), (999, "fin", 1), (1000, "To begin SoA...", 0)])])
+        self.assertEqual([(r["id"], r["heading"]) for r in o[10]], [(110, True), (110, False), (112, False)])
+
+    def test_title_row_of_addon_scenarios(self):
+        t = self.tab(7, "A Crystalline Prophecy", [(0, "A Crystalline Prophecy", 0), (1, "The Echo Awakens", 0)])
+        for r in t["records"]:
+            r["chapterHeading"] = False          # ACP has no "__" levels, so the extractor marks no headings
+        o = emit.mission_order([t])
+        self.assertEqual([(r["id"], r["heading"]) for r in o[7]], [(0, True), (1, False)])
+
+    def test_out_of_order_ids_fail(self):
+        with self.assertRaises(emit.OrderError):
+            emit.mission_order([self.tab(4, "Chains of Promathia", [(101, "A", 0), (118, "B", 1), (110, "C", 1)])])
+
+    def test_other_logs_ignored(self):
+        self.assertEqual(emit.mission_order([self.tab(5, "Treasures of Aht Urhgan", [(1, "x", 0), (0, "y", 0)])]), {})
+
 DAT = os.environ.get("DATNAMES_DAT", "")
 HAVE = os.path.isfile(os.path.join(DAT, "ROM", "176", "60.DAT"))
 
@@ -109,6 +137,16 @@ class RealDats(unittest.TestCase):
         self.assertEqual(rel, {39, 40, 41, 42, 43, 44, 45, 47, 48, 49})
         self.assertFalse(rel & set(self.maps["quests"][9]))                 # Adoulin table lacks exactly these bits
         self.assertIn(46, self.maps["quests"][9])
+
+    def test_mission_order(self):
+        o = emit.mission_order(self.tabs)                 # raises if any ordered storyline breaks the rule
+        self.assertEqual(sorted(o), [4, 7, 8, 9, 10, 11, 12])
+        ids = lambda log: [r["id"] for r in o[log] if not r["heading"]]
+        self.assertEqual(ids(4)[0], 110)
+        self.assertEqual(ids(4)[-1], 850)                 # The Last Verse
+        self.assertIn(280, ids(10))                       # A New Force Arises
+        self.assertEqual(ids(11).index(332) - ids(11).index(254), 33)   # The Orb's Radiance is RoV 3-34
+        self.assertEqual(ids(7), list(range(1, 12)))
 
     def test_ascii_only_names(self):
         for t in self.tabs:

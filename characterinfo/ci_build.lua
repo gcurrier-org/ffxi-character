@@ -213,12 +213,26 @@ function M.merits(ctx)
 end
 
 ---------------------------------------------------------------- job_points (API; 0x063 order 5 overrides jp/cp like fullstatdump)
+-- Category ranks come from get_player().job_points, which only has them once the 0x08D Job Points packets have
+-- arrived (fields.lua 0x08D: sent in reply to the client's first 0x0C0 since zoning; XiPackets world/server/0x008D).
+-- Spent / unspent / CP come from 0x063 order 5, which arrives on its own. So a write can see spent > 0 while every
+-- rank still reads 0 (seen 2026-12-05: a //ci update wrote RDM spent 27 with all ranks 0; the next write had them).
+-- Guard: all-zero ranks for a job with spent > 0 never replace the ranks already on disk for that job
+-- (categoriesStatus 'kept_previous'); with nothing on disk they are flagged 'not_received'. Spent/unspent/CP still update.
 local JP_SKIP = {jp = true, cp = true, jp_spent = true, job_points = true, capacity_points = true}
+local function all_zero(cats) for _, v in pairs(cats) do if type(v) == 'number' and v > 0 then return false end end return true end
 function M.job_points(ctx)
   local J, p = ctx.J, ctx.player
   if not p or type(p.job_points) ~= 'table' then return nil end
   local pk5 = ctx.state.p063_5 and D.unhex(ctx.state.p063_5.hex)
-  local jobs = J.array({})
+  local prev = {}
+  local old = ctx.prev_ids and ctx.prev_ids('job_points', 'jobs')
+  if type(old) == 'table' then
+    for _, o in ipairs(old) do
+      if type(o) == 'table' and type(o.id) == 'number' and type(o.categories) == 'table' and not all_zero(o.categories) then prev[o.id] = o end
+    end
+  end
+  local jobs, missing = J.array({}), 0
   for id = 1, 22 do
     local j = ctx.res.jobs[id]
     local a = p.job_points[j.ens:lower()]
@@ -229,11 +243,20 @@ function M.job_points(ctx)
       if pk5 and #pk5 >= 0x0C + 6 * id + 6 then
         cp, jp, spent = D.u16(pk5, 0x0C + 6 * id), D.u16(pk5, 0x0C + 6 * id + 2), D.u16(pk5, 0x0C + 6 * id + 4)
       end
-      jobs[#jobs + 1] = {id = id, abbr = j.ens, spent = spent, unspent = jp, capacityPoints = cp, categories = cats}
+      local cstat = 'ok'
+      if spent > 0 and all_zero(cats) then
+        local o = prev[id]
+        if o then
+          cats = J.object({})
+          for k, v in pairs(o.categories) do if type(k) == 'string' and type(v) == 'number' then cats[k] = v end end
+          cstat = 'kept_previous'
+        else cstat = 'not_received'; missing = missing + 1 end
+      end
+      jobs[#jobs + 1] = {id = id, abbr = j.ens, spent = spent, unspent = jp, capacityPoints = cp, categories = cats, categoriesStatus = cstat}
     end
   end
   local d = header(ctx, 'job_points'); d.source = 'windower-api'; d.jobs = jobs
-  return d, 'ok'
+  return d, (missing == 0) and 'ok' or 'partial'
 end
 
 ---------------------------------------------------------------- currencies
@@ -466,6 +489,64 @@ local COMPLETED = {
   {'wings_of_the_goddess', 'Wings of the Goddess', 0x00D8, 0x08, 6, 'wings_of_the_goddess'},
 }
 local NATION_KEYS = {[0] = 'san_d_oria', [1] = 'bastok', [2] = 'windurst'}
+-- Storylines with no completed bitfield: the 0xFFFF / 0xFFFE value is the current mission and the client itself
+-- shows the completed ones from it (XiPackets world/server/0x0056: Expansion_CoP, Expansion_Addons, Expansion_SoA,
+-- Expansion_RoV, Expansion_TVR "show both the current mission as well as the completed missions"; fields.lua 0x056
+-- comment "COP, SOA, and ROV do not have a 'completed' missions packet"). Completed = every mission row before the
+-- current one in the story order (ci_mission_order.lua: DAT row order, checked by datnames to rise with the id).
+-- 0 = no information (XiPackets: no active or completed missions, or Tales' Beginning); 999 = SoA / RoV / TVR
+-- original line completed (XiPackets). {chapterKey, name log, storyline, options}
+local ORDER = require('ci_mission_order')
+local DERIVED = {
+  {'chains_of_promathia', 4, 'Chains of Promathia', {branches = {{325, 350, 'The Road Forks'}, {530, 577, 'Three Paths'}}}},
+  {'a_crystalline_prophecy', 7, 'A Crystalline Prophecy', {}},
+  {'a_moogle_kupo_d_etat', 8, "A Moogle Kupo d'Etat", {}},
+  {'a_shantotto_ascension', 9, 'A Shantotto Ascension', {}},
+  {'seekers_of_adoulin', 10, 'Seekers of Adoulin', {done999 = true}},
+  {'rhapsodies_of_vana_diel', 11, "Rhapsodies of Vana'diel", {done999 = true}},
+  {'the_voracious_resurgence', 12, 'The Voracious Resurgence', {done999 = true, only999 = true}},
+}
+M.DERIVED_MISSIONS = DERIVED
+local function derive_completed(ctx, dv, cur)
+  local J = ctx.J
+  local key, log, name, opt = dv[1], dv[2], dv[3], dv[4]
+  local rows = ORDER[log]
+  if type(cur) ~= 'number' or cur <= 0 or cur == 65535 or type(rows) ~= 'table' then return nil end
+  local e = {storylineKey = key, chapterKey = key, storyline = name, count = 0, completed = J.array({}), bitfieldHex = J.null,
+    source = 'derived-from-current', derivedFrom = {missionId = cur, name = mission_name(ctx, log, cur) or J.null}, note = ''}
+  local all = opt.done999 and cur == 999
+  if opt.only999 and not all then
+    e.source, e.note = 'not_captured', 'current value is not a verified DAT id for this storyline; completed missions not derived'
+    return e
+  end
+  local limit = cur
+  if not all then
+    local known = false
+    for _, r in ipairs(rows) do if not r.h and r[1] == cur then known = true end end
+    if not known then
+      e.source, e.note = 'not_captured', 'current mission id ' .. cur .. ' is not in the DAT table; completed missions not derived'
+      return e
+    end
+    for _, b in ipairs(opt.branches or {}) do
+      if cur >= b[1] and cur < b[2] then
+        limit = b[1]
+        e.note = 'inside ' .. b[3] .. ': its parallel sub-missions are reported in a field whose layout is not verified, so only missions before ' .. b[3] .. ' are listed'
+      end
+    end
+  end
+  local chapter
+  for _, r in ipairs(rows) do
+    if r.h then chapter = r.chapter
+    elseif all or r[1] < limit then
+      local m = {id = r[1], name = mission_name(ctx, log, r[1]) or J.null}
+      if chapter and chapter ~= name then m.chapter = chapter end
+      e.completed[#e.completed + 1] = m
+    end
+  end
+  e.count = #e.completed
+  if all then e.note = 'value 999: storyline completed' end
+  return e
+end
 function M.missions(ctx)
   local J = ctx.J
   local pf = part(ctx, 0xFFFF)
@@ -475,7 +556,7 @@ function M.missions(ctx)
   if nation_id and not NATIONS[nation_id] then nation_id = nil end
   if nation_id == nil and ctx.player and NATIONS[ctx.player.nation] then nation_id = ctx.player.nation end
   local s061 = p061(ctx)
-  local current = J.array({})
+  local current, cur_vals = J.array({}), {}
   for _, c in ipairs(CURRENT) do
     local data = part(ctx, c[3])
     if data then
@@ -501,6 +582,7 @@ function M.missions(ctx)
           end
         end
         current[#current + 1] = e
+        cur_vals[c[1]] = v
       end
     end
   end
@@ -511,8 +593,13 @@ function M.missions(ctx)
       local bytes = data:sub(c[4] + 1, c[4] + 8)
       local ids = J.array({})
       for _, b in ipairs(D.bits_set(bytes, 64)) do ids[#ids + 1] = {id = b, name = mission_name(ctx, c[5], b) or J.null} end
-      completed[#completed + 1] = {storylineKey = c[1], chapterKey = c[6], storyline = c[2], count = #ids, completed = ids, bitfieldHex = hexs(bytes)}
+      completed[#completed + 1] = {storylineKey = c[1], chapterKey = c[6], storyline = c[2], count = #ids, completed = ids,
+        bitfieldHex = hexs(bytes), source = 'packet-0x056'}
     end
+  end
+  for _, dv in ipairs(DERIVED) do
+    local e = derive_completed(ctx, dv, cur_vals[dv[1]])
+    if e then completed[#completed + 1] = e end
   end
   local pc = J.object({})
   for ty, c in pairs(ctx.state.p056 or {}) do pc[tostring(ty)] = ctx.iso(c.t) end
@@ -614,14 +701,17 @@ function M.travel(ctx)
   end
   local un = s061 and s061.unity
   d.unity = blk(un and {id = un.id, rank = un.rank, points = un.points} or nil, {id = 1, rank = 1, points = 1}, t061)
+  -- Incoming 0x008 (fields.lua 'Visited Zones' bit[384] at 0x04). Bit n = zone id n, LSB first in each byte:
+  -- the client tests EnterZoneTbl[zid >> 3] & (1 << (zid & 7)) (XiPackets world/server/0x0008), and LandSandBoat
+  -- copies its per-zone-id m_ZonesVisitedList straight into the packet (src/map/packets/s2c/0x008_enterzone.cpp).
+  -- An all-zero table is not a real character's history: it is reported as not received, never 'ok' with no zones.
   local vz = T.visited
-  local zids = J.null
-  if vz and ctx.settings and ctx.settings.visited_zones_verified then zids = arr(J, D.bits_set(D.unhex(vz.hex), 384)) end
-  d.visitedZones = blk(vz and {zoneIds = zids, raw = vz.hex} or nil, {zoneIds = 1, raw = 1}, vz and vz.t)
+  local zids = vz and D.bits_set(D.unhex(vz.hex), 384)
+  if zids and #zids == 0 then vz, zids = nil, nil end
+  d.visitedZones = blk(vz and {zoneIds = arr(J, zids), raw = vz.hex} or nil, {zoneIds = 1, raw = 1}, vz and vz.t)
   -- Capture-health only: travel is 'partial' when a data type was never captured
   -- (waypoints still not_received, a menu never opened, 0x061/0x008 missing).
-  -- A short registeredIndexes / registeredOffsets list, or visitedZones.zoneIds
-  -- left null because the bit-to-zone map is unverified, is normal progress and
+  -- A short registeredIndexes / registeredOffsets list is normal progress and
   -- does not make a block (or the section) partial.
   local n_ok, n = 0, 0
   for _, k in ipairs({'homePointSet', 'homePoints', 'survivalGuides', 'waypoints', 'maws', 'unity', 'visitedZones'}) do
