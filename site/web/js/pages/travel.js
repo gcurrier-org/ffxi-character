@@ -20,9 +20,11 @@ const TOGGLES = [
   ["allowUnverified", "Allow unverified", false, "Include routes that depend on things not captured yet."],
 ];
 
-initPage("travel", async ({ main, data, char }) => {
-  const [status, travel, spells, kis, cur, equip, missions, quests] = await Promise.all(["status", "travel", "spells", "key_items", "currencies", "equipment", "missions", "quests"].map((k) => data.section(k)));
-  const bags = await Promise.all(data.entries("bag.").map((e) => data.section(e.key)));
+const STATE_KEYS = ["status", "travel", "spells", "key_items", "currencies", "equipment", "missions", "quests"];
+
+initPage("travel", async ({ main, data, char, onUpdate }) => {
+  let [status, travel, spells, kis, cur, equip, missions, quests] = await Promise.all(STATE_KEYS.map((k) => data.section(k)));
+  let bags = await Promise.all(data.entries("bag.").map((e) => data.section(e.key)));
   let zones = null;
   try { zones = await loadRef("zones"); } catch (e) { main.append(callout("warn", "This install is incomplete.", "Re-extract the release zip into the site folder so the reference files are present.")); }
   // Route Navigator's travel datasets: read-only, listed by ref/travel/_manifest.json (kept separate from ref/index.json)
@@ -37,8 +39,9 @@ initPage("travel", async ({ main, data, char }) => {
   }));
   const catHp = ds.catalog_hp || null, catSg = ds.catalog_sg || null;
   const graph = buildGraph(ds);
-  const state = normalizeState({ status: status.data, travel: travel.data, spells: spells.data, keyItems: kis.data, currencies: cur.data, bags: bags.map((b) => b.data).filter(Boolean), equipment: equip.data,
+  const makeState = () => normalizeState({ status: status.data, travel: travel.data, spells: spells.data, keyItems: kis.data, currencies: cur.data, bags: bags.map((b) => b.data).filter(Boolean), equipment: equip.data,
     missions: missions.data, quests: quests.data, missionsStatus: missions.entry?.status, questsStatus: quests.entry?.status, catalogWp: ds.catalog_wp });
+  let state = makeState();
 
   if (graph.warnings.length) { console.warn("travel data warnings", graph.warnings); main.append(callout("warn", `${graph.warnings.length} travel record(s) ignored.`, graph.warnings.slice(0, 5).join(" · "))); }
   if (failed.length) main.append(callout("warn", "Some travel files could not be read.", failed.join(", ")));
@@ -61,20 +64,33 @@ initPage("travel", async ({ main, data, char }) => {
   })));
   const go = el("button", { type: "button", class: "btn primary", id: "route-go", text: "Find routes" });
   const out = el("div", { class: "route-out", id: "route-out" });
+  const zoneHint = el("p", { class: "small route-zone-hint" });
+  const hint = () => { zoneHint.textContent = state.zoneId == null ? "Current zone not captured yet, so From has no default." : ""; zoneHint.hidden = state.zoneId != null; };
+  hint();
+  const routeNote = el("p", { class: "small route-refresh-note", role: "status", "aria-live": "polite", hidden: true });
   const routeBody = el("div", { class: "grid cols-2" },
     card("Plan a trip", el("span", { class: "src", text: `engine interface v${INTERFACE_VERSION}` }),
       el("div", { class: "toolbar" }, fromSel, toSel, go),
-      state.zoneId == null ? el("p", { class: "small", text: "Current zone not captured yet, so From has no default." }) : null,
+      zoneHint, routeNote,
       out),
     card("Options", null, ttab, el("p", { class: "small", text: "Never routed: the Jugner Forest [S] Cavernous Maw and Mog Garden. The Auction House is never a step." })));
 
+  // the last trip asked for: a data refresh works it out again with the new data (same From, To and options) and redraws it only if it changed
+  let lastRun = null;
+  const fromBox = fromSel.querySelector("select");
+  let fromTouched = false;   // From still shows the current zone it was given (not your own pick)
+  fromBox.addEventListener("change", (e) => { if (e.isTrusted) fromTouched = true; });
   go.addEventListener("click", () => {
     const options = Object.fromEntries(Object.entries(toggles).map(([k, cb]) => [k, cb.checked]));
-    const res = findRoutes(graph, state, { from: num(fromSel.querySelector("select").value), to: num(toSel.querySelector("select").value), options });
+    const ask = { from: num(fromBox.value), to: num(toSel.querySelector("select").value), options };
+    const res = findRoutes(graph, state, ask);
+    lastRun = { ask, sig: JSON.stringify(res) };
+    routeNote.hidden = true;
     out.replaceChildren(renderResult(res, zn));
   });
 
-  // ---- registered HP / SG
+  // ---- the other tabs: built from the current data; a data refresh builds them again and redraws only the ones that changed
+  const info = () => {
   const reg = registeredTravel(travel.data, catHp, catSg, zones);
   const wpJoin = registeredWaypoints(travel.data?.waypoints, ds.catalog_wp, zones);
   const wpBody = el("div");
@@ -178,15 +194,70 @@ initPage("travel", async ({ main, data, char }) => {
       el("dt", { text: "Unity" }), el("dd", {}, blk(tr.unity)),
       el("dt", { text: "Visited zones" }), el("dd", {}, blk(tr.visitedZones)),
       el("dt", { text: "Travel datasets" }), el("dd", { text: loaded.length ? `${loaded.sort().join(", ")} (generated ${fmtTime(tman?.generatedAt)})` : "none yet (Route Navigator)" }))));
+  const counts = {
+    "home-points": reg.hp.rows ? `${reg.hp.registered}/${reg.hp.total}` : null,
+    "survival-guides": reg.sg.rows ? `${reg.sg.registered}/${reg.sg.total}` : null,
+    waypoints: wpJoin.rows ? `${wpJoin.registered}/${wpJoin.total}` : null,
+    maws: rm.rows ? (rm.abysseaCaptured ? `${rm.opened}+${rm.abysseaOpened}` : `${rm.opened}`) : null,
+  };
+  const provenList = [...proven].sort();
+  // what each tab is drawn from: same text after a refresh -> that tab is left exactly as it is
+  const sigs = {
+    "home-points": JSON.stringify([reg.hp, provenList]), "survival-guides": JSON.stringify([reg.sg, provenList]),
+    waypoints: JSON.stringify(wpJoin), maws: JSON.stringify(rm), other: JSON.stringify([tr, maws, travel.entry?.updatedAt]),
+  };
+  const bodies = { "home-points": regBody.hp, "survival-guides": regBody.sg, waypoints: wpBody, maws: mawBody, other: otherBody };
+  return { counts, sigs, bodies };
+  };
+  let I = info();
 
-  mountTabs(main, makeTabs({ page: "travel", charKey: char.key, label: "Travel sections", tabs: [
+  const LABELS = { "home-points": "Home Points", "survival-guides": "Survival Guides", waypoints: "Waypoints", maws: "Maws", other: "Other travel data" };
+  const strip = makeTabs({ page: "travel", charKey: char.key, label: "Travel sections", tabs: [
     { key: "route", label: "Route", build: () => routeBody },
-    { key: "home-points", label: "Home Points", count: reg.hp.rows ? `${reg.hp.registered}/${reg.hp.total}` : null, build: () => regBody.hp },
-    { key: "survival-guides", label: "Survival Guides", count: reg.sg.rows ? `${reg.sg.registered}/${reg.sg.total}` : null, build: () => regBody.sg },
-    { key: "waypoints", label: "Waypoints", count: wpJoin.rows ? `${wpJoin.registered}/${wpJoin.total}` : null, build: () => wpBody },
-    { key: "maws", label: "Maws", count: rm.rows ? (rm.abysseaCaptured ? `${rm.opened}+${rm.abysseaOpened}` : `${rm.opened}`) : null, build: () => mawBody },
-    { key: "other", label: "Other travel data", build: () => otherBody },
-  ] }));
+    ...Object.keys(LABELS).map((k) => ({ key: k, label: LABELS[k], count: I.counts[k] ?? null, build: () => I.bodies[k] })),
+  ] });
+  mountTabs(main, strip);
+
+  // Partial refresh. The Route tab is never rebuilt: your From, To and option ticks stay as they are (a drop-down you have open is
+  // not touched). From follows your current zone only while it still shows the zone it was given. A trip you already worked out is
+  // worked out again with the new data and redrawn only if the answer changed. The other tabs are redrawn only when what they
+  // show changed; a hidden one is rebuilt when you open it.
+  onUpdate(async ({ changed }) => {
+    if (![...changed].some((k) => STATE_KEYS.includes(k) || k.startsWith("bag."))) return [];
+    if ([...changed].some((k) => k.startsWith("bag.") && !bags.some((b) => b.entry?.key === k))) return false;   // a bag appeared: draw it all
+    [status, travel, spells, kis, cur, equip, missions, quests] = await Promise.all(STATE_KEYS.map((k) => data.section(k)));
+    bags = await Promise.all(data.entries("bag.").map((e) => data.section(e.key)));
+    const oldZone = state.zoneId;
+    state = makeState();
+    const done = [];
+    hint();
+    if (!fromTouched && state.zoneId != null && state.zoneId !== oldZone && document.activeElement !== fromBox && fromBox.value === String(oldZone ?? "")) {
+      fromBox.value = String(state.zoneId);
+      done.push("route From (your current zone)");
+    }
+    if (lastRun) {
+      const res = findRoutes(graph, state, lastRun.ask);
+      const sig = JSON.stringify(res);
+      if (sig !== lastRun.sig) {
+        lastRun.sig = sig;
+        const top = strip.panel.scrollTop;
+        out.replaceChildren(renderResult(res, zn));
+        strip.panel.scrollTop = top;
+        const d = new Date();
+        routeNote.textContent = `Routes worked out again with new character data (${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}).`;
+        routeNote.hidden = false;
+        done.push("routes");
+      }
+    }
+    const next = info();
+    for (const k of Object.keys(LABELS)) {
+      if (next.sigs[k] === I.sigs[k]) continue;
+      const how = strip.update(k, { build: () => next.bodies[k], count: next.counts[k] ?? undefined });
+      done.push(how === "redrawn" ? LABELS[k] : `${LABELS[k]} (when opened)`);
+    }
+    I = next;
+    return done;
+  });
 });
 
 function num(v) { return v === "" ? null : /^\d+$/.test(v) ? Number(v) : v; }

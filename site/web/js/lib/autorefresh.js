@@ -2,8 +2,9 @@
 // SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 // Auto-refresh logic (no DOM; timers and fetch are injected so it can be tested).
 // The server reports one version per character (GET /api/version/<key>, or /api/version for the character list). The version
-// is a content hash that only moves once the addon has finished writing. The page asks for it every POLL_MS and reloads
-// only when it differs from the version the page was drawn from. A plain timer that reloads blindly is never used.
+// is a content hash that only moves once the addon has finished writing. The page asks for it every POLL_MS and, when it differs
+// from the version the page was drawn from, refreshes in place (ui.js applyUpdate, lib/partial.js): only the files that changed
+// are redrawn and the page is never reloaded (since site 0.7.9). A plain timer that redraws blindly is never used.
 
 export const POLL_MS = 3000;
 export const FAIL_LIMIT = 3;            // failed polls in a row before the page says the server is not reachable
@@ -51,6 +52,8 @@ export class Watcher {
     this.busy = false;
   }
   start() { this.schedule(); return this; }
+  /** Watch again after a change was handled in place (the partial refresh); the baseline is already the new version. */
+  resume() { this.stopped = false; this.schedule(); return this; }
   stop() { this.stopped = true; if (this.timer !== null) this.clearTimer(this.timer); this.timer = null; }
   schedule() {
     if (this.stopped) return;

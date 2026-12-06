@@ -3,13 +3,14 @@
 // Shared DOM helpers and page shell. Data is always inserted as text, never as HTML.
 import { fetchJSON, selectCharacter, CharacterData, loadRef } from "./lib/data.js";
 import { age, fmtTime, statusClass } from "./lib/format.js";
-import { Watcher, fetchVersion, baselineOf, packRefresh, takeState, noteText, PAUSED_TEXT, STATE_KEY, NOTE_KEY } from "./lib/autorefresh.js";
+import { Watcher, fetchVersion, baselineOf, PAUSED_TEXT, STATE_KEY } from "./lib/autorefresh.js";
 import { captureUi, restoreUi } from "./lib/uistate.js";
+import { InteractionGuard, whenIdle, updatedText } from "./lib/partial.js";
 import { mountChangesBadge } from "./lib/changes-ui.js";
 import { mountTicker, fetchCampaigns } from "./lib/ticker-ui.js";
 import { TICKER_PAGES } from "./lib/ticker.js";
 
-export const SITE_VERSION = "0.7.8";
+export const SITE_VERSION = "0.7.9";
 
 export function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
@@ -161,67 +162,176 @@ export async function initPage(page, render, { needCharacter = true, autoRefresh
   }
   const charKey = char ? char.key : null;
   let note = "";
-  let saved = null;
-  try { note = noteText(sessionStorage.getItem(NOTE_KEY), page, charKey); saved = takeState(sessionStorage.getItem(STATE_KEY), page, charKey); sessionStorage.removeItem(STATE_KEY); } catch (e) { /* storage off */ }
+  try { sessionStorage.removeItem(STATE_KEY); } catch (e) { /* storage off; left over from a reload by a site before 0.7.9 */ }
   const headEl = header(page, char, manifest, note);
   root.replaceChildren(headEl, wrap);
   // The campaign ticker: its own slim line under the header, its own slow timers and request; it never touches the data auto-refresh.
   if (TICKER_PAGES.includes(page)) { try { mountTicker(headEl, { fetchDoc: fetchCampaigns }); } catch (e) { console.warn("campaign ticker not started", e); } }
-  const arm = () => { if (baselineP) armRefresh({ page, charKey, note, baselineP }); };
-  if (needCharacter && !char) {
-    wrap.append(callout("warn", characters.length ? "Character not found." : "No characters yet.",
-      characters.length ? "Pick a character on the Characters page." : "Run //ci update in game, or turn auto-update on with //ci auto zone on."));
-    wrap.append(footer());
-    arm();
+  const view = { page, render, needCharacter, char, data, manifest, characters, index, wrap, headEl, note, handlers: [], kind: null };
+  await drawMain(view, wrap);
+  if (baselineP) armRefresh(view, baselineP);
+}
+
+/**
+ * Draw the page body into `main` (the live one at load, a detached one for a full redraw). Pages get ctx.onUpdate(fn) to take
+ * data updates themselves: fn({ changed, data, manifest, char, characters, index }) redraws only what depends on the changed
+ * files and returns the names of what it redrew ([] for nothing), or false to ask for a full redraw instead.
+ */
+async function drawMain(v, main) {
+  v.handlers = [];
+  if (v.needCharacter && !v.char) {
+    main.append(callout("warn", v.characters.length ? "Character not found." : "No characters yet.",
+      v.characters.length ? "Pick a character on the Characters page." : "Run //ci update in game, or turn auto-update on with //ci auto zone on."));
+    main.append(footer());
+    v.kind = "empty";
     return;
   }
-  if (needCharacter && !manifest) {
-    wrap.append(callout("warn", "Could not read this character's manifest.", "The addon may be writing it right now. The page refreshes when the files settle."));
-    wrap.append(footer());
-    arm();
+  if (v.needCharacter && !v.manifest) {
+    main.append(callout("warn", "Could not read this character's manifest.", "The addon may be writing it right now. The page updates when the files settle."));
+    main.append(footer());
+    v.kind = "empty";
     return;
   }
   try {
-    await render({ main: wrap, char, data, manifest, characters, index });
+    await v.render({ main, char: v.char, data: v.data, manifest: v.manifest, characters: v.characters, index: v.index, onUpdate: (fn) => v.handlers.push(fn) });
   } catch (e) {
     console.error(e);
-    wrap.append(callout("warn", "Something went wrong drawing this page.", String(e && e.message || e)));
+    main.append(callout("warn", "Something went wrong drawing this page.", String(e && e.message || e)));
   }
   // The Changes tab has its own page; every other page only gets the small count on the Changes link (not awaited, never blocks the page).
-  if (page !== "changes" && char && data) mountChangesBadge({ char, data, store: localStorage });
-  wrap.append(footer());
-  arm();
-  if (saved) restoreWhenReady(saved);
+  if (v.page !== "changes" && v.char && v.data) mountChangesBadge({ char: v.char, data: v.data, store: localStorage });
+  main.append(footer());
+  v.kind = "page";
 }
 
-/** Put the filters, ticks, open sections and scroll positions back after a data refresh (the page draws in stages, so retry briefly). */
+/** Put the filters, ticks, open sections, scroll positions and focus back after a full redraw (the page draws in stages, so retry briefly). */
 function restoreWhenReady(snap) {
   let tries = 0;
   const run = () => { if (!restoreUi(snap, document, window) && ++tries < 20) setTimeout(run, 150); };
   setTimeout(run, 0);
 }
 
+/** New kicker and badges in the header, in place (the refresh status line and the campaign ticker are left alone). */
+function updateHeader(v) {
+  const fresh = header(v.page, v.char, v.manifest, "");
+  const k = v.headEl.querySelector(".kicker"), k2 = fresh.querySelector(".kicker");
+  if (k && k2) k.textContent = k2.textContent;
+  const meta = v.headEl.querySelector(".head-meta"), meta2 = fresh.querySelector(".head-meta");
+  if (meta && meta2) {
+    const status = meta.querySelector("#refresh-status");
+    meta.replaceChildren(...[status, ...[...meta2.children].filter((n) => n.id !== "refresh-status")].filter(Boolean));
+  }
+}
+
+/** Full redraw without a reload (a page with no update handler, or a change it cannot take in place): state is kept. */
+async function redrawAll(v) {
+  const snap = captureUi(document, window);
+  const fresh = el("main", { class: "wrap", id: "main" });
+  await drawMain(v, fresh);
+  v.wrap.replaceWith(fresh);
+  v.wrap = fresh;
+  restoreWhenReady(snap);
+}
+
+const sameJSON = (a, b) => { try { return JSON.stringify(a) === JSON.stringify(b); } catch (e) { return false; } };
+
 /**
- * Watch the data version and reload only when it changes. The server answers with a content hash that moves once the addon's
- * writes have settled (GET /api/version/<character>, a cheap poll). Before reloading, the filters, ticks, open sections and scroll
- * positions are saved; the active tab and sub-tab are already kept in the URL hash and localStorage. Status goes in #refresh-status.
+ * A new data version arrived: read again only what this page uses, work out which files really changed, and redraw only what
+ * depends on them. Never reloads the page. -> the names of what was redrawn ([] when nothing on this page changed).
  */
-async function armRefresh({ page, charKey, note, baselineP }) {
+async function applyUpdate(v) {
+  let idx = null;
+  try { idx = await fetchJSON("/data/characters.json"); } catch (e) { idx = null; }
+  const listChanged = !!idx && !sameJSON(idx, v.index);
+  if (idx) { v.index = idx; v.characters = Array.isArray(idx.characters) ? idx.characters : []; }
+  if (!v.needCharacter) {
+    if (!listChanged) return [];
+    const changed = new Set(["characters"]);
+    const r = await runHandlers(v, changed);
+    if (r) return r;
+    await redrawAll(v);
+    return ["character list"];
+  }
+  const key = v.char ? v.char.key : new URLSearchParams(location.search).get("c");
+  let stored = null;
+  try { stored = localStorage.getItem("ffxi.char"); } catch (e) { /* storage off */ }
+  const char = selectCharacter(v.characters, key, stored);
+  const sameChar = !!char && !!v.char && char.key === v.char.key && char.dataDir === v.char.dataDir;
+  if (!sameChar || v.kind !== "page") {
+    // the character (or its data) appeared, went away or moved: draw the whole page again from scratch, still without a reload
+    v.char = char;
+    v.data = char ? new CharacterData(char) : null;
+    v.manifest = null;
+    if (char) {
+      try { localStorage.setItem("ffxi.char", char.key); } catch (e) { /* ignore */ }
+      if (new URLSearchParams(location.search).get("c") !== char.key) history.replaceState(null, "", `?c=${encodeURIComponent(char.key)}${location.hash}`);
+      try { v.manifest = await v.data.loadManifest(); } catch (e) { v.manifest = null; }
+    }
+    updateHeader(v);
+    await redrawAll(v);
+    return ["whole page"];
+  }
+  v.char = char;
+  v.data.c = char;
+  const res = await v.data.refresh();
+  if (!res) return [];   // manifest mid-write: keep what is shown; the next version tries again
+  v.manifest = v.data.manifest;
+  updateHeader(v);
+  if (v.page !== "changes") mountChangesBadge({ char: v.char, data: v.data, store: localStorage });
+  if (!res.changed.size) return [];
+  const r = await runHandlers(v, res.changed);
+  if (r) return r;
+  await redrawAll(v);
+  return ["page (" + [...res.changed].sort().join(", ") + ")"];
+}
+
+/** The page's own update handlers; null when there are none or one asks for a full redraw. */
+async function runHandlers(v, changed) {
+  if (!v.handlers.length) return null;
+  const out = [];
+  for (const h of v.handlers) {
+    const r = await h({ changed, data: v.data, manifest: v.manifest, char: v.char, characters: v.characters, index: v.index });
+    if (r === false) return null;
+    if (Array.isArray(r)) out.push(...r);
+  }
+  return out;
+}
+
+/**
+ * Watch the data version (GET /api/version/<character>, a cheap poll; the server answers with a content hash that moves once
+ * the addon's writes have settled). When it moves, the page waits until you are not in the middle of a click, a pick or typing,
+ * then refreshes in place (applyUpdate): only what changed is redrawn, selections, open sections, scroll and focus stay.
+ * Status goes in #refresh-status.
+ */
+async function armRefresh(v, baselineP) {
   const statusEl = () => document.getElementById("refresh-status");
-  const say = (t) => { const e = statusEl(); if (e) e.textContent = t; };
+  const say = (t) => { v.note = t; const e = statusEl(); if (e) e.textContent = t; };
+  const guard = new InteractionGuard();
+  for (const ev of ["pointerdown", "pointerup", "pointercancel", "keydown", "input", "change", "focusout"]) {
+    document.addEventListener(ev, (e) => guard.note(e.type, e.target), true);
+  }
+  let cancel = null;
   const w = new Watcher({
-    key: charKey, baseline: baselineOf(await baselineP), fetchVersion,
+    key: v.char ? v.char.key : null, baseline: baselineOf(await baselineP), fetchVersion,
     isVisible: () => document.visibilityState !== "hidden",
-    onHealth: (ok) => say(ok ? note : PAUSED_TEXT),
+    onHealth: (ok) => { const e = statusEl(); if (e) e.textContent = ok ? v.note : PAUSED_TEXT; },
     onChange: () => {
-      try {
-        const rec = packRefresh({ page, char: charKey, at: Date.now(), ui: captureUi(document, window) });
-        sessionStorage.setItem(STATE_KEY, rec.state);
-        sessionStorage.setItem(NOTE_KEY, rec.note);
-      } catch (e) { /* storage off: the page still reloads, the filters just start fresh */ }
-      location.reload();
+      if (cancel) cancel();
+      cancel = whenIdle(guard, async () => {
+        cancel = null;
+        const at = Date.now();
+        try {
+          say(updatedText(at, await applyUpdate(v)));
+        } catch (e) {
+          console.error(e);
+          say("New data from the addon could not be shown; it is tried again with the next update");
+        }
+        if (v.char && w.key !== v.char.key) { w.key = v.char.key; w.baseline = undefined; }   // now watching the character itself
+        w.resume();
+      });
     },
   });
+  window.__ffxiRefresh = { guard, watcher: w, view: v };   // for the browser tests
   document.addEventListener("visibilitychange", () => w.setVisible(document.visibilityState !== "hidden"));
   w.start();
 }
