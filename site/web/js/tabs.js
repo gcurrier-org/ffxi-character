@@ -4,13 +4,14 @@
 // deep-linkable via the URL hash. One panel element; each tab's content is built once, on first use.
 import { el } from "./ui.js";
 import { storageKey, hashSegments, withSegment, pickTab, nextTabIndex } from "./lib/tabstate.js";
+import { captureUi, restoreUi } from "./lib/uistate.js";
 
 let uid = 0;
 const FOOT_RESERVE = 84; // footer + bottom padding below the panel
 
 /**
  * makeTabs({ page, charKey, label, tabs:[{key,label,count?,build:()=>Node,note?}], level?, parent?, parentKey?, fit? })
- * -> { root, select(key), active(), refit(), tabEl(key), setCount(key, n), panel }
+ * -> { root, select(key), active(), refit(), tabEl(key), setCount(key, n), update(key, {build?, count?}), panel }
  * `fit` (default true): the panel is sized to the rest of the window and scrolls inside.
  * Nested strips pass parent + parentKey (the outer tab they live in) and level 1.
  */
@@ -71,6 +72,31 @@ export function makeTabs({ page, charKey, label, tabs, level = 0, parent = null,
   self.select = select;
   self.refit = refit;
   self.tabEl = (key) => items.find((x) => x.t.key === key)?.btn || null;
+  /**
+   * Partial refresh of one tab after new data: give it a new `build` (and count). The shown tab is rebuilt at once with its
+   * filters, ticks, open sections, scroll position and focus kept; a hidden tab is only marked and rebuilt when it is next shown.
+   * -> "redrawn" | "later" | null (no such tab).
+   */
+  self.update = (key, { build, count } = {}) => {
+    const it = items.find((x) => x.t.key === key);
+    if (!it) return null;
+    if (build) it.t.build = build;
+    if (count !== undefined) self.setCount(key, count);
+    if (activeKey !== key) { it.node = null; self.children.delete(key); return "later"; }
+    const top = panel.scrollTop;
+    const snap = captureUi(panel, null);
+    it.node = it.t.build({ parent: self, parentKey: key });
+    panel.replaceChildren(it.node);
+    // nested strips and async parts draw a moment later: retry briefly until everything is back in place
+    const put = (n) => {
+      if (it.node && !panel.contains(it.node)) return;      // the user moved on to another tab
+      const ok = restoreUi(snap, panel, null);
+      if (Math.abs(panel.scrollTop - top) > 2) panel.scrollTop = top;
+      if ((!ok || Math.abs(panel.scrollTop - top) > 2) && n > 0) setTimeout(() => put(n - 1), n > 15 ? 0 : 100);
+    };
+    put(20);
+    return "redrawn";
+  };
   self.setCount = (key, n) => {
     const b = self.tabEl(key);
     if (!b) return;
@@ -80,9 +106,11 @@ export function makeTabs({ page, charKey, label, tabs, level = 0, parent = null,
     b.classList.toggle("empty", n === 0);
   };
   if (parent) parent.children.set(parentKey, self);
-  window.addEventListener("resize", refit);
+  // a strip that is not in the page (a hidden outer tab, or one left behind by a partial refresh) ignores these
+  window.addEventListener("resize", () => { if (root.isConnected) refit(); });
   // deep link while the page is open (typing or following a #tab link): follow the hash
   window.addEventListener("hashchange", () => {
+    if (!root.isConnected) return;
     const k = hashSegments(location.hash)[level];
     if (k && k !== activeKey && items.some((x) => x.t.key === k) && (!parent || parent.active() === parentKey)) select(k, false);
   });

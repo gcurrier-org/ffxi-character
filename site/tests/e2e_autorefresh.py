@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
-"""Browser checks for auto-refresh: a page reloads when the selected character's data files change, keeps its tab and
-sub-tab, shows what happened, ignores touches and other characters, and copes with no data and a stopped server.
+"""Browser checks for auto-refresh: a page updates itself in place (never reloads, since site 0.7.9) when the selected
+character's data files change, keeps its tab and sub-tab, shows what happened, ignores touches and other characters, and
+copes with no data and a stopped server. The finer partial-refresh checks are in e2e_partial_refresh.py.
 Starts its own servers on temporary copies of the fixture data (nothing shared is written). Dev tool, box only."""
 import json, os, shutil, sys, tempfile, threading, time
 from playwright.sync_api import sync_playwright
@@ -124,19 +125,26 @@ def main():
             def count_label(k="blackmagic"):
                 return pg.locator(f"[role=tab][data-tab={k}] .tab-label").inner_text()
 
+            def status_now():
+                return pg.locator("#refresh-status").text_content() or ""
+
             def reloaded(trigger, timeout=20000):
-                """Run `trigger`, wait for exactly the reload it should cause."""
+                """Run `trigger`, wait until the page has taken the new data in place. -> 1 when it did (and did not navigate)."""
                 n0 = len(navs)
-                with pg.expect_navigation(timeout=timeout):
-                    trigger()
-                pg.wait_for_load_state("networkidle")
-                pg.wait_for_timeout(1200)           # the page draws in stages
-                return len(navs) - n0
+                pg.evaluate("document.getElementById('refresh-status').textContent = ''")
+                trigger()
+                end = time.time() + timeout / 1000
+                while time.time() < end and not status_now():
+                    pg.wait_for_timeout(200)
+                pg.wait_for_timeout(1200)           # parts draw in stages
+                return 1 if status_now() and len(navs) == n0 else 0
 
             def quiet(seconds=7.5):
+                """Nothing happens: no navigation and no update shown. -> number of navigations + updates."""
                 n0 = len(navs)
+                pg.evaluate("document.getElementById('refresh-status').textContent = ''")
                 pg.wait_for_timeout(int(seconds * 1000))
-                return len(navs) - n0
+                return len(navs) - n0 + (1 if status_now() else 0)
 
             def open_spells(sub="blackmagic"):
                 pg.goto(f"{base}/stats.html?c=testchar#spells/{sub}", wait_until="networkidle")
@@ -151,14 +159,14 @@ def main():
             pg.evaluate("window.__m = 1")
             nb = reloaded(lambda: burst(test_dd, ids=[144, 145]))
             n_after = int(count_label().split("(")[1].rstrip(")"))
-            check("autorefresh: new spells.json + manifest reload the page exactly once", nb == 1, str(nb))
-            check("autorefresh: the page really reloaded", pg.evaluate("window.__m === undefined"))
+            check("autorefresh: new spells.json + manifest update the page in place, once", nb == 1, str(nb))
+            check("autorefresh: the page was not reloaded", pg.evaluate("window.__m === 1"))
             check("autorefresh: the new data is on the page (Black Magic count)", n_after == n_before + 2, f"{n_before} -> {n_after}")
             check("autorefresh: Stats > Spells > Black Magic is still selected", pg.evaluate("location.hash") == "#spells/blackmagic"
                   and pg.locator("[role=tab][data-tab=spells][aria-selected=true]").count() == 1
                   and pg.locator("[role=tab][data-tab=blackmagic][aria-selected=true]").count() == 1)
             st = pg.locator("#refresh-status").inner_text()
-            check("autorefresh: the status says what happened, plainly", st.startswith("Page refreshed ") and "new data from the addon" in st
+            check("autorefresh: the status says what happened, plainly", st.startswith("Updated ") and "Spells" in st
                   and "wait" not in st.lower(), st)
             check("autorefresh: the data-age badge was redrawn (no longer thousands of days)", "days ago" not in pg.locator(".head-meta .badge").nth(1).inner_text(),
                   pg.locator(".head-meta").inner_text())
@@ -166,7 +174,7 @@ def main():
 
             # ---------------------------------------------------------------- B. burst with the manifest first, partial status shown
             nb = reloaded(lambda: burst(test_dd, manifest_first=True, ids=[148], partial=True))
-            check("autorefresh: manifest written first, file after: still one reload", nb == 1, str(nb))
+            check("autorefresh: manifest written first, file after: still one update", nb == 1, str(nb))
             check("autorefresh: count includes the second burst", int(count_label().split("(")[1].rstrip(")")) == n_after + 1)
             check("autorefresh: the files-not-ok banner updated with the refresh", "spells (partial)" in pg.locator(".head-meta").inner_text(),
                   pg.locator(".head-meta").inner_text())
@@ -181,14 +189,14 @@ def main():
             sp = os.path.join(test_dd, "spells.json")
             t = time.time() + 30
             os.utime(sp, (t, t))
-            check("autorefresh: touching a file without changing it does not reload", quiet(8) == 0)
+            check("autorefresh: touching a file without changing it does nothing", quiet(8) == 0)
 
             # ---------------------------------------------------------------- D. other characters and notes do not reload this page
-            check("autorefresh: another character's data change does not reload this page", (edit_spells(other_dd, [144]), edit_manifest(other_dd), quiet(8))[2] == 0)
+            check("autorefresh: another character's data change does not touch this page", (edit_spells(other_dd, [144]), edit_manifest(other_dd), quiet(8))[2] == 0)
             os.makedirs(notes_dir, exist_ok=True)
             with open(os.path.join(notes_dir, "refresh-check.md"), "w") as f:
                 f.write("# note\n")
-            check("autorefresh: a new note does not reload the page (notes/ is not watched)", quiet(8) == 0)
+            check("autorefresh: a new note does not touch the page (notes/ is not watched)", quiet(8) == 0)
 
             # ---------------------------------------------------------------- E. filter + tab on another stats tab are kept
             pg.goto(f"{base}/stats.html?c=testchar#currencies", wait_until="networkidle")
@@ -198,7 +206,7 @@ def main():
             pg.wait_for_timeout(300)
             pg.evaluate("window.__m = 1")
             nb = reloaded(lambda: burst(test_dd, ids=[]))
-            check("autorefresh: currencies refresh reloads once", nb == 1)
+            check("autorefresh: currencies refresh updates once, in place", nb == 1 and pg.evaluate("window.__m === 1"))
             check("autorefresh: the Currencies tab is still selected", pg.locator("[role=tab][data-tab=currencies][aria-selected=true]").count() == 1)
             check("autorefresh: the filter text and tick come back", pg.input_value("input[aria-label='Filter currencies']") == "Tabs" and pg.is_checked("#show-zero"),
                   pg.input_value("input[aria-label='Filter currencies']"))
@@ -225,16 +233,16 @@ def main():
             burst(test_dd, ids=[144])
             check("autorefresh: the selected character's page ignores the first character's data", quiet(8) == 0)
             nb = reloaded(lambda: burst(other_dd, ids=[144]))
-            check("autorefresh: the selected character's own data change reloads it", nb == 1 and "otherchar" in pg.url
+            check("autorefresh: the selected character's own data change updates it", nb == 1 and "otherchar" in pg.url
                   and pg.locator("[role=tab][data-tab=skills][aria-selected=true]").count() == 1)
 
             # ---------------------------------------------------------------- H. pages that opt out
             pg.goto(f"{base}/notes.html?c=testchar", wait_until="networkidle")
             burst(test_dd, ids=[144])
-            check("autorefresh: the Notes page never reloads (own upload flow)", quiet(8) == 0)
+            check("autorefresh: the Notes page never refreshes (own upload flow)", quiet(8) == 0)
             pg.goto(f"{base}/scoring.html?c=testchar", wait_until="networkidle")
             burst(test_dd, ids=[145])
-            check("autorefresh: the Scoring page never reloads (unsaved weights)", quiet(8) == 0)
+            check("autorefresh: the Scoring page never refreshes (unsaved weights)", quiet(8) == 0)
 
             # ---------------------------------------------------------------- I. Characters page watches the list
             pg.goto(f"{base}/", wait_until="networkidle")
@@ -245,7 +253,8 @@ def main():
                 idx["updatedAt"] = stamp()
                 atomic(os.path.join(root, "characters.json"), json.dumps(idx))
             nb = reloaded(change_list)
-            check("autorefresh: the Characters page reloads when characters.json changes", nb == 1 and "321" in pg.locator("main").inner_text())
+            check("autorefresh: the Characters page updates in place when characters.json changes", nb == 1 and "321" in pg.locator("main").inner_text()
+                  and pg.evaluate("window.__m === 1"))
 
             # ---------------------------------------------------------------- J. no data at all, then data appears; then the server stops
             srv2, tmp2, root2 = start_server(with_data=False)

@@ -127,10 +127,15 @@ def main():
                 return loc.inner_text().strip()
 
             def reloaded(trigger, timeout=20000):
-                with pg.expect_navigation(timeout=timeout):
-                    trigger()
-                pg.wait_for_load_state("networkidle")
+                """Since site 0.7.9 new data is taken in place (no reload): wait until the header says it was."""
+                n0 = len(navs)
+                pg.evaluate("document.getElementById('refresh-status').textContent = ''")
+                trigger()
+                end = time.time() + timeout / 1000
+                while time.time() < end and not (pg.locator("#refresh-status").text_content() or ""):
+                    pg.wait_for_timeout(200)
                 pg.wait_for_timeout(1200)
+                check("changes tab: new data is taken without a page reload", len(navs) == n0)
 
             snap = lambda: pg.evaluate("() => localStorage.getItem('ffxi.changes.snapshot.testchar')")
 

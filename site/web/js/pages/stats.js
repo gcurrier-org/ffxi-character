@@ -10,14 +10,21 @@ import { makeTabs, mountTabs } from "../tabs.js";
 
 const pretty = (k) => k.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 
-initPage("stats", async ({ main, data, char }) => {
-  const [status, profile, skills, equipment, merits, jp, currencies, spells] = await Promise.all(
-    ["status", "profile_stats", "skills", "equipment", "merits", "job_points", "currencies", "spells"].map((k) => data.section(k)));
+const KEYS = ["status", "profile_stats", "skills", "equipment", "merits", "job_points", "currencies", "spells"];
+// which files each tab is drawn from (a partial refresh redraws only the tabs whose files changed)
+const TAB_DEPS = {
+  overview: ["status", "profile_stats", "skills", "equipment"], spells: ["spells", "status"], skills: ["skills"],
+  equipment: ["equipment"], merits: ["merits", "job_points", "status"], currencies: ["currencies"],
+};
+
+initPage("stats", async ({ main, data, char, onUpdate }) => {
+  let [status, profile, skills, equipment, merits, jp, currencies, spells] = await Promise.all(KEYS.map((k) => data.section(k)));
   let enums = null;
   try { enums = await loadRef("enums"); } catch (e) { main.append(callout("warn", "This install is incomplete.", "Re-extract the release zip into the site folder so the reference files are present. Names fall back to the addon's own.")); }
   const missing = (sec, what) => el("p", { class: "empty", text: sec.error === "missing" ? `${what} has not been captured yet.` : `${what} could not be read (${sec.error}). Reload in a moment.` });
   const fileStatus = (sec) => (sec.entry?.status && sec.entry.status !== "ok" ? statusBadge(sec.entry.status) : null);
 
+  const bodies = () => {
   const T = {}; // tab bodies
   const overview = (T.overview = el("div"));
   // ---- header card
@@ -130,15 +137,38 @@ initPage("stats", async ({ main, data, char }) => {
     zero.addEventListener("change", () => tables.forEach((t) => t.setRows(visible(t._all))));
     curBody.append(g);
   } else curBody.append(missing(currencies, "Currencies"));
+  const sp = { spells, status };
+  T.spells = (ctx) => spellsTab({ ...sp, enums, char, ctx });
+  return T;
+  };
+  let T = bodies();
+  const tabFn = (k) => (k === "spells" ? (ctx) => T.spells(ctx) : () => T[k]);
+  const strip = makeTabs({ page: "stats", charKey: char.key, label: "Stats sections", tabs: [
+    { key: "overview", label: "Attributes & combat", build: tabFn("overview") },
+    { key: "spells", label: "Spells", build: tabFn("spells") },
+    { key: "skills", label: "Skills", build: tabFn("skills") },
+    { key: "equipment", label: "Equipment", build: tabFn("equipment") },
+    { key: "merits", label: "Merits & JP", build: tabFn("merits") },
+    { key: "currencies", label: "Currencies", build: tabFn("currencies") },
+  ] });
+  mountTabs(main, strip);
 
-  mountTabs(main, makeTabs({ page: "stats", charKey: char.key, label: "Stats sections", tabs: [
-    { key: "overview", label: "Attributes & combat", build: () => T.overview },
-    { key: "spells", label: "Spells", build: (ctx) => spellsTab({ spells, status, enums, char, ctx }) },
-    { key: "skills", label: "Skills", build: () => T.skills },
-    { key: "equipment", label: "Equipment", build: () => T.equipment },
-    { key: "merits", label: "Merits & JP", build: () => T.merits },
-    { key: "currencies", label: "Currencies", build: () => T.currencies },
-  ] }));
+  // Partial refresh: only the tabs drawn from a changed file are redrawn (the open one at once, with its filter, ticks, open
+  // sections, sub-tab, scroll and focus kept; a hidden one when you next open it). A new currencies.json does not touch Spells.
+  onUpdate(async ({ changed }) => {
+    const tabs = Object.keys(TAB_DEPS).filter((k) => TAB_DEPS[k].some((d) => changed.has(d)));
+    if (!tabs.length) return [];
+    [status, profile, skills, equipment, merits, jp, currencies, spells] = await Promise.all(KEYS.map((k) => data.section(k)));
+    const next = bodies();
+    const LABEL = { overview: "Attributes & combat", spells: "Spells", skills: "Skills", equipment: "Equipment", merits: "Merits & JP", currencies: "Currencies" };
+    const done = [];
+    for (const k of tabs) {
+      T[k] = next[k];
+      const how = strip.update(k, { build: tabFn(k) });
+      done.push(how === "redrawn" ? LABEL[k] : `${LABEL[k]} (when opened)`);
+    }
+    return done;
+  });
 });
 
 // ---- spells: one sub-tab per category (learned spells), then the unlearned spells grouped by job

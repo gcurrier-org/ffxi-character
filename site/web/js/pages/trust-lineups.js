@@ -8,6 +8,7 @@
 // Everything about situations, roles, tags and synergies comes from web/ref/lineups/* (the Expert's spec, read by ../lib/lineup-data.js);
 // the scorer is a port of reference_scorer.py (../lib/lineups.js, pure); this file is the view. Hooked into trusts.js through lineupTabs().
 import { el, callout } from "../ui.js";
+import { captureFocus, restoreFocus } from "../lib/uistate.js";
 import { buildLineups, scriptFilename, execScript, playerFromStatus, refreshLearnLevel, explainLineup, swapOptions, scoreDelta, fmt } from "../lib/lineups.js";
 import { loadSpec, loadEffectiveWeights } from "../lib/lineup-data.js";
 
@@ -15,15 +16,20 @@ const lsKey = (charKey, what) => `ffxi.lineups.${charKey || "-"}.${what}`;
 const readLS = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
 const writeLS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* storage off */ } };
 
-/** Extra tab definitions for trusts.js: [{ key, label, build }]. `rows` are the joined trust rows (learned + notes overlay). */
-export function lineupTabs({ rows, char, data }) {
-  return [{ key: "lineups", label: "Lineups", build: () => buildView({ rows, char, data }) }];
+/**
+ * Extra tab definitions for trusts.js: [{ key, label, build }]. `rows` returns the joined trust rows (learned + notes overlay).
+ * Once drawn, the tab sets api.refresh({ trustsMoved, statusChanged }) for the partial refresh: it rescores in place, keeping
+ * your job, situation, farming mode, Unity tick, the trusts marked not available and any swaps, and says whether it redrew.
+ */
+export function lineupTabs({ rows, char, data, api = {} }) {
+  const get = typeof rows === "function" ? rows : () => rows;
+  return [{ key: "lineups", label: "Lineups", build: () => buildView({ rows: get, char, data, api }) }];
 }
 
-function buildView({ rows, char, data }) {
+function buildView({ rows, char, data, api }) {
   const host = el("div", { class: "lineups" });
   host.append(el("p", { class: "empty", text: "Loading…" }));
-  init(host, { rows, char, data }).catch((e) => {
+  init(host, { rows, char, data, api }).catch((e) => {
     console.error(e);
     host.replaceChildren(callout("warn", "Could not draw the lineups.", String((e && e.message) || e)));
   });
@@ -62,18 +68,25 @@ export function prettyDriver(d, spec) {
   return { text: words(d), title: tag ? tag.definition : "" };
 }
 
-async function init(host, { rows, char, data }) {
+/** What of the character's status the scores use: the jobs and their levels. Same text -> the lineups do not change. */
+const playerSig = (st) => JSON.stringify(st ? [st.mainJob?.abbr, st.mainJob?.level, st.subJob?.abbr, st.subJob?.level, st.jobLevels ?? null] : null);
+
+async function init(host, { rows, char, data, api = {} }) {
   let spec;
   try { spec = await loadSpec(); } catch (e) {
     host.replaceChildren(callout("info", "Lineup data is not installed yet.", `Missing: ${(e.missing || [String(e.message || e)]).join(", ")} (web/ref/lineups/ holds the job, situation and trust data this tab reads).`));
     return;
   }
-  const learnedRows = rows.filter((r) => r.learned);
-  const learned = new Set(learnedRows.flatMap((r) => [r.id, r.name]));
-  const pool = spec.features.records.filter((r) => learned.has(r.id) || learned.has(r.name));
+  let learnedRows, learned, pool;
+  const computePool = () => {
+    learnedRows = rows().filter((r) => r.learned);
+    learned = new Set(learnedRows.flatMap((r) => [r.id, r.name]));
+    pool = spec.features.records.filter((r) => learned.has(r.id) || learned.has(r.name));
+  };
+  computePool();
   const jobs = spec.jobs.jobs;
   const sits = spec.situations.situations;
-  const status = await characterStatus(data, char);
+  let status = await characterStatus(data, char);
   const main = status?.mainJob?.abbr || null;
   const FM = spec.defaults.farming_modes;
   const state = { job: jobs.some((j) => j.job === main) ? main : jobs[0].job, sit: sits[0].id, unity: true, mode: FM.default };
@@ -99,29 +112,40 @@ async function init(host, { rows, char, data }) {
   const modeLabel = el("label", {}, "Farming mode", modeSel);
   const levelNote = el("p", { class: "small lineup-levels", role: "status" });
   const exBoxes = new Map();
-  const exList = el("div", { class: "lineup-exlist" }, pool.slice().sort((a, b) => a.name.localeCompare(b.name)).map((r) => {
-    const cb = el("input", { type: "checkbox", "data-trust": r.name });
-    cb.checked = excluded.has(r.name);
-    exBoxes.set(r.name, cb);
-    return el("label", { class: "lineup-ex" }, cb, r.name);
-  }));
+  const exList = el("div", { class: "lineup-exlist" });
+  const fillExList = () => {
+    exBoxes.clear();
+    exList.replaceChildren(...pool.slice().sort((a, b) => a.name.localeCompare(b.name)).map((r) => {
+      const cb = el("input", { type: "checkbox", "data-trust": r.name });
+      cb.checked = excluded.has(r.name);
+      exBoxes.set(r.name, cb);
+      return el("label", { class: "lineup-ex" }, cb, r.name);
+    }));
+  };
+  fillExList();
   const exCount = el("span", { class: "small" });
   const exDetails = el("details", { class: "lineup-exclude" }, el("summary", {}, "Trusts not available right now ", exCount), el("p", { class: "small", text: "Tick any trust you can't call at the moment; lineups skip them. In Odyssey Sheol Gaol, tick the trusts already used in your current run." }), exList);
   const caveats = el("div", { class: "lineup-caveats" });
   const note = el("p", { class: "small lineup-reason", role: "status" });
   const out = el("div", { class: "lineup-grid" });
 
+  const foot = el("p", { class: "small lineup-foot" });
+  const footText = () => { foot.textContent = `Dismiss your current trusts first (/refa all), then run the script; it doesn't dismiss. ${learnedRows.length} learned trusts; scored with the weights on the Scoring page. Swap any pick for another learned trust of the same kind (tank, healer, support, damage). Sources: BG-Wiki and FFXIclopedia, Category:Trust.`; };
+  footText();
   host.replaceChildren(
     el("div", { class: "toolbar" }, el("label", {}, "Main job", jobSel), el("label", {}, "Situation", sitSel), modeLabel, unityLabel, exDetails),
     caveats, levelNote, note, out,
-    el("p", { class: "small lineup-foot", text: `Dismiss your current trusts first (/refa all), then run the script; it doesn't dismiss. ${learnedRows.length} learned trusts; scored with the weights on the Scoring page. Swap any pick for another learned trust of the same kind (tank, healer, support, damage). Sources: BG-Wiki and FFXIclopedia, Category:Trust.` }),
+    foot,
     el("details", { class: "lineup-howto small" }, el("summary", {}, "How Refresh and the farming mode count"),
       el("p", { text: "Refresh: each trust's Refresh, Ballad, Evoker's Roll or Devotion counts only for the jobs its wiki entry names. Your own Refresh comes first: from your main job it counts in full once your level reaches the level the job learns Refresh (BG-Wiki: Red Mage 41, Rune Fencer 62); from your support job it counts at the share set on the Scoring page once the support job level reaches it. The more your own Refresh covers, the less a trust's Refresh for you is worth. Levels come from your character data." }),
       el("p", { text: "Ulmia sings Ballad for you at about 50% MP: that is a player observation (she sings later than the 75% the wikis give), not a documented value." }),
       el("p", { text: "Farming mode works in open-field situations only. Mass farming turns the AoE pull-risk penalty into a bonus; linking camps and dungeons make it stronger. In battlefields and other closed content the situation's own setting is used." })));
 
   let seq = 0;
-  async function draw() {
+  const swaps = new Map();   // lineup number -> { base: the suggested picks, names: your swapped picks }; kept across a data refresh
+  /** keep = a data refresh: no "Building…" flash, the swaps you made stay while the suggested lineup is the same, scroll and focus stay. */
+  async function draw({ keep = false } = {}) {
+    if (!keep) swaps.clear();
     state.job = jobSel.value; state.sit = sitSel.value; state.unity = unityBox.checked; state.mode = modeSel.value;
     writeLS(lsKey(char?.key, "mode"), state.mode);
     excluded = new Set([...exBoxes].filter(([, cb]) => cb.checked).map(([n]) => n));
@@ -135,7 +159,7 @@ async function init(host, { rows, char, data }) {
     unityBox.disabled = banned;
     unityLabel.title = banned ? `${sit.name} does not allow Unity Concord trusts (BG-Wiki), so none are used here.` : unityLabel.title;
     const mine = ++seq;
-    out.replaceChildren(el("p", { class: "empty", text: "Building lineups…" }));
+    if (!keep) out.replaceChildren(el("p", { class: "empty", text: "Building lineups…" }));
     let eff;
     try { eff = await loadEffectiveWeights(spec.defaults); } catch (e) { note.textContent = "Could not read the scoring weights."; return; }
     if (mine !== seq) return; // a newer pick is already drawing
@@ -152,8 +176,33 @@ async function init(host, { rows, char, data }) {
     note.hidden = !note.textContent;
     drawCaveats(sit, job);
     const lineups = res.lineups;
-    out.replaceChildren(...(lineups.length ? lineups.map((l, i) => card(l, i + 1, res.c)) : [el("p", { class: "empty", text: "Not enough learned trusts left to fill five legal slots for this job and situation." })]));
+    const panel = host.closest(".tabpanel");
+    const top = panel ? panel.scrollTop : 0;
+    const focus = keep ? captureFocus(host) : null;
+    out.replaceChildren(...(lineups.length ? lineups.map((l, i) => card(l, i + 1, res.c, keep)) : [el("p", { class: "empty", text: "Not enough learned trusts left to fill five legal slots for this job and situation." })]));
+    if (keep) { if (panel) panel.scrollTop = top; restoreFocus(focus, host); }
   }
+
+  api.refresh = async ({ trustsMoved = false, statusChanged = false } = {}) => {
+    let moved = false;
+    if (statusChanged) {
+      const st = await characterStatus(data, char);
+      if (playerSig(st) !== playerSig(status)) { status = st; moved = true; }
+    }
+    if (trustsMoved) {
+      const before = pool.map((r) => r.name).join("|");
+      computePool();
+      if (pool.map((r) => r.name).join("|") !== before) {
+        excluded = new Set([...excluded].filter((n) => pool.some((r) => r.name === n)));
+        fillExList();
+        footText();
+        moved = true;
+      }
+    }
+    if (!moved) return false;
+    await draw({ keep: true });
+    return true;
+  };
 
   /** Plain status text: the levels used and what the player's own Refresh counts for. */
   function drawLevels(c, player) {
@@ -189,7 +238,7 @@ async function init(host, { rows, char, data }) {
     caveats.hidden = !items.length;
   }
 
-  function card(l, n, c) {
+  function card(l, n, c, keep = false) {
     const host = el("article", { class: "lineup-card", "data-lineup": String(n) });
     const sitName = sits.find((s) => s.id === state.sit).name;
     const fname = scriptFilename(char?.name || char?.key, state.job, sitName, n);
@@ -227,9 +276,16 @@ async function init(host, { rows, char, data }) {
       const changed = names.filter((x) => !l.picks.some((p) => p.trust === x)).length;
       change.textContent = `${inName} in for ${outName}: ${sign(step.total)} (${partTxt(step.parts)}). ${inName}: ${why(cur.picks.find((p) => p.trust === inName))}. ${outName} had: ${why(before.picks.find((p) => p.trust === outName))}.`
         + (changed > 1 ? ` ${changed} swaps against the suggested lineup: ${sign(d.total)}.` : "");
+      swaps.set(n, { base: l.picks.map((p) => p.trust).join("|"), names });
       render(inName);
     });
-    undoBtn.addEventListener("click", () => { cur = l; change.textContent = "Back to the suggested lineup."; render(null); });
+    undoBtn.addEventListener("click", () => { cur = l; swaps.delete(n); change.textContent = "Back to the suggested lineup."; render(null); });
+    const base = l.picks.map((p) => p.trust).join("|");
+    const kept = keep ? swaps.get(n) : null;
+    if (kept && kept.base === base && kept.names.every((x) => c.byname.has(x) && !excluded.has(x))) {
+      cur = explainLineup(c, kept.names);
+      change.textContent = "Your swaps are kept; the lineup was rescored with the new character data.";
+    } else swaps.delete(n);
 
     function render(keepOut) {
       const names = cur.picks.map((p) => p.trust);
@@ -264,7 +320,7 @@ async function init(host, { rows, char, data }) {
     render(null);
     return host;
   }
-  [jobSel, sitSel, modeSel, unityBox, exList].forEach((x) => x.addEventListener("change", draw));
+  [jobSel, sitSel, modeSel, unityBox, exList].forEach((x) => x.addEventListener("change", () => draw()));
   draw();
 }
 
