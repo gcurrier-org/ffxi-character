@@ -200,6 +200,19 @@ async def after_notes(page):
         await page.wait_for_timeout(600)
 
 
+async def after_recipe(page):
+    await select_tab(page, "alchemy")
+    item = page.locator("#recipe-list-alchemy .recipe-item[data-key='Black Ink']")
+    if await item.count():
+        await item.click()
+        await page.wait_for_timeout(400)
+
+
+async def after_recipe_search(page):
+    await page.fill("#recipe-search", "distilled water")
+    await page.wait_for_timeout(600)
+
+
 async def shot(ctx, name, route, width, height, results, ready=None, after=None):
     f = OUT / f"{slug(name)}-{width}.png"
     item = dict(name=name, route=route, width=width, file=f.name)
@@ -257,6 +270,8 @@ def shots():
          lambda p: select_tab(p, "wardrobe")),
         ("inventories-safe", char_path("inventories.html", "safe"), ".tablist",
          lambda p: select_tab(p, "safe")),
+        ("recipes-alchemy", char_path("recipes.html", "alchemy"), ".tablist", after_recipe),
+        ("recipes-search", char_path("recipes.html", "alchemy"), ".tablist", after_recipe_search),
         ("trusts-roles", char_path("trusts.html"), ".tablist", None),
         ("trusts-not-learned", char_path("trusts.html", "not-learned"), ".tablist",
          lambda p: select_tab(p, "not-learned")),

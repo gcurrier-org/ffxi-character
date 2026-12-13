@@ -64,6 +64,12 @@
    "dataset": "zones",
    "records": 294,
    "sha256": "16259afb2c03714bd758a2ea158e078739b98eaaf156dd0e07be76a18e8b2af2"
+  },
+  {
+   "file": "recipes.json",
+   "dataset": "recipes",
+   "records": 4211,
+   "sha256": "5c685de27773c4ea5d4a1566015f31ed6b56163b7d048cd294c79c160aa9b42f"
   }
  ],
  "report": []

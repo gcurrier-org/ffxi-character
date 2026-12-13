@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 """Browser checks for the partial refresh (site 0.7.9): when the addon writes new data the page is never reloaded; only the
 parts drawn from the files that changed are redrawn, and selections, open sections, scroll, focus and caret survive. Covers
-the Trusts > Lineups picks and swaps, the Trusts role lists, Travel > Route, Stats tabs and the wait while a drop-down is held.
+the Trusts > Lineups picks and swaps, the Trusts role lists, Travel > Route, Stats tabs, Recipes and the wait while a drop-down is held.
 Starts its own server on a temporary copy of the fixture data (nothing shared is written). Dev tool, box only."""
 import json, os, shutil, sys, time
 from playwright.sync_api import sync_playwright
@@ -286,6 +286,35 @@ def main():
             nb, st = updated(lambda: write_section(dd, "quests", q_touch))
             check("missions: a new quests.json redraws the page body without a reload, the Quests tab stays",
                   nb == 0 and pg.evaluate("window.__m === 1") and pg.locator("[role=tab][data-tab='quests'][aria-selected=true]").count() == 1, st)
+            # ---------------------------------------------------------------- H. Recipes (site 0.8.0): skills and bags redraw in place
+            goto(f"{base}/recipes.html?c=testchar#alchemy")
+            pg.wait_for_selector("#recipe-list-alchemy .recipe-item")
+            pg.fill("#recipe-filter-alchemy", "Ink")
+            pg.click("#recipe-list-alchemy .recipe-item[data-key='Black Ink']")
+            pg.evaluate("() => { window.__m = 1; document.getElementById('recipe-list-alchemy').scrollTop = 0; }")
+            before = pg.inner_text("#recipe-detail-alchemy")
+            pg.wait_for_timeout(1700)
+
+            def alch20(d):
+                for sk in d["skills"]:
+                    if sk["name"] == "Alchemy":
+                        sk["level"] = 20
+            nb, st = updated(lambda: write_section(dd, "skills", alch20))
+            after = pg.inner_text("#recipe-detail-alchemy")
+            check("recipes: a new skills.json updates 'Alchemy 7 / needs' to 'Alchemy 20 / needs' in place (no reload)",
+                  nb == 0 and pg.evaluate("window.__m === 1") and "skill levels" in st and "Alchemy 7 / needs" in before and "Alchemy 20 / needs" in after, f"{st} | {after[:200]}")
+            check("recipes: the picked recipe and the tab filter text stay after the update",
+                  pg.input_value("#recipe-filter-alchemy") == "Ink"
+                  and pg.locator("#recipe-list-alchemy .recipe-item[aria-selected=true]").get_attribute("data-key") == "Black Ink"
+                  and pg.locator("#recipe-list-alchemy .recipe-item[data-key='Acid Baselard']").is_hidden())
+
+            def add_water(d):
+                d["items"].append({"count": 12, "id": 4509, "name": "Distilled Water", "slot": 79})
+                d["used"] = (d.get("used") or 0) + 1
+            pg.wait_for_timeout(1700)
+            nb, st = updated(lambda: write_section(dd, "bags/inventory", add_water, key="bag.inventory"))
+            check("recipes: a bag file changing redraws the ingredient counts in place", nb == 0 and "ingredient counts" in st
+                  and pg.locator("#recipe-list-alchemy .recipe-item[aria-selected=true]").get_attribute("data-key") == "Black Ink", st)
             check("partial refresh: no page navigation at all across the run", all("about:blank" not in u for u in navs) and errors == [], f"{errors}")
             b.close()
     finally:

@@ -1,7 +1,7 @@
 # FFXI Character Info
 
 A local-only website plus a Windower 4 addon that let you browse your Final Fantasy XI characters' stats,
-inventories, trusts, missions, travel registrations and your own notes in a browser. The addon writes JSON files.
+inventories, crafting recipes, trusts, missions, travel registrations and your own notes in a browser. The addon writes JSON files.
 The site reads them and runs on `127.0.0.1` only.
 
 Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final Fantasy XI.
@@ -10,7 +10,7 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 **Guides:** [Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Addon](https://github.com/gcurrier-org/ffxi-character/wiki/Addon-Installation), and [Usage](https://github.com/gcurrier-org/ffxi-character/wiki/Site-Usage). Full docs are on the [wiki](https://github.com/gcurrier-org/ffxi-character/wiki).
 
-Current versions: site **0.7.9**, CharacterInfo addon **0.2.3**.
+Current versions: site **0.8.0**, CharacterInfo addon **0.2.3**.
 
 Install the addon once, play, then start the site. The addon writes `characters.json` and a `<Name>-data\` folder into `FFXI-Character` (by default a folder beside Windower4); the site reads them.
 
@@ -28,6 +28,13 @@ parts drawn from files whose content changed are redrawn (for example a new `cur
 nothing on the Trusts page). Your picks, open sections, filter text, scroll position and focus stay as they are, including a
 Trusts lineup or Travel route you are in the middle of choosing. A hidden tab is brought up to date when you next open it, and
 a redraw waits while you are clicking, picking from a list or typing. The page is never reloaded for new data.
+
+**Recipes (site 0.8.0):** a Recipes page lists every synthesis recipe the Windower Craft addon knows, one tab per craft
+plus Multi-Discipline and Special (sphere synths). Each recipe shows your skill against its level (for example
+`Alchemy 9 / needs 12`), what you hold of each ingredient and the crystal, and a `//craft make "<name>"` command to copy.
+Search covers recipe, ingredient and crystal names. Craft and level come from LandSandBoat; for recipes it does not settle they
+were checked once on FFXIclopedia, BG-Wiki and FFXIAH while the page was built, and anything no source gives as a number is shown
+as unconfirmed with the reason. The page works offline; nothing is looked up online.
 
 GNU General Public License, version 3 only (`GPL-3.0-only`), see [LICENSE](LICENSE). Copyright (c) 2026 FFXI Character Info contributors.
 
