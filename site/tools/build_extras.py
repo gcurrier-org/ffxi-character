@@ -12,7 +12,7 @@
 Rule for every fact: confirmed when a retail source (BG-Wiki) states it; a LandSandBoat-only fact is kept but marked
 unconfirmed, with the reason. Nothing is guessed: a tier or result no source gives is not invented.
 """
-import collections, json, re
+import collections, re
 
 SHOP = {"vendor", "guild"}
 
@@ -156,8 +156,6 @@ def desynth(lsb_rows, facts, items, crafts_order, element_name, stats):
     return out
 
 
-RELEASE_NAME = re.compile(r"(?<![A-Za-z])" + "Gl" + r"en(?![A-Za-z])", re.I)   # same pattern as packaging/scrub_check.py
-
 
 def item_sources(materials, facts, lsb_extract, stats):
     """-> rows (item_id, kind, zone_id, zone_text, name, position, price, detail dict, origin, confirmed, source_id)"""
@@ -188,11 +186,5 @@ def item_sources(materials, facts, lsb_extract, stats):
     for r in out:
         if r[8] == "bg-wiki" and key(r[0], r[1], r[2], r[4]) in matched:
             r[7]["alsoLsb"] = True
-    # The release zip must pass packaging/scrub_check.py, which fails on the owner's first name as a standalone word
-    # anywhere in it. A few real mob names trip it (one crab family in Uleguerand Range), so those rows are left out
-    # of ref.db and counted as a gap instead.
-    kept = [r for r in out if not any(RELEASE_NAME.search(str(v)) for v in (r[3], r[4], json.dumps(r[7])))]
-    stats["sources:rows withheld (release name check)"] = len(out) - len(kept)
-    out = kept
     stats["sources:bg-wiki rows"] = sum(1 for r in out if r[8] == "bg-wiki")
     return out

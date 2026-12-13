@@ -157,8 +157,9 @@ python tools/build_refdb.py
 `tools/build_extras.py` merges them: a BG-Wiki fact is confirmed; a LandSandBoat source that BG-Wiki also lists (same
 item, kind, zone and name) is folded into the BG-Wiki row; the rest stay unconfirmed. HQ tiers BG-Wiki does not list stay
 unconfirmed, as do key items only LandSandBoat gives. Desynthesis rates are in neither source and are never shown.
-Shop prices are stored as data only (no auction-house data, no price advice). Source rows whose names would trip the
-release name check (`packaging/scrub_check.py`) are left out and counted in the build output.
+Shop prices are stored as data only (no auction-house data, no price advice). The release name check (`packaging/scrub_check.py`) fails the release zip on the owner's first name as a standalone word;
+since the 0.8.3 follow-up it allows the in-game mob name "Glen Crab" as that exact phrase only, so the 3 drop rows that
+name this mob ship in `ref.db`. Every other standalone occurrence still fails the check.
 
 Tests: `tests/run_all.sh` (fixture check, Python unittest, `node --test`; browser checks only if Playwright is installed;
 `tests/e2e_partial_refresh.py` checks that selections, scroll and focus survive an update and that only changed parts redraw;

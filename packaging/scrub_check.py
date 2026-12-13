@@ -8,6 +8,10 @@ Looks only at zip entries (names and text or binary contents). Two patterns, bot
 case-insensitive:
 
 - "Glen" as a standalone word (not inside a longer word)
+
+One exception (site 0.8.3): the in-game mob name "Glen Crab" is not a hit. The exception covers that
+exact two-word phrase only (any letter case, words separated by spaces or tabs); every other standalone
+"Glen" still fails.
 - a private path prefix F:\\FFXIPAL or F:/FFXIPAL
 
 Any hit, including under web/ref/ and addon/characterinfo/, exits 1.
@@ -21,6 +25,13 @@ import zipfile
 GLEN = re.compile(r"(?<![A-Za-z])Glen(?![A-Za-z])", re.I)
 # Private drive path only. A bare mention of the folder name without F: is not this pattern.
 PRIVATE_PATH = re.compile(r"F:[\\/]+FFXIPAL", re.I)
+# The mob name "Glen Crab", as a whole phrase (not "Glen Crabs" or "Glen Crabx").
+GLEN_CRAB = re.compile(r"(?<![A-Za-z])Glen[ \t]+Crab(?![A-Za-z])", re.I)
+
+
+def glen_found(text):
+    """True if text has a standalone "Glen" that is not part of the mob name "Glen Crab"."""
+    return GLEN.search(GLEN_CRAB.sub(" ", text)) is not None
 
 def entry_blocking(name):
     """Every hit fails the release. name is unused; kept so callers stay stable."""
@@ -30,7 +41,7 @@ def entry_blocking(name):
 def _hits_in_text(label, text):
     hits = []
     for i, line in enumerate(text.splitlines(), 1):
-        if GLEN.search(line):
+        if glen_found(line):
             hits.append((label, i, "glen", True))
         if PRIVATE_PATH.search(line):
             hits.append((label, i, "private-path", True))
@@ -41,10 +52,9 @@ def _hits_in_bytes(label, data):
     if b"\x00" in data[:8192]:
         # Binary: search the raw bytes for the same patterns.
         hits = []
-        if GLEN.search(data.decode("latin1", "replace")):
+        if glen_found(data.decode("latin1", "replace")):
             # line number is unknown; report once
-            if re.search(GLEN.pattern.encode("ascii"), data, re.I):
-                hits.append((label, 0, "glen", False))
+            hits.append((label, 0, "glen", False))
         if re.search(PRIVATE_PATH.pattern.encode("ascii"), data, re.I):
             hits.append((label, 0, "private-path", False))
         return hits
@@ -59,7 +69,7 @@ def scan_zip(path):
             name = info.filename
             blocking_name = entry_blocking(name)
             for kind, rx in (("glen", GLEN), ("private-path", PRIVATE_PATH)):
-                if rx.search(name):
+                if (glen_found(name) if kind == "glen" else rx.search(name)):
                     hits.append((name, 0, kind + " in file name", blocking_name))
             if info.is_dir():
                 continue
