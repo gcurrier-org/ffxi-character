@@ -9,3 +9,6 @@ placeholders too. Timestamps are a fixed neutral date.
 `python site/tests/fixtures/make_fixtures.py` rewrites the files. `--check` fails if they differ from the generator's output.
 CI runs that check. `data/` is the character folder (`characters.json`, `Testchar-data/`, and `Testchar-data/notes/welcome.md`).
 The release zip copies `data/` to `examples/`. `examples/` here is the same character with a few later fields left null, for tests.
+
+`recipes/` holds small hand-written inputs for `tests/test_build_recipes.py` (a Craft `recipes.lua`, res items and key items, a
+LandSandBoat `synth_recipes.sql` excerpt and an overrides file). They are not made by `make_fixtures.py`, and `--check` skips them.

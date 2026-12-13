@@ -111,6 +111,8 @@ def main():
 
     wr_lic = os.path.join(ROOT, "packaging", "third-party", "LICENSE-windower-resources.txt")
     shutil.copyfile(wr_lic, os.path.join(lic_dir, "LICENSE-windower-resources.txt"))
+    wc_lic = os.path.join(ROOT, "packaging", "third-party", "LICENSE-windower-craft.txt")
+    shutil.copyfile(wc_lic, os.path.join(lic_dir, "LICENSE-windower-craft.txt"))
 
     L = ["FFXI Character Info - notices", "",
          "This project is licensed under the GNU General Public License, version 3 only (SPDX: GPL-3.0-only); see LICENSE.",
@@ -132,6 +134,16 @@ def main():
          "The reference files in web/ref/ that carry the source kind \"windower-res\" (spells, key items, zones, job abilities, job traits, weapon skills,",
          "enums and the trust ids and names) are derived from Windower's Resources (https://github.com/Windower/Resources), BSD-3-Clause,",
          "Copyright (c) 2014 Windower Team; its licence text is licenses/LICENSE-windower-resources.txt. The game's own names and text belong to their owner.", "",
+         "web/ref/recipes.json (the Recipes page, since site 0.8.0) is built from local files only, by site/tools/build_recipes.py:",
+         "  * the recipe list (names, crystals, ingredients) from the Windower Craft addon's recipes.lua (https://github.com/Windower/Lua,",
+         "    addons/craft), BSD-3-Clause, Copyright (c) 2017 Mojo; its licence text is licenses/LICENSE-windower-craft.txt. The addon scraped",
+         "    that list from BG-Wiki.",
+         "  * craft and skill level from LandSandBoat's sql/synth_recipes.sql (https://github.com/LandSandBoat/server, commit e98ccd3),",
+         "    GNU General Public License v3.0, copyright lines as above.",
+         "  * item ids from Windower's Resources (above).",
+         "  * for recipes LandSandBoat does not settle, craft and level as FFXIclopedia, BG-Wiki and FFXIAH state them, looked up once while",
+         "    the site was developed and kept with their page, revision and date in the file's sources (site/tools/recipe_overrides.json in",
+         "    the source repository). The site does not look anything up online.", "",
          "Third-party software",
          "--------------------",
          "Every package's own license text, copied from the installed package at build time, is in licenses/<name>-<version>/.",

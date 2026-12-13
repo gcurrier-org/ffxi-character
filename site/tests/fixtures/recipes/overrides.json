@@ -1,0 +1,11 @@
+{
+ "schema": "ffxi-recipe-overrides/1",
+ "note": "Test fixture.",
+ "precedence": ["landsandboat", "bg-wiki", "ffxiclopedia", "ffxiah"],
+ "aliases": {"Greatsword": {"id": 16590, "why": "res: Great Sword"}},
+ "sources": [{"id": "bg-wiki:Goldsmithing", "kind": "bg-wiki", "url": "https://www.bg-wiki.com/ffxi/Goldsmithing", "revision": 1}],
+ "recipes": {
+  "Brass Cap": {"sig": "Fire Crystal|Brass Ingot|Bronze Cap", "crafts": [{"craft": "Goldsmithing", "level": 10, "src": ["bg-wiki:Goldsmithing"]}], "main": "Goldsmithing", "sources": ["bg-wiki:Goldsmithing"], "differs": [{"field": "crystal", "text": "BG-Wiki and LandSandBoat use Earth Crystal for this recipe", "src": "bg-wiki:Goldsmithing"}]},
+  "Odd Widget": {"sig": "Earth Crystal|Iron Ingot|Iron Ingot", "crafts": [{"craft": "Smithing", "level": 5, "src": ["bg-wiki:Goldsmithing"]}], "sources": ["bg-wiki:Goldsmithing"]}
+ }
+}

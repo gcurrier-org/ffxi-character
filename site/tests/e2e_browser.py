@@ -26,7 +26,7 @@ def main():
         ctx = b.new_context(viewport={"width": 1280, "height": 900})
         dialogs = []
         # every page loads without script errors
-        for path in ["/", "/stats.html?c=scratcht", "/inventories.html?c=scratcht", "/trusts.html?c=scratcht", "/travel.html?c=scratcht", "/notes.html?c=scratcht"]:
+        for path in ["/", "/stats.html?c=scratcht", "/inventories.html?c=scratcht", "/recipes.html?c=scratcht", "/trusts.html?c=scratcht", "/travel.html?c=scratcht", "/notes.html?c=scratcht"]:
             pg = ctx.new_page()
             errs = []
             pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)))

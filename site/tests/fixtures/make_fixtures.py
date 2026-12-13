@@ -521,6 +521,8 @@ def main(argv):
                 rel = os.path.relpath(os.path.join(dp, fn), HERE).replace(os.sep, "/")
                 if fn in ("make_fixtures.py", "README.md"):
                     continue
+                if rel.startswith("recipes/"):
+                    continue  # hand-written inputs for tests/test_build_recipes.py, not made by this script
                 if rel not in known and (fn.endswith(".json") or fn.endswith(".md")):
                     extra.append(rel)
         if bad or extra:
