@@ -147,6 +147,7 @@ class TestAssemble(unittest.TestCase):
                 "examples/Testchar-data/notes/welcome.md",
                 "web/ref/lineups/weights.json",
                 "web/ref/lineups/situations.json",
+                "web/ref/ref.db",
                 "addon/characterinfo/data/settings.xml",
                 "addon/characterinfo/ci_name_overrides.lua",
                 "addon/characterinfo/ci_names.lua",
@@ -219,6 +220,23 @@ class TestAssemble(unittest.TestCase):
             self.assertIn("Testchar", chars)
             self.assertNotIn("Scratcht", chars)
             self.assertIn("Testchar", note)
+            # the reference database ships prebuilt (the exe cannot rebuild it), is listed in SHA256SUMS, and the
+            # recipe JSON of 0.8.0 is gone
+            self.assertIn("web/ref/ref.db", sums)
+            self.assertNotIn("web/ref/recipes.json", names)
+            self.assertFalse(any(n.startswith("tools/") or "refdb-sources" in n for n in names))
+            with zipfile.ZipFile(os.path.join(out, zips[0])) as z:
+                db = os.path.join(tmp, "shipped-ref.db")
+                with open(db, "wb") as f:
+                    f.write(z.read("web/ref/ref.db"))
+            import sqlite3
+            con = sqlite3.connect(db)
+            try:
+                self.assertGreater(con.execute("SELECT COUNT(*) FROM recipes").fetchone()[0], 4000)
+                self.assertGreater(con.execute("SELECT COUNT(*) FROM items").fetchone()[0], 20000)
+                self.assertEqual(con.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0], "1")
+            finally:
+                con.close()
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

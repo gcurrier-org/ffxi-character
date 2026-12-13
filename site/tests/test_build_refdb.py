@@ -1,0 +1,253 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
+"""tools/build_refdb.py (and the recipe rules of tools/build_recipes.py): offline only (no network imports, runs with
+networking cut off), the matching rules on a small fixture, the database schema, staleness, and the committed sources
+(tools/refdb-sources + tools/recipe_overrides.json) building the real database."""
+import ast, hashlib, json, os, pathlib, shutil, sqlite3, subprocess, sys, tempfile, time, unittest
+
+SITE = pathlib.Path(__file__).resolve().parent.parent
+TOOLS = SITE / "tools"
+FIX = SITE / "tests" / "fixtures" / "recipes"
+sys.path.insert(0, str(TOOLS))
+import build_recipes as BR  # noqa: E402
+import build_refdb as BD  # noqa: E402
+
+NETWORK_MODULES = {"socket", "ssl", "http", "urllib", "urllib2", "urllib3", "requests", "httpx", "aiohttp", "ftplib", "smtplib",
+                   "imaplib", "poplib", "telnetlib", "xmlrpc", "websocket", "websockets", "asyncio", "selectors", "webbrowser",
+                   "socketserver", "nntplib", "mediawiki", "mwclient", "pywikibot"}
+
+
+def imports_of(path):
+    tree = ast.parse(pathlib.Path(path).read_text(encoding="utf-8"))
+    out = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import):
+            out |= {a.name.split(".")[0] for a in n.names}
+        elif isinstance(n, ast.ImportFrom) and n.module:
+            out.add(n.module.split(".")[0])
+        elif isinstance(n, ast.Call) and getattr(n.func, "id", "") == "__import__":
+            out.add("__import__")
+    return out
+
+
+def fixture_db(out):
+    return BD.build(out, FIX, FIX / "overrides.json", quiet=True)
+
+
+def rows(db, sql, args=()):
+    con = sqlite3.connect(db)
+    con.row_factory = sqlite3.Row
+    try:
+        return [dict(r) for r in con.execute(sql, args)]
+    finally:
+        con.close()
+
+
+class Offline(unittest.TestCase):
+    def test_no_network_imports(self):
+        for f in ("build_refdb.py", "build_recipes.py", "build_ref.py"):
+            mods = imports_of(TOOLS / f)
+            self.assertFalse(mods & NETWORK_MODULES, f"{f} imports {sorted(mods & NETWORK_MODULES)}")
+            self.assertNotIn("__import__", mods, f"{f} uses __import__")
+        local = {m for f in ("build_refdb.py", "build_recipes.py") for m in imports_of(TOOLS / f) if (TOOLS / f"{m}.py").exists()}
+        self.assertEqual(local, {"build_recipes", "build_ref"}, "a new local import must be added to the scan above")
+
+    def test_runs_with_networking_cut_off(self):
+        # a child Python where every socket call raises; the build must still finish and write the database
+        with tempfile.TemporaryDirectory() as td:
+            out = os.path.join(td, "ref.db")
+            code = (
+                "import socket, sys, runpy\n"
+                "def _no(*a, **k): raise OSError('network is off in this test')\n"
+                "socket.socket = _no; socket.create_connection = _no; socket.getaddrinfo = _no; socket.socketpair = _no\n"
+                f"sys.argv = ['build_refdb.py', '--sources', {str(FIX)!r}, '--overrides', {str(FIX / 'overrides.json')!r}, '--out', {out!r}]\n"
+                f"runpy.run_path({str(TOOLS / 'build_refdb.py')!r}, run_name='__main__')\n")
+            r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertTrue(os.path.isfile(out))
+            self.assertIn("recipes: 8", r.stdout)
+
+
+class Rules(unittest.TestCase):
+    """The recipe rules, read back from the fixture database."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.td = tempfile.TemporaryDirectory()
+        cls.db = os.path.join(cls.td.name, "ref.db")
+        cls.res = fixture_db(cls.db)
+        cls.R = {r["key"]: r for r in rows(cls.db, "SELECT * FROM recipes")}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.td.cleanup()
+
+    def crafts(self, key):
+        return [(c["craft"], c["level"]) for c in rows(self.db, "SELECT craft, level FROM recipe_crafts WHERE recipe_id = ? ORDER BY pos", (self.R[key]["id"],))]
+
+    def unconf(self, key):
+        return rows(self.db, "SELECT field, reason, range_lo, range_hi FROM unconfirmed WHERE recipe_id = ?", (self.R[key]["id"],))
+
+    def test_confirmed_from_landsandboat(self):
+        r = self.R["Sheep Leather"]
+        self.assertEqual(self.crafts("Sheep Leather"), [("Leathercraft", 2)])
+        self.assertEqual((r["tab"], r["lsb_id"], r["confirmed"], r["group_level"], r["cluster_item_id"]), ("leathercraft", 40004, 1, 2, 4111))
+        ings = rows(self.db, "SELECT i.name, i.qty, group_concat(x.item_id) ids FROM recipe_ingredients i LEFT JOIN recipe_ingredient_items x "
+                    "ON x.recipe_id = i.recipe_id AND x.pos = i.pos WHERE i.recipe_id = ? GROUP BY i.pos ORDER BY i.pos", (r["id"],))
+        self.assertEqual([(i["name"], i["qty"], i["ids"]) for i in ings], [("Sheepskin", 1, "505"), ("Willow Log", 1, "695"), ("Distilled Water", 1, "4509")])
+        self.assertEqual(rows(self.db, "SELECT source_id FROM recipe_sources WHERE recipe_id = ?", (r["id"],)), [{"source_id": "landsandboat"}])
+        self.assertEqual(rows(self.db, "SELECT item_id, quality FROM recipe_results WHERE recipe_id = ?", (r["id"],)), [{"item_id": 850, "quality": "nq"}])
+
+    def test_commented_row_stays_unconfirmed(self):
+        r = self.R["Sheep Leather 2"]
+        self.assertEqual((r["name"], r["variant"], r["confirmed"], r["group_level"]), ("Sheep Leather", 2, 0, None))
+        self.assertEqual(rows(self.db, "SELECT qty FROM recipe_ingredients WHERE recipe_id = ? AND pos = 0", (r["id"],)), [{"qty": 2}])
+        u = self.unconf("Sheep Leather 2")
+        self.assertEqual(u[0]["field"], "crafts")
+        self.assertIn("commented-out", u[0]["reason"])
+
+    def test_research_override_with_crystal_note(self):
+        r = self.R["Brass Cap"]
+        self.assertEqual(self.crafts("Brass Cap"), [("Goldsmithing", 10)])
+        self.assertEqual(r["crystal"], "Fire Crystal")            # the Craft addon's crystal name is kept
+        d = rows(self.db, "SELECT field, source_id FROM recipe_differs WHERE recipe_id = ?", (r["id"],))
+        self.assertEqual(d, [{"field": "crystal", "source_id": "bg-wiki:Goldsmithing"}])
+
+    def test_alias_level_255_and_multi_group(self):
+        self.assertEqual(self.crafts("Greatsword"), [("Smithing", 30)])
+        r = self.R["Iron Sword"]
+        self.assertEqual(self.crafts("Iron Sword"), [("Smithing", 12), ("Alchemy", None)])
+        self.assertEqual((r["tab"], r["group_level"]), ("multi", None))          # a level is unconfirmed: "Unconfirmed level" group
+        self.assertEqual([(u["field"], u["reason"]) for u in self.unconf("Iron Sword")], [("level:Alchemy", "LandSandBoat gives level 255 (unknown)")])
+
+    def test_ambiguous_name_keeps_every_id(self):
+        r = self.R["Fish Stew"]
+        ids = rows(self.db, "SELECT item_id FROM recipe_ingredient_items WHERE recipe_id = ? AND pos = 0 ORDER BY item_id", (r["id"],))
+        self.assertEqual([x["item_id"] for x in ids], [4472, 5800])
+
+    def test_sphere_goes_to_special(self):
+        r = self.R["Liquefaction Sphere"]
+        self.assertEqual((r["tab"], r["cluster_item_id"], r["group_level"]), ("special", 4108, None))
+
+    def test_stale_override_is_not_applied(self):
+        self.assertEqual(self.crafts("Odd Widget"), [])
+        self.assertEqual(self.res["stats"].get("research:stale"), 1)
+
+    def test_items_and_equipment_fields(self):
+        it = rows(self.db, "SELECT * FROM items WHERE id = 16536")[0]
+        self.assertEqual((it["category"], it["level"], it["jobs"], it["races"], it["slots"], it["skill"], it["description"]),
+                         ("Weapon", 18, 4287970, 510, 3, 3, "DMG:14 Delay:231"))
+        self.assertEqual(rows(self.db, "SELECT name FROM skills WHERE id = 3"), [{"name": "Sword"}])
+        self.assertEqual(rows(self.db, "SELECT abbr FROM jobs WHERE id = 1"), [{"abbr": "WAR"}])
+
+    def test_schema_tables_and_meta(self):
+        names = {r["name"] for r in rows(self.db, "SELECT name FROM sqlite_master WHERE type = 'table'")}
+        self.assertEqual(names, set(BD.TABLES))
+        meta = {r["key"]: r["value"] for r in rows(self.db, "SELECT key, value FROM meta")}
+        self.assertEqual(meta["schema_version"], str(BD.SCHEMA_VERSION))
+        self.assertEqual(meta["inputs_sha256"], BD.inputs_digest(FIX, FIX / "overrides.json"))
+        self.assertEqual(json.loads(meta["counts"])["recipes"], 8)
+        self.assertEqual(rows(self.db, "SELECT COUNT(*) n FROM item_sources"), [{"n": 0}])   # reserved for material sourcing
+        self.assertEqual([t["id"] for t in rows(self.db, "SELECT id FROM tabs ORDER BY pos")],
+                         ["woodworking", "smithing", "goldsmithing", "clothcraft", "leathercraft", "bonecraft", "alchemy", "cooking", "multi", "special"])
+        self.assertEqual(rows(self.db, "PRAGMA foreign_key_check"), [])
+
+
+class Staleness(unittest.TestCase):
+    def test_missing_fresh_changed(self):
+        with tempfile.TemporaryDirectory() as td:
+            src = pathlib.Path(td) / "src"
+            shutil.copytree(FIX, src)
+            ov = src / "overrides.json"
+            db = pathlib.Path(td) / "ref.db"
+            self.assertTrue(BD.is_stale(db, src, ov))
+            self.assertTrue(BD.ensure(db, src, ov, log=lambda m: None))
+            self.assertFalse(BD.is_stale(db, src, ov))
+            self.assertFalse(BD.ensure(db, src, ov, log=lambda m: None))
+            # touched but unchanged: still fresh (the recorded digest decides)
+            later = time.time() + 5
+            os.utime(ov, (later, later))
+            self.assertFalse(BD.is_stale(db, src, ov))
+            # changed: stale
+            doc = json.loads(ov.read_text(encoding="utf-8"))
+            doc["note"] = "changed"
+            ov.write_text(json.dumps(doc), encoding="utf-8")
+            os.utime(ov, (later + 5, later + 5))
+            self.assertTrue(BD.is_stale(db, src, ov))
+
+    def test_sha_mismatch_is_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            src = pathlib.Path(td) / "src"
+            shutil.copytree(FIX, src)
+            with open(src / "recipes.lua", "a", encoding="utf-8") as f:
+                f.write("\n-- edited\n")
+            with self.assertRaises(SystemExit):
+                BD.build(pathlib.Path(td) / "ref.db", src, src / "overrides.json", quiet=True)
+
+
+class Committed(unittest.TestCase):
+    """The committed sources and overrides build the real database, and agree with the rules."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ov = json.loads((TOOLS / "recipe_overrides.json").read_text(encoding="utf-8"))
+        cls.man = BD.manifest(BD.DEFAULT_SOURCES)
+        cls.td = tempfile.TemporaryDirectory()
+        cls.db = os.path.join(cls.td.name, "ref.db")
+        cls.res = BD.build(cls.db, quiet=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.td.cleanup()
+
+    def test_sources_listed_with_licence_and_hash(self):
+        for f in self.man["files"]:
+            p = BD.DEFAULT_SOURCES / f["path"]
+            self.assertEqual(hashlib.sha256(p.read_bytes()).hexdigest(), f["sha256"], f["path"])
+            self.assertTrue(f.get("license") and f.get("retrievedAt") and f.get("url"), f["id"])
+
+    def test_counts_and_rules(self):
+        c = self.res["counts"]
+        self.assertGreater(c["recipes"], 4000)
+        self.assertGreater(c["items"], 20000)
+        self.assertEqual(self.res["stats"].get("research:stale", 0), 0)
+        self.assertEqual(rows(self.db, "SELECT COUNT(*) n FROM recipes WHERE confirmed = 1 AND id IN (SELECT recipe_id FROM unconfirmed)"), [{"n": 0}])
+        bad = rows(self.db, "SELECT r.key FROM recipes r WHERE r.confirmed = 1 AND (NOT EXISTS (SELECT 1 FROM recipe_crafts c WHERE c.recipe_id = r.id) "
+                   "OR EXISTS (SELECT 1 FROM recipe_crafts c WHERE c.recipe_id = r.id AND (c.level IS NULL OR c.level < 1 OR c.level >= 255)))")
+        self.assertEqual(bad, [])
+        self.assertEqual(rows(self.db, "SELECT COUNT(*) n FROM unconfirmed WHERE trim(reason) = ''"), [{"n": 0}])
+        self.assertEqual({r["tab"] for r in rows(self.db, "SELECT key, tab FROM recipes") if BR.SPHERE.match(r["key"])}, {"special"})
+        self.assertEqual(rows(self.db, "SELECT COUNT(*) n FROM recipes WHERE tab = 'special' AND group_level IS NOT NULL"), [{"n": 0}])
+        j = rows(self.db, "SELECT u.range_lo, u.range_hi FROM unconfirmed u JOIN recipes r ON r.id = u.recipe_id WHERE r.key = 'Jolt Counter' AND u.field = 'level:Smithing'")
+        self.assertEqual(j, [{"range_lo": 115, "range_hi": 120}])
+
+    def test_group_level_is_the_highest_craft_for_multi(self):
+        for r in rows(self.db, "SELECT r.id, r.tab, r.group_level, max(c.level) mx, min(c.level IS NULL) ok, count(*) n FROM recipes r "
+                      "JOIN recipe_crafts c ON c.recipe_id = r.id WHERE r.tab = 'multi' GROUP BY r.id"):
+            if r["ok"]:
+                self.assertEqual(r["group_level"], r["mx"], r)
+
+    def test_overrides_credit_every_value(self):
+        ids = {s["id"] for s in self.ov["sources"]}
+        self.assertIn("landsandboat", self.ov["precedence"])
+        for k, v in self.ov["recipes"].items():
+            self.assertTrue(v.get("sig"), k)
+            for s in v.get("sources", []):
+                self.assertIn(s, ids, k)
+            for c in v.get("crafts", []):
+                if c.get("level") is not None:
+                    self.assertTrue(c.get("src"), f"{k}: {c['craft']} has a level without a source")
+            for d in v.get("differs", []):
+                self.assertIn(d["src"], ids, k)
+        used = {r["source_id"] for r in rows(self.db, "SELECT DISTINCT source_id FROM recipe_sources")}
+        listed = {r["id"] for r in rows(self.db, "SELECT id FROM sources")}
+        self.assertTrue(used <= listed, used - listed)
+
+    def test_recipes_json_is_gone(self):
+        self.assertFalse((SITE / "web" / "ref" / "recipes.json").exists())
+        idx = json.loads((SITE / "web" / "ref" / "index.json").read_text(encoding="utf-8"))
+        self.assertNotIn("recipes.json", [d.get("file") for d in idx["datasets"]])
+
+
+if __name__ == "__main__":
+    unittest.main()

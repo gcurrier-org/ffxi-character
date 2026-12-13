@@ -18,9 +18,9 @@ return {
     [5900] = {id=5900,en="Fish Stew",ja="",enl="bowl of fish stew",jal="",category="Usable",flags=0,stack=12,targets=0,type=7},
     [9524] = {id=9524,en="Lique. Sphere",ja="",enl="liquefaction sphere",jal="",category="General",flags=0,stack=12,targets=0,type=1},
     [12448] = {id=12448,en="Bronze Cap",ja="",enl="bronze cap",jal="",category="Armor",flags=0,stack=1,targets=0,type=5},
-    [12449] = {id=12449,en="Brass Cap",ja="",enl="brass cap",jal="",category="Armor",flags=0,stack=1,targets=0,type=5},
+    [12449] = {id=12449,en="Brass Cap",ja="",enl="brass cap",jal="",category="Armor",flags=2084,jobs=4945894,level=11,races=510,slots=16,stack=1,targets=0,type=5},
     [16590] = {id=16590,en="Great Sword",ja="",enl="great sword",jal="",category="Weapon",flags=0,stack=1,targets=0,type=4},
     [16535] = {id=16535,en="Bronze Sword",ja="",enl="bronze sword",jal="",category="Weapon",flags=0,stack=1,targets=0,type=4},
-    [16536] = {id=16536,en="Iron Sword",ja="",enl="iron sword",jal="",category="Weapon",flags=0,stack=1,targets=0,type=4},
+    [16536] = {id=16536,en="Iron Sword",ja="",enl="iron sword",jal="",category="Weapon",damage=14,delay=231,flags=2084,jobs=4287970,level=18,races=510,skill=3,slots=3,stack=1,targets=0,type=4},
     [16700] = {id=16700,en="Odd Widget",ja="",enl="odd widget",jal="",category="General",flags=0,stack=1,targets=0,type=1},
 }

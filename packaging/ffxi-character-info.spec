@@ -6,7 +6,8 @@
 #   pyinstaller --noconfirm --clean packaging/ffxi-character-info.spec
 # Output: dist/ffxi-character-info/{ffxi-character-info.exe,_internal/}
 # web/, tools/, server/config.default.json and the user's data are NOT frozen into the exe.
-# make_release.py copies web/ and tools/ next to the exe. See APP_DIR in site/server/server.py.
+# make_release.py copies web/ next to the exe and builds web/ref/ref.db (recipes and items) into it from the committed
+# sources; tools/ and those sources are not shipped, so the exe never rebuilds ref.db. See APP_DIR in site/server/server.py.
 import os
 from PyInstaller.utils.hooks import collect_submodules
 
@@ -16,6 +17,8 @@ VERSION_FILE = os.path.join(ROOT, "build", "version_info.txt")
 
 # uvicorn picks its loop/protocol implementations by import string at run time, so collect them explicitly.
 hidden = collect_submodules("uvicorn") + ["httptools", "websockets", "watchfiles", "dotenv", "yaml"]
+# server/refdb.py reads ref.db with the standard-library sqlite3 (read-only); listed so the DLL is always collected.
+hidden += ["refdb", "sqlite3"]
 
 a = Analysis(
     [SERVER],

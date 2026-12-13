@@ -286,11 +286,12 @@ def main():
             nb, st = updated(lambda: write_section(dd, "quests", q_touch))
             check("missions: a new quests.json redraws the page body without a reload, the Quests tab stays",
                   nb == 0 and pg.evaluate("window.__m === 1") and pg.locator("[role=tab][data-tab='quests'][aria-selected=true]").count() == 1, st)
-            # ---------------------------------------------------------------- H. Recipes (site 0.8.0): skills and bags redraw in place
+            # ---------------------------------------------------------------- H. Recipes (site 0.8.0, 0.8.1): skills and bags redraw in place
             goto(f"{base}/recipes.html?c=testchar#alchemy")
             pg.wait_for_selector("#recipe-list-alchemy .recipe-item")
             pg.fill("#recipe-filter-alchemy", "Ink")
             pg.click("#recipe-list-alchemy .recipe-item[data-key='Black Ink']")
+            pg.wait_for_selector("#recipe-detail-alchemy .recipe-card[data-loaded='1']")
             pg.evaluate("() => { window.__m = 1; document.getElementById('recipe-list-alchemy').scrollTop = 0; }")
             before = pg.inner_text("#recipe-detail-alchemy")
             pg.wait_for_timeout(1700)
@@ -315,6 +316,20 @@ def main():
             nb, st = updated(lambda: write_section(dd, "bags/inventory", add_water, key="bag.inventory"))
             check("recipes: a bag file changing redraws the ingredient counts in place", nb == 0 and "ingredient counts" in st
                   and pg.locator("#recipe-list-alchemy .recipe-item[aria-selected=true]").get_attribute("data-key") == "Black Ink", st)
+            # the list scroll position stays too (grouped view, no filter)
+            pg.fill("#recipe-filter-alchemy", "")
+            pg.evaluate("() => { const l = document.getElementById('recipe-list-alchemy'); l.scrollTop = 700; l.dispatchEvent(new Event('scroll')); }")
+            top0 = pg.evaluate("document.getElementById('recipe-list-alchemy').scrollTop")
+            pg.wait_for_timeout(1700)
+
+            def add_ink(d):
+                d["items"].append({"count": 3, "id": 4103, "name": "Dark Crystal", "slot": 80})
+                d["used"] = (d.get("used") or 0) + 1
+            nb, st = updated(lambda: write_section(dd, "bags/inventory", add_ink, key="bag.inventory"))
+            pg.wait_for_timeout(300)
+            top1 = pg.evaluate("document.getElementById('recipe-list-alchemy').scrollTop")
+            check("recipes: the list scroll position and the picked recipe stay across a live redraw", nb == 0 and top0 > 300 and abs(top1 - top0) <= 2
+                  and pg.locator("#recipe-list-alchemy .recipe-item[aria-selected=true]").get_attribute("data-key") == "Black Ink", f"{top0} -> {top1} | {st}")
             check("partial refresh: no page navigation at all across the run", all("about:blank" not in u for u in navs) and errors == [], f"{errors}")
             b.close()
     finally:

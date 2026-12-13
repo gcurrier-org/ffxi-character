@@ -1,0 +1,99 @@
+{
+ "schema": "ffxi-refdb-sources/1",
+ "note": "Verbatim copies of the local inputs of tools/build_refdb.py. The build reads only these files and tools/recipe_overrides.json; it never goes online. To update one, copy the new file over it and update its sha256 and date here.",
+ "files": [
+  {
+   "id": "craft-recipes",
+   "kind": "windower-addon",
+   "path": "craft/recipes.lua",
+   "ref": "Windower4/addons/craft/recipes.lua",
+   "url": "https://github.com/Windower/Lua/tree/live/addons/craft",
+   "license": "BSD-3-Clause, Copyright (c) 2017 Mojo (Craft addon); the addon scraped the recipe list from BG-Wiki",
+   "retrievedAt": "2026-11-10",
+   "sha256": "e30a91e6bd129e3468e05962c33371e33e7e7b3088bc243b4f3d0604394da2e4"
+  },
+  {
+   "id": "res-items",
+   "kind": "windower-res",
+   "path": "res/items.lua",
+   "ref": "Windower4/res/items.lua",
+   "url": "https://github.com/Windower/Resources",
+   "license": "Windower Resources (https://github.com/Windower/Resources), BSD-3-Clause, Copyright 2013-2026 Windower",
+   "retrievedAt": "2026-12-11",
+   "sha256": "b001399d7dc96a692ba76ff878c9e218fc885c540fdef49a3a7e9003ce832c1e"
+  },
+  {
+   "id": "res-item_descriptions",
+   "kind": "windower-res",
+   "path": "res/item_descriptions.lua",
+   "ref": "Windower4/res/item_descriptions.lua",
+   "url": "https://github.com/Windower/Resources",
+   "license": "Windower Resources (https://github.com/Windower/Resources), BSD-3-Clause, Copyright 2013-2026 Windower",
+   "retrievedAt": "2026-12-11",
+   "sha256": "e39e5f48b75cd8672bc9f311c4e2f4eff5d7fd15d4be6d8cf71cc37704a7beae"
+  },
+  {
+   "id": "res-key_items",
+   "kind": "windower-res",
+   "path": "res/key_items.lua",
+   "ref": "Windower4/res/key_items.lua",
+   "url": "https://github.com/Windower/Resources",
+   "license": "Windower Resources (https://github.com/Windower/Resources), BSD-3-Clause, Copyright 2013-2026 Windower",
+   "retrievedAt": "2026-12-11",
+   "sha256": "5600b1b0cb7a5acea8fdfa72a1261bb9319565c241db9e090e26317498bba7f2"
+  },
+  {
+   "id": "res-jobs",
+   "kind": "windower-res",
+   "path": "res/jobs.lua",
+   "ref": "Windower4/res/jobs.lua",
+   "url": "https://github.com/Windower/Resources",
+   "license": "Windower Resources (https://github.com/Windower/Resources), BSD-3-Clause, Copyright 2013-2026 Windower",
+   "retrievedAt": "2026-12-11",
+   "sha256": "88d1561636a15e03337a5c704b06491faf35e965965822ca9ca4da26606c1585"
+  },
+  {
+   "id": "res-races",
+   "kind": "windower-res",
+   "path": "res/races.lua",
+   "ref": "Windower4/res/races.lua",
+   "url": "https://github.com/Windower/Resources",
+   "license": "Windower Resources (https://github.com/Windower/Resources), BSD-3-Clause, Copyright 2013-2026 Windower",
+   "retrievedAt": "2026-12-11",
+   "sha256": "34b2c952acf3cd50410d9208beca9475e48a473490ef018cea2449ebacc42d9f"
+  },
+  {
+   "id": "res-slots",
+   "kind": "windower-res",
+   "path": "res/slots.lua",
+   "ref": "Windower4/res/slots.lua",
+   "url": "https://github.com/Windower/Resources",
+   "license": "Windower Resources (https://github.com/Windower/Resources), BSD-3-Clause, Copyright 2013-2026 Windower",
+   "retrievedAt": "2026-12-11",
+   "sha256": "c9bb6f808680c2a838d7b320d518d2cf5de5024d0105d366e60c9eebe52fc94c"
+  },
+  {
+   "id": "res-skills",
+   "kind": "windower-res",
+   "path": "res/skills.lua",
+   "ref": "Windower4/res/skills.lua",
+   "url": "https://github.com/Windower/Resources",
+   "license": "Windower Resources (https://github.com/Windower/Resources), BSD-3-Clause, Copyright 2013-2026 Windower",
+   "retrievedAt": "2026-12-11",
+   "sha256": "968e212ddfe488b348a1d59e2ea219335e79e7651e635a940f36034c8198920f"
+  },
+  {
+   "id": "landsandboat",
+   "kind": "sql-snapshot",
+   "path": "landsandboat/synth_recipes.sql",
+   "ref": "LandSandBoat/server sql/synth_recipes.sql",
+   "url": "https://github.com/LandSandBoat/server/blob/e98ccd3874d76687db7708279a88e06ceaabcf17/sql/synth_recipes.sql",
+   "license": "GPL-3.0 (LandSandBoat)",
+   "retrievedAt": "2026-11-30",
+   "sha256": "633953fa5e3e2960c31a26e790a8a59374128bdc4554afddaa29ece3000b737a",
+   "commit": "e98ccd3874d76687db7708279a88e06ceaabcf17",
+   "commitDate": "2026-11-30",
+   "blob": "3d85b936c8ecbd078b53d8bb9c4da105c7259ff0"
+  }
+ ]
+}

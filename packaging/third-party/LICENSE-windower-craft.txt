@@ -1,4 +1,4 @@
-The recipe list in site/web/ref/recipes.json (recipe names, crystal names and ingredients) is taken from the recipes.lua file of
+The recipe list in site/web/ref/ref.db (recipe names, crystal names and ingredients) is taken from the recipes.lua file of
 the Windower Craft addon (https://github.com/Windower/Lua/tree/dev/addons/craft), whose data the addon scraped from BG-Wiki.
 The addon's licence (the header of craft.lua) follows.
 

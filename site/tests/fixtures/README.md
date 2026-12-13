@@ -10,5 +10,7 @@ placeholders too. Timestamps are a fixed neutral date.
 CI runs that check. `data/` is the character folder (`characters.json`, `Testchar-data/`, and `Testchar-data/notes/welcome.md`).
 The release zip copies `data/` to `examples/`. `examples/` here is the same character with a few later fields left null, for tests.
 
-`recipes/` holds small hand-written inputs for `tests/test_build_recipes.py` (a Craft `recipes.lua`, res items and key items, a
-LandSandBoat `synth_recipes.sql` excerpt and an overrides file). They are not made by `make_fixtures.py`, and `--check` skips them.
+`recipes/` holds small hand-written inputs for `tests/test_build_refdb.py` and `tests/test_refdb_endpoints.py` (a Craft `recipes.lua`,
+res items, item descriptions, key items, jobs, races, slots and skills, a LandSandBoat `synth_recipes.sql` excerpt, an overrides file,
+and a `sources.json` manifest with their SHA-256 hashes, laid out like `tools/refdb-sources`). After editing one of them, update its
+hash in `sources.json`. They are not made by `make_fixtures.py`, and `--check` skips them.

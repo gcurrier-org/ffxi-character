@@ -3,8 +3,8 @@
 # SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 """FFXI Character Info - local ASGI server (Starlette + uvicorn).
 
-Serves site/web/ and the CharacterInfo JSON read-only, plus the Notes upload API
-and the Scoring weights PUT. Binds 127.0.0.1 only.
+Serves site/web/ and the CharacterInfo JSON read-only, the reference database (web/ref/ref.db) through small read-only
+recipe and item endpoints, plus the Notes upload API and the Scoring weights PUT. Binds 127.0.0.1 only.
 Nothing here talks to the game or the network beyond localhost.
 """
 import argparse
@@ -28,6 +28,7 @@ from starlette.responses import Response
 from starlette.routing import Route
 
 import campaigns
+import refdb
 
 FROZEN = bool(getattr(sys, "frozen", False))
 # Frozen (PyInstaller exe): the exe sits in site/, so the shared config is site/server/config.json.
@@ -70,7 +71,7 @@ MAGIC = {
 RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
 BAD_CHARS = set('/\\:*?"<>|')
 DATA_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
-SITE_VERSION = "0.8.0"
+SITE_VERSION = "0.8.1"
 MAX_NAME = 100
 MAX_PATH_DEPTH = 8
 MAX_REL_PATH = 200
@@ -231,6 +232,9 @@ def load_config(path=None):
     cfg.setdefault("host", "127.0.0.1")
     cfg.setdefault("port", 8765)
     cfg.setdefault("logDir", default_log_dir(cfg))
+    # The reference database (recipes, items). Optional override: "refDb" in config.json, relative to the config file.
+    rdb = cfg.get("refDb")
+    cfg["refDb"] = os.path.realpath(os.path.join(base, rdb)) if rdb else os.path.join(cfg["webRoot"], "ref", "ref.db")
     return cfg
 
 
@@ -597,6 +601,8 @@ class Handler:
             return self.get_version(path[len("/api/version/"):] if path != "/api/version" else "")
         if path == "/api/campaigns":
             return self.get_campaigns()
+        if path in ("/api/recipes", "/api/recipes/search", "/api/recipes/detail", "/api/refdb", "/api/items") or path.startswith("/api/items/"):
+            return self.get_refdb(path, urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query))
         if path.startswith("/data/"):
             return self.get_data(path[len("/data/"):])
         if path.startswith("/api/notes/"):
@@ -651,6 +657,58 @@ class Handler:
         if self.headers.get("If-None-Match") == etag:
             return self.send_bytes(304, b"", "application/json; charset=utf-8", extra)
         return self.send_bytes(200, body, "application/json; charset=utf-8", extra)
+
+    def get_refdb(self, path, qs):
+        """Read-only recipe and item lookups from ref.db (see refdb.py): parameterised queries, the file opened read-only.
+        GET /api/recipes                    every recipe for the list (ETag; 304 when unchanged)
+        GET /api/recipes/search?q=...       recipes whose name, ingredients or crystal contain q
+        GET /api/recipes/detail?key=...     one recipe with reasons, credits and the result item's stats
+        GET /api/items/<id>, /api/items?name=...   one res item
+        GET /api/refdb                      build time, table counts and input credits"""
+        db = self.cfg.get("refDb") or os.path.join(self.cfg["webRoot"], "ref", "ref.db")
+
+        def one(name, limit=200):
+            v = (qs.get(name) or [""])[0]
+            return v if len(v) <= limit else None
+        try:
+            if path == "/api/recipes":
+                sig = refdb.signature(db) if os.path.isfile(db) else None
+                cache = self.cfg.get("_recipes_list")
+                if not sig or not cache or cache[0] != (db, sig):
+                    body = json.dumps(refdb.list_recipes(db), ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+                    cache = ((db, sig), body, '"r-%s"' % hashlib.sha1(body).hexdigest()[:20])
+                    self.cfg["_recipes_list"] = cache
+                extra = {"ETag": cache[2], "Cache-Control": "no-cache"}
+                if self.headers.get("If-None-Match") == cache[2]:
+                    return self.send_bytes(304, b"", "application/json; charset=utf-8", extra)
+                return self.send_bytes(200, cache[1], "application/json; charset=utf-8", extra)
+            if path == "/api/recipes/search":
+                q = one("q", 100)
+                if q is None:
+                    return self.fail(400, "query too long")
+                lim = one("limit", 6)
+                return self.send_json(200, refdb.search(db, q, int(lim) if lim and lim.isdigit() else 5000))
+            if path == "/api/recipes/detail":
+                key = one("key", 120)
+                if not key:
+                    return self.fail(400, "key required")
+                rec = refdb.detail(db, key)
+                return self.send_json(200, rec) if rec else self.fail(404, "no such recipe")
+            if path == "/api/refdb":
+                return self.send_json(200, refdb.info(db))
+            if path.startswith("/api/items/"):
+                raw_id = path[len("/api/items/"):]
+                if not raw_id.isdigit() or len(raw_id) > 7:
+                    return self.fail(404, "not found")
+                it = refdb.item(db, item_id=int(raw_id))
+            else:
+                name = one("name", 120)
+                if not name:
+                    return self.fail(400, "name required")
+                it = refdb.item(db, name=name)
+            return self.send_json(200, it) if it else self.fail(404, "no such item")
+        except refdb.Missing:
+            return self.fail(503, "recipe database missing")
 
     def get_travel(self, name):
         root = os.path.realpath(self.cfg["travelRefDir"])
@@ -1437,6 +1495,7 @@ def main(argv=None):
             "Open http://127.0.0.1:%s/ or close the other window.\n" % (cfg["port"], cfg["port"])
         )
         sys.exit(1)
+    ensure_refdb(cfg)
     app = make_app(cfg)
     cfg["_campaigns"].start()  # background thread: the first fetch never delays start-up, a failure never stops the site
     sys.stderr.write("FFXI Character Info v%s on http://127.0.0.1:%s/  (Ctrl+C or close this window to stop)\n"
@@ -1444,6 +1503,29 @@ def main(argv=None):
     if not args.no_browser:
         _open_browser_when_ready(host, cfg["port"])
     uvicorn.run(app, host=host, port=cfg["port"], log_level="error", access_log=False)
+
+
+def ensure_refdb(cfg, log=None):
+    """Developer runs (server.py from a checkout): build web/ref/ref.db when it is missing or older than its inputs, with
+    tools/build_refdb.py (local files only). The exe never builds it: the release zip ships it prebuilt, because
+    tools/ and the sources are not in the zip. A failed build never stops the site; the Recipes page says the
+    database is missing."""
+    log = log or (lambda m: sys.stderr.write(m + "\n"))
+    tool = os.path.join(APP_DIR, "tools", "build_refdb.py")
+    default_db = os.path.join(cfg["webRoot"], "ref", "ref.db")
+    if FROZEN or not os.path.isfile(tool) or os.path.realpath(cfg.get("refDb") or default_db) != os.path.realpath(default_db):
+        if not os.path.isfile(cfg.get("refDb") or default_db):
+            log("Note: the recipe database (web/ref/ref.db) is missing; the Recipes page will say so. Re-extract the release zip.")
+        return False
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("build_refdb", tool)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.ensure(default_db, log=log)
+    except (Exception, SystemExit) as e:  # a broken source file must not keep the site from starting
+        log("Note: could not build the recipe database: %s" % (str(e).splitlines() or [type(e).__name__])[0][:200])
+        return False
 
 
 def load_config_has(path, key):

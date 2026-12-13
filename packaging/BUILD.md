@@ -50,6 +50,10 @@ build\venv\Scripts\python packaging\collect_licenses.py --out build\legal
 build\venv\Scripts\python packaging\make_release.py --dist build\dist\ffxi-character-info --legal build\legal --out build\release
 ```
 
+`make_release.py` builds `web\ref\ref.db` (the Recipes page's SQLite database) fresh into the staged folder from the
+committed sources in `site\tools\refdb-sources\` and `site\tools\recipe_overrides.json` (local files only); the exe
+reads it read-only and never rebuilds it, since `tools\` and the sources are not shipped.
+
 Result: `build\release\FFXI-Character-Info-v<ver>-win64.zip`, `build\release\SHA256SUMS.txt` and the staged folder
 `build\release\FFXI-Character-Info-v<ver>-win64\`.
 Check a folder against its list: `powershell -ExecutionPolicy Bypass -File packaging\verify-sha256.ps1 -Folder <dir>`.
@@ -93,7 +97,8 @@ under `web\ref\` and `addon\characterinfo\`.
 python site\tests\fixtures\make_fixtures.py --check
 python -m unittest discover -s packaging -p "test_*.py"
 cd site
-python -m unittest tests\test_server.py tests\test_weights.py tests\test_build_ref.py
+python tools\build_refdb.py
+python -m unittest tests\test_server.py tests\test_weights.py tests\test_build_ref.py tests\test_build_refdb.py tests\test_refdb_endpoints.py tests\test_refresh.py tests\test_campaigns.py
 cd tests
 node --test
 ```

@@ -21,7 +21,16 @@ def check(name, cond, detail=""):
     results.append((name, bool(cond), detail))
 
 
+def ensure_refdb():
+    """The Recipes page reads web/ref/ref.db through the server; build it (local files only) when missing or stale
+    before the web folder is copied."""
+    sys.path.insert(0, os.path.join(SITE, "tools"))
+    import build_refdb
+    build_refdb.ensure(log=lambda m: None)
+
+
 def start_server(with_data=True, two=False):
+    ensure_refdb()
     tmp = tempfile.mkdtemp(prefix="ffxisite-autorefresh-")
     root = os.path.join(tmp, "FFXI-Character")
     os.makedirs(os.path.join(root, "site"))

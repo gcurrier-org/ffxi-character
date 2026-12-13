@@ -1,0 +1,87 @@
+{
+ "schema": "ffxi-refdb-sources/1",
+ "note": "test fixture for tests/test_build_refdb.py",
+ "files": [
+  {
+   "id": "craft-recipes",
+   "kind": "windower-addon",
+   "path": "recipes.lua",
+   "ref": "fixture recipes.lua",
+   "license": "test fixture",
+   "retrievedAt": "2026-12-13",
+   "sha256": "9ad36e86d33b76db6c80d48d81dabdd6ab555eda8ae0e1442cf42beb4bec8566"
+  },
+  {
+   "id": "res-items",
+   "kind": "windower-res",
+   "path": "items.lua",
+   "ref": "fixture items.lua",
+   "license": "test fixture",
+   "retrievedAt": "2026-12-13",
+   "sha256": "6e83cee876e8d13bd483f699a6647685f1fc5a72c97c266c75b5ca8f80f22d7d"
+  },
+  {
+   "id": "res-item_descriptions",
+   "kind": "windower-res",
+   "path": "item_descriptions.lua",
+   "ref": "fixture item_descriptions.lua",
+   "license": "test fixture",
+   "retrievedAt": "2026-12-13",
+   "sha256": "83c0d7c7e473c2463e53af7482161ab782a05a73c19788cb5b4ca6e120cd2f35"
+  },
+  {
+   "id": "res-key_items",
+   "kind": "windower-res",
+   "path": "key_items.lua",
+   "ref": "fixture key_items.lua",
+   "license": "test fixture",
+   "retrievedAt": "2026-12-13",
+   "sha256": "ef865b938aaa34062089a16cada909b25e2f254adfe5434b0cd3503c86964a48"
+  },
+  {
+   "id": "res-jobs",
+   "kind": "windower-res",
+   "path": "jobs.lua",
+   "ref": "fixture jobs.lua",
+   "license": "test fixture",
+   "retrievedAt": "2026-12-13",
+   "sha256": "53af1e9c409debecde3bd40d6300d99e709bcb98097c40e9ecfd71f2fd6beeb4"
+  },
+  {
+   "id": "res-races",
+   "kind": "windower-res",
+   "path": "races.lua",
+   "ref": "fixture races.lua",
+   "license": "test fixture",
+   "retrievedAt": "2026-12-13",
+   "sha256": "ce72f471b40f9b9aa32d000a3f716b12c14331d68a844cadcc0bc7ad4e3885ae"
+  },
+  {
+   "id": "res-slots",
+   "kind": "windower-res",
+   "path": "slots.lua",
+   "ref": "fixture slots.lua",
+   "license": "test fixture",
+   "retrievedAt": "2026-12-13",
+   "sha256": "c08804a704ec785aca2b7cc8c5e4d1e6f17fff3b8d854b00fac260724ad64fc3"
+  },
+  {
+   "id": "res-skills",
+   "kind": "windower-res",
+   "path": "skills.lua",
+   "ref": "fixture skills.lua",
+   "license": "test fixture",
+   "retrievedAt": "2026-12-13",
+   "sha256": "55d721a2fc12bb89e09939de3f53ab45eb81812feee8be7d31f783c911f61918"
+  },
+  {
+   "id": "landsandboat",
+   "kind": "sql-snapshot",
+   "path": "synth_recipes.sql",
+   "ref": "fixture synth_recipes.sql",
+   "license": "test fixture",
+   "retrievedAt": "2026-12-13",
+   "sha256": "3184ee8edec68a3a51901c89e1e5e3fad526424049a6b2e63f64302c1128c47c"
+  }
+ ]
+}
