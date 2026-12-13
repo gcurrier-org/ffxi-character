@@ -17,7 +17,7 @@ site/
   server/config.default.json  shipped defaults; server/config.json (yours, not in the zip) wins when present
   server/requirements.txt     exact pins for a developer .venv (Python 3.14). Not copied into the zip
   web/                        pages, scripts, vendored libraries (web/vendor), reference data (web/ref, all of it)
-  tools/                      build_ref.py, build_recipes.py (+ recipe_overrides.json), make_trust_notes.py (+ trust_source_notes.py) and wiki-capture.py (wiki screenshots). Not copied into the release zip
+  tools/                      build_ref.py, build_refdb.py (+ build_recipes.py, recipe_overrides.json, refdb-sources/), make_trust_notes.py (+ trust_source_notes.py) and wiki-capture.py (wiki screenshots). Not copied into the release zip
   tests/                      unittest, node --test and optional Playwright checks. Not copied into the release zip
   logs/                       request log and the campaign cache. The directory is gitignored apart from .gitkeep; the zip ships it empty
 ```
@@ -77,13 +77,36 @@ compiled only from the source lines of its FFXIclopedia page (BG-Wiki when FFXIc
 `tools/build_ref.py` (it joins the notes into `trusts.json`) and `web/ref/lineups/tools/build_trust_features.py`
 (`LINEUP_REF` = this `web/ref`), which rebuilds `trust_features.json` for every trust.
 
-Recipes (`web/ref/recipes.json`, the Recipes page) are built by `tools/build_recipes.py` from local files only; it makes no
-network calls (`tests/test_build_recipes.py` checks its imports and runs it with sockets disabled):
+Recipes and items (`web/ref/ref.db`, a SQLite file, the Recipes page) are built by `tools/build_refdb.py` from local files
+only, with the standard-library `sqlite3`; it makes no network calls (`tests/test_build_refdb.py` checks the imports of it,
+`build_recipes.py` and `build_ref.py`, and runs it with sockets disabled). Its inputs are committed verbatim in
+`tools/refdb-sources/` (`craft/recipes.lua`, `res/items.lua`, `res/item_descriptions.lua`, `res/key_items.lua`, `res/jobs.lua`,
+`res/races.lua`, `res/slots.lua`, `res/skills.lua`, `landsandboat/synth_recipes.sql`), each listed in `sources.json` with its URL,
+revision, retrieval date, licence and SHA-256 (the build refuses a file whose hash differs), plus `tools/recipe_overrides.json`.
+Git keeps only those sources and the script; `ref.db` is gitignored.
 
 ```
-python tools/build_recipes.py --recipes <Windower4>/addons/craft/recipes.lua --res <Windower4>/res \
-    --lsb <LandSandBoat>/sql/synth_recipes.sql      # writes web/ref/recipes.json and its index.json entry
+python tools/build_refdb.py                 # writes web/ref/ref.db (about 3 s)
+python tools/build_refdb.py --if-stale      # only when it is missing or its inputs changed
 ```
+
+`server.py` runs the `--if-stale` check itself when it starts from a checkout (so `start-site.bat` in a dev folder builds it),
+and `packaging/make_release.py` builds a fresh copy into the staged release, which is how the exe gets it: the exe never
+rebuilds `ref.db` (tools/ and the sources are not in the zip); if the file is missing the endpoints answer 503 and the page
+says so. To refresh a source, copy the new file over the old one in `tools/refdb-sources/`, update its entry (revision, date,
+hash) in `sources.json`, rebuild and rerun the tests.
+
+Tables: `items` (with `level`, `item_level`, `superior_level`, `jobs`/`races`/`slots` bitmasks as in res, `skill`, `damage`,
+`delay`, `shield_size`, `description`), `jobs`, `races`, `slots`, `skills`, `tabs`, `recipes` (`group_level` is the level the
+page groups by: the craft level, the highest one for Multi-Discipline, NULL for Special and any unconfirmed level),
+`recipe_results` (with a `quality` column, `nq` today, for HQ results later), `recipe_crafts`, `recipe_ingredients`,
+`recipe_ingredient_items`, `recipe_crystal_items`, `recipe_sources`, `unconfirmed` (field, reason, range), `recipe_differs`,
+`sources` and `meta` (schema version, build time, input digest, counts). `item_sources` (vendors, guild shops, mob drops) is
+created empty for material sourcing later.
+
+The server reads it read-only (`server/refdb.py`: a fresh `mode=ro` connection per request, parameterised queries) on
+127.0.0.1: `GET /api/recipes` (the list, ETag), `/api/recipes/search?q=`, `/api/recipes/detail?key=` (reasons, credits,
+the result item's stats), `/api/items/<id>`, `/api/items?name=` and `/api/refdb` (build info). `ref.db` itself is not served.
 
 The recipe list, names and crystal names are the Craft addon's (so `//craft make "<name>"` works). Item ids come from res
 (`en`, then the long name), then the alias table in `tools/recipe_overrides.json`; a name with several ids keeps them all.
@@ -93,12 +116,12 @@ check (FFXIclopedia, BG-Wiki, FFXIAH) done once while developing 0.8.0, with eve
 A level is filled only when a source gives a number and none gives a different one; the rest is listed in `unconfirmed`
 with the reason. Each entry carries `sig` (the Craft recipe it was checked for); if Craft changes that recipe the entry is
 not applied and the build prints it under "unused research entries". To refresh the overrides, look the recipes up again by
-hand and edit the file; the build itself never goes online, and the site never does either. `tools/build_ref.py` keeps the
-recipes entry in `index.json` when it rewrites the index.
+hand and edit the file; the build itself never goes online, and the site never does either.
 
 Tests: `tests/run_all.sh` (fixture check, Python unittest, `node --test`; browser checks only if Playwright is installed;
 `tests/e2e_partial_refresh.py` checks that selections, scroll and focus survive an update and that only changed parts redraw;
-`tests/e2e_recipes.py` checks the Recipes page and that it requests nothing outside 127.0.0.1).
+`tests/e2e_recipes.py` checks the Recipes page, its grouping by level, equipment stats and that it requests nothing outside
+127.0.0.1; `tests/test_refdb_endpoints.py` covers the recipe and item endpoints).
 They use a synthetic character (`Testchar`) generated by `tests/fixtures/make_fixtures.py`. Edit the generator, not the
 JSON, and rerun it (`--check` fails when the files and the generator disagree). `tests/test_build_ref.py` needs a
 Windower `res\` folder via `FFXI_RES_DIR`; otherwise those tests are skipped.

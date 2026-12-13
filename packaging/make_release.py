@@ -13,6 +13,9 @@ use the repository, not this zip.
 
 What the zip contains, besides the exe and _internal/:
 - site pages, including web/ref (weights.json and the lineup JSON the site reads)
+- web/ref/ref.db, the reference database for the Recipes page, built here from site/tools/refdb-sources and
+  site/tools/recipe_overrides.json by site/tools/build_refdb.py (local files only). It is never taken from a developer's
+  web/ref folder, and the exe cannot rebuild it (the tools and sources are not in the zip)
 - server/config.default.json only (never server.py, requirements.txt, or server/config.json,
   so an upgrade does not overwrite a user's config)
 - packaging/start-site.release.bat, copied as start-site.bat, and packaging/start-site.release.ps1,
@@ -89,6 +92,24 @@ FORBIDDEN = [
     "docs/ROADMAP.md", "docs/scoring_spec.md",
 ]
 SKIP_NAMES = {"__pycache__", ".DS_Store", "Thumbs.db", ".venv"}
+
+
+def build_refdb(stage):
+    """Build web/ref/ref.db into the staged folder (fresh, from the committed sources). Returns the table counts."""
+    sys.path.insert(0, os.path.join(SITE, "tools"))
+    try:
+        import build_refdb as BRDB
+    finally:
+        sys.path.pop(0)
+    ref = os.path.join(stage, "web", "ref")
+    for fn in os.listdir(ref):
+        if fn == "ref.db" or (fn.startswith(".ref-") and fn.endswith(".part")):
+            os.remove(os.path.join(ref, fn))           # never ship a developer's copy
+    out = os.path.join(ref, "ref.db")
+    counts = BRDB.build(out, quiet=True)["counts"]
+    if counts.get("recipes", 0) < 1 or counts.get("items", 0) < 1:
+        raise SystemExit("ref.db came out empty: %s" % counts)
+    return counts
 
 
 def site_version():
@@ -193,6 +214,8 @@ def main():
         shutil.copy2(os.path.join(SITE, rel), d)
     for rel in SITE_DIRS:
         copy_tree(os.path.join(SITE, rel), os.path.join(stage, rel))
+    counts = build_refdb(stage)
+    print("ref.db: %d recipes, %d items" % (counts["recipes"], counts["items"]))
     copy_tree(ADDON, os.path.join(stage, "addon", "characterinfo"))
     copy_tree(FIXTURES, os.path.join(stage, "examples"))
 

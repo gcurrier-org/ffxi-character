@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
-# checks: fixture check, packaging tests, then the Python and Node test suites on Windows and Linux.
+# checks: fixture check, packaging tests, ref.db built from the committed sources (no network), then the Python and
+#         Node test suites on Windows (the Ubuntu run is disabled: no Linux-to-Windows game link planned).
 # build:  Windows x64 release. The exe is built here, on windows-latest, not on a personal PC.
 #         Optional SignPath signing runs only when SIGNPATH_* secrets and variables exist.
 #         The exe is smoke-tested on port 8766 with no Python on PATH.
@@ -67,9 +68,14 @@ jobs:
             python -m pip install -r packaging/requirements-runtime.in
           fi
 
+      - name: Build ref.db (recipes and items; local committed sources only)
+        working-directory: site
+        run: python tools/build_refdb.py
+
+      # tests that need the Windower res folder or the network skip themselves cleanly
       - name: Python tests
         working-directory: site
-        run: python -m unittest tests/test_server.py tests/test_weights.py tests/test_build_ref.py -v
+        run: python -m unittest tests/test_server.py tests/test_weights.py tests/test_build_ref.py tests/test_build_refdb.py tests/test_refdb_endpoints.py tests/test_refresh.py tests/test_campaigns.py -v
 
       - name: Node tests
         working-directory: site/tests
@@ -153,6 +159,12 @@ jobs:
             for ($i = 0; $i -lt 60 -and -not $ok; $i++) { try { $r = Invoke-WebRequest http://127.0.0.1:8766/ -UseBasicParsing; $ok = $r.StatusCode -eq 200 } catch { Start-Sleep -Milliseconds 500 } }
             if (-not $ok) { throw "exe did not answer on 8766" }
             if (-not $r.Headers['X-Site-Version']) { throw "no X-Site-Version header" }
+            if (-not (Test-Path "$($stage.FullName)\web\ref\ref.db")) { throw "web\ref\ref.db missing from the release" }
+            if (Test-Path "$($stage.FullName)\web\ref\recipes.json") { throw "web\ref\recipes.json should not be in the release" }
+            $rl = Invoke-WebRequest http://127.0.0.1:8766/api/recipes -UseBasicParsing
+            if ($rl.StatusCode -ne 200 -or ($rl.Content | ConvertFrom-Json).records.Count -lt 4000) { throw "/api/recipes did not list the recipes from ref.db" }
+            $rd = Invoke-WebRequest 'http://127.0.0.1:8766/api/recipes/detail?key=Bronze%20Sword' -UseBasicParsing
+            if ((($rd.Content | ConvertFrom-Json).results[0]).skill -ne 'Sword') { throw "/api/recipes/detail did not give the equipment stats" }
             $bad = Invoke-WebRequest http://127.0.0.1:8766/api/notes/nobody/zz.txt -Method Delete -Headers @{ Origin = 'http://evil.example'; 'X-FFXI-Site' = '1' } -SkipHttpErrorCheck
             if ($bad.StatusCode -ne 403) { throw "foreign origin got $($bad.StatusCode), expected 403" }
             if (-not (Test-Path "$($stage.FullName)\logs\site-requests.log")) { throw "no logs\site-requests.log" }

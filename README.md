@@ -10,7 +10,7 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 **Guides:** [Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Addon](https://github.com/gcurrier-org/ffxi-character/wiki/Addon-Installation), and [Usage](https://github.com/gcurrier-org/ffxi-character/wiki/Site-Usage). Full docs are on the [wiki](https://github.com/gcurrier-org/ffxi-character/wiki).
 
-Current versions: site **0.8.0**, CharacterInfo addon **0.2.3**.
+Current versions: site **0.8.1**, CharacterInfo addon **0.2.3**.
 
 Install the addon once, play, then start the site. The addon writes `characters.json` and a `<Name>-data\` folder into `FFXI-Character` (by default a folder beside Windower4); the site reads them.
 
@@ -35,6 +35,14 @@ plus Multi-Discipline and Special (sphere synths). Each recipe shows your skill 
 Search covers recipe, ingredient and crystal names. Craft and level come from LandSandBoat; for recipes it does not settle they
 were checked once on FFXIclopedia, BG-Wiki and FFXIAH while the page was built, and anything no source gives as a number is shown
 as unconfirmed with the reason. The page works offline; nothing is looked up online.
+
+**Recipes grouped by level, equipment stats (site 0.8.1):** each craft tab now lists its recipes grouped by level, lowest
+first, with a small header per level and names A–Z inside each group; Multi-Discipline groups by the recipe's highest craft
+level, and Special plus any recipe whose level is unconfirmed sit in an "Unconfirmed level" group at the end. The sort menu
+still offers a flat Name A–Z list and level order. When a recipe makes a weapon or armor, its details show the item's level,
+item level, jobs, slot, races and stat text from Windower's res files. Recipe and item data now live in a local SQLite file,
+`web/ref/ref.db`, which ships in the release zip and is read through small read-only lookups on 127.0.0.1; it is still fully
+offline, with no auction-house or price data.
 
 GNU General Public License, version 3 only (`GPL-3.0-only`), see [LICENSE](LICENSE). Copyright (c) 2026 FFXI Character Info contributors.
 

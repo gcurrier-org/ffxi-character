@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 // Recipes page logic (no DOM): skills, owned counts, level status, search, sorting and the "craftable now" check.
-// Recipes come from ref/recipes.json (tools/build_recipes.py); nothing here goes online.
+// Recipes come from the site's own server (/api/recipes, read from web/ref/ref.db built by tools/build_refdb.py); nothing here goes online.
 
 export const CRAFTS = ["Woodworking", "Smithing", "Goldsmithing", "Clothcraft", "Leathercraft", "Bonecraft", "Alchemy", "Cooking"];
 export const CLUSTER_SIZE = 12;   // a cluster breaks into 12 crystals of its element (res: Fire Cluster ... Dark Cluster)
@@ -107,11 +107,42 @@ export function highlightParts(text, q) {
   return out;
 }
 
+/** The level a recipe is grouped under: its tab craft's level, the highest craft level for Multi-Discipline; null when any
+ *  level is unconfirmed and for Special (those go in the "Unconfirmed level" group at the end). */
+export function groupLevel(r) {
+  if (r.groupLevel !== undefined) return r.groupLevel;
+  const cs = r.crafts || [];
+  if (r.tab === "special" || !cs.length || cs.some((c) => !Number.isInteger(c.level))) return null;
+  return r.tab === "multi" ? Math.max(...cs.map((c) => c.level)) : cs[0].level;
+}
+
+export const UNCONFIRMED_GROUP = "Unconfirmed level";
+/** Groups for the grouped view: [{ level, label, records }] by level, ascending, names A–Z inside; unconfirmed last. */
+export function groupByLevel(records) {
+  const m = new Map();
+  for (const r of records) {
+    const g = groupLevel(r);
+    if (!m.has(g)) m.set(g, []);
+    m.get(g).push(r);
+  }
+  const byName = (a, b) => displayName(a).localeCompare(displayName(b));
+  return [...m.entries()]
+    .sort(([a], [b]) => (a == null) - (b == null) || (a ?? 0) - (b ?? 0))
+    .map(([level, recs]) => ({ level, label: level == null ? UNCONFIRMED_GROUP : `Level ${level}`, records: recs.sort(byName) }));
+}
+
+export const DEFAULT_SORT = "group";
 export const SORTS = {
+  "group": { label: "Grouped by level", grouped: true, cmp: (a, b) => grpCmp(a, b) },
   "name": { label: "Name A–Z", cmp: (a, b) => displayName(a).localeCompare(displayName(b)) },
   "level-asc": { label: "Level, low first", cmp: (a, b) => lvlCmp(a, b, 1) },
   "level-desc": { label: "Level, high first", cmp: (a, b) => lvlCmp(a, b, -1) },
 };
+function grpCmp(a, b) {
+  const x = groupLevel(a), y = groupLevel(b);
+  if (x == null || y == null) return (x == null) - (y == null) || displayName(a).localeCompare(displayName(b));
+  return x - y || displayName(a).localeCompare(displayName(b));
+}
 function lvlCmp(a, b, dir) {
   const x = mainLevel(a), y = mainLevel(b);
   if (x == null && y == null) return displayName(a).localeCompare(displayName(b));

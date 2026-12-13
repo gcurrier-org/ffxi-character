@@ -358,11 +358,6 @@ def main(argv=None):
     write(a.out, "job_traits.json", build_simple(a.res, "job_traits", ["id", "en"]), index)
     write(a.out, "weapon_skills.json", build_simple(a.res, "weapon_skills", ["id", "en", "skill", "element"]), index)
     write(a.out, "zones.json", build_zones(a.res), index)
-    # recipes.json is made by tools/build_recipes.py (local inputs only); build_ref only indexes it
-    rp = pathlib.Path(a.out) / "recipes.json"
-    if rp.exists():
-        d = rp.read_text(encoding="utf-8")
-        index.append({"file": "recipes.json", "dataset": "recipes", "records": len(json.loads(d)["records"]), "sha256": hashlib.sha256(d.encode("utf-8")).hexdigest()})
     # web/ref/travel/ belongs to Route Navigator (tools/build_catalogs.py) and web/ref/lineups/ to the lineup spec
     # (tools/lineups/): this tool never writes, cleans or deletes either folder.
     spells_src = res_source(a.res, "spells")

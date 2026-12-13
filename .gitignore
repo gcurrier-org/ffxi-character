@@ -47,3 +47,5 @@ node_modules/
 Thumbs.db
 desktop.ini
 .DS_Store
+/site/web/ref/ref.db
+/site/web/ref/.ref-*.db.part

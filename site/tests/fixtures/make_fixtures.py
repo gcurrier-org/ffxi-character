@@ -522,7 +522,7 @@ def main(argv):
                 if fn in ("make_fixtures.py", "README.md"):
                     continue
                 if rel.startswith("recipes/"):
-                    continue  # hand-written inputs for tests/test_build_recipes.py, not made by this script
+                    continue  # hand-written inputs for tests/test_build_refdb.py, not made by this script
                 if rel not in known and (fn.endswith(".json") or fn.endswith(".md")):
                     extra.append(rel)
         if bad or extra:

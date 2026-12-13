@@ -200,12 +200,37 @@ async def after_notes(page):
         await page.wait_for_timeout(600)
 
 
-async def after_recipe(page):
-    await select_tab(page, "alchemy")
-    item = page.locator("#recipe-list-alchemy .recipe-item[data-key='Black Ink']")
+async def pick_recipe(page, tab, key):
+    """Pick a recipe and wait until its details (sources, notes, equipment stats) have come back from /api/recipes/detail."""
+    await select_tab(page, tab)
+    item = page.locator(f"#recipe-list-{tab} .recipe-item[data-key='{key}']")
     if await item.count():
         await item.click()
-        await page.wait_for_timeout(400)
+        await page.locator(f"#recipe-detail-{tab} .recipe-card[data-loaded='1']").wait_for(timeout=15000)
+        await page.wait_for_timeout(300)
+
+
+async def head_to_top(page, tab, key):
+    """Scroll the list so the picked recipe's level header is at its top (the grouped view)."""
+    await page.evaluate("""([tab, key]) => {
+        const l = document.getElementById('recipe-list-' + tab), it = l.querySelector(`.recipe-item[data-key="${key}"]`);
+        let h = it && it.previousElementSibling;
+        while (h && !h.classList.contains('recipe-group-head')) h = h.previousElementSibling;
+        if (h) { const m = h.nextElementSibling; l.scrollTop += m.getBoundingClientRect().top - l.getBoundingClientRect().top - h.offsetHeight; } }""", [tab, key])
+    await page.wait_for_timeout(200)
+
+
+async def after_recipe(page):
+    await pick_recipe(page, "alchemy", "Black Ink")
+    await head_to_top(page, "alchemy", "Black Ink")
+
+
+async def after_recipe_equipment(page):
+    await pick_recipe(page, "smithing", "Bronze Sword")
+    await head_to_top(page, "smithing", "Bronze Sword")
+    # the equipment stats are at the bottom of the details panel, which scrolls on its own
+    await page.evaluate("() => { const d = document.querySelector('#recipe-detail-smithing'); d.scrollTop = d.scrollHeight; }")
+    await page.wait_for_timeout(200)
 
 
 async def after_recipe_search(page):
@@ -272,6 +297,7 @@ def shots():
          lambda p: select_tab(p, "safe")),
         ("recipes-alchemy", char_path("recipes.html", "alchemy"), ".tablist", after_recipe),
         ("recipes-search", char_path("recipes.html", "alchemy"), ".tablist", after_recipe_search),
+        ("recipes-equipment", char_path("recipes.html", "smithing"), ".tablist", after_recipe_equipment),
         ("trusts-roles", char_path("trusts.html"), ".tablist", None),
         ("trusts-not-learned", char_path("trusts.html", "not-learned"), ".tablist",
          lambda p: select_tab(p, "not-learned")),

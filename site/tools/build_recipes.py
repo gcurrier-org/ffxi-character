@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
 # SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
-"""Build the Recipes page dataset (web/ref/recipes.json) from local files only.
+"""Assemble the recipe records for the reference database (tools/build_refdb.py writes them into web/ref/ref.db).
 
-Dev-time tool. It makes NO network calls (tests/test_build_recipes.py checks this): every input is a local file.
-  * --recipes    the Windower Craft addon's recipes.lua (the recipe list, names and crystal names as Craft uses them)
-  * --res        a Windower res folder (items.lua for item ids; key_items.lua for key item names)
-  * --lsb        a LandSandBoat sql/synth_recipes.sql snapshot (craft and skill level)
-  * --overrides  tools/recipe_overrides.json: curated aliases and the results of the online check done while
-                 developing (FFXIclopedia, BG-Wiki, FFXIAH), each value with its source credit
-  * --out        web/ref (writes recipes.json and updates the recipes entry of index.json)
+Library module, local files only: it makes NO network calls (tests/test_build_refdb.py checks this). build() reads
+  * the Windower Craft addon's recipes.lua (the recipe list, names and crystal names as Craft uses them)
+  * a Windower res folder (items.lua for item ids; key_items.lua for key item names)
+  * a LandSandBoat sql/synth_recipes.sql snapshot (craft and skill level)
+  * tools/recipe_overrides.json: curated aliases and the results of the online check done while
+    developing (FFXIclopedia, BG-Wiki, FFXIAH), each value with its source credit
 
 Rules:
   * a recipe keeps the Craft addon's name (used for //craft make), crystal name and ingredients
@@ -19,10 +18,10 @@ Rules:
   * names join to item ids through res (en, then the long name), then the alias table; a name that maps to more
     than one id keeps every candidate id.
 """
-import argparse, collections, datetime, hashlib, json, os, pathlib, re, sys
+import collections, json, pathlib, re, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from build_ref import parse_lua_table_file, sha256, mdate, now_iso  # noqa: E402
+from build_ref import parse_lua_table_file  # noqa: E402
 
 GEN = {"tool": "tools/build_recipes.py", "version": "0.1"}
 CRAFTS = ["Woodworking", "Smithing", "Goldsmithing", "Clothcraft", "Leathercraft", "Bonecraft", "Alchemy", "Cooking"]
@@ -296,61 +295,3 @@ def build(recipes_path, res_dir, lsb_path, overrides_path):
 
     stale = sorted(set(research) - used_research)
     return records, ov, stats, stale, declared, len(craft), len(lsb)
-
-
-def write_outputs(out_dir, records, ov, stats, inputs):
-    out = pathlib.Path(out_dir)
-    env = {"schema": "ffxi-ref/1", "dataset": "recipes", "generatedAt": now_iso(), "generator": GEN,
-           "precedence": ov.get("precedence", []), "sources": inputs + ov.get("sources", []),
-           "keyField": "key", "tabs": [{"id": t, "en": n} for t, n in TABS],
-           "note": ov.get("note", ""), "counts": dict(sorted(stats.items())), "records": []}
-    head = json.dumps({k: v for k, v in env.items() if k != "records"}, ensure_ascii=False, indent=1)
-    body = ",\n".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in records)
-    data = head[:-2] + ',\n "records": [\n' + body + "\n ]\n}\n"
-    json.loads(data)                                          # self-check
-    (out / "recipes.json").write_text(data, encoding="utf-8")
-    ip = out / "index.json"
-    idx = json.loads(ip.read_text(encoding="utf-8")) if ip.exists() else {"schema": "ffxi-ref-index/1", "datasets": []}
-    entry = {"file": "recipes.json", "dataset": "recipes", "records": len(records),
-             "sha256": hashlib.sha256(data.encode("utf-8")).hexdigest()}
-    ds = [d for d in idx.get("datasets", []) if d.get("file") != "recipes.json"] + [entry]
-    idx["datasets"] = ds
-    ip.write_text(json.dumps(idx, indent=1) + "\n", encoding="utf-8")
-
-
-def input_source(sid, kind, ref, file, **extra):
-    return dict({"id": sid, "kind": kind, "ref": ref, "fileSha256": sha256(file), "retrievedAt": mdate(file)}, **extra)
-
-
-def main(argv=None):
-    here = pathlib.Path(__file__).resolve().parent
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--recipes", required=True, help="Craft addon recipes.lua")
-    ap.add_argument("--res", required=True, help="Windower res folder (items.lua, key_items.lua)")
-    ap.add_argument("--lsb", required=True, help="LandSandBoat sql/synth_recipes.sql snapshot")
-    ap.add_argument("--overrides", default=str(here / "recipe_overrides.json"))
-    ap.add_argument("--out", default=str(here.parent / "web" / "ref"))
-    a = ap.parse_args(argv)
-    ov = json.loads(pathlib.Path(a.overrides).read_text(encoding="utf-8"))
-    records, ov, stats, stale, declared, parsed, nlsb = build(a.recipes, a.res, a.lsb, a.overrides)
-    if declared and declared != parsed:
-        raise SystemExit(f"recipes.lua: parsed {parsed} of {declared} entries")
-    lsb_meta = ov.get("inputs", {}).get("landsandboat", {})
-    inputs = [input_source("craft-recipes", "windower-addon", "Windower4/addons/craft/recipes.lua", a.recipes,
-                           license="BSD-3-Clause (Craft addon); recipe data scraped by the addon from BG-Wiki"),
-              input_source("res-items", "windower-res", "Windower4/res/items.lua", pathlib.Path(a.res) / "items.lua"),
-              input_source("landsandboat", "sql-snapshot", "LandSandBoat/server sql/synth_recipes.sql", a.lsb,
-                           license="GPL-3.0", **lsb_meta)]
-    kip = pathlib.Path(a.res) / "key_items.lua"
-    if kip.exists():
-        inputs.insert(2, input_source("res-key_items", "windower-res", "Windower4/res/key_items.lua", kip))
-    write_outputs(a.out, records, ov, stats, inputs)
-    for k, v in sorted(stats.items()):
-        print(f"{k}: {v}")
-    if stale:
-        print("WARNING unused research entries:", ", ".join(stale[:20]), "..." if len(stale) > 20 else "")
-    print(f"recipes: {len(records)} (LandSandBoat synth rows read: {nlsb})")
-
-
-if __name__ == "__main__":
-    main()

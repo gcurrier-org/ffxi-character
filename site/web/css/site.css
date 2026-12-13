@@ -664,6 +664,15 @@ a.ticker-link:hover { color: var(--gold); }
 .recipe-differs, .recipe-unconfirmed { margin: 10px 0 0; border-left: 2px solid var(--line); padding-left: 10px; color: var(--ink-mute); font-size: 14px; }
 .recipe-differs { border-left-color: var(--warn-line); }
 .recipe-differs ul, .recipe-unconfirmed ul { margin: 2px 0 0; padding-left: 18px; }
+.recipe-group-head { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: baseline; padding: 4px 10px; background: var(--bg); border-bottom: 1px solid var(--line); color: var(--gold); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.recipe-group-head .count { color: var(--ink-mute); font-size: 11px; }
+.recipe-group-head[hidden] { display: none; }
+.recipe-list .recipe-item { scroll-margin-top: 28px; }   /* a picked recipe is not hidden under its sticky level header */
+.recipe-equip { margin: 4px 0 12px; border-left: 2px solid var(--gold); padding-left: 10px; }
+.recipe-equip-stats { border-collapse: collapse; margin: 4px 0; }
+.recipe-equip-stats th { text-align: left; font-weight: normal; color: var(--ink-mute); padding: 2px 14px 2px 0; white-space: nowrap; vertical-align: top; }
+.recipe-equip-stats td { padding: 2px 0; }
+.recipe-equip-desc { white-space: pre-line; margin: 6px 0 0; font-size: 14px; }
 .recipe-results { list-style: none; margin: 0; padding: 0; columns: 2 320px; }
 .recipe-results li { break-inside: avoid; padding: 2px 0; }
 button.linkish { background: none; border: 0; padding: 0; color: var(--gold); text-decoration: underline; }
