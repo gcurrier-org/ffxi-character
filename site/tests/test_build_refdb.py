@@ -168,14 +168,14 @@ class Extras(unittest.TestCase):
     def tearDownClass(cls):
         cls.td.cleanup()
 
-    def test_sources_that_trip_the_release_name_check_are_withheld(self):
+    def test_the_mob_named_after_the_crab_is_kept(self):
+        # site 0.8.3 follow-up: packaging/scrub_check.py allows that exact mob name, so its drop rows ship in ref.db
         stats = collections.Counter()
         word = "Gl" + "en"   # spelled in two parts so this file passes the site's own name scan
-        lsb = {"rows": [[881, "drop", 254, word + " Crab", None, {}], [881, "drop", 254, "Ruby Crab", None, {}], [881, "drop", 254, word + "dale Crab", None, {}]]}
+        lsb = {"rows": [[881, "drop", 254, word + " Crab", None, {}], [881, "drop", 254, "Ruby Crab", None, {}]]}
         out = BX.item_sources({881}, {}, lsb, stats)
-        self.assertEqual([r[4] for r in out], ["Ruby Crab", word + "dale Crab"])
-        self.assertEqual(stats["sources:rows withheld (release name check)"], 1)
-
+        self.assertEqual([r[4] for r in out], [word + " Crab", "Ruby Crab"])
+        self.assertNotIn("sources:rows withheld (release name check)", stats)
     def results(self, key):
         return [(x["quality"], x["item_id"], x["qty"], x["confirmed"], x["origin"]) for x in
                 rows(self.db, "SELECT * FROM recipe_results WHERE recipe_id = ? AND quality != 'nq' ORDER BY quality", (self.R[key]["id"],))]

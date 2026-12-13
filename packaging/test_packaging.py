@@ -108,6 +108,33 @@ class TestScrub(unittest.TestCase):
         self.assertTrue(all(b for _, _, b in by["addon/characterinfo/README.md"]))
         self.assertNotIn("plain.txt", by)
 
+    def test_glen_crab_mob_name_is_allowed(self):
+        # site 0.8.3: the in-game mob name "Glen Crab" ships in web/ref/ref.db (item_sources), as a whole phrase only
+        text = self._zip({"web/ref/sources.txt": "dropped by Glen Crab\nGLEN CRAB\nglen\tcrab\n"}, "crab-text.zip")
+        binary = self._zip({"web/ref/ref.db": b"SQLite format 3\x00\x00dropped by Glen Crab\x00Glen Crab\x00"}, "crab-bin.zip")
+        self.assertEqual(scrub_check.scan_zip(text), [])
+        self.assertEqual(scrub_check.scan_zip(binary), [])
+        self.assertEqual(scrub_check.main([text]), 0)
+        self.assertEqual(scrub_check.main([binary]), 0)
+
+    def test_other_standalone_glen_still_fails_next_to_the_mob_name(self):
+        cases = {
+            "alone.txt": "Glen\n",
+            "both.txt": "Glen Crab and Glen\n",
+            "plural.txt": "Glen Crabs\n",
+            "longer.txt": "Glen Crabapple\n",
+            "possessive.txt": "Glen's crab\n",
+            "newline.txt": "Glen\nCrab\n",
+        }
+        for name, body in cases.items():
+            with self.subTest(name):
+                path = self._zip({name: body}, name + ".zip")
+                self.assertTrue(any(h[2] == "glen" and h[3] for h in scrub_check.scan_zip(path)), name)
+                self.assertEqual(scrub_check.main([path]), 1, name)
+        binary = self._zip({"web/ref/ref.db": b"SQLite format 3\x00Glen Crab\x00Glen\x00"}, "crab-and-glen.zip")
+        self.assertTrue(any(h[2] == "glen" for h in scrub_check.scan_zip(binary)))
+        self.assertEqual(scrub_check.main([binary]), 1)
+
     def test_cli_fails_on_any_hit(self):
         ref_hit = self._zip({"web/ref/a.txt": "Glen\n", "addon/characterinfo/a.lua": "F:\\FFXIPAL\\x\n"}, "ref.zip")
         bad = self._zip({"docs/a.md": "Glen\n"}, "bad.zip")
