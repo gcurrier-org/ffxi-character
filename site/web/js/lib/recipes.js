@@ -322,3 +322,215 @@ export function byTab(records, tabs) {
   for (const r of records) (m.get(r.tab) || m.set(r.tab, []).get(r.tab)).push(r);
   return m;
 }
+
+// ---- site 0.8.3: Craft addon note, key items, ingredient tree, shopping list, material sources, HQ and desynthesis --
+
+/** Shown next to //craft make: the command is the Windower Craft addon's. */
+export const CRAFT_ADDON_NOTE = "Requires the Windower Craft addon.";
+export const TREE_MAX_DEPTH = 6;          // sub-recipe levels the tree and the shopping list follow
+export const EMULATOR_LABEL = "LandSandBoat (private-server emulator data)";
+
+/** Key item a recipe needs against the character's key items (keyItemIds from key_items.json; null = not captured).
+ *  -> null (none needed) or { id, name, state: "have" | "missing" | "unknown", confirmed, why } */
+export function keyItemStatus(r, keyItems) {
+  const k = r?.keyItem;
+  if (!k) return null;
+  const state = !keyItems ? "unknown" : keyItems.has(k.id) ? "have" : "missing";
+  return { id: k.id, name: k.name || `key item ${k.id}`, state, confirmed: k.confirmed !== false, why: k.why || null };
+}
+
+/** key_items.json -> Set of key item ids, or null when it is missing or has no list. */
+export function keyItemSet(doc) {
+  return Array.isArray(doc?.keyItemIds) ? new Set(doc.keyItemIds) : null;
+}
+
+function resultIds(r) {
+  return r.id != null ? [r.id] : r.ids || [];
+}
+
+/** item id -> recipes that make it (by their NQ result), best first: every level confirmed, then the lowest level,
+ *  then fewer ingredients, then name. A result name res does not settle (several ids) is left out. */
+export function producers(records) {
+  const m = new Map();
+  for (const r of records || []) {
+    if (r.id == null) continue;
+    (m.get(r.id) || m.set(r.id, []).get(r.id)).push(r);
+  }
+  const lvl = (r) => (r.crafts || []).reduce((a, c) => Math.max(a, Number.isInteger(c.level) ? c.level : 999), (r.crafts || []).length ? 0 : 999);
+  for (const list of m.values()) list.sort((a, b) => (a.unconfirmed?.length ? 1 : 0) - (b.unconfirmed?.length ? 1 : 0) || lvl(a) - lvl(b)
+    || (a.ingredients?.length || 0) - (b.ingredients?.length || 0) || displayName(a).localeCompare(displayName(b)));
+  return m;
+}
+
+/** The recipe used for an item: the one chosen (choice: Map item id -> recipe key) or the first of producers(). */
+export function recipeFor(itemId, byItem, choice) {
+  const list = byItem.get(itemId) || [];
+  if (!list.length) return null;
+  const want = choice?.get(itemId);
+  return list.find((r) => r.key === want) || list[0];
+}
+
+/**
+ * Ingredient tree: each ingredient with what the bags hold and, when it can be crafted, the recipe (and the other recipes
+ * for it) nested below, recursively. Stops at maxDepth levels and where an ingredient is already being made further up
+ * (a cycle). -> { recipe, depth, ingredients: [{ name, qty, ids, have, alternatives: [keys], recipe, child, cycle, depthCut }] }
+ */
+export function ingredientTree(r, byItem, { owned = null, choice = null, maxDepth = TREE_MAX_DEPTH } = {}, depth = 0, path = null) {
+  const onPath = path || new Set(resultIds(r));
+  const node = { recipe: r, depth, ingredients: [] };
+  for (const ing of r.ingredients || []) {
+    const ids = ing.ids || [];
+    const x = { name: ing.name, qty: ing.qty, ids, have: haveOf(ids, owned), alternatives: [], recipe: null, child: null, cycle: false, depthCut: false };
+    if (ids.length === 1 && byItem.has(ids[0])) {
+      x.alternatives = byItem.get(ids[0]).map((y) => y.key);
+      x.recipe = recipeFor(ids[0], byItem, choice);
+      if (onPath.has(ids[0])) x.cycle = true;
+      else if (depth + 1 >= maxDepth) x.depthCut = true;
+      else {
+        const next = new Set(onPath);
+        for (const i of resultIds(x.recipe)) next.add(i);
+        x.child = ingredientTree(x.recipe, byItem, { owned, choice, maxDepth }, depth + 1, next);
+      }
+    }
+    node.ingredients.push(x);
+  }
+  return node;
+}
+
+/**
+ * Shopping list for `synths` synths of recipe r: materials needed minus what the bags hold (each bag item used once over
+ * the whole list), crystals included (a cluster gives 12 of its plain crystal). With whole = true, craftable ingredients
+ * the bags do not cover are crafted from their own recipe (the chosen one), as many synths as their yield needs.
+ * -> { synths, makes, materials: [{ ids, name, need, fromBags, toGet, unknown }], crafted: [{ key, name, need, fromBags,
+ *      synths, makes }], crystals: [{ name, ids, need, fromBags, clusters, clusterId, toGet, plain }], notes: [] }
+ */
+export function shoppingList(r, synths, byItem, { owned = null, whole = false, choice = null, maxDepth = TREE_MAX_DEPTH } = {}) {
+  const n = Math.max(1, Math.floor(Number(synths) || 1));
+  const avail = new Map(owned || []);
+  const take = (ids, want) => {
+    let got = 0;
+    for (const id of ids || []) {
+      const h = avail.get(id) || 0;
+      const t = Math.min(h, want - got);
+      if (t > 0) { avail.set(id, h - t); got += t; }
+      if (got >= want) break;
+    }
+    return got;
+  };
+  const mats = new Map(), crafted = new Map(), crystals = new Map(), notes = [];
+  const addMat = (ing, want, fromBags, unknown) => {
+    const k = (ing.ids || []).join(",") || "name:" + ing.name;
+    const m = mats.get(k) || mats.set(k, { ids: ing.ids || [], name: ing.name, need: 0, fromBags: 0, toGet: 0, unknown: !!unknown }).get(k);
+    m.need += want; m.fromBags += fromBags; m.toGet += want - fromBags;
+  };
+  const make = (rec, count, depth, path) => {
+    const per = rec.yield || 1;
+    const s = Math.ceil(count / per);
+    const c = crystals.get(rec.crystal) || crystals.set(rec.crystal, { name: rec.crystal, ids: rec.crystalIds || [], clusterId: rec.clusterId ?? null,
+      plain: isPlainCrystal(rec.crystal), need: 0 }).get(rec.crystal);
+    c.need += s;
+    for (const ing of rec.ingredients || []) {
+      const want = ing.qty * s;
+      const ids = ing.ids || [];
+      if (!ids.length) { addMat(ing, want, 0, true); continue; }
+      const fromBags = owned ? take(ids, want) : 0;
+      const rest = want - fromBags;
+      const sub = whole && rest > 0 && ids.length === 1 ? recipeFor(ids[0], byItem, choice) : null;
+      if (sub && path.has(ids[0])) { notes.push(`${ing.name}: made further up this list (a cycle), so it is bought, not crafted.`); addMat(ing, want, fromBags); continue; }
+      if (sub && depth + 1 >= maxDepth) { notes.push(`${ing.name}: deeper than ${maxDepth} levels, so it is bought, not crafted.`); addMat(ing, want, fromBags); continue; }
+      if (sub) {
+        const k = sub.key;
+        const cr = crafted.get(k) || crafted.set(k, { key: k, id: ids[0], name: ing.name, recipe: displayName(sub), need: 0, fromBags: 0, synths: 0, makes: 0, per: sub.yield || 1 }).get(k);
+        cr.need += want; cr.fromBags += fromBags;
+        const before = cr.synths;
+        // synths for this item over the whole list: the yield rounds up once per item, not once per use
+        const total = cr.need - cr.fromBags;
+        cr.synths = Math.ceil(total / cr.per);
+        cr.makes = cr.synths * cr.per;
+        const extra = cr.synths - before;
+        if (extra > 0) {
+          const next = new Set(path);
+          next.add(ids[0]);
+          make(sub, extra * cr.per, depth + 1, next);
+        }
+        continue;
+      }
+      addMat(ing, want, fromBags);
+    }
+    return s;
+  };
+  make(r, n * (r.yield || 1), 0, new Set(resultIds(r)));
+  const crystalRows = [...crystals.values()].map((c) => {
+    const fromBags = owned ? take(c.ids, c.need) : 0;
+    let rest = c.need - fromBags;
+    let clusters = 0;
+    if (owned && rest > 0 && c.plain && c.clusterId != null) {
+      const h = avail.get(c.clusterId) || 0;
+      clusters = Math.min(h, Math.ceil(rest / CLUSTER_SIZE));
+      avail.set(c.clusterId, h - clusters);
+      rest = Math.max(0, rest - clusters * CLUSTER_SIZE);
+    }
+    return { ...c, fromBags, clusters, toGet: rest, clustersToGet: c.plain && c.clusterId != null ? Math.ceil(rest / CLUSTER_SIZE) : null };
+  });
+  return { synths: n, makes: n * (r.yield || 1), materials: [...mats.values()], crafted: [...crafted.values()], crystals: crystalRows, notes, owned: !!owned };
+}
+
+const KIND_LABEL = { vendor: "Vendor", guild: "Guild shop", gather: "Gathering", fish: "Fishing", drop: "Drop", desynth: "Desynthesis" };
+export function sourceKindLabel(kind) { return KIND_LABEL[kind] || kind; }
+
+/** One material source as a line of text (no prices as advice: the shop price is shown as it is). */
+export function sourceText(s) {
+  const where = [s.zone, s.position].filter(Boolean).join(" ");
+  const parts = [];
+  if (s.kind === "vendor" || s.kind === "guild") {
+    parts.push([s.name, where && `(${where})`].filter(Boolean).join(" "));
+    if (s.price != null) parts.push(`${s.price.toLocaleString("en-US")} gil`);
+    if (s.buyMax != null) parts.push(`up to ${s.buyMax.toLocaleString("en-US")} gil`);
+    if (s.hours) parts.push(`open ${s.hours[0]}:00–${s.hours[1]}:00`);
+    if (s.counter) parts.push(`${s.counter} guild counter${s.rank ? `, ${s.rank} rank` : ""}`);
+    if (s.regional) parts.push(`${s.regional} regional vendor`);
+    if (s.nationRank) parts.push(`nation rank ${s.nationRank} stock`);
+    if (s.note) parts.push(s.note);
+  } else if (s.kind === "gather") {
+    parts.push(`${s.name}${where ? ` · ${where}` : ""}`);
+    if (s.rarity) parts.push(s.rarity);
+    if (s.weight != null && s.of) parts.push(`weight ${s.weight} of ${s.of}`);
+  } else if (s.kind === "fish") {
+    parts.push(`${where || "zone not given"}${s.name && s.name !== "Fishing" ? ` · ${s.name}` : ""}`);
+    if (s.rarity != null) parts.push(`rarity ${s.rarity}`);
+  } else if (s.kind === "drop") {
+    parts.push([s.name, where && `(${where})`].filter(Boolean).join(" "));
+    const lv = Array.isArray(s.level) ? (s.level[0] === s.level[1] ? `Lv ${s.level[0]}` : `Lv ${s.level[0]}–${s.level[1]}`) : s.level;
+    if (lv) parts.push(lv);
+    if (s.rate) parts.push(String(s.rate).replace(/_/g, " "));
+    if (s.permille != null) parts.push(`${s.permille / 10}%`);
+    if (s.rateValue != null) parts.push(`rate value ${s.rateValue}`);
+    if (s.oneOf != null) parts.push(s.oneOf === "equal" ? "one of a group" : `one of a group (weight ${s.oneOf})`);
+    if (s.notes) parts.push(s.notes);
+    if (s.nm) parts.push("NM");
+  } else if (s.kind === "desynth") {
+    parts.push(`${s.name}${s.quality && s.quality !== "nq" ? ` (${s.quality.toUpperCase()})` : ""}${s.qty > 1 ? ` ×${s.qty}` : ""}`);
+  }
+  return parts.filter(Boolean).join(" · ");
+}
+
+/** Sources grouped for display: confirmed (retail) first by kind, then the emulator-only ones. */
+export function groupSources(rows) {
+  const confirmed = (rows || []).filter((s) => s.confirmed);
+  const emulator = (rows || []).filter((s) => !s.confirmed);
+  const byKind = (list) => {
+    const m = new Map();
+    for (const s of list) (m.get(s.kind) || m.set(s.kind, []).get(s.kind)).push(s);
+    return [...m.entries()].map(([kind, items]) => ({ kind, label: sourceKindLabel(kind), items }));
+  };
+  return { confirmed: byKind(confirmed), emulator: byKind(emulator), total: (rows || []).length };
+}
+
+/** "HQ1", "HQ2", "HQ3", or "HQ" (tier not given by the source). */
+export function qualityLabel(q) { return q === "nq" ? "NQ" : String(q || "").toUpperCase(); }
+
+/** HQ rows -> lines { label, text, confirmed } ("HQ1: Soft-boiled Egg ×1"). */
+export function hqLines(hq) {
+  return (hq || []).map((h) => ({ label: qualityLabel(h.quality), text: `${h.item?.name || h.name || `item ${h.item?.id ?? h.id}`}${(h.qty || 1) > 1 ? ` ×${h.qty}` : " ×1"}`,
+    confirmed: !!h.confirmed, origin: h.origin, item: h.item || null }));
+}

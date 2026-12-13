@@ -1,0 +1,22 @@
+{
+ "schema": "bgwiki-facts/1",
+ "note": "Test fixture for tests/test_build_refdb.py (the format of tools/bgwiki_facts.json).",
+ "templates": {"Template:Item NPC": 1},
+ "sources": [
+  {"id": "bg-wiki:Iron Ingot", "kind": "bg-wiki", "url": "https://www.bg-wiki.com/ffxi/Iron_Ingot", "revision": 11, "permalink": "https://www.bg-wiki.com/index.php?oldid=11", "timestamp": "2026-01-01T00:00:00Z", "retrievedAt": "2026-12-13", "via": "fixture"},
+  {"id": "bg-wiki:Iron Sword", "kind": "bg-wiki", "url": "https://www.bg-wiki.com/ffxi/Iron_Sword", "revision": 12, "permalink": "https://www.bg-wiki.com/index.php?oldid=12", "retrievedAt": "2026-12-13", "via": "fixture"}
+ ],
+ "itemSources": {
+  "651": [["vendor", 235, "Bastok Markets", "Teerth", "H-8", {"price": 12}, "bg-wiki:Iron Ingot"], ["fish", null, "Ferry - Mhaura/Selbina", "Fishing", null, {}, "bg-wiki:Iron Ingot"]],
+  "9999": [["vendor", 235, "Bastok Markets", "Nobody", null, {}, "bg-wiki:Iron Ingot"]]
+ },
+ "desynth": [
+  {"items": [16536], "craft": "Smithing", "level": "12", "crystal": "Lightning", "results": [["nq", 651, "Iron Ingot", 1], ["hq1", 651, "Iron Ingot", 1]], "src": "bg-wiki:Iron Sword"}
+ ],
+ "recipes": [
+  {"element": 7, "ings": [505, 695, 4509], "nq": [850, 1], "hq": [["hq1", 850, "Sheep Leather", 2]], "keyItem": null, "src": "bg-wiki:Goldsmithing"},
+  {"element": 0, "ings": [651, 651, 717], "nq": [16590, 1], "hq": [], "keyItem": null, "src": "bg-wiki:Goldsmithing"},
+  {"element": 0, "ings": [650, 12448], "nq": [12449, 1], "hq": [["hq1", 12449, "Brass Cap", 1]], "keyItem": {"name": "Leather Purification", "id": 2401}, "src": "bg-wiki:Goldsmithing"}
+ ],
+ "gaps": {}
+}

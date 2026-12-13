@@ -1,0 +1,11 @@
+{
+ "schema": "lsb-item-sources/1",
+ "note": "Test fixture for tests/test_build_refdb.py (the format of tools/refdb-sources/landsandboat/item_sources.json).",
+ "commit": "fixture",
+ "rows": [
+  [505, "guild", 235, "Fixture Tanner", "(1, 2, 3)", {"buyMax": 160, "hours": [3, 18]}],
+  [651, "vendor", 235, "Teerth", null, {"price": 12}],
+  [651, "drop", 100, "Fixture Mob", null, {"rate": "rare", "permille": 50, "level": [3, 5]}],
+  [9999, "drop", 100, "Not A Material", null, {"rate": "rare"}]
+ ]
+}

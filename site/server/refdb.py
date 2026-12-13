@@ -78,6 +78,8 @@ def _record(r, crafts, ings, results, crystals, unconf, full=False):
             rec[k] = r[col]
     if r["key_item_id"] is not None:
         rec["keyItem"] = {"id": r["key_item_id"], "name": r["key_item_name"]}
+        if "key_item_confirmed" in r.keys() and r["key_item_confirmed"] is not None:
+            rec["keyItem"]["confirmed"] = bool(r["key_item_confirmed"])
     us = []
     for u in unconf.get(r["id"], []):
         x = {"field": u["field"]}
@@ -101,9 +103,85 @@ def list_recipes(path):
         crystals = _many(con, "SELECT recipe_id, item_id FROM recipe_crystal_items")
         unconf = _many(con, "SELECT recipe_id, field, reason, range_lo, range_hi FROM unconfirmed")
         recs = [_record(r, crafts, ings, results, crystals, unconf) for r in con.execute("SELECT * FROM recipes ORDER BY id")]
+        if _has(con, "desynth"):                    # 0.8.3: flag recipes whose result can be desynthesized
+            dz = {r[0] for r in con.execute("SELECT DISTINCT item_id FROM desynth")}
+            for x in recs:
+                if any(i in dz for i in ([x["id"]] if x["id"] is not None else x.get("ids") or [])):
+                    x["desynth"] = True
         tabs = [{"id": t["id"], "en": t["name"]} for t in con.execute("SELECT id, name FROM tabs ORDER BY pos")]
         return {"schema": "ffxi-recipes-list/1", "builtAt": meta.get("built_at"), "tabs": tabs, "records": recs,
                 "clusterSize": json.loads(meta.get("clusters") or "{}").get("size", 12), **craft_rules(con)}
+    finally:
+        con.close()
+
+
+def _has(con, table):
+    return con.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (table,)).fetchone() is not None
+
+
+def _cols(con, table):
+    return {r[1] for r in con.execute(f"PRAGMA table_info({table})")}
+
+
+def _name(con, item_id):
+    r = con.execute("SELECT name FROM items WHERE id = ?", (item_id,)).fetchone()
+    return r[0] if r else None
+
+
+def _source_rows(con, ids):
+    want = set()
+    out = []
+    for s in con.execute("SELECT * FROM sources ORDER BY id"):
+        if s["id"] in ids:
+            out.append({k: s[k] for k in ("id", "kind", "url", "revision", "permalink", "retrieved", "license") if s[k] is not None})
+    return out
+
+
+def desynth_of(con, item_id):
+    """Desynthesis entries for one item (what taking it apart may give), each with crafts, crystal, results and credit."""
+    if not _has(con, "desynth"):
+        return []
+    out = []
+    for d in con.execute("SELECT * FROM desynth WHERE item_id = ? ORDER BY id", (item_id,)):
+        crafts = [{"craft": c["craft"], "level": c["level"]} for c in con.execute("SELECT craft, level FROM desynth_crafts WHERE desynth_id = ? ORDER BY pos", (d["id"],))]
+        res = [{"quality": x["quality"], "id": x["item_id"], "name": _name(con, x["item_id"]), "qty": x["qty"], "confirmed": bool(x["confirmed"]), "origin": x["origin"]}
+               for x in con.execute("SELECT * FROM desynth_results WHERE desynth_id = ? ORDER BY CASE quality WHEN 'nq' THEN 0 ELSE 1 END, quality", (d["id"],))]
+        out.append({"item": item_id, "itemName": _name(con, item_id), "crafts": crafts, "crystal": d["crystal"], "lsb": d["lsb_id"],
+                    "confirmed": bool(d["confirmed"]), "note": d["note"], "src": d["source_id"], "results": res})
+    return out
+
+
+KIND_ORDER = {"vendor": 0, "guild": 1, "gather": 2, "fish": 3, "drop": 4, "desynth": 5}
+
+
+def material_sources(path, ids, limit=200):
+    """Where each item comes from: {items: {id: {name, sources: [...]}}, sources: [credits]}. Sources rows are retail
+    (BG-Wiki, confirmed) or LandSandBoat (a private-server emulator, unconfirmed); desynthesis that gives the item is added
+    from the desynth tables."""
+    con = connect(path)
+    try:
+        if not _has(con, "zones"):                   # a ref.db from before site 0.8.3
+            return {"items": {}, "sources": []}
+        zones = dict(con.execute("SELECT id, name FROM zones").fetchall())
+        out, used = {}, set()
+        for i in [int(x) for x in ids][:limit]:
+            rows = []
+            for r in con.execute("SELECT * FROM item_sources WHERE item_id = ?", (i,)):
+                x = {"kind": r["kind"], "zone": zones.get(r["zone_id"]) if r["zone_id"] is not None else r["zone_text"], "zoneId": r["zone_id"],
+                     "name": r["name"], "position": r["position"], "price": r["price"], "origin": r["origin"], "confirmed": bool(r["confirmed"]),
+                     "src": r["source_id"]}
+                x.update(json.loads(r["detail"] or "{}"))
+                rows.append({k: v for k, v in x.items() if v is not None})
+                used.add(r["source_id"])
+            for d in con.execute("SELECT d.id, d.item_id, d.confirmed, d.source_id, r.qty, r.quality, r.confirmed AS rc FROM desynth_results r "
+                                 "JOIN desynth d ON d.id = r.desynth_id WHERE r.item_id = ? ORDER BY d.item_id", (i,)):
+                rows.append({"kind": "desynth", "name": _name(con, d["item_id"]), "itemId": d["item_id"], "quality": d["quality"], "qty": d["qty"],
+                             "origin": "bg-wiki" if d["rc"] else "landsandboat", "confirmed": bool(d["rc"]), **({"src": d["source_id"]} if d["source_id"] else {})})
+                used.add(d["source_id"])
+            rows.sort(key=lambda x: (KIND_ORDER.get(x["kind"], 9), not x["confirmed"], x.get("zone") or "", x.get("name") or ""))
+            out[str(i)] = {"name": _name(con, i), "sources": rows}
+        used.discard(None)
+        return {"items": out, "sources": _source_rows(con, used)}
     finally:
         con.close()
 
@@ -217,6 +295,26 @@ def detail(path, key):
                           for s in con.execute("SELECT * FROM sources ORDER BY id") if s["id"] in want]
         ids = [rec["id"]] if rec.get("id") is not None else rec.get("ids") or []
         rec["results"] = [x for x in (item(path, i, con=con) for i in ids) if x]
+        # 0.8.3: HQ results (with the item's stats), key item check, desynthesis of the result
+        cols = _cols(con, "recipe_results")
+        hq = []
+        if "confirmed" in cols:
+            for x in con.execute("SELECT * FROM recipe_results WHERE recipe_id = ? AND quality != 'nq' ORDER BY quality", (rid,)):
+                it = item(path, x["item_id"], con=con) or {"id": x["item_id"]}
+                hq.append({"quality": x["quality"], "qty": x["qty"], "confirmed": bool(x["confirmed"]), "origin": x["origin"], "item": it})
+        rec["hq"] = hq
+        rk = r.keys()
+        if "hq_note" in rk and r["hq_note"]:
+            rec["hqNote"] = r["hq_note"]
+        if "hq_source_id" in rk and r["hq_source_id"]:
+            rec["hqSrc"] = r["hq_source_id"]
+            want.add(r["hq_source_id"])
+        if rec.get("keyItem") and "key_item_note" in rk and r["key_item_note"]:
+            rec["keyItem"]["why"] = r["key_item_note"]
+        rec["desynth"] = [d for i in ids for d in desynth_of(con, i)]
+        want.update(d["src"] for d in rec["desynth"] if d["src"])
+        rec["sources"] = [{k: s[k] for k in ("id", "kind", "url", "revision", "permalink", "retrieved", "license") if s[k] is not None}
+                          for s in con.execute("SELECT * FROM sources ORDER BY id") if s["id"] in want]
         return rec
     finally:
         con.close()

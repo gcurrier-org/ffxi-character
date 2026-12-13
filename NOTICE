@@ -40,6 +40,15 @@ built from local files only, by site/tools/build_refdb.py, and read by the site 
     thread "Before you ask a stupid crafting question, read this!", LandSandBoat's src/map/utils/synthutils.cpp (commit
     4d05a0b0a1) and the Windower Craft addon v1.1.3 (its synth delay). The rank names come from Windower's Resources
     (res/synth_ranks.lua, above).
+  * since site 0.8.3, where recipe materials come from (vendors, guild shops, gathering points, fishing, monster drops),
+    HQ results, crafting key items and desynthesis:
+      - extracted from LandSandBoat (commit e98ccd3; data/zones/*/mobs.yaml, scripts/zones/*/npcs/*.lua,
+        scripts/globals/shop.lua, scripts/data/guild_shops.lua, scripts/globals/hobbies/helm/data.lua, sql/fishing_*.sql,
+        sql/zone_settings.sql, scripts/enum/item.lua, data/enums/drop_rate.yaml), GNU General Public License v3.0, copyright
+        lines as above. LandSandBoat is a private-server emulator: its data is shown as such and as unconfirmed;
+      - cross-checked against BG-Wiki item and craft pages (https://www.bg-wiki.com), facts only, each credited with its page
+        revision in the sources table and on the Recipes page (site/tools/bgwiki_facts.json in the source repository);
+      - zone names from Windower's Resources (res/zones.lua, above).
   The database's sources table lists every input file with its URL, revision, retrieval date, licence and SHA-256.
 
 Third-party software

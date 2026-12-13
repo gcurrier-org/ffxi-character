@@ -91,6 +91,24 @@
    "license": "test fixture",
    "retrievedAt": "2026-12-13",
    "sha256": "3184ee8edec68a3a51901c89e1e5e3fad526424049a6b2e63f64302c1128c47c"
+  },
+  {
+   "id": "res-zones",
+   "kind": "windower-res",
+   "path": "zones.lua",
+   "ref": "fixture zones.lua",
+   "license": "test fixture",
+   "retrievedAt": "2026-12-13",
+   "sha256": "7e257ea2c48abd4034bf048773d7a001b11370b0049ccc6184360e4705158fa4"
+  },
+  {
+   "id": "landsandboat-item-sources",
+   "kind": "lsb-extract",
+   "path": "lsb_item_sources.json",
+   "ref": "fixture extract",
+   "license": "test fixture",
+   "retrievedAt": "2026-12-13",
+   "sha256": "68270356b7c088ee37307e611ae018e3637942b43453e39477f76c7339e415ee"
   }
  ]
 }

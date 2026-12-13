@@ -93,6 +93,18 @@
    "sha256": "442a56e55129d2f194a222c1e56a5bcbfa57167b3616024f88e2a7a854ca3493"
   },
   {
+   "id": "res-zones",
+   "kind": "windower-res",
+   "path": "res/zones.lua",
+   "ref": "Windower/Resources resources_data/zones.lua",
+   "url": "https://github.com/Windower/Resources/blob/91e0a6f806113ee7145c97b3f2c2ff6aa0267e42/resources_data/zones.lua",
+   "license": "Windower Resources (https://github.com/Windower/Resources), BSD-3-Clause, Copyright 2013-2026 Windower",
+   "retrievedAt": "2026-12-13",
+   "sha256": "044191b172dcbe9181faf83c67119afc07fe0b8758f7fa42db907181e618b5e4",
+   "commit": "91e0a6f806113ee7145c97b3f2c2ff6aa0267e42",
+   "commitDate": "2026-12-12"
+  },
+  {
    "id": "landsandboat",
    "kind": "sql-snapshot",
    "path": "landsandboat/synth_recipes.sql",
@@ -104,6 +116,18 @@
    "commit": "e98ccd3874d76687db7708279a88e06ceaabcf17",
    "commitDate": "2026-11-30",
    "blob": "3d85b936c8ecbd078b53d8bb9c4da105c7259ff0"
+  },
+  {
+   "id": "landsandboat-item-sources",
+   "kind": "lsb-extract",
+   "path": "landsandboat/item_sources.json",
+   "ref": "extract of LandSandBoat/server data/zones/*/mobs.yaml and npcs.yaml, scripts/zones/*/npcs/*.lua, scripts/globals/shop.lua, scripts/data/guild_shops.lua, scripts/globals/hobbies/helm/data.lua, sql/fishing_*.sql (file list with git blob ids inside); written by tools/research/lsb_item_sources.py",
+   "url": "https://github.com/LandSandBoat/server/tree/e98ccd3874d76687db7708279a88e06ceaabcf17",
+   "license": "GPL-3.0 (LandSandBoat); private-server emulator data, not retail",
+   "retrievedAt": "2026-12-13",
+   "sha256": "5da80a138448a281207f89b70dd64a3be26b82009c60e1c4dbcda77bfc8178ca",
+   "commit": "e98ccd3874d76687db7708279a88e06ceaabcf17",
+   "commitDate": "2026-11-30"
   }
  ]
 }

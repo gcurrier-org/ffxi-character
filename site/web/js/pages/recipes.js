@@ -5,7 +5,8 @@
 // level, the character's skill against each recipe's level, what the character holds of each ingredient, the result's
 // equipment stats, and the //craft make command to copy. 0.8.2: tolerance tiers with success and HQ estimates (the
 // Image Support choice shifts only the estimates), the rank cap from skills.json (addon 0.2.4), "Have materials" and the
-// "In skill-up range" view. Works offline: nothing here is looked up online.
+// "In skill-up range" view. 0.8.3: the ingredient tree, a shopping list, where materials come from, key items against
+// key_items.json, HQ results and desynthesis. Works offline: nothing here is looked up online.
 import { el, initPage, badge, callout, srcLine } from "../ui.js";
 import { fetchJSON } from "../lib/data.js";
 import { fmtNum } from "../lib/format.js";
@@ -13,7 +14,8 @@ import { makeTabs, mountTabs } from "../tabs.js";
 import { copyText } from "./trust-lineups.js";
 import { craftSkills, craftInfo, ownedCounts, haveOf, crystalHave, levelText, displayName, matches, highlightParts,
   SORTS, DEFAULT_SORT, groupByLevel, haveMaterials, craftCommand, byTab, CLUSTER_SIZE, assess, tierLabel, successText,
-  skillupList, cappedText, SUPPORT, DEFAULT_SUPPORT, UNCONFIRMED_NOTE, CRAFT_DELAY_NOTE } from "../lib/recipes.js";
+  skillupList, cappedText, SUPPORT, DEFAULT_SUPPORT, UNCONFIRMED_NOTE, CRAFT_DELAY_NOTE, CRAFT_ADDON_NOTE, EMULATOR_LABEL,
+  keyItemStatus, keyItemSet, producers, ingredientTree, shoppingList, sourceText, groupSources, hqLines, qualityLabel, TREE_MAX_DEPTH } from "../lib/recipes.js";
 
 const TIER_CLASS = { easy: "mute", capped: "ok", skillup: "gold", risky: "warn", toofar: "bad", cant: "bad" };
 const lsKey = (charKey, what) => `ffxi.recipes.${charKey || "-"}.${what}`;
@@ -28,6 +30,10 @@ initPage("recipes", async ({ main, data, char, onUpdate }) => {
   const records = ref.records || [];
   const tabs = ref.tabs || [];
   const byKey = new Map(records.map((r) => [r.key, r]));
+  const byItem = producers(records);
+  const choice = new Map();          // item id -> recipe key picked for it in the tree (this page view)
+  const sourceCache = new Map();     // item id -> material sources (from /api/recipes/sources)
+  const shopLists = new Set();       // open shopping lists, redrawn when the tree choice or the bags change
   // details (reasons, credits, the result item's stats) come one recipe at a time and are kept for this page view
   const details = new Map();
   const loadDetail = (key) => {
@@ -41,7 +47,9 @@ initPage("recipes", async ({ main, data, char, onUpdate }) => {
     const sk = await data.section("skills");
     const ents = data.entries("bag.");
     const bags = await Promise.all(ents.map((e) => data.section(e.key)));
-    return { skills: craftSkills(sk.data), info: craftInfo(sk.data), skillsEntry: sk.entry, owned: bags.some((b) => b.data) ? ownedCounts(bags.map((b) => b.data).filter(Boolean)) : null };
+    const ki = await data.section("key_items").catch(() => null);
+    return { skills: craftSkills(sk.data), info: craftInfo(sk.data), skillsEntry: sk.entry, owned: bags.some((b) => b.data) ? ownedCounts(bags.map((b) => b.data).filter(Boolean)) : null,
+      keyItems: keyItemSet(ki?.data) };
   };
   let ch = await readChar();
 
@@ -262,17 +270,22 @@ initPage("recipes", async ({ main, data, char, onUpdate }) => {
     return el("div", { class: "recipe-card", "data-key": r.key, "data-loaded": d ? "1" : "0" },
       el("h3", {}, ...marked(displayName(r), q)),
       el("p", { class: "small" }, r.id ? `Result item id ${r.id}` : r.ids ? `Result item ids ${r.ids.join(", ")}` : "Result item id unknown",
-        r.yield ? ` · makes ${r.yield}` : ""),
+        r.yield ? ` · makes ${r.yield}` : "", r.desynth ? [" ", badge("can be desynthesized", "mute")] : null),
       (r.crafts || []).length ? tolerance(r, assessOf(r)) : el("div", { class: "recipe-levels" }, el("p", { class: "small", text: "Craft and level unconfirmed." })),
       el("table", { class: "recipe-ings" },
         el("thead", {}, el("tr", {}, el("th", { class: "num", text: "Qty" }), el("th", { text: "Ingredient" }), el("th", { class: "num", text: "In bags" }))),
         el("tbody", {},
           el("tr", { class: "crystal-row" }, el("td", { class: "num", text: "1 ×" }), el("td", {}, ...marked(r.crystal, q)), el("td", { class: "num" }, crystalCell)),
           ingRows)),
-      r.keyItem ? el("p", { class: "small" }, `Needs the key item ${r.keyItem.name || "id " + r.keyItem.id}.`) : null,
+      keyItemLine(r),
       el("div", { class: "craft-cmd" }, el("code", { text: cmd }), copyBtn, status),
+      el("p", { class: "small craft-addon" }, CRAFT_ADDON_NOTE),
       el("p", { class: "small craft-delay", title: "From the Craft addon v1.1.3 (craft.lua)" }, CRAFT_DELAY_NOTE),
       d ? equipment(d) : null,
+      d ? hqSection(d) : null,
+      d ? desynthSection(d) : null,
+      treeSection(r),
+      shoppingSection(r),
       r.note ? el("p", { class: "small", text: r.note }) : null,
       !d ? el("p", { class: "small recipe-loading", text: "Loading the sources and notes for this recipe…" }) : null,
       d && d.differs.length ? el("div", { class: "recipe-differs" }, el("strong", { text: "Sources differ" }),
@@ -284,9 +297,164 @@ initPage("recipes", async ({ main, data, char, onUpdate }) => {
         d.src.map(srcName).join(", ") || "no source has this recipe", d.results.some((x) => x.equipment) ? " · item stats: Windower res" : "") : null);
   }
 
+  // ---- 0.8.3 sections -----------------------------------------------------------------------------------------------
+  function keyItemLine(r) {
+    const k = keyItemStatus(r, ch.keyItems);
+    if (!k) return null;
+    const state = k.state === "have" ? badge("you have it", "ok") : k.state === "missing" ? badge("not in your key items", "warn") : badge("key items not captured", "mute");
+    return el("p", { class: "small recipe-keyitem", "data-state": k.state }, `Needs the key item ${k.name}. `, state,
+      !k.confirmed ? [" ", badge("unconfirmed", "mute"), k.why ? ` ${k.why}.` : ""] : null);
+  }
+
+  function hqSection(d) {
+    const lines = hqLines(d.hq);
+    if (!lines.length) return null;
+    const eqs = lines.filter((l) => l.item?.equipment);
+    return el("div", { class: "recipe-hq" }, el("strong", { text: "HQ results" }),
+      el("ul", {}, lines.map((l) => el("li", { "data-quality": l.label.toLowerCase() }, `${l.label}: ${l.text}`,
+        l.confirmed ? null : [" ", badge("unconfirmed", "mute")]))),
+      d.hqNote ? el("p", { class: "small", text: d.hqNote + "." }) : null,
+      eqs.length ? equipmentOf(eqs.map((l) => l.item).filter((it, i, a) => a.findIndex((x) => x.id === it.id) === i)) : null,
+      el("p", { class: "small", text: `HQ results: LandSandBoat ResultHQ1–3${d.hqSrc ? `, checked against ${srcName(d.hqSrc)}` : ""}; unconfirmed where only LandSandBoat gives them.` }));
+  }
+
+  function desynthSection(d) {
+    const ds = d.desynth || [];
+    if (!ds.length) return null;
+    return el("div", { class: "recipe-desynth" }, el("strong", { text: `Desynthesis of ${ds[0].itemName || "the result"}` }),
+      ds.map((x) => el("div", { class: "desynth-entry" },
+        el("p", { class: "small" }, [x.crafts.map((c) => `${c.craft} ${c.level ?? "?"}`).join(", "), x.crystal].filter(Boolean).join(" · "),
+          x.confirmed ? null : [" ", badge("unconfirmed", "mute")]),
+        el("ul", {}, x.results.map((y) => el("li", {}, `${qualityLabel(y.quality)}: ${y.name || "item " + y.id} ×${y.qty}`, y.confirmed ? null : [" ", badge("unconfirmed", "mute")]))),
+        x.note ? el("p", { class: "small", text: x.note + "." }) : null)),
+      el("p", { class: "small", text: "Desynthesis results: LandSandBoat (Desynth rows) and BG-Wiki. Success and HQ rates are not in these sources (unconfirmed)." }));
+  }
+
+  // ingredient tree: craftable ingredients show their recipe below, recursively (depth and cycle guarded)
+  function treeSection(r) {
+    const box = el("div", { class: "recipe-tree-body" });
+    const draw = () => box.replaceChildren(treeList(ingredientTree(r, byItem, { owned: ch.owned, choice }), draw));
+    const any = (r.ingredients || []).some((i) => i.ids?.length === 1 && byItem.has(i.ids[0]));
+    if (!any) return el("p", { class: "small recipe-tree-none", text: "No ingredient here is craftable itself." });
+    draw();
+    const det = el("details", { class: "recipe-tree", open: "" }, el("summary", { text: "Ingredient tree" }), box,
+      el("p", { class: "small", text: `Sub-recipes are followed ${TREE_MAX_DEPTH} levels deep; an ingredient already being made further up is not expanded again.` }));
+    det.redraw = draw;
+    return det;
+  }
+
+  function treeList(node, redraw) {
+    return el("ul", { class: "tree-level", "data-depth": String(node.depth) }, node.ingredients.map((x) => {
+      const have = x.have == null ? null : badge(`have ${fmtNum(x.have)}`, x.have >= x.qty ? "ok" : x.have ? "warn" : "mute");
+      const head = el("div", { class: "tree-row" }, el("span", { class: "num" }, `${x.qty} ×`), " ", x.name, " ", have);
+      const li = el("li", { "data-item": x.ids.length === 1 ? String(x.ids[0]) : "" }, head);
+      if (x.recipe) {
+        const a = assessOf(x.recipe);
+        const l = a?.lines?.[0];
+        const t = l && tierLabel(l);
+        const lv = (x.recipe.crafts || []).map((c) => `${c.craft} ${c.level ?? "?"}`).join(", ") || "level unconfirmed";
+        const sub = el("div", { class: "tree-recipe small" }, "Craftable: ", el("button", { type: "button", class: "linkish", "data-key": x.recipe.key, text: displayName(x.recipe) }),
+          ` · ${lv}`, x.recipe.yield > 1 ? ` · makes ${x.recipe.yield}` : "", t ? [" ", badge(t, l.d == null ? "mute" : TIER_CLASS[l.tier?.id] || "mute")] : null);
+        sub.querySelector("button").addEventListener("click", () => open(x.recipe));
+        if (x.alternatives.length > 1) {
+          const sel = el("select", { class: "tree-alt", "aria-label": `Recipe for ${x.name}` }, x.alternatives.map((k) => el("option", { value: k, text: displayName(byKey.get(k)) })));
+          sel.value = x.recipe.key;
+          sel.addEventListener("change", () => { choice.set(x.ids[0], sel.value); redraw(); refreshLists(); });
+          sub.append(" · ", `${x.alternatives.length} recipes: `, sel);
+        }
+        li.append(sub);
+        if (x.cycle) li.append(el("p", { class: "small tree-stop", text: "Made further up this tree: not expanded again." }));
+        else if (x.depthCut) li.append(el("p", { class: "small tree-stop", text: "Deeper levels not shown." }));
+        else if (x.child) li.append(treeList(x.child, redraw));
+      }
+      return li;
+    }));
+  }
+
+  // shopping list: materials for N synths minus the bags, crystals with clusters, optionally crafting the sub-recipes too
+  function refreshLists() { for (const x of shopLists) if (x.body.isConnected) x.draw(); else shopLists.delete(x); }
+  function shoppingSection(r) {
+    const qty = el("input", { type: "number", min: "1", max: "999", value: "1", class: "recipe-qty", "aria-label": "Synths" });
+    const whole = el("input", { type: "checkbox", class: "recipe-whole" });
+    const body = el("div", { class: "shopping-body" });
+    const draw = () => {
+      const sl = shoppingList(r, Math.min(999, Math.max(1, parseInt(qty.value, 10) || 1)), byItem, { owned: ch.owned, whole: whole.checked, choice });
+      body.replaceChildren(shoppingTable(sl), sourcesBlock(sl));
+    };
+    shopLists.add({ body, draw });
+    qty.addEventListener("input", draw);
+    whole.addEventListener("change", draw);
+    draw();
+    return el("details", { class: "recipe-shopping" }, el("summary", { text: "Shopping list" }),
+      el("div", { class: "shopping-controls small" }, el("label", {}, "Synths ", qty), " ",
+        el("label", { title: "Craft the craftable ingredients the bags do not cover from their own recipe (the one picked in the tree)" }, whole, " Whole tree (craft the sub-recipes too)")),
+      body);
+  }
+
+  function shoppingTable(sl) {
+    const n = (v) => fmtNum(v);
+    const rows = [];
+    for (const c of sl.crystals) {
+      const cl = c.clusters ? ` + ${c.clusters} cluster${c.clusters > 1 ? "s" : ""}` : "";
+      rows.push(el("tr", { class: "crystal-row" }, el("td", { text: c.name }), el("td", { class: "num", text: n(c.need) }),
+        el("td", { class: "num", text: sl.owned ? n(c.fromBags) + cl : "—" }),
+        el("td", { class: "num" }, n(c.toGet), c.toGet && c.clustersToGet ? el("span", { class: "small", text: ` (or ${c.clustersToGet} cluster${c.clustersToGet > 1 ? "s" : ""})` }) : null)));
+    }
+    for (const m of sl.materials) {
+      rows.push(el("tr", { "data-item": m.ids.length === 1 ? String(m.ids[0]) : "" }, el("td", {}, m.name, m.unknown ? [" ", badge("no item id", "mute")] : null),
+        el("td", { class: "num", text: n(m.need) }), el("td", { class: "num", text: sl.owned && !m.unknown ? n(m.fromBags) : "—" }), el("td", { class: "num", text: n(m.toGet) })));
+    }
+    const crafted = sl.crafted.length ? el("div", { class: "shopping-crafted" }, el("strong", { text: "Crafted along the way" }),
+      el("ul", {}, sl.crafted.map((c) => el("li", {}, `${c.name}: ${fmtNum(c.synths)} synth${c.synths === 1 ? "" : "s"} of ${c.recipe}`,
+        c.per > 1 ? ` (makes ${c.per} each, ${fmtNum(c.makes)} in all)` : "", c.fromBags ? ` · ${fmtNum(c.fromBags)} from bags` : "")))) : null;
+    return el("div", {},
+      el("p", { class: "small", text: `${fmtNum(sl.synths)} synth${sl.synths === 1 ? "" : "s"}, makes ${fmtNum(sl.makes)}. ${sl.owned ? "Bag items are counted once over the whole list." : "Bags not captured yet: nothing is subtracted."} A cluster gives ${CLUSTER_SIZE} crystals.` }),
+      el("table", { class: "shopping-table" }, el("thead", {}, el("tr", {}, el("th", { text: "Material" }), el("th", { class: "num", text: "Need" }),
+        el("th", { class: "num", text: "In bags" }), el("th", { class: "num", text: "To get" }))), el("tbody", {}, rows)),
+      crafted, sl.notes.length ? el("ul", { class: "small shopping-notes" }, [...new Set(sl.notes)].map((t) => el("li", { text: t }))) : null);
+  }
+
+  // where the materials come from (ref.db item_sources): loaded when opened
+  function sourcesBlock(sl) {
+    const ids = [...new Set(sl.materials.filter((m) => m.ids.length === 1).map((m) => m.ids[0]))];
+    if (!ids.length) return null;
+    const box = el("div", { class: "sources-body" }, el("p", { class: "small", text: "Loading…" }));
+    const det = el("details", { class: "recipe-sources" }, el("summary", { text: `Where to get the materials (${ids.length})` }), box);
+    let loaded = false;
+    det.addEventListener("toggle", async () => {
+      if (!det.open || loaded) return;
+      loaded = true;
+      const need = ids.filter((i) => !sourceCache.has(i));
+      if (need.length) {
+        try {
+          const res = await fetchJSON("/api/recipes/sources?ids=" + need.slice(0, 200).join(","));
+          for (const [k, v] of Object.entries(res.items || {})) sourceCache.set(Number(k), v);
+        } catch (e) { box.replaceChildren(el("p", { class: "small", text: "The material sources could not be read." })); return; }
+      }
+      box.replaceChildren(...ids.map((i) => itemSources(i, sourceCache.get(i))),
+        el("p", { class: "small src", text: `Sources: BG-Wiki item pages (retail; each page's revision in ref.db) and ${EMULATOR_LABEL}, marked unconfirmed unless BG-Wiki lists the same source. Shop prices are as listed.` }));
+    });
+    return det;
+  }
+
+  function itemSources(id, x) {
+    const rows = x?.sources || [];
+    const g = groupSources(rows);
+    const list = (groups, cls) => groups.map((k) => el("div", { class: "src-kind " + cls, "data-kind": k.kind }, el("em", { text: k.label + ": " }),
+      el("ul", {}, k.items.slice(0, 8).map((s) => el("li", {}, sourceText(s), s.src && s.origin === "bg-wiki" ? el("span", { class: "small mute", text: ` (${srcName(s.src)})` }) : null)),
+        k.items.length > 8 ? el("li", { class: "small", text: `… and ${k.items.length - 8} more` }) : null)));
+    return el("div", { class: "item-sources", "data-item": String(id) }, el("strong", { text: x?.name || `item ${id}` }),
+      !rows.length ? el("p", { class: "small", text: "No source found in BG-Wiki or LandSandBoat (unconfirmed)." }) : null,
+      list(g.confirmed, "confirmed"),
+      g.emulator.length ? el("details", { class: "src-emulator" }, el("summary", {}, `${EMULATOR_LABEL}: ${g.emulator.reduce((a, k) => a + k.items.length, 0)} more `, badge("unconfirmed", "mute")),
+        list(g.emulator, "emulator")) : null);
+  }
+
   // the result's stats when it is a weapon or armor (Windower res items.lua and item_descriptions.lua, offline)
   function equipment(d) {
-    const eq = (d.results || []).filter((x) => x.equipment);
+    return equipmentOf((d.results || []).filter((x) => x.equipment));
+  }
+  function equipmentOf(eq) {
     if (!eq.length) return null;
     return eq.map((it) => {
       const rowsEq = [
@@ -361,7 +529,7 @@ initPage("recipes", async ({ main, data, char, onUpdate }) => {
   // Partial refresh: new skills or bag contents redraw the level marks and ingredient counts in place (the open tab now,
   // the others when opened); the selected recipe, filters, scroll and focus stay. The recipe list itself never changes here.
   onUpdate(async ({ changed }) => {
-    const mine = [...changed].filter((k) => k === "skills" || k.startsWith("bag."));
+    const mine = [...changed].filter((k) => k === "skills" || k === "key_items" || k.startsWith("bag."));
     if (!mine.length) return [];
     ch = await readChar();
     assessed = new Map();
@@ -369,7 +537,8 @@ initPage("recipes", async ({ main, data, char, onUpdate }) => {
     metricsEl.replaceWith(nm);
     metricsEl = nm;
     redrawLists();
-    return [mine.includes("skills") ? "skill levels" : null, mine.some((k) => k.startsWith("bag.")) ? "ingredient counts" : null].filter(Boolean);
+    return [mine.includes("skills") ? "skill levels" : null, mine.some((k) => k.startsWith("bag.")) ? "ingredient counts" : null,
+      mine.includes("key_items") ? "key items" : null].filter(Boolean);
   });
 });
 

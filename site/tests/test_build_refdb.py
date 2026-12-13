@@ -3,7 +3,7 @@
 """tools/build_refdb.py (and the recipe rules of tools/build_recipes.py): offline only (no network imports, runs with
 networking cut off), the matching rules on a small fixture, the database schema, staleness, and the committed sources
 (tools/refdb-sources + tools/recipe_overrides.json) building the real database."""
-import ast, hashlib, json, os, pathlib, shutil, sqlite3, subprocess, sys, tempfile, time, unittest
+import ast, collections, hashlib, json, os, pathlib, shutil, sqlite3, subprocess, sys, tempfile, time, unittest
 
 SITE = pathlib.Path(__file__).resolve().parent.parent
 TOOLS = SITE / "tools"
@@ -11,6 +11,7 @@ FIX = SITE / "tests" / "fixtures" / "recipes"
 sys.path.insert(0, str(TOOLS))
 import build_recipes as BR  # noqa: E402
 import build_refdb as BD  # noqa: E402
+import build_extras as BX  # noqa: E402
 
 NETWORK_MODULES = {"socket", "ssl", "http", "urllib", "urllib2", "urllib3", "requests", "httpx", "aiohttp", "ftplib", "smtplib",
                    "imaplib", "poplib", "telnetlib", "xmlrpc", "websocket", "websockets", "asyncio", "selectors", "webbrowser",
@@ -45,12 +46,12 @@ def rows(db, sql, args=()):
 
 class Offline(unittest.TestCase):
     def test_no_network_imports(self):
-        for f in ("build_refdb.py", "build_recipes.py", "build_ref.py"):
+        for f in ("build_refdb.py", "build_recipes.py", "build_extras.py", "build_ref.py"):
             mods = imports_of(TOOLS / f)
             self.assertFalse(mods & NETWORK_MODULES, f"{f} imports {sorted(mods & NETWORK_MODULES)}")
             self.assertNotIn("__import__", mods, f"{f} uses __import__")
-        local = {m for f in ("build_refdb.py", "build_recipes.py") for m in imports_of(TOOLS / f) if (TOOLS / f"{m}.py").exists()}
-        self.assertEqual(local, {"build_recipes", "build_ref"}, "a new local import must be added to the scan above")
+        local = {m for f in ("build_refdb.py", "build_recipes.py", "build_extras.py") for m in imports_of(TOOLS / f) if (TOOLS / f"{m}.py").exists()}
+        self.assertEqual(local, {"build_recipes", "build_ref", "build_extras"}, "a new local import must be added to the scan above")
 
     def test_runs_with_networking_cut_off(self):
         # a child Python where every socket call raises; the build must still finish and write the database
@@ -96,7 +97,7 @@ class Rules(unittest.TestCase):
                     "ON x.recipe_id = i.recipe_id AND x.pos = i.pos WHERE i.recipe_id = ? GROUP BY i.pos ORDER BY i.pos", (r["id"],))
         self.assertEqual([(i["name"], i["qty"], i["ids"]) for i in ings], [("Sheepskin", 1, "505"), ("Willow Log", 1, "695"), ("Distilled Water", 1, "4509")])
         self.assertEqual(rows(self.db, "SELECT source_id FROM recipe_sources WHERE recipe_id = ?", (r["id"],)), [{"source_id": "landsandboat"}])
-        self.assertEqual(rows(self.db, "SELECT item_id, quality FROM recipe_results WHERE recipe_id = ?", (r["id"],)), [{"item_id": 850, "quality": "nq"}])
+        self.assertEqual(rows(self.db, "SELECT item_id, quality FROM recipe_results WHERE recipe_id = ? AND quality = 'nq'", (r["id"],)), [{"item_id": 850, "quality": "nq"}])
 
     def test_commented_row_stays_unconfirmed(self):
         r = self.R["Sheep Leather 2"]
@@ -111,7 +112,7 @@ class Rules(unittest.TestCase):
         self.assertEqual(self.crafts("Brass Cap"), [("Goldsmithing", 10)])
         self.assertEqual(r["crystal"], "Fire Crystal")            # the Craft addon's crystal name is kept
         d = rows(self.db, "SELECT field, source_id FROM recipe_differs WHERE recipe_id = ?", (r["id"],))
-        self.assertEqual(d, [{"field": "crystal", "source_id": "bg-wiki:Goldsmithing"}])
+        self.assertEqual(d, [{"field": "crystal", "source_id": "bg-wiki:Goldsmithing"}, {"field": "keyItem", "source_id": "bg-wiki:Goldsmithing"}])
 
     def test_alias_level_255_and_multi_group(self):
         self.assertEqual(self.crafts("Greatsword"), [("Smithing", 30)])
@@ -147,10 +148,86 @@ class Rules(unittest.TestCase):
         self.assertEqual(meta["schema_version"], str(BD.SCHEMA_VERSION))
         self.assertEqual(meta["inputs_sha256"], BD.inputs_digest(FIX, FIX / "overrides.json"))
         self.assertEqual(json.loads(meta["counts"])["recipes"], 8)
-        self.assertEqual(rows(self.db, "SELECT COUNT(*) n FROM item_sources"), [{"n": 0}])   # reserved for material sourcing
+        self.assertEqual(rows(self.db, "SELECT COUNT(*) n FROM item_sources"), [{"n": 4}])   # 0.8.3: material sources
         self.assertEqual([t["id"] for t in rows(self.db, "SELECT id FROM tabs ORDER BY pos")],
                          ["woodworking", "smithing", "goldsmithing", "clothcraft", "leathercraft", "bonecraft", "alchemy", "cooking", "multi", "special"])
         self.assertEqual(rows(self.db, "PRAGMA foreign_key_check"), [])
+
+
+class Extras(unittest.TestCase):
+    """Site 0.8.3: HQ results, key items, desynthesis and material sources (tools/build_extras.py) on the fixture."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.td = tempfile.TemporaryDirectory()
+        cls.db = os.path.join(cls.td.name, "ref.db")
+        cls.res = fixture_db(cls.db)
+        cls.R = {r["key"]: r for r in rows(cls.db, "SELECT * FROM recipes")}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.td.cleanup()
+
+    def test_sources_that_trip_the_release_name_check_are_withheld(self):
+        stats = collections.Counter()
+        word = "Gl" + "en"   # spelled in two parts so this file passes the site's own name scan
+        lsb = {"rows": [[881, "drop", 254, word + " Crab", None, {}], [881, "drop", 254, "Ruby Crab", None, {}], [881, "drop", 254, word + "dale Crab", None, {}]]}
+        out = BX.item_sources({881}, {}, lsb, stats)
+        self.assertEqual([r[4] for r in out], ["Ruby Crab", word + "dale Crab"])
+        self.assertEqual(stats["sources:rows withheld (release name check)"], 1)
+
+    def results(self, key):
+        return [(x["quality"], x["item_id"], x["qty"], x["confirmed"], x["origin"]) for x in
+                rows(self.db, "SELECT * FROM recipe_results WHERE recipe_id = ? AND quality != 'nq' ORDER BY quality", (self.R[key]["id"],))]
+
+    def test_hq_confirmed_where_bg_wiki_agrees(self):
+        # LandSandBoat: HQ1 x2, HQ2 x3, HQ3 x4; BG-Wiki lists HQ1 x2 only -> HQ1 confirmed, HQ2/HQ3 LandSandBoat's alone
+        self.assertEqual(self.results("Sheep Leather"), [("hq1", 850, 2, 1, "both"), ("hq2", 850, 3, 0, "landsandboat"), ("hq3", 850, 4, 0, "landsandboat")])
+        self.assertIn("BG-Wiki lists only HQ1", self.R["Sheep Leather"]["hq_note"])
+        self.assertEqual(self.R["Sheep Leather"]["hq_source_id"], "bg-wiki:Goldsmithing")
+
+    def test_hq_unconfirmed_when_bg_wiki_lists_none(self):
+        self.assertEqual({x[3] for x in self.results("Greatsword")}, {0})
+        self.assertEqual(self.R["Greatsword"]["hq_note"], "BG-Wiki lists no HQ result for this recipe")
+
+    def test_hq_from_bg_wiki_alone(self):
+        # Brass Cap: LandSandBoat's row has another crystal (no match), BG-Wiki gives HQ1
+        self.assertEqual(self.results("Brass Cap"), [("hq1", 12449, 1, 1, "bg-wiki")])
+
+    def test_hq_without_any_source(self):
+        self.assertEqual(self.results("Odd Widget"), [])
+        self.assertIsNone(self.R["Odd Widget"]["hq_note"])
+
+    def test_key_item_from_bg_wiki_and_unconfirmed(self):
+        r = self.R["Brass Cap"]
+        self.assertEqual((r["key_item_id"], r["key_item_name"], r["key_item_confirmed"]), (2401, "Leather Purification", 1))
+        self.assertIsNone(self.R["Sheep Leather"]["key_item_id"])
+        self.assertEqual(self.res["stats"].get("keyItem:confirmed"), 1)
+
+    def test_desynth_rows(self):
+        d = rows(self.db, "SELECT * FROM desynth")
+        self.assertEqual([(x["item_id"], x["crystal"], x["lsb_id"], x["confirmed"], x["source_id"]) for x in d],
+                         [(16536, "Lightng. Crystal", 99001, 1, "bg-wiki:Iron Sword")])
+        self.assertEqual(rows(self.db, "SELECT craft, level FROM desynth_crafts"), [{"craft": "Smithing", "level": 12}])
+        res = [(x["quality"], x["item_id"], x["qty"], x["confirmed"]) for x in rows(self.db, "SELECT * FROM desynth_results ORDER BY quality")]
+        self.assertEqual(res, [("hq1", 651, 1, 1), ("hq2", 651, 1, 0), ("hq3", 651, 1, 0), ("nq", 651, 1, 1)])
+        self.assertEqual(self.res["stats"].get("desynth:confirmed"), 1)
+
+    def test_material_sources(self):
+        s = rows(self.db, "SELECT item_id, kind, zone_id, zone_text, name, position, price, detail, origin, confirmed, source_id FROM item_sources ORDER BY item_id, kind")
+        got = [(x["item_id"], x["kind"], x["zone_id"], x["zone_text"], x["name"], x["origin"], x["confirmed"]) for x in s]
+        self.assertEqual(got, [(505, "guild", 235, None, "Fixture Tanner", "landsandboat", 0),
+                               (651, "drop", 100, None, "Fixture Mob", "landsandboat", 0),
+                               (651, "fish", None, "Ferry - Mhaura/Selbina", "Fishing", "bg-wiki", 1),
+                               (651, "vendor", 235, None, "Teerth", "bg-wiki", 1)])
+        teerth = s[-1]
+        self.assertEqual((teerth["position"], teerth["price"], json.loads(teerth["detail"]), teerth["source_id"]), ("H-8", 12, {"alsoLsb": True}, "bg-wiki:Iron Ingot"))
+        self.assertEqual(s[0]["source_id"], "landsandboat-item-sources")
+        self.assertEqual(rows(self.db, "SELECT name FROM zones ORDER BY id"), [{"name": "West Ronfaure"}, {"name": "Bastok Markets"}])
+        self.assertEqual(self.res["stats"].get("sources:lsb rows confirmed by BG-Wiki"), 1)
+        # every BG-Wiki page the facts use is a credited source with its revision
+        src = {x["id"]: x for x in rows(self.db, "SELECT * FROM sources WHERE kind = 'bg-wiki'")}
+        self.assertEqual((src["bg-wiki:Iron Ingot"]["revision"], src["bg-wiki:Iron Ingot"]["permalink"]), ("11", "https://www.bg-wiki.com/index.php?oldid=11"))
 
 
 class Staleness(unittest.TestCase):

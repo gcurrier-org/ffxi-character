@@ -10,7 +10,7 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 **Guides:** [Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Addon](https://github.com/gcurrier-org/ffxi-character/wiki/Addon-Installation), and [Usage](https://github.com/gcurrier-org/ffxi-character/wiki/Site-Usage). Full docs are on the [wiki](https://github.com/gcurrier-org/ffxi-character/wiki).
 
-Current versions: site **0.8.2**, CharacterInfo addon **0.2.4**.
+Current versions: site **0.8.3**, CharacterInfo addon **0.2.4**.
 
 Install the addon once, play, then start the site. The addon writes `characters.json` and a `<Name>-data\` folder into `FFXI-Character` (by default a folder beside Windower4); the site reads them.
 
@@ -53,6 +53,20 @@ CharacterInfo 0.2.4 the addon also reads your craft ranks from the game's 0x062 
 the rank name and says when skill-ups stop at the rank cap until the rank test. The new rank fields appear only after
 `//lua reload characterinfo` and a fresh capture; older `skills.json` files simply show no rank. Sources and credits for
 the tiers and estimates are listed on the page and in `web/ref/ref.db`.
+
+**Recipe planning (site 0.8.3):** each recipe now shows an **ingredient tree**: every ingredient that has its own recipe
+opens into it (up to 6 levels, and a recipe never repeats inside its own branch), with what you hold, the tier for your
+skill and what one synth makes; an ingredient with several recipes offers them in a menu. A **shopping list** takes a
+number of synths and lists what to get after your bags, crystals included (a cluster counts as 12), optionally for the
+whole tree, with sub-recipes rounded up by what one synth makes. **Where to get it** lists NPC vendors, guild shops,
+gathering (harvesting, excavation, logging, mining, chocobo digging, Mog Garden), fishing and monster drops for every material. BG-Wiki entries are shown as
+confirmed; entries only LandSandBoat has are labelled as LandSandBoat (private-server emulator data) and marked
+unconfirmed. Shop prices appear as plain data; there is still no auction-house data. A recipe that needs a crafting key
+item says whether you have it (from `key_items.json`), HQ1–HQ3 results are listed with their quantities (and an HQ item's
+stats when it is equipment), and a result that can be desynthesized is flagged with its desynthesis results. Anything the
+sources do not agree on, or only one emulator source gives, is marked unconfirmed; desynthesis rates are not in the
+sources and are not shown. `//craft make` requires the Windower Craft addon. All of it is in `web/ref/ref.db`; the page
+still looks nothing up online.
 
 GNU General Public License, version 3 only (`GPL-3.0-only`), see [LICENSE](LICENSE). Copyright (c) 2026 FFXI Character Info contributors.
 

@@ -234,10 +234,16 @@ class TestAssemble(unittest.TestCase):
             try:
                 self.assertGreater(con.execute("SELECT COUNT(*) FROM recipes").fetchone()[0], 4000)
                 self.assertGreater(con.execute("SELECT COUNT(*) FROM items").fetchone()[0], 20000)
-                self.assertEqual(con.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0], "2")
+                self.assertEqual(con.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0], "3")
                 # site 0.8.2: rank caps and the credited crafting rules ship in the database
                 self.assertEqual(con.execute("SELECT COUNT(*) FROM craft_ranks").fetchone()[0], 11)
                 self.assertGreater(con.execute("SELECT COUNT(*) FROM craft_rules").fetchone()[0], 5)
+                # site 0.8.3: material sources, HQ results and desynthesis ship in the database (no fetch at run time)
+                self.assertGreater(con.execute("SELECT COUNT(*) FROM item_sources").fetchone()[0], 10000)
+                self.assertGreater(con.execute("SELECT COUNT(*) FROM item_sources WHERE origin = 'landsandboat' AND confirmed = 0").fetchone()[0], 0)
+                self.assertGreater(con.execute("SELECT COUNT(*) FROM recipe_results WHERE quality != 'nq'").fetchone()[0], 4000)
+                self.assertGreater(con.execute("SELECT COUNT(*) FROM desynth_results").fetchone()[0], 1000)
+                self.assertGreater(con.execute("SELECT COUNT(*) FROM zones").fetchone()[0], 200)
             finally:
                 con.close()
         finally:
