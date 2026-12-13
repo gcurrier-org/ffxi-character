@@ -234,7 +234,10 @@ class TestAssemble(unittest.TestCase):
             try:
                 self.assertGreater(con.execute("SELECT COUNT(*) FROM recipes").fetchone()[0], 4000)
                 self.assertGreater(con.execute("SELECT COUNT(*) FROM items").fetchone()[0], 20000)
-                self.assertEqual(con.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0], "1")
+                self.assertEqual(con.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0], "2")
+                # site 0.8.2: rank caps and the credited crafting rules ship in the database
+                self.assertEqual(con.execute("SELECT COUNT(*) FROM craft_ranks").fetchone()[0], 11)
+                self.assertGreater(con.execute("SELECT COUNT(*) FROM craft_rules").fetchone()[0], 5)
             finally:
                 con.close()
         finally:

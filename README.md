@@ -10,7 +10,7 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 **Guides:** [Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Addon](https://github.com/gcurrier-org/ffxi-character/wiki/Addon-Installation), and [Usage](https://github.com/gcurrier-org/ffxi-character/wiki/Site-Usage). Full docs are on the [wiki](https://github.com/gcurrier-org/ffxi-character/wiki).
 
-Current versions: site **0.8.1**, CharacterInfo addon **0.2.3**.
+Current versions: site **0.8.2**, CharacterInfo addon **0.2.4**.
 
 Install the addon once, play, then start the site. The addon writes `characters.json` and a `<Name>-data\` folder into `FFXI-Character` (by default a folder beside Windower4); the site reads them.
 
@@ -43,6 +43,16 @@ still offers a flat Name A–Z list and level order. When a recipe makes a weapo
 item level, jobs, slot, races and stat text from Windower's res files. Recipe and item data now live in a local SQLite file,
 `web/ref/ref.db`, which ships in the release zip and is read through small read-only lookups on 127.0.0.1; it is still fully
 offline, with no auction-house or price data.
+
+**Crafting tolerance (site 0.8.2, addon 0.2.4):** each recipe gets a tier from the gap between its level and your skill
+(Easy, Capped skill-up, Skill-up range, Risky, Too far, Can't attempt), a success estimate and an HQ estimate, both marked
+as estimates. An Image Support choice (None, Regular +1, Advanced +3) shifts only the estimates and is remembered.
+"Craftable now" is now **Have materials** (ingredients and crystal in your bags, clusters count as 12; skill does not
+factor in), and **In skill-up range** lists the recipes from 10 below to 5 above your skill, +1 to +5 first. With
+CharacterInfo 0.2.4 the addon also reads your craft ranks from the game's 0x062 packet (read only), so the page shows
+the rank name and says when skill-ups stop at the rank cap until the rank test. The new rank fields appear only after
+`//lua reload characterinfo` and a fresh capture; older `skills.json` files simply show no rank. Sources and credits for
+the tiers and estimates are listed on the page and in `web/ref/ref.db`.
 
 GNU General Public License, version 3 only (`GPL-3.0-only`), see [LICENSE](LICENSE). Copyright (c) 2026 FFXI Character Info contributors.
 

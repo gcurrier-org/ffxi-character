@@ -3,6 +3,10 @@
     "key": "testchar",
     "name": "Testchar"
   },
+  "craftRanks": {
+    "at": "2000-01-01T11:59:00+00:00",
+    "source": "packet 0x062"
+  },
   "generator": {
     "addon": "CharacterInfo",
     "version": "0.2.0-spec"
@@ -191,54 +195,84 @@
       "name": "Handbell"
     },
     {
+      "capped": false,
       "id": 48,
       "level": 1,
-      "name": "Fishing"
+      "name": "Fishing",
+      "rank": 0,
+      "rankName": "Amateur"
     },
     {
+      "capped": false,
       "id": 49,
       "level": 9,
-      "name": "Woodworking"
+      "name": "Woodworking",
+      "rank": 0,
+      "rankName": "Amateur"
     },
     {
+      "capped": false,
       "id": 50,
       "level": 2,
-      "name": "Smithing"
+      "name": "Smithing",
+      "rank": 0,
+      "rankName": "Amateur"
     },
     {
+      "capped": false,
       "id": 51,
       "level": 12,
-      "name": "Goldsmithing"
+      "name": "Goldsmithing",
+      "rank": 1,
+      "rankName": "Recruit"
     },
     {
+      "capped": false,
       "id": 52,
       "level": 4,
-      "name": "Clothcraft"
+      "name": "Clothcraft",
+      "rank": 0,
+      "rankName": "Amateur"
     },
     {
+      "capped": false,
       "id": 53,
       "level": 7,
-      "name": "Leathercraft"
+      "name": "Leathercraft",
+      "rank": 0,
+      "rankName": "Amateur"
     },
     {
+      "capped": false,
       "id": 54,
       "level": 12,
-      "name": "Bonecraft"
+      "name": "Bonecraft",
+      "rank": 1,
+      "rankName": "Recruit"
     },
     {
+      "capped": false,
       "id": 55,
       "level": 7,
-      "name": "Alchemy"
+      "name": "Alchemy",
+      "rank": 0,
+      "rankName": "Amateur"
     },
     {
+      "capped": true,
       "id": 56,
       "level": 10,
-      "name": "Cooking"
+      "name": "Cooking",
+      "rank": 0,
+      "rankName": "Amateur"
     },
     {
+      "capped": true,
       "id": 57,
       "level": 11,
-      "name": "Synergy"
+      "name": "Synergy",
+      "rank": 0,
+      "rankName": "Amateur"
     }
   ],
   "source": "windower-api",

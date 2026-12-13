@@ -75,7 +75,7 @@ jobs:
       # tests that need the Windower res folder or the network skip themselves cleanly
       - name: Python tests
         working-directory: site
-        run: python -m unittest tests/test_server.py tests/test_weights.py tests/test_build_ref.py tests/test_build_refdb.py tests/test_refdb_endpoints.py tests/test_refresh.py tests/test_campaigns.py -v
+        run: python -m unittest tests/test_server.py tests/test_weights.py tests/test_build_ref.py tests/test_build_refdb.py tests/test_refdb_endpoints.py tests/test_refresh.py tests/test_campaigns.py tests/test_addon_p062.py -v
 
       - name: Node tests
         working-directory: site/tests

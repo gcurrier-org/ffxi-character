@@ -84,6 +84,14 @@ class Endpoints(unittest.TestCase):
         self.assertIsNone(by["Iron Sword"]["groupLevel"])
         self.assertEqual(by["Fish Stew"]["ingredients"][0]["ids"], [4472, 5800])
         self.assertTrue(by["Sheep Leather 2"]["unconfirmed"])
+        # 0.8.2: rank caps and the tolerance rules with their credits
+        self.assertEqual([(x["name"], x["cap"], x["testFrom"]) for x in d["ranks"]][:2], [("Amateur", 10, 8), ("Recruit", 20, 18)])
+        self.assertEqual(len(d["ranks"]), 11)
+        self.assertEqual(d["rules"]["skillup_limit_above"]["value"], 10)
+        self.assertIn("se-forum:46976", d["rules"]["skillup_limit_above"]["src"])
+        ids = {x["id"] for x in d["ruleSources"]}
+        self.assertTrue({"bg-wiki:Category:Craft", "se-forum:46976", "landsandboat:synthutils.cpp", "windower:craft.lua"} <= ids)
+        self.assertTrue(all(x["url"].startswith("https://") and x.get("title") for x in d["ruleSources"]))
         etag = r.getheader("ETag")
         self.assertTrue(etag)
         r2, body2 = self.req("/api/recipes", headers={"If-None-Match": etag})

@@ -3,15 +3,22 @@
 // Recipes: every synthesis recipe the Windower Craft addon knows, read from the site's own server (/api/recipes*, backed by
 // web/ref/ref.db, built offline by tools/build_refdb.py): one tab per craft plus Multi-Discipline and Special, grouped by
 // level, the character's skill against each recipe's level, what the character holds of each ingredient, the result's
-// equipment stats, and the //craft make command to copy. Works offline: nothing here is looked up online.
+// equipment stats, and the //craft make command to copy. 0.8.2: tolerance tiers with success and HQ estimates (the
+// Image Support choice shifts only the estimates), the rank cap from skills.json (addon 0.2.4), "Have materials" and the
+// "In skill-up range" view. Works offline: nothing here is looked up online.
 import { el, initPage, badge, callout, srcLine } from "../ui.js";
 import { fetchJSON } from "../lib/data.js";
 import { fmtNum } from "../lib/format.js";
 import { makeTabs, mountTabs } from "../tabs.js";
 import { copyText } from "./trust-lineups.js";
-import { craftSkills, ownedCounts, haveOf, crystalHave, levelLines, levelText, displayName, matches, highlightParts,
-  SORTS, DEFAULT_SORT, groupByLevel, craftableNow, craftCommand, byTab, CLUSTER_SIZE } from "../lib/recipes.js";
+import { craftSkills, craftInfo, ownedCounts, haveOf, crystalHave, levelText, displayName, matches, highlightParts,
+  SORTS, DEFAULT_SORT, groupByLevel, haveMaterials, craftCommand, byTab, CLUSTER_SIZE, assess, tierLabel, successText,
+  skillupList, cappedText, SUPPORT, DEFAULT_SUPPORT, UNCONFIRMED_NOTE, CRAFT_DELAY_NOTE } from "../lib/recipes.js";
 
+const TIER_CLASS = { easy: "mute", capped: "ok", skillup: "gold", risky: "warn", toofar: "bad", cant: "bad" };
+const lsKey = (charKey, what) => `ffxi.recipes.${charKey || "-"}.${what}`;
+const readLS = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+const writeLS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* storage off */ } };
 const SRC_LABEL = { "landsandboat": "LandSandBoat", "bg-wiki": "BG-Wiki", "ffxiclopedia": "FFXIclopedia", "ffxiah": "FFXIAH" };
 
 initPage("recipes", async ({ main, data, char, onUpdate }) => {
@@ -34,42 +41,55 @@ initPage("recipes", async ({ main, data, char, onUpdate }) => {
     const sk = await data.section("skills");
     const ents = data.entries("bag.");
     const bags = await Promise.all(ents.map((e) => data.section(e.key)));
-    return { skills: craftSkills(sk.data), skillsEntry: sk.entry, owned: bags.some((b) => b.data) ? ownedCounts(bags.map((b) => b.data).filter(Boolean)) : null };
+    return { skills: craftSkills(sk.data), info: craftInfo(sk.data), skillsEntry: sk.entry, owned: bags.some((b) => b.data) ? ownedCounts(bags.map((b) => b.data).filter(Boolean)) : null };
   };
   let ch = await readChar();
 
   const metrics = () => {
     const confirmed = records.filter((r) => !(r.unconfirmed || []).length).length;
-    const crafts = ch.skills ? [...ch.skills].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(" · ") : "";
+    const rankOf = (k) => ch.info?.get(k)?.rankName;
+    const crafts = ch.skills ? [...ch.skills].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1])
+      .map(([k, v]) => `${k} ${v}${rankOf(k) ? ` (${rankOf(k)})` : ""}`).join(" · ") : "";
+    const ranked = ch.info && [...ch.info.values()].some((x) => x.rank != null);
     return el("div", { class: "metrics compact" },
       m(fmtNum(records.length), "Recipes", "from the Craft addon's list"),
       m(fmtNum(confirmed), "Levels confirmed", `${fmtNum(records.length - confirmed)} with something unconfirmed`),
-      m(crafts || (ch.skills ? "none yet" : "—"), "Crafting skills", ch.skills ? "from skills.json" : "skills not captured yet"),
+      m(crafts || (ch.skills ? "none yet" : "—"), "Crafting skills", ch.skills ? (ranked ? "from skills.json, with ranks" : "from skills.json; rank not captured yet") : "skills not captured yet"),
       m(ch.owned ? "yes" : "—", "Ingredient counts", ch.owned ? "from every bag captured" : "bags not captured yet"));
   };
   let metricsEl = metrics();
   main.append(metricsEl);
 
-  // toolbar: global search, crystal, sort, craftable now
+  // toolbar: global search, crystal, sort, have materials, skill-up range, image support
   const gsearch = el("input", { type: "search", id: "recipe-search", placeholder: "Search recipes, ingredients, crystals…", "aria-label": "Search every recipe" });
   const crystals = [...new Set(records.map((r) => r.crystal))].sort();
   const crystalSel = el("select", { id: "recipe-crystal", "aria-label": "Crystal" }, el("option", { value: "", text: "Any crystal" }), crystals.map((c) => el("option", { value: c, text: c })));
   const sortSel = el("select", { id: "recipe-sort", "aria-label": "Sort" }, Object.entries(SORTS).map(([k, s]) => el("option", { value: k, text: s.label, selected: k === DEFAULT_SORT ? "" : null })));
   sortSel.value = DEFAULT_SORT;
-  const craftBox = el("input", { type: "checkbox", id: "recipe-craftable" });
-  const craftLbl = el("label", { class: "small", for: "recipe-craftable" }, craftBox, " Craftable now");
-  craftLbl.title = "Skill meets every confirmed level and every ingredient and the crystal are in your bags";
-  main.append(el("div", { class: "toolbar" }, gsearch, crystalSel, sortSel, craftLbl));
+  const matsBox = el("input", { type: "checkbox", id: "recipe-materials" });
+  const matsLbl = el("label", { class: "small", for: "recipe-materials" }, matsBox, " Have materials");
+  matsLbl.title = "Every ingredient and the crystal are in your bags (clusters count as 12). Skill does not factor in.";
+  const skillBox = el("input", { type: "checkbox", id: "recipe-skillup" });
+  const skillLbl = el("label", { class: "small", for: "recipe-skillup" }, skillBox, " In skill-up range");
+  skillLbl.title = "Recipes 10 below to 5 above your skill in this tab's craft (+1 to +5 first), with materials at the top. Crafts at their rank cap are left out.";
+  const supportSel = el("select", { id: "recipe-support", "aria-label": "Image support", title: "Synthesis image support shifts only the success and HQ estimates, never the tier or the skill-ups." },
+    Object.entries(SUPPORT).map(([k, v]) => el("option", { value: k, text: `Image support: ${v.label}` })));
+  const storedSupport = readLS(lsKey(char.key, "support"), DEFAULT_SUPPORT);
+  supportSel.value = SUPPORT[storedSupport] ? storedSupport : DEFAULT_SUPPORT;
+  main.append(el("div", { class: "toolbar" }, gsearch, crystalSel, sortSel, matsLbl, skillLbl, supportSel));
   const gout = el("div", { class: "card results-box hidden", id: "recipe-results" });
   main.append(gout);
 
   const selected = new Map();   // tab id -> recipe key shown in that tab's detail pane
   const listScroll = new Map();   // tab id -> list scrollTop, kept across live redraws
   const groups = byTab(records, tabs);
-  const visible = (list) => {
-    const out = list.filter((r) => (!crystalSel.value || r.crystal === crystalSel.value) && (!craftBox.checked || craftableNow(r, ch.skills, ch.owned)));
-    return out.sort(SORTS[sortSel.value]?.cmp || SORTS[DEFAULT_SORT].cmp);
-  };
+  // tolerance per recipe for the current skills and support choice (cleared when either changes)
+  let assessed = new Map();
+  const assessOf = (r) => { if (!assessed.has(r.key)) assessed.set(r.key, assess(r, ch.skills, ch.info, supportSel.value)); return assessed.get(r.key); };
+  const hasMats = (r) => haveMaterials(r, ch.owned);
+  const filtered = (list) => list.filter((r) => (!crystalSel.value || r.crystal === crystalSel.value) && (!matsBox.checked || hasMats(r)));
+  const visible = (list) => filtered(list).sort(SORTS[sortSel.value]?.cmp || SORTS[DEFAULT_SORT].cmp);
+  const skillRows = (list, tabId) => skillupList(filtered(list), tabId, assessOf, hasMats);
 
   const strip = makeTabs({ page: "recipes", charKey: char.key, label: "Crafts", tabs: tabs.map((t) => ({ key: t.id, label: t.en, count: 0, build: () => tabView(t.id) })) });
   // the panel takes the height the strip gives it (not only a maximum), so the list and the details each scroll on their own
@@ -79,13 +99,23 @@ initPage("recipes", async ({ main, data, char, onUpdate }) => {
   mountTabs(main, strip);
   const srcEl = el("p", { class: "small" }, srcLine(ch.skillsEntry ? "windower-api" : "none", ch.skillsEntry?.updatedAt, "skills; recipes from ref.db"));
   main.append(srcEl);
+  // credits for the tiers, estimates and rank caps (ref.db, from tools/craft_rules.json)
+  if ((ref.ruleSources || []).length) {
+    main.append(el("details", { class: "small recipe-rule-src", id: "recipe-rule-sources" },
+      el("summary", { text: "Tiers, estimates and rank caps: sources" }),
+      el("p", { text: "Success and HQ figures are estimates. Tier and skill-ups use your skill without image support or gear." }),
+      el("ul", {}, ref.ruleSources.map((x) => el("li", {}, x.title || x.id, x.credit ? ` — ${x.credit}` : "", x.url ? [" · ", el("span", { class: "mono", text: x.url })] : "",
+        x.retrieved ? ` (checked ${x.retrieved})` : "")))));
+  }
 
-  function counts() { for (const t of tabs) strip.setCount(t.id, visible(groups.get(t.id) || []).length); }
+  function counts() {
+    for (const t of tabs) strip.setCount(t.id, skillBox.checked ? skillRows(groups.get(t.id) || [], t.id).length : filtered(groups.get(t.id) || []).length);
+  }
   counts();
 
   // ---- one tab: list on the left (grouped by level by default), details on the right (each scrolls on its own)
   function tabView(tabId) {
-    const list = visible(groups.get(tabId) || []);
+    const list = skillBox.checked ? null : visible(groups.get(tabId) || []);
     const listEl = el("div", { class: "recipe-list", role: "listbox", "aria-label": "Recipes", id: `recipe-list-${tabId}` });
     const detailEl = el("div", { class: "recipe-detail", id: `recipe-detail-${tabId}`, "aria-live": "polite" });
     const filter = el("input", { type: "search", placeholder: "Filter this tab…", "aria-label": "Filter this tab", id: `recipe-filter-${tabId}` });
@@ -99,7 +129,17 @@ initPage("recipes", async ({ main, data, char, onUpdate }) => {
       rows.push(x);
       return x;
     };
-    if (SORTS[sortSel.value]?.grouped) {
+    if (skillBox.checked) {
+      const sk = skillRows(groups.get(tabId) || [], tabId);
+      for (const [band, label] of [[1, "Skill-up range (+1 to +5)"], [2, "Capped skill-up (−10 to 0)"]]) {
+        const recs = sk.filter((x) => x.band === band).map((x) => x.r);
+        if (!recs.length) continue;
+        const h = el("div", { class: "recipe-group-head", role: "presentation", "data-band": String(band) }, label, el("span", { class: "count", text: String(recs.length) }));
+        const members = recs.map(row);
+        heads.push({ h, members });
+        listEl.append(h, ...members.map((x) => x.b));
+      }
+    } else if (SORTS[sortSel.value]?.grouped) {
       for (const g of groupByLevel(list)) {
         const h = el("div", { class: "recipe-group-head", role: "presentation", "data-level": g.level == null ? "unconfirmed" : String(g.level) },
           g.label, el("span", { class: "count", text: String(g.records.length) }));
@@ -108,7 +148,8 @@ initPage("recipes", async ({ main, data, char, onUpdate }) => {
         listEl.append(h, ...members.map((x) => x.b));
       }
     } else listEl.append(...list.map(row).map((x) => x.b));
-    if (!rows.length) listEl.append(el("p", { class: "empty", text: craftBox.checked ? "Nothing here you can craft right now." : "No recipes match." }));
+    if (!rows.length) listEl.append(el("p", { class: "empty", text: skillBox.checked ? (ch.skills ? "No recipe in skill-up range here." : "Skills not captured yet.")
+      : matsBox.checked ? "Nothing here with every material in your bags." : "No recipes match." }));
     const applyFilter = () => {
       const q = filter.value.trim();
       for (const x of rows) {
@@ -152,13 +193,55 @@ initPage("recipes", async ({ main, data, char, onUpdate }) => {
   }
 
   function levelSummary(r) {
-    const lines = levelLines(r, ch.skills);
-    if (!lines.length) return [badge("level unconfirmed", "mute")];
-    return lines.slice(0, 3).map((l) => badge(l.level == null ? `${l.craft} ?` : `${l.craft} ${l.level}`, l.state === "ok" ? "ok" : l.state === "short" ? "warn" : "mute"));
+    const cs = r.crafts || [];
+    if (!cs.length) return [badge("level unconfirmed", "mute")];
+    const a = assessOf(r);
+    const out = cs.slice(0, 3).map((c, i) => {
+      const l = a?.lines[i];
+      const b = badge(c.level == null ? `${c.craft} ?` : `${c.craft} ${c.level}`, !l || l.d == null ? "mute" : l.capped && !a.cantAttempt ? "mute" : TIER_CLASS[l.tier?.id] || "mute");
+      const t = l && tierLabel(l);
+      if (t) b.title = t;
+      return b;
+    });
+    if (ch.owned && hasMats(r)) out.push(badge("materials", "ok"));
+    const st = successText(a);
+    if (st) { const b = badge(st, a.cantAttempt ? "bad" : "mute"); b.classList.add("recipe-success"); b.title = a.cantAttempt ? "A craft is more than 27 levels above your skill" : "Success estimate"; out.push(b); }
+    return out;
+  }
+
+  // one line per craft: tier, skill against level, rank cap; then the success and HQ estimates
+  function tolerance(r, a) {
+    if (!a) return el("div", { class: "recipe-levels" }, (r.crafts || []).map((c) => el("div", { class: "recipe-level unknown-skill" },
+      badge("skill not captured", "mute"), " ", levelText({ craft: c.craft, level: Number.isInteger(c.level) ? c.level : null, skill: null,
+        range: (r.unconfirmed || []).find((u) => u.field === `level:${c.craft}` && Array.isArray(u.range))?.range || null }))));
+    const lines = a.lines.map((l) => {
+      const range = (r.unconfirmed || []).find((u) => u.field === `level:${l.craft}` && Array.isArray(u.range))?.range || null;
+      const t = tierLabel(l);
+      const cls = l.d == null ? "mute" : l.capped && l.tier?.id !== "cant" ? "mute" : TIER_CLASS[l.tier?.id] || "mute";
+      const tb = badge(t || "level unconfirmed", cls);
+      tb.classList.add("tier");
+      if (l.tier) tb.dataset.tier = l.capped && l.tier.id !== "cant" ? "rankcap" : l.tier.id;
+      const rank = l.info?.rankName ? ` · ${l.info.rankName}` : "";
+      const d = l.d == null ? "" : ` (${l.d > 0 ? "+" : l.d < 0 ? "−" : ""}${Math.abs(l.d)})`;
+      return el("div", { class: "recipe-level" },
+        el("div", {}, tb, " ", levelText({ craft: l.craft, level: l.level, skill: l.skill, range }), d, rank),
+        l.capped && l.d != null && l.tier?.id !== "cant" ? el("div", { class: "small rank-cap", text: cappedText(l.info) + "." })
+          : l.tier && l.tier.skillups ? el("div", { class: "small tier-note", text: l.tier.skillups }) : null);
+    });
+    const sup = SUPPORT[supportSel.value] || SUPPORT[DEFAULT_SUPPORT];
+    let est = null;
+    if (a.complete) {
+      const parts = a.cantAttempt ? ["Can't attempt: every craft must be within 27 levels."]
+        : [`Success ~${a.success}% (estimate)`, a.hq ? a.hq.label : null, sup.bonus ? `with image support ${sup.label}` : null].filter(Boolean);
+      est = el("div", { class: "recipe-estimate" }, el("p", { class: "small", text: parts.join(" · ") + (a.cantAttempt ? "" : ".") }),
+        a.lines.length > 1 && !a.cantAttempt ? el("p", { class: "small", text: "Several crafts: break rates add up, the skill-up tier is per craft, HQ follows the lowest craft." }) : null,
+        a.unconfirmedRange ? el("p", { class: "small estimate-note", text: UNCONFIRMED_NOTE }) : null);
+      if (a.unconfirmedRange) est.title = UNCONFIRMED_NOTE;
+    }
+    return el("div", { class: "recipe-levels" }, lines.length ? lines : el("p", { class: "small", text: "Craft and level unconfirmed." }), est);
   }
 
   function detail(r, d, q) {
-    const lines = levelLines(r, ch.skills);
     const cmd = craftCommand(r);
     const status = el("span", { class: "small copy-status", role: "status" });
     const copyBtn = el("button", { type: "button", class: "btn", "data-act": "copy-craft", text: "Copy" });
@@ -180,9 +263,7 @@ initPage("recipes", async ({ main, data, char, onUpdate }) => {
       el("h3", {}, ...marked(displayName(r), q)),
       el("p", { class: "small" }, r.id ? `Result item id ${r.id}` : r.ids ? `Result item ids ${r.ids.join(", ")}` : "Result item id unknown",
         r.yield ? ` · makes ${r.yield}` : ""),
-      el("div", { class: "recipe-levels" }, lines.length ? lines.map((l) => el("div", { class: `recipe-level ${l.state}` },
-        badge(l.state === "ok" ? "ok" : l.state === "short" ? "skill too low" : l.state === "unknown-skill" ? "skill not captured" : "unconfirmed", l.state === "ok" ? "ok" : l.state === "short" ? "warn" : "mute"),
-        " ", levelText(l))) : el("p", { class: "small", text: "Craft and level unconfirmed." })),
+      (r.crafts || []).length ? tolerance(r, assessOf(r)) : el("div", { class: "recipe-levels" }, el("p", { class: "small", text: "Craft and level unconfirmed." })),
       el("table", { class: "recipe-ings" },
         el("thead", {}, el("tr", {}, el("th", { class: "num", text: "Qty" }), el("th", { text: "Ingredient" }), el("th", { class: "num", text: "In bags" }))),
         el("tbody", {},
@@ -190,6 +271,7 @@ initPage("recipes", async ({ main, data, char, onUpdate }) => {
           ingRows)),
       r.keyItem ? el("p", { class: "small" }, `Needs the key item ${r.keyItem.name || "id " + r.keyItem.id}.`) : null,
       el("div", { class: "craft-cmd" }, el("code", { text: cmd }), copyBtn, status),
+      el("p", { class: "small craft-delay", title: "From the Craft addon v1.1.3 (craft.lua)" }, CRAFT_DELAY_NOTE),
       d ? equipment(d) : null,
       r.note ? el("p", { class: "small", text: r.note }) : null,
       !d ? el("p", { class: "small recipe-loading", text: "Loading the sources and notes for this recipe…" }) : null,
@@ -269,7 +351,12 @@ initPage("recipes", async ({ main, data, char, onUpdate }) => {
     if (gsearch.value.trim()) runSearch();
     return done;
   };
-  [crystalSel, sortSel, craftBox].forEach((x) => x.addEventListener("change", redrawLists));
+  [crystalSel, sortSel, matsBox, skillBox].forEach((x) => x.addEventListener("change", redrawLists));
+  supportSel.addEventListener("change", () => {
+    writeLS(lsKey(char.key, "support"), supportSel.value);
+    assessed = new Map();
+    redrawLists();
+  });
 
   // Partial refresh: new skills or bag contents redraw the level marks and ingredient counts in place (the open tab now,
   // the others when opened); the selected recipe, filters, scroll and focus stay. The recipe list itself never changes here.
@@ -277,6 +364,7 @@ initPage("recipes", async ({ main, data, char, onUpdate }) => {
     const mine = [...changed].filter((k) => k === "skills" || k.startsWith("bag."));
     if (!mine.length) return [];
     ch = await readChar();
+    assessed = new Map();
     const nm = metrics();
     metricsEl.replaceWith(nm);
     metricsEl = nm;

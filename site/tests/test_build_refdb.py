@@ -221,6 +221,27 @@ class Committed(unittest.TestCase):
         j = rows(self.db, "SELECT u.range_lo, u.range_hi FROM unconfirmed u JOIN recipes r ON r.id = u.recipe_id WHERE r.key = 'Jolt Counter' AND u.field = 'level:Smithing'")
         self.assertEqual(j, [{"range_lo": 115, "range_hi": 120}])
 
+    def test_craft_ranks_and_rules_with_credits(self):
+        """0.8.2: rank names from res synth_ranks.lua, caps and the tolerance rules from tools/craft_rules.json, each credited."""
+        ranks = rows(self.db, "SELECT id, name, cap, test_from, source_id FROM craft_ranks ORDER BY id")
+        self.assertEqual([r["name"] for r in ranks], ["Amateur", "Recruit", "Initiate", "Novice", "Apprentice", "Journeyman", "Craftsman",
+                                                      "Artisan", "Adept", "Veteran", "Expert"])
+        self.assertEqual([r["cap"] for r in ranks], list(range(10, 111, 10)))
+        self.assertTrue(all(r["test_from"] == r["cap"] - 2 and r["source_id"] == "res-synth_ranks" for r in ranks))
+        rules = {r["key"]: r for r in rows(self.db, "SELECT key, value, text, sources FROM craft_rules")}
+        self.assertEqual(json.loads(rules["skillup_limit_above"]["value"]), 10)
+        self.assertEqual(json.loads(rules["craft_addon_delay"]["value"]), {"default": 24, "minimum": 11})
+        self.assertEqual([t["id"] for t in json.loads(rules["tiers"]["value"])], ["easy", "capped", "skillup", "risky", "toofar", "cant"])
+        srcs = {r["id"]: r for r in rows(self.db, "SELECT id, url, via, extra FROM sources WHERE via = 'tools/craft_rules.json'")}
+        for k in ("bg-wiki:Category:Craft", "se-forum:46976", "landsandboat:synthutils.cpp", "bluegartr:57123", "bg-wiki:Bonecraft_Guide_by_Ohgami",
+                  "windower:craft.lua", "windower:fields.lua"):
+            self.assertIn(k, srcs)
+            self.assertTrue(srcs[k]["url"].startswith("https://"), k)
+            self.assertTrue(json.loads(srcs[k]["extra"]).get("credit"), k)
+        for r in rules.values():
+            for s in json.loads(r["sources"]):
+                self.assertIn(s, {x["id"] for x in rows(self.db, "SELECT id FROM sources")})
+
     def test_group_level_is_the_highest_craft_for_multi(self):
         for r in rows(self.db, "SELECT r.id, r.tab, r.group_level, max(c.level) mx, min(c.level IS NULL) ok, count(*) n FROM recipes r "
                       "JOIN recipe_crafts c ON c.recipe_id = r.id WHERE r.tab = 'multi' GROUP BY r.id"):

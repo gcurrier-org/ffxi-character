@@ -1,0 +1,250 @@
+{
+ "schema": "ffxi-craft-rules/1",
+ "note": "Curated crafting rules for the Recipes page tolerance tiers, success and HQ estimates and rank caps. Set by the 0.8.2 brief and checked against the research below during development (2026-12-13). The build only reads this file; it never goes online. The page code (web/js/lib/recipes.js) carries the same numbers and tests/test_recipes_lib.mjs checks them against this file.",
+ "sources": [
+  {
+   "id": "bg-wiki:Category:Craft",
+   "kind": "bg-wiki",
+   "title": "BG-Wiki: Category:Craft (synthesis success, break rates, HQ tiers, multi-craft rules, rank table)",
+   "url": "https://www.bg-wiki.com/ffxi/Category:Craft",
+   "retrievedAt": "2026-12-13",
+   "credit": "BG-Wiki contributors"
+  },
+  {
+   "id": "se-forum:46976",
+   "kind": "se-forum",
+   "title": "Square Enix forum: May 14, 2015 (JST) Version Update (skill-ups while skill is at most 10 above the recipe level)",
+   "url": "https://forum.square-enix.com/ffxi/threads/46976",
+   "retrievedAt": "2026-12-13",
+   "credit": "SQUARE ENIX"
+  },
+  {
+   "id": "landsandboat:synthutils.cpp",
+   "kind": "code",
+   "title": "LandSandBoat server src/map/utils/synthutils.cpp (emulator success, HQ and skill-up rules)",
+   "url": "https://github.com/LandSandBoat/server/blob/4d05a0b0a1/src/map/utils/synthutils.cpp",
+   "retrievedAt": "2026-12-13",
+   "credit": "LandSandBoat contributors",
+   "license": "GPL-3.0 (LandSandBoat)",
+   "commit": "4d05a0b0a1",
+   "commitDate": "2026-11-25"
+  },
+  {
+   "id": "bluegartr:57123",
+   "kind": "forum",
+   "title": "BlueGartr: Before you ask a stupid crafting question, read this! (2008; regular image support +1, skill-ups use natural skill)",
+   "url": "https://www.bluegartr.com/threads/57123-Before-you-ask-a-stupid-crafting-question-read-this!",
+   "retrievedAt": "2026-12-13",
+   "credit": "aurik and the thread's posters"
+  },
+  {
+   "id": "bg-wiki:Bonecraft_Guide_by_Ohgami",
+   "kind": "bg-wiki",
+   "title": "BG-Wiki: Bonecraft Guide by Ohgami (Advanced Synthesis Image Support +3)",
+   "url": "https://www.bg-wiki.com/ffxi/Bonecraft_Guide_by_Ohgami",
+   "retrievedAt": "2026-12-13",
+   "credit": "Ohgami, BG-Wiki contributors"
+  },
+  {
+   "id": "windower:craft.lua",
+   "kind": "windower-addon",
+   "title": "Windower Craft addon v1.1.3 craft.lua (local copy): delay 24 s default, minimum 11, not saved",
+   "url": "https://github.com/Windower/Lua/tree/live/addons/craft",
+   "retrievedAt": "2026-12-13",
+   "credit": "Mojo (Craft addon)",
+   "license": "BSD-3-Clause",
+   "sha256": "b137ec3cf564dd59cc0c099930a38945771e77f06a68b3453d76f3e37e2aa313"
+  },
+  {
+   "id": "windower:fields.lua",
+   "kind": "windower-lib",
+   "title": "Windower packets/fields.lua (local copy): incoming 0x062 craft_skill layout, lines 3126-3138",
+   "url": "https://github.com/Windower/Lua/blob/live/addons/libs/packets/fields.lua",
+   "retrievedAt": "2026-12-13",
+   "credit": "Windower",
+   "license": "BSD-3-Clause",
+   "sha256": "d378474f08bc8c878e58674b77d12eb9b2ea3332e160036aa25a0426c07425ec"
+  }
+ ],
+ "rules": [
+  {
+   "key": "tiers",
+   "value": [
+    {
+     "id": "easy",
+     "from": null,
+     "to": -11,
+     "label": "Easy",
+     "success": "95",
+     "skillups": "none"
+    },
+    {
+     "id": "capped",
+     "from": -10,
+     "to": 0,
+     "label": "Capped skill-up",
+     "success": "95",
+     "skillups": "lower rate"
+    },
+    {
+     "id": "skillup",
+     "from": 1,
+     "to": 5,
+     "label": "Skill-up range",
+     "success": "95-10d",
+     "skillups": "also on a break"
+    },
+    {
+     "id": "risky",
+     "from": 6,
+     "to": 9,
+     "label": "Risky",
+     "success": "95-10d",
+     "skillups": "on success only"
+    },
+    {
+     "id": "toofar",
+     "from": 10,
+     "to": 27,
+     "label": "Too far",
+     "success": "about 0",
+     "skillups": "unlikely"
+    },
+    {
+     "id": "cant",
+     "from": 28,
+     "to": null,
+     "label": "Can't attempt",
+     "success": "none",
+     "skillups": "none"
+    }
+   ],
+   "text": "d = recipe level minus unenhanced skill (skills.json).",
+   "src": [
+    "bg-wiki:Category:Craft",
+    "se-forum:46976"
+   ]
+  },
+  {
+   "key": "skillup_limit_above",
+   "value": 10,
+   "text": "Skill-ups only while the skill is at most 10 above the recipe level (official, May 2015). BG-Wiki says 11.",
+   "src": [
+    "se-forum:46976",
+    "bg-wiki:Category:Craft"
+   ]
+  },
+  {
+   "key": "break_skillup_within",
+   "value": 5,
+   "text": "A break can still give a skill-up when the recipe is 1 to 5 levels above the skill.",
+   "src": [
+    "bg-wiki:Category:Craft",
+    "landsandboat:synthutils.cpp"
+   ]
+  },
+  {
+   "key": "success_base",
+   "value": 95,
+   "text": "Success is 95% at or above the recipe level, 10% less per level below. An estimate; retail values at 1-3 below are unconfirmed (LandSandBoat: 90/85/80%).",
+   "src": [
+    "bg-wiki:Category:Craft",
+    "landsandboat:synthutils.cpp"
+   ]
+  },
+  {
+   "key": "multi_craft_max_gap",
+   "value": 27,
+   "text": "Every craft of the recipe must be within 27 levels; break rates add up; HQ follows the lowest craft.",
+   "src": [
+    "bg-wiki:Category:Craft"
+   ]
+  },
+  {
+   "key": "hq_tiers",
+   "value": [
+    {
+     "from": null,
+     "to": -1,
+     "label": "no HQ"
+    },
+    {
+     "from": 0,
+     "to": 10,
+     "label": "HQ about 1-3% (HQ1)"
+    },
+    {
+     "from": 11,
+     "to": 30,
+     "label": "HQ about 5-7% (up to HQ2)"
+    },
+    {
+     "from": 31,
+     "to": 50,
+     "label": "HQ about 25% (up to HQ3)"
+    },
+    {
+     "from": 51,
+     "to": null,
+     "label": "HQ about 50% (up to HQ3)"
+    }
+   ],
+   "text": "From total skill minus the recipe level.",
+   "src": [
+    "bg-wiki:Category:Craft"
+   ]
+  },
+  {
+   "key": "image_support",
+   "value": {
+    "none": 0,
+    "regular": 1,
+    "advanced": 3
+   },
+   "text": "Shifts only the success and HQ estimates, never the tier or skill-ups. Regular +1 (one 2008 reply claims +2); Advanced +3.",
+   "src": [
+    "bluegartr:57123",
+    "bg-wiki:Bonecraft_Guide_by_Ohgami"
+   ]
+  },
+  {
+   "key": "rank_caps",
+   "value": {
+    "Amateur": 10,
+    "Recruit": 20,
+    "Initiate": 30,
+    "Novice": 40,
+    "Apprentice": 50,
+    "Journeyman": 60,
+    "Craftsman": 70,
+    "Artisan": 80,
+    "Adept": 90,
+    "Veteran": 100,
+    "Expert": 110
+   },
+   "text": "Skill-ups stop at the rank's cap until the rank test, which is available from 2 below the cap.",
+   "src": [
+    "bg-wiki:Category:Craft"
+   ]
+  },
+  {
+   "key": "rank_test_before_cap",
+   "value": 2,
+   "text": "The rank test is available from 2 below the cap.",
+   "src": [
+    "bg-wiki:Category:Craft"
+   ]
+  },
+  {
+   "key": "craft_addon_delay",
+   "value": {
+    "default": 24,
+    "minimum": 11
+   },
+   "text": "Craft addon v1.1.3: 'local delay = 24' (line 50), help 'default 24, minimum 11' (lines 152-153), handle_delay clamps with math.max(11, n) (lines 604-613); the value is not saved, so a reload resets it to 24.",
+   "src": [
+    "windower:craft.lua"
+   ]
+  }
+ ]
+}

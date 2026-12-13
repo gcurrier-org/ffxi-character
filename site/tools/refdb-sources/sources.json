@@ -83,6 +83,16 @@
    "sha256": "968e212ddfe488b348a1d59e2ea219335e79e7651e635a940f36034c8198920f"
   },
   {
+   "id": "res-synth_ranks",
+   "kind": "windower-res",
+   "path": "res/synth_ranks.lua",
+   "ref": "Windower4/res/synth_ranks.lua",
+   "url": "https://github.com/Windower/Resources",
+   "license": "Windower Resources (https://github.com/Windower/Resources), BSD-3-Clause, Copyright 2013-2026 Windower",
+   "retrievedAt": "2026-12-13",
+   "sha256": "442a56e55129d2f194a222c1e56a5bcbfa57167b3616024f88e2a7a854ca3493"
+  },
+  {
    "id": "landsandboat",
    "kind": "sql-snapshot",
    "path": "landsandboat/synth_recipes.sql",
