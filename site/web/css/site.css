@@ -655,6 +655,14 @@ a.ticker-link:hover { color: var(--gold); }
 .recipe-detail { padding: 2px 4px 8px 0; }
 .recipe-card h3 { margin: 0 0 2px; font-family: var(--serif); font-size: 20px; }
 .recipe-levels { margin: 10px 0; display: flex; flex-direction: column; gap: 4px; }
+.recipe-level .tier-note, .recipe-level .rank-cap { margin: 1px 0 0 2px; color: var(--ink-mute); }
+.recipe-level .rank-cap { color: #e0c56a; }
+.recipe-estimate { border-left: 2px solid var(--line); padding-left: 10px; margin-top: 4px; }
+.recipe-estimate p { margin: 2px 0; }
+.recipe-estimate .estimate-note { color: var(--ink-mute); }
+.craft-delay { margin: -4px 0 10px; color: var(--ink-mute); }
+.recipe-rule-src { margin: 8px 0; color: var(--ink-mute); }
+.recipe-rule-src ul { margin: 4px 0; padding-left: 18px; }
 .recipe-ings { border-collapse: collapse; margin: 8px 0 12px; min-width: 320px; }
 .recipe-ings th, .recipe-ings td { text-align: left; padding: 4px 12px 4px 0; border-bottom: 1px solid var(--line); }
 .recipe-ings .num { text-align: right; white-space: nowrap; }

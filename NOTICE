@@ -34,6 +34,12 @@ built from local files only, by site/tools/build_refdb.py, and read by the site 
   * for recipes LandSandBoat does not settle, craft and level as FFXIclopedia, BG-Wiki and FFXIAH state them, looked up once while
     the site was developed and kept with their page, revision and date in the file's sources (site/tools/recipe_overrides.json in
     the source repository). The site does not look anything up online.
+  * since site 0.8.2, the crafting rules behind the Recipes page's tolerance tiers, success and HQ estimates and rank caps, as
+    facts restated in our own words with credit (site/tools/craft_rules.json in the source repository): BG-Wiki
+    (Category:Craft; Bonecraft Guide by Ohgami), the Square Enix forum's May 14, 2015 version update notes, the BlueGartr
+    thread "Before you ask a stupid crafting question, read this!", LandSandBoat's src/map/utils/synthutils.cpp (commit
+    4d05a0b0a1) and the Windower Craft addon v1.1.3 (its synth delay). The rank names come from Windower's Resources
+    (res/synth_ranks.lua, above).
   The database's sources table lists every input file with its URL, revision, retrieval date, licence and SHA-256.
 
 Third-party software

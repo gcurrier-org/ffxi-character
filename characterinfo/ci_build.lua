@@ -157,6 +157,22 @@ function M.skills(ctx)
     if type(lv) == 'number' and id > 0 then out[#out + 1] = {id = id, name = s.en, level = lv} end
   end
   local d = header(ctx, 'skills'); d.source = 'windower-api'; d.skills = out
+  -- since 0.2.4: craft rank and capped flag from the last good incoming 0x062 (kept in the state cache, so a load
+  -- before the packet arrives keeps the previous values; with no 0x062 ever seen the fields are simply absent)
+  local e = ctx.state and ctx.state.p062
+  local p = (type(e) == 'table' and type(e.hex) == 'string') and D.p062(D.unhex(e.hex)) or nil
+  if p then
+    local by = {}
+    for _, c in ipairs(p.crafts) do by[c.id] = c end
+    for _, sk in ipairs(out) do
+      local c = by[sk.id]
+      if c then
+        local r = ctx.res.synth_ranks and ctx.res.synth_ranks[c.rank]
+        sk.rank = c.rank; sk.rankName = r and r.en or J.null; sk.capped = c.capped
+      end
+    end
+    d.craftRanks = {source = 'packet 0x062', at = ctx.iso(tonumber(e.t) or ctx.now)}
+  end
   return d, 'ok'
 end
 

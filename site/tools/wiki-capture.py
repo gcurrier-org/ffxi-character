@@ -233,6 +233,35 @@ async def after_recipe_equipment(page):
     await page.wait_for_timeout(200)
 
 
+async def pick_by_tier(page, tab, label):
+    """Pick the first recipe of a tab whose first craft badge has the given tier (site 0.8.2)."""
+    await select_tab(page, tab)
+    key = await page.evaluate("""([tab, label]) => { const b = [...document.querySelectorAll('#recipe-list-' + tab + ' .recipe-item')]
+        .find((x) => x.querySelector('.recipe-meta .badge')?.title === label); return b ? b.dataset.key : null; }""", [tab, label])
+    if key:
+        await pick_recipe(page, tab, key)
+        await head_to_top(page, tab, key)
+
+
+async def after_recipe_tiers(page):
+    await pick_by_tier(page, "alchemy", "Skill-up range")
+
+
+async def after_recipe_skillup(page):
+    await select_tab(page, "alchemy")
+    await page.check("#recipe-skillup")
+    await page.wait_for_timeout(400)
+    first = page.locator("#recipe-list-alchemy .recipe-item").first
+    if await first.count():
+        await first.click()
+        await page.locator("#recipe-detail-alchemy .recipe-card[data-loaded='1']").wait_for(timeout=15000)
+        await page.wait_for_timeout(300)
+
+
+async def after_recipe_rankcap(page):
+    await pick_by_tier(page, "cooking", "Rank cap")
+
+
 async def after_recipe_search(page):
     await page.fill("#recipe-search", "distilled water")
     await page.wait_for_timeout(600)
@@ -298,6 +327,9 @@ def shots():
         ("recipes-alchemy", char_path("recipes.html", "alchemy"), ".tablist", after_recipe),
         ("recipes-search", char_path("recipes.html", "alchemy"), ".tablist", after_recipe_search),
         ("recipes-equipment", char_path("recipes.html", "smithing"), ".tablist", after_recipe_equipment),
+        ("recipes-tiers", char_path("recipes.html", "alchemy"), ".tablist", after_recipe_tiers),
+        ("recipes-skillup", char_path("recipes.html", "alchemy"), ".tablist", after_recipe_skillup),
+        ("recipes-rankcap", char_path("recipes.html", "cooking"), ".tablist", after_recipe_rankcap),
         ("trusts-roles", char_path("trusts.html"), ".tablist", None),
         ("trusts-not-learned", char_path("trusts.html", "not-learned"), ".tablist",
          lambda p: select_tab(p, "not-learned")),

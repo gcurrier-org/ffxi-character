@@ -96,7 +96,13 @@ def f_skills():
             pass
         lv = levels.get(sid, r.randint(0, 60) if sid < 48 else r.randint(0, 12))
         out.append({"id": sid, "level": lv, "name": cats[str(sid)]["en"]})
-    return head("skills", source="windower-api", skills=out)
+    # crafts carry the rank from incoming 0x062 (addon 0.2.4): Cooking sits at the Amateur cap, two crafts passed Recruit
+    ranks = {"Amateur": 0, "Recruit": 1}
+    for s in out:
+        if 48 <= s["id"] <= 57:
+            rank = 1 if s["id"] in (51, 54) else 0
+            s.update(rank=rank, rankName=[k for k, v in ranks.items() if v == rank][0], capped=s["level"] >= (rank + 1) * 10)
+    return head("skills", source="windower-api", skills=out, craftRanks={"source": "packet 0x062", "at": "2000-01-01T11:59:00+00:00"})
 
 
 def f_merits():

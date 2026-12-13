@@ -1,9 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
-"""Browser checks for the Recipes page (site 0.8.0, 0.8.1): ten tabs, recipes grouped by level (the default view, with
+"""Browser checks for the Recipes page (site 0.8.0, 0.8.1, 0.8.2): ten tabs, recipes grouped by level (the default view, with
 the other sorts as alternatives), the character's skill against each level, the copy command, search with highlighting,
 the filters, equipment stats in the details, the read-only /api/recipes endpoints (ref.db), the selected recipe and the
 list scroll position kept across a live redraw, and that the page asks for nothing outside 127.0.0.1 (it works offline).
+0.8.2: tolerance tier badges, success and HQ estimates, the Image Support toggle (persisted), "Have materials", the
+"In skill-up range" view, the rank cap from skills.json (fixture: Cooking 10 at the Amateur cap; live 0.2.3 data has no
+rank, which checks the fallback), the Craft addon delay note and the rule credits.
 Default: starts its own server on a temporary copy of the Testchar fixture (Alchemy 7, Cooking 10).
 FFXI_SITE_BASE=http://127.0.0.1:8765 FFXI_RECIPES_CHAR=scratcht FFXI_RECIPES_ALCHEMY=9 runs it against a running server
 with real data instead (read-only: the live-redraw checks, which write a data file, run only on the fixture). Dev tool, box only."""
@@ -33,6 +36,18 @@ results = []
 
 def check(name, cond, detail=""):
     results.append((name, bool(cond), detail))
+
+
+CRAFT_DELAY_NOTE = "Craft addon waits 24 s between synths by default (minimum 11): //craft delay N. It resets to 24 when the addon reloads."
+
+
+def tier_label(d):
+    return ("Easy" if d <= -11 else "Capped skill-up" if d <= 0 else "Skill-up range" if d <= 5 else "Risky" if d <= 9
+            else "Too far" if d <= 27 else "Can't attempt")
+
+
+def success(d):
+    return 95 if d <= 0 else max(0, 95 - 10 * d)
 
 
 TABS = ["Woodworking", "Smithing", "Goldsmithing", "Clothcraft", "Leathercraft", "Bonecraft", "Alchemy", "Cooking", "Multi-Discipline", "Special"]
@@ -149,13 +164,22 @@ def main():
             rp.click("#recipe-list-alchemy .recipe-item[data-key='Black Ink']")
             rp.wait_for_selector("#recipe-detail-alchemy .recipe-card[data-loaded='1']")
             det = rp.inner_text("#recipe-detail-alchemy")
-            check(f"recipes: Black Ink shows 'Alchemy {alch} / needs 4' as met", f"Alchemy {alch} / needs 4" in det and "skill too low" not in det, det[:300])
+            check(f"recipes: Black Ink shows 'Alchemy {alch} / needs 4' as met", f"Alchemy {alch} / needs 4" in det and "skill too low" not in det
+                  and rp.locator("#recipe-detail-alchemy .badge.tier").first.inner_text() == "Capped skill-up", det[:300])
             check("recipes: repeated ingredients are grouped with a count (Win. Tea Leaves x2)",
                   rp.locator("#recipe-detail-alchemy tr", has_text="Win. Tea Leaves").count() == 1 and "2" in rp.locator("#recipe-detail-alchemy tr", has_text="Win. Tea Leaves").inner_text())
             rp.click("#recipe-list-alchemy .recipe-item[data-key='Acid Baselard']")
             rp.wait_for_selector("#recipe-detail-alchemy .recipe-card[data-loaded='1']")
             det = rp.inner_text("#recipe-detail-alchemy")
-            check(f"recipes: Acid Baselard shows 'Alchemy {alch} / needs' marked skill too low", f"Alchemy {alch} / needs" in det and "skill too low" in det, det[:300])
+            ab = recs["Acid Baselard"]
+            ab_d = ab["crafts"][0]["level"] - int(alch)
+            tier = rp.locator("#recipe-detail-alchemy .recipe-level .badge.tier").first
+            check(f"recipes: Acid Baselard shows 'Alchemy {alch} / needs' with the tier for d={ab_d} ({tier_label(ab_d)})",
+                  f"Alchemy {alch} / needs" in det and tier.inner_text() == tier_label(ab_d), det[:300])
+            want = "Can't attempt" if ab_d > 27 else f"Success ~{success(ab_d)}% (estimate)"
+            check("recipes: the success estimate is shown and labelled as an estimate", want in det, det[:500])
+            check("recipes: the Craft addon delay note sits next to //craft make (Craft addon v1.1.3)",
+                  rp.inner_text("#recipe-detail-alchemy .craft-delay") == CRAFT_DELAY_NOTE)
             rp.click("[data-act=copy-craft]")
             rp.wait_for_timeout(300)
             check("recipes: the copy button says what it copied and the clipboard has it",
@@ -180,12 +204,84 @@ def main():
             n_geo = sum(int(x) for x in rp.locator(".tab-btn .count").all_inner_texts())
             check("recipes: the crystal filter narrows every tab", 0 < n_geo < total, f"{n_geo}/{total}")
             rp.select_option("#recipe-crystal", "")
-            check("recipes: 'Craftable now' is off by default", not rp.is_checked("#recipe-craftable"))
-            rp.check("#recipe-craftable")
+            check("recipes: 'Craftable now' is gone; 'Have materials' is off by default",
+                  rp.locator("#recipe-craftable").count() == 0 and not rp.is_checked("#recipe-materials") and "Craftable now" not in rp.inner_text("main"))
+            rp.check("#recipe-materials")
             rp.wait_for_timeout(200)
             n_now = sum(int(x) for x in rp.locator(".tab-btn .count").all_inner_texts())
-            check("recipes: 'Craftable now' keeps only recipes the skills and the bags cover", n_now < total // 4, f"{n_now}/{total}")
-            rp.uncheck("#recipe-craftable")
+            mats = rp.evaluate("() => [...document.querySelectorAll('.recipe-list .recipe-item')].map((b) => b.querySelector('.recipe-meta').innerText)")
+            check("recipes: 'Have materials' keeps only recipes whose ingredients and crystal are in the bags",
+                  0 <= n_now < total // 4 and all("materials" in m for m in mats), f"{n_now}/{total}")
+            rp.uncheck("#recipe-materials")
+            # ---- In skill-up range (0.8.2)
+            rp.click("[role=tab][data-tab='alchemy']")
+            rp.check("#recipe-skillup")
+            rp.wait_for_timeout(300)
+            bands = rp.evaluate("""() => { const out = []; let band = null;
+              for (const n of document.getElementById('recipe-list-alchemy').children) {
+                if (n.classList.contains('recipe-group-head')) band = +n.dataset.band;
+                else if (n.classList.contains('recipe-item')) out.push({ band, key: n.dataset.key, mats: n.querySelector('.recipe-meta').innerText.includes('materials') });
+              } return out; }""")
+            lvl = {r["key"]: r["crafts"][0]["level"] for r in recs.values() if r["tab"] == "alchemy" and r["crafts"] and r["crafts"][0]["level"] is not None}
+            ds = [lvl.get(x["key"], 999) - int(alch) for x in bands]
+            check("recipes: 'In skill-up range' lists Alchemy recipes from -10 to +5, +1 to +5 first", bands and all(-10 <= d <= 5 for d in ds)
+                  and [x["band"] for x in bands] == sorted(x["band"] for x in bands) and all((d >= 1) == (x["band"] == 1) for d, x in zip(ds, bands)), str(ds[:20]))
+            in_band = lambda b: [x["mats"] for x in bands if x["band"] == b]
+            check("recipes: inside each band, recipes with materials come first",
+                  all(m == sorted(m, reverse=True) for m in (in_band(1), in_band(2))))
+            want_n = sum(1 for k, v in lvl.items() if -10 <= v - int(alch) <= 5)
+            check("recipes: the skill-up list has every single-craft Alchemy recipe in range", len(bands) == want_n, f"{len(bands)} vs {want_n}")
+            rp.click("[role=tab][data-tab='cooking']")
+            rp.wait_for_timeout(300)
+            cook_n = rp.locator("#recipe-list-cooking .recipe-item").count()
+            if srv:
+                check("recipes: rank cap respected: Cooking at the Amateur cap has no skill-up list",
+                      cook_n == 0 and "No recipe in skill-up range here." in rp.inner_text("#recipe-list-cooking"))
+            else:
+                check("recipes: live data without ranks (0.2.3 skills.json): Cooking still has a skill-up list", cook_n > 0, str(cook_n))
+            rp.uncheck("#recipe-skillup")
+            rp.wait_for_timeout(300)
+            # ---- rank cap and the no-rank fallback
+            ck = sorted(r["key"] for r in recs.values() if r["tab"] == "cooking" and len(r["crafts"]) == 1 and r["crafts"][0]["level"] == 12)[0]
+            rp.click(f"#recipe-list-cooking .recipe-item[data-key='{ck}']")
+            rp.wait_for_selector("#recipe-detail-cooking .recipe-card[data-loaded='1']")
+            det = rp.inner_text("#recipe-detail-cooking")
+            head = rp.inner_text(".metrics")
+            if srv:
+                check("recipes: the rank name shows (Cooking 10 (Amateur)) and the capped message replaces the skill-up tier",
+                      "Cooking 10 (Amateur)" in head and "Skill-ups stop at 10 until the rank test (available from 8)." in det
+                      and rp.locator("#recipe-detail-cooking .badge.tier").first.inner_text() == "Rank cap" and "Skill-up range" not in det, det[:400])
+            else:
+                check("recipes: no rank in skills.json: no rank name, no capped message, the header says rank not captured",
+                      "Amateur" not in head and "Recruit" not in head and "rank not captured yet" in head and "Skill-ups stop at" not in det
+                      and rp.locator("#recipe-detail-cooking .badge.tier").first.inner_text() == "Skill-up range", head[:300])
+            # ---- Image Support toggle (persisted; shifts only the estimates)
+            near = sorted(r["key"] for r in recs.values() if r["tab"] == "alchemy" and len(r["crafts"]) == 1 and r["crafts"][0]["level"] == int(alch) + 2)
+            ab_d = 2
+            rp.click("[role=tab][data-tab='alchemy']")
+            rp.click(f"#recipe-list-alchemy .recipe-item[data-key='{near[0]}']")
+            rp.wait_for_selector("#recipe-detail-alchemy .recipe-card[data-loaded='1']")
+            det = rp.inner_text("#recipe-detail-alchemy")
+            check(f"recipes: {near[0]} (2 above) shows ~75% and the unconfirmed-retail note for 1-3 below",
+                  "Success ~75% (estimate)" in det and "Retail values at 1–3 levels below are unconfirmed" in det
+                  and "unconfirmed" in (rp.locator("#recipe-detail-alchemy .recipe-estimate").get_attribute("title") or ""), det[:500])
+            check("recipes: Image Support defaults to None", rp.input_value("#recipe-support") == "none")
+            rp.select_option("#recipe-support", "advanced")
+            rp.wait_for_timeout(300)
+            det = rp.inner_text("#recipe-detail-alchemy")
+            want = "Can't attempt" if ab_d > 27 else f"Success ~{success(ab_d - 3)}% (estimate)"
+            check("recipes: Advanced +3 shifts the success estimate but not the tier",
+                  want in det and rp.locator("#recipe-detail-alchemy .badge.tier").first.inner_text() == tier_label(ab_d), det[:400])
+            rp.reload(wait_until="networkidle")
+            rp.wait_for_selector("#recipe-list-alchemy .recipe-item")
+            check("recipes: the Image Support choice is remembered (localStorage, per character)",
+                  rp.input_value("#recipe-support") == "advanced" and rp.evaluate(f"localStorage.getItem('ffxi.recipes.{char}.support')") == "advanced")
+            rp.select_option("#recipe-support", "none")
+            rp.wait_for_timeout(200)
+            rp.click("#recipe-rule-sources summary")
+            src = rp.inner_text("#recipe-rule-sources")
+            check("recipes: the tiers and estimates credit their sources (BG-Wiki, Square Enix forum, LandSandBoat, Craft addon)",
+                  all(x in src for x in ("bg-wiki.com/ffxi/Category:Craft", "forum.square-enix.com/ffxi/threads/46976", "LandSandBoat", "Craft addon")), src[:500])
             rp.click("[role=tab][data-tab='special']")
             rp.locator("#recipe-list-special .recipe-item").first.click()
             rp.wait_for_selector("#recipe-detail-special .recipe-card[data-loaded='1']")

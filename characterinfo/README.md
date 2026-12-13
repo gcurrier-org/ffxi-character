@@ -1,4 +1,4 @@
-# CharacterInfo 0.2.3 (Windower 4 addon)
+# CharacterInfo 0.2.4 (Windower 4 addon)
 
 Writes one character's data as JSON files for the FFXI-Character site, following **CharacterInfo data spec v0.2**
 (`schemaVersion "0.2"`; schemas in `spec/schemas/`). It is meant to replace fullstatdump, fullcurrdump,
@@ -29,6 +29,14 @@ Status: **built and tested offline only (2026-11-28). Installed on PC1 as a new 
 * Write order is: section files, then `manifest.json`, then `characters.json`.
 * Every write is atomic: `<file>.tmp` is written and read back, `<file>` is renamed to `.old`, `.tmp` is renamed to
   `<file>`, and `.old` is removed. On load, `recover()` finishes or rolls back an interrupted swap for every file it owns.
+* `skills.json` (since 0.2.4): each crafting skill (ids 48–57, Fishing to Synergy) can also carry `rank` (0–10, the
+  synthesis rank id), `rankName` (its name from Windower `res.synth_ranks`, `null` if res has no name) and `capped`
+  (`true` when the game says skill-ups have stopped until the rank test). The top level then has
+  `craftRanks: {source: "packet 0x062", at: <time the packet arrived>}`. These fields are **absent** (not `0`, not
+  `null`) until an incoming 0x062 has been seen, so a file from 0.2.3, or from 0.2.4 before the packet, simply has no
+  rank. The last good 0x062 is kept in the state cache, so a reload or a later write never replaces known ranks with
+  nothing. **The new fields only appear after `//lua reload characterinfo` and a fresh capture** (the game sends 0x062
+  again, or the client still has it and the addon seeds it on load).
 * Output is UTF-8 without BOM, LF line endings, sorted keys, and 2-space indentation (`pretty_print`).
   The addon uses its own encoder (`ci_json.lua`), because Windower's `json` lib can only read.
 * **Never written or read:** `notes/`, `site/`, other addons' folders, and any file it does not own. It deletes only
@@ -46,7 +54,7 @@ Status: **built and tested offline only (2026-11-28). Installed on PC1 as a new 
 | `load` (logged in) / `login` (+10 s) | recover files, read caches, seed packets the client already has (`windower.packets.last_incoming`), request 0x061 + currencies (if allowed), write everything |
 | `zone change` | all sections. Written `zone_debounce_seconds` (3) after the first 0x056 of the zone-in burst, or after `zone_fallback_seconds` (12). Currencies are requested at most every `currency_request_minutes` (30). Maw inference (below). |
 | `job change` | status, profile_stats, abilities, skills, job_points, weaponskills, equipment after `job_change_delay_seconds` (4) |
-| incoming 0x061 / 0x113 / 0x118 / 0x063 / 0x056 / 0x055 / 0x008 / 0x08D / 0x034 (HP/SG menus) | cache the packet, then rewrite only the affected sections after `packet_debounce_seconds` (4) |
+| incoming 0x061 / 0x062 / 0x113 / 0x118 / 0x063 / 0x056 / 0x055 / 0x008 / 0x08D / 0x034 (HP/SG menus) | cache the packet, then rewrite only the affected sections after `packet_debounce_seconds` (4) |
 | `logout` / `unload` | save caches |
 
 Bags: if the inventory is not ready, the addon retries `bag_retry_count` × `bag_retry_delay_seconds` (3 × 3 s).
@@ -102,6 +110,14 @@ existing file.
 * **Packets** (offsets from Windower `libs/packets/fields.lua`; see `ci_decode.lua`):
   * 0x061: attributes base/added, attack, defense, 8 resistances, nation rank, home point (`homePointSet`), Unity,
     master level.
+  * 0x062 (since 0.2.4): craft rank, level and the Capped flag, read only (the addon never sends or asks for 0x062).
+    Layout from Windower `addons/libs/packets/fields.lua` (copy dated 2026-12-05, sha256 d378474f…): `types.craft_skill`
+    (line 3126) = `bit[5] Rank` (fn `srank`, i.e. `res.synth_ranks`), `bit[10] Level`, `boolbit Capped`; incoming 0x062
+    (lines 3133–3138) = `char[124] _junk1`, then `combat_skill[0x30]` at 0x80, then `craft_skill[0x0A]` at 0xE0 (one
+    16-bit word per craft, skill ids 0x30–0x39), then `unsigned short[6]` at 0xF4. CharacterInfo reads the word at
+    `0xE0 + 2*i` little-endian: Rank = bits 0–4, Level = bits 5–14, Capped = bit 15 (bits taken from the low end, as
+    in the addon's other bit-field decoders). A packet shorter than 0xF4 bytes or with every skill word zero is ignored.
+    `level` in `skills.json` still comes from the API; the packet adds only rank and capped.
   * 0x063 order 2: merits unspent/max and limit points. Order 5: JP/CP per job, which overrides the API like
     fullstatdump does.
   * Job-point category ranks come from `get_player().job_points`, which only has them after the 0x08D Job Points
@@ -136,13 +152,14 @@ existing file.
 
 ## What is live-verified and what is not
 
-Version 0.2.0 runs in game. The 0.2.2 changes (derived missions, visited zone ids, job-point guard) and the 0.2.3 request wait (reply-aware wait, `stale` status, plain no-reply wording) are tested offline only; the 0.2.2 data was checked against packet bytes captured in game. The table below says how far each source is proven.
+Version 0.2.0 runs in game. The 0.2.2 changes (derived missions, visited zone ids, job-point guard), the 0.2.3 request wait (reply-aware wait, `stale` status, plain no-reply wording) and the 0.2.4 craft ranks (0x062) are tested offline only; the 0.2.2 data was checked against packet bytes captured in game. The table below says how far each source is proven.
 
 | Item | Status |
 |---|---|
 | 0x034 HP/SG bit decoding | layout proven by NavRouter on a retail client (121/121 HP, 98/98 SG); CharacterInfo's own decoder is tested offline only |
 | 0x113/0x118 currencies, 0x061 attributes/attack/defense, 0x063 merits, 0x056 bitfields | same layouts as fullcurrdump/fullstatdump/NavRouter, which work on PC1. Offline test: quest/mission counts and hex match the spec examples taken from the old outputs. |
 | 0x061 resistances, master level (0x65), home point field meaning, Unity bit order | **unverified** (fields.lua only) |
+| 0x062 craft rank / Capped bits (0.2.4) | **unverified** (fields.lua only); offline test with synthetic fixtures (`tools/addon-tests/test_p062.lua`) |
 | 0x063 order 5 (JP/CP per job) | matches the in-game totals (RDM spent 27 = the cost of the ranks the API reports) |
 | Enchanted-item charges (extdata) | **unverified**: no real enchanted-item capture yet |
 | HP-menu Rhapsody in White | not decoded (`null`) |

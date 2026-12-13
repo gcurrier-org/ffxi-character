@@ -81,8 +81,12 @@ Recipes and items (`web/ref/ref.db`, a SQLite file, the Recipes page) are built 
 only, with the standard-library `sqlite3`; it makes no network calls (`tests/test_build_refdb.py` checks the imports of it,
 `build_recipes.py` and `build_ref.py`, and runs it with sockets disabled). Its inputs are committed verbatim in
 `tools/refdb-sources/` (`craft/recipes.lua`, `res/items.lua`, `res/item_descriptions.lua`, `res/key_items.lua`, `res/jobs.lua`,
-`res/races.lua`, `res/slots.lua`, `res/skills.lua`, `landsandboat/synth_recipes.sql`), each listed in `sources.json` with its URL,
-revision, retrieval date, licence and SHA-256 (the build refuses a file whose hash differs), plus `tools/recipe_overrides.json`.
+`res/races.lua`, `res/slots.lua`, `res/skills.lua`, `res/synth_ranks.lua`, `landsandboat/synth_recipes.sql`), each listed in `sources.json` with its URL,
+revision, retrieval date, licence and SHA-256 (the build refuses a file whose hash differs), plus `tools/recipe_overrides.json`
+and `tools/craft_rules.json` (site 0.8.2: tolerance tiers, success and HQ estimates, image support, rank caps and the Craft
+addon delay, each with its sources; built into the `craft_rules`, `craft_ranks` and `sources` tables and returned by
+`/api/recipes` as `rules`, `ranks` and `ruleSources`). `web/js/lib/recipes.js` carries the same numbers, and
+`tests/recipes-tolerance.test.mjs` checks the two agree.
 Git keeps only those sources and the script; `ref.db` is gitignored.
 
 ```

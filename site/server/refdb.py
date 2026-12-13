@@ -91,7 +91,8 @@ def _record(r, crafts, ings, results, crystals, unconf, full=False):
 
 
 def list_recipes(path):
-    """Every recipe with what the list, the filters and "Craftable now" need (no reasons or credits: see detail())."""
+    """Every recipe with what the list, the filters and "Have materials" need (no reasons or credits: see detail()), plus the
+    crafting rules (tiers, estimates, rank caps) and their credits for the tolerance badges."""
     con = connect(path)
     try:
         meta = _meta(con)
@@ -102,7 +103,7 @@ def list_recipes(path):
         recs = [_record(r, crafts, ings, results, crystals, unconf) for r in con.execute("SELECT * FROM recipes ORDER BY id")]
         tabs = [{"id": t["id"], "en": t["name"]} for t in con.execute("SELECT id, name FROM tabs ORDER BY pos")]
         return {"schema": "ffxi-recipes-list/1", "builtAt": meta.get("built_at"), "tabs": tabs, "records": recs,
-                "clusterSize": json.loads(meta.get("clusters") or "{}").get("size", 12)}
+                "clusterSize": json.loads(meta.get("clusters") or "{}").get("size", 12), **craft_rules(con)}
     finally:
         con.close()
 
@@ -116,6 +117,27 @@ def _where(r, ings, t):
     if t in r["crystal"].lower():
         return "crystal: " + r["crystal"]
     return ""
+
+
+def craft_rules(con):
+    """{rules: {key: {value, text, src}}, ranks: [{id, name, cap, testFrom}], ruleSources: [{id, kind, url, title, credit, ...}]}"""
+    rules, used = {}, set()
+    have = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    if not {"craft_rules", "craft_ranks"} <= have:      # a ref.db from before site 0.8.2: the page shows no tiers' credits
+        return {"rules": {}, "ranks": [], "ruleSources": []}
+    for r in con.execute("SELECT key, value, text, sources FROM craft_rules ORDER BY key"):
+        src = json.loads(r["sources"])
+        rules[r["key"]] = {"value": json.loads(r["value"]), "text": r["text"], "src": src}
+        used.update(src)
+    ranks = [{"id": r["id"], "name": r["name"], "cap": r["cap"], "testFrom": r["test_from"]}
+             for r in con.execute("SELECT id, name, cap, test_from FROM craft_ranks ORDER BY id")]
+    srcs = []
+    for s in con.execute("SELECT id, kind, url, retrieved, license, extra FROM sources ORDER BY id"):
+        if s["id"] in used:
+            x = {k: s[k] for k in ("id", "kind", "url", "retrieved", "license") if s[k] is not None}
+            x.update({k: v for k, v in json.loads(s["extra"] or "{}").items() if k in ("title", "credit", "commit")})
+            srcs.append(x)
+    return {"rules": rules, "ranks": ranks, "ruleSources": srcs}
 
 
 def search(path, q, limit=5000):

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
-// Recipes page logic (no DOM): skills, owned counts, level status, search, sorting and the "craftable now" check.
+// Recipes page logic (no DOM): skills, owned counts, level status, search, sorting, the "Have materials" check, and the
+// tolerance tiers, success and HQ estimates, rank caps and skill-up list (0.8.2). The crafting numbers are those of
+// tools/craft_rules.json (credits there and in ref.db); tests/recipes.test.mjs checks that both carry the same numbers.
 // Recipes come from the site's own server (/api/recipes, read from web/ref/ref.db built by tools/build_refdb.py); nothing here goes online.
 
 export const CRAFTS = ["Woodworking", "Smithing", "Goldsmithing", "Clothcraft", "Leathercraft", "Bonecraft", "Alchemy", "Cooking"];
@@ -152,16 +154,161 @@ function lvlCmp(a, b, dir) {
 }
 
 /**
- * Craftable now: every level confirmed and met, every ingredient held in the needed number, and the crystal held
- * (clusters count as 12 of their plain crystal). Needs both the skills file and the bags; otherwise false.
+ * Have materials: every ingredient held in the needed number and the crystal held (clusters count as 12 of their plain
+ * crystal). Skill does not factor in (see assess() for that). Needs the bags; otherwise false.
  */
-export function craftableNow(r, skills, owned) {
-  if (!skills || !owned) return false;
-  const lines = levelLines(r, skills);
-  if (!lines.length || lines.some((l) => l.state !== "ok")) return false;
+export function haveMaterials(r, owned) {
+  if (!owned) return false;
   if ((r.ingredients || []).some((i) => !i.ids?.length || haveOf(i.ids, owned) < i.qty)) return false;
   const c = crystalHave(r, owned);
   return !!c && c.total >= 1;
+}
+
+// ---- tolerance (0.8.2) -------------------------------------------------------------------------------------------
+// d = recipe level - unenhanced skill (skills.json). Sources: BG-Wiki Category:Craft; Square Enix forum, May 14 2015
+// version update (skill-ups while the skill is at most 10 above the recipe level).
+export const TIERS = [
+  { id: "easy", from: -Infinity, to: -11, label: "Easy", skillups: "No skill-ups." },
+  { id: "capped", from: -10, to: 0, label: "Capped skill-up", skillups: "Skill-ups at a lower rate." },
+  { id: "skillup", from: 1, to: 5, label: "Skill-up range", skillups: "Skill-ups possible, also on a break." },
+  { id: "risky", from: 6, to: 9, label: "Risky", skillups: "Skill-ups on success only." },
+  { id: "toofar", from: 10, to: 27, label: "Too far", skillups: "Skill-ups unlikely." },
+  { id: "cant", from: 28, to: Infinity, label: "Can't attempt", skillups: "" },
+];
+export const SUCCESS_BASE = 95;           // % at or above the recipe level (estimate)
+export const SUCCESS_PER_LEVEL = 10;      // % less per level below (BG-Wiki)
+export const SKILLUP_LIMIT_ABOVE = 10;    // skill at most 10 above the recipe level (official, May 2015; BG-Wiki says 11)
+export const BREAK_SKILLUP_WITHIN = 5;
+export const MAX_GAP = 27;                // every craft within 27 levels of the recipe
+export const SKILLUP_RANGE = [-SKILLUP_LIMIT_ABOVE, BREAK_SKILLUP_WITHIN];   // the "In skill-up range" view
+export const HQ_TIERS = [
+  { from: -Infinity, to: -1, tier: null, label: "no HQ" },
+  { from: 0, to: 10, tier: 0, label: "HQ ~1–3% (HQ1)" },
+  { from: 11, to: 30, tier: 1, label: "HQ ~5–7% (up to HQ2)" },
+  { from: 31, to: 50, tier: 2, label: "HQ ~25% (up to HQ3)" },
+  { from: 51, to: Infinity, tier: 3, label: "HQ ~50% (up to HQ3)" },
+];
+// Synthesis image support shifts only the success and HQ estimates (BlueGartr 57123: regular +1; BG-Wiki: advanced +3).
+export const SUPPORT = {
+  none: { label: "None", bonus: 0 },
+  regular: { label: "Regular +1", bonus: 1 },
+  advanced: { label: "Advanced +3", bonus: 3 },
+};
+export const DEFAULT_SUPPORT = "none";
+export function supportBonus(id) { return (SUPPORT[id] || SUPPORT[DEFAULT_SUPPORT]).bonus; }
+// res/synth_ranks.lua names; caps from BG-Wiki (rank test available 2 below the cap)
+export const RANKS = ["Amateur", "Recruit", "Initiate", "Novice", "Apprentice", "Journeyman", "Craftsman", "Artisan", "Adept", "Veteran", "Expert"]
+  .map((name, id) => ({ id, name, cap: (id + 1) * 10 }));
+export const RANK_TEST_BEFORE_CAP = 2;
+export const UNCONFIRMED_NOTE = "Estimate from BG-Wiki. Retail values at 1–3 levels below are unconfirmed; LandSandBoat is gentler (90/85/80%).";
+export const CRAFT_DELAY_NOTE = "Craft addon waits 24 s between synths by default (minimum 11): //craft delay N. It resets to 24 when the addon reloads.";
+
+export function tierOf(d) {
+  if (!Number.isFinite(d)) return null;
+  return TIERS.find((t) => d >= t.from && d <= t.to) || null;
+}
+
+/** Success estimate for one craft from the enhanced gap (level - skill - support): 95% at or above, -10% per level, 0 from 10. */
+export function successOf(dEff) {
+  if (!Number.isFinite(dEff)) return null;
+  return dEff <= 0 ? SUCCESS_BASE : Math.max(0, SUCCESS_BASE - SUCCESS_PER_LEVEL * dEff);
+}
+
+/** HQ tier from total skill minus level (support included), lowest craft. */
+export function hqOf(over) {
+  if (!Number.isFinite(over)) return null;
+  return HQ_TIERS.find((t) => over >= t.from && over <= t.to) || null;
+}
+
+/** skills.json -> Map craft name -> { level, rank, rankName, cap, testFrom, capped }. Rank fields are null when the
+ *  file has none (addon 0.2.3 and older, or 0x062 not yet seen). capped: the packet's Capped flag, or skill at the cap. */
+export function craftInfo(skillsDoc) {
+  if (!skillsDoc || !Array.isArray(skillsDoc.skills)) return null;
+  const m = new Map();
+  for (const s of skillsDoc.skills) {
+    if (!CRAFTS.includes(s.name)) continue;
+    const level = Number.isFinite(s.level) ? s.level : null;
+    const rk = Number.isInteger(s.rank) ? RANKS[s.rank] || null : null;
+    const rankName = rk ? (typeof s.rankName === "string" && s.rankName ? s.rankName : rk.name) : null;
+    const cap = rk ? rk.cap : null;
+    const capped = rk ? s.capped === true || (level != null && level >= cap) : false;
+    m.set(s.name, { level, rank: rk ? rk.id : null, rankName, cap, testFrom: cap != null ? cap - RANK_TEST_BEFORE_CAP : null, capped });
+  }
+  return m;
+}
+
+/** "Skill-ups stop at 20 until the rank test (available from 18)" */
+export function cappedText(info) {
+  return `Skill-ups stop at ${info.cap} until the rank test (available from ${info.testFrom})`;
+}
+
+/**
+ * Tolerance for one recipe. skills: Map craft -> level (craftSkills); info: craftInfo() or null; support: SUPPORT id.
+ * -> null without a skills file; else { lines:[{craft, level, skill, d, tier, capped, info, success}], complete,
+ *    cantAttempt, success, hq, unconfirmedRange, skillupCrafts }
+ * Tier and skill-ups use the unenhanced skill; support shifts only success and HQ. Break rates add up over the crafts,
+ * HQ follows the lowest craft, every craft must be within 27 levels. A capped craft has no skill-up tier.
+ */
+export function assess(r, skills, info, support = DEFAULT_SUPPORT) {
+  if (!skills) return null;
+  const bonus = supportBonus(support);
+  const lines = (r.crafts || []).map((c) => {
+    const level = Number.isInteger(c.level) ? c.level : null;
+    const skill = skills.get(c.craft) ?? 0;
+    const ci = info?.get(c.craft) || null;
+    const d = level == null ? null : level - skill;
+    const capped = !!ci?.capped;
+    const tier = d == null ? null : tierOf(d);
+    const success = d == null || d > MAX_GAP ? null : successOf(d - bonus);
+    return { craft: c.craft, level, skill, d, tier, capped, info: ci, success, skillup: !capped && d != null && d >= SKILLUP_RANGE[0] && d <= SKILLUP_RANGE[1] };
+  });
+  const complete = lines.length > 0 && lines.every((l) => l.d != null);
+  const cantAttempt = lines.some((l) => l.d != null && l.d > MAX_GAP);
+  let success = null, hq = null;
+  if (complete && !cantAttempt) {
+    success = Math.max(0, 100 - lines.reduce((n, l) => n + (100 - l.success), 0));
+    hq = hqOf(Math.min(...lines.map((l) => l.skill + bonus - l.level)));
+  }
+  const unconfirmedRange = complete && !cantAttempt && lines.some((l) => { const e = l.d - bonus; return e >= 1 && e <= 3; });
+  return { lines, complete, cantAttempt, success, hq, unconfirmedRange, skillupCrafts: lines.filter((l) => l.skillup).map((l) => l.craft) };
+}
+
+/** Plain status text for a craft line's tier: "Skill-up range", "Rank cap", "Can't attempt", ... (null when unknown). */
+export function tierLabel(line) {
+  if (line.d == null) return null;
+  if (line.tier?.id === "cant") return line.tier.label;
+  if (line.capped) return "Rank cap";
+  return line.tier?.label ?? null;
+}
+
+/** Badge text for the list: "~75%", "Can't attempt" or null. */
+export function successText(a) {
+  if (!a || !a.complete) return null;
+  if (a.cantAttempt) return "Can't attempt";
+  return `~${a.success}%`;
+}
+
+/**
+ * Skill-up band for the "In skill-up range" view on a tab: 1 when the tab's craft (any craft on Multi-Discipline) is
+ * +1..+5 above the skill, 2 when -10..0, 0 otherwise. Capped crafts (rank cap) never count.
+ */
+export function skillupBand(r, a, tab) {
+  if (!a || !a.complete || a.cantAttempt) return 0;
+  const lines = a.lines.filter((l) => l.skillup && (tab === "multi" || l.craft.toLowerCase() === tab));
+  if (!lines.length) return 0;
+  return lines.some((l) => l.d >= 1) ? 1 : 2;
+}
+
+/** The skill-up list for a tab: band 1 first, recipes with materials first inside a band, then level and name. */
+export function skillupList(records, tab, assessOf, hasMats) {
+  const rows = [];
+  for (const r of records) {
+    const band = skillupBand(r, assessOf(r), tab);
+    if (band) rows.push({ r, band, mats: hasMats(r) ? 0 : 1 });
+  }
+  rows.sort((x, y) => x.band - y.band || x.mats - y.mats || (groupLevel(x.r) ?? 0) - (groupLevel(y.r) ?? 0)
+    || displayName(x.r).localeCompare(displayName(y.r)));
+  return rows;
 }
 
 /** //craft make "<name>" for the Craft addon (its recipe name, with any " 2" variant suffix). */

@@ -75,6 +75,15 @@
    "sha256": "55d721a2fc12bb89e09939de3f53ab45eb81812feee8be7d31f783c911f61918"
   },
   {
+   "id": "res-synth_ranks",
+   "kind": "windower-res",
+   "path": "synth_ranks.lua",
+   "ref": "fixture synth_ranks.lua (LF copy of Windower res)",
+   "license": "test fixture",
+   "retrievedAt": "2026-12-13",
+   "sha256": "da0ed4217c159c76340fb4794dd7c39f75552a71e6a4dac2c0d22f609ac411e8"
+  },
+  {
    "id": "landsandboat",
    "kind": "sql-snapshot",
    "path": "synth_recipes.sql",

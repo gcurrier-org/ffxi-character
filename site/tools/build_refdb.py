@@ -6,9 +6,10 @@
 Makes NO network calls (tests/test_build_refdb.py checks the imports and runs it with sockets disabled). Inputs:
   * tools/refdb-sources/            verbatim copies of the inputs, listed with sha256, date and licence in sources.json:
       craft/recipes.lua             the Windower Craft addon's recipe list (names, crystals, ingredients)
-      res/items.lua, item_descriptions.lua, key_items.lua, jobs.lua, races.lua, slots.lua, skills.lua   Windower res
+      res/items.lua, item_descriptions.lua, key_items.lua, jobs.lua, races.lua, slots.lua, skills.lua, synth_ranks.lua   Windower res
       landsandboat/synth_recipes.sql  LandSandBoat snapshot (craft and skill level)
   * tools/recipe_overrides.json     curated aliases and the one-time online check done during development, with sources
+  * tools/craft_rules.json          curated crafting rules (tolerance tiers, success and HQ estimates, rank caps) with sources
 
 The recipe rules are those of tools/build_recipes.py (the module that assembles the recipe records). ref.db is a build
 output: git keeps the sources and this script, not the database. The release (packaging/make_release.py) builds it into
@@ -24,10 +25,11 @@ sys.path.insert(0, str(HERE))
 import build_recipes as BR  # noqa: E402
 from build_ref import parse_lua_table_file  # noqa: E402
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 GEN = "tools/build_refdb.py"
 DEFAULT_SOURCES = HERE / "refdb-sources"
 DEFAULT_OVERRIDES = HERE / "recipe_overrides.json"
+DEFAULT_RULES = HERE / "craft_rules.json"
 DEFAULT_OUT = HERE.parent / "web" / "ref" / "ref.db"
 # files whose change makes ref.db stale besides the inputs: the build code itself
 BUILD_CODE = [HERE / "build_refdb.py", HERE / "build_recipes.py", HERE / "build_ref.py"]
@@ -77,6 +79,8 @@ CREATE TABLE unconfirmed (recipe_id INTEGER NOT NULL REFERENCES recipes(id), fie
 CREATE TABLE recipe_differs (recipe_id INTEGER NOT NULL REFERENCES recipes(id), field TEXT, text TEXT NOT NULL,
   source_id TEXT REFERENCES sources(id));
 -- reserved for later: where a material comes from (vendor, guild shop, mob drop, ...). Empty in this version.
+CREATE TABLE craft_ranks (id INTEGER PRIMARY KEY, name TEXT NOT NULL, cap INTEGER, test_from INTEGER, source_id TEXT REFERENCES sources(id));
+CREATE TABLE craft_rules (key TEXT PRIMARY KEY, value TEXT NOT NULL, text TEXT, sources TEXT NOT NULL);
 CREATE TABLE item_sources (item_id INTEGER NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('vendor', 'guild', 'drop', 'other')),
   place TEXT, detail TEXT, source_id TEXT REFERENCES sources(id));
 """
@@ -89,7 +93,7 @@ def manifest(src_dir):
 
 def input_files(src_dir, overrides):
     src_dir = pathlib.Path(src_dir)
-    return [src_dir / f["path"] for f in manifest(src_dir)["files"]] + [src_dir / "sources.json", pathlib.Path(overrides)]
+    return [src_dir / f["path"] for f in manifest(src_dir)["files"]] + [src_dir / "sources.json", pathlib.Path(overrides), DEFAULT_RULES]
 
 
 def inputs_digest(src_dir, overrides):
@@ -179,6 +183,26 @@ def build(out=DEFAULT_OUT, src_dir=DEFAULT_SOURCES, overrides=DEFAULT_OVERRIDES,
             cur.execute("INSERT OR IGNORE INTO sources (id, kind, url, revision, permalink, retrieved, via) VALUES (?,?,?,?,?,?,?)",
                         (s["id"], s.get("kind") or s["id"].split(":")[0], s.get("url"), str(s["revision"]) if s.get("revision") is not None else None,
                          s.get("permalink"), s.get("retrievedAt"), s.get("via")))
+        rules = json.loads(DEFAULT_RULES.read_text(encoding="utf-8"))
+        for s in rules["sources"]:
+            extra = {k: s[k] for k in ("title", "credit", "commit", "commitDate") if k in s}
+            cur.execute("INSERT OR IGNORE INTO sources (id, kind, url, retrieved, license, sha256, via, extra) VALUES (?,?,?,?,?,?,?,?)",
+                        (s["id"], s["kind"], s["url"], s.get("retrievedAt"), s.get("license"), s.get("sha256"), "tools/craft_rules.json",
+                         json.dumps(extra)))
+        rule_src = {r[0] for r in cur.execute("SELECT id FROM sources")}
+        for r in rules["rules"]:
+            for x in r["src"]:
+                if x not in rule_src:
+                    raise SystemExit(f"craft_rules.json: {r['key']}: source {x} is not listed")
+            cur.execute("INSERT INTO craft_rules VALUES (?,?,?,?)", (r["key"], json.dumps(r["value"]), r.get("text"), json.dumps(r["src"])))
+        caps = next(r["value"] for r in rules["rules"] if r["key"] == "rank_caps")
+        before = next(r["value"] for r in rules["rules"] if r["key"] == "rank_test_before_cap")
+        if (res / "synth_ranks.lua").is_file():
+            for i, v in sorted(lua(res / "synth_ranks.lua").items()):
+                if isinstance(v, dict):
+                    cap = caps.get(v["en"])
+                    cur.execute("INSERT INTO craft_ranks VALUES (?,?,?,?,?)", (i, v["en"], cap, cap - before if cap else None,
+                                                                       "res-synth_ranks" if "res-synth_ranks" in rule_src else None))
         cur.executemany("INSERT INTO tabs VALUES (?,?,?)", [(t, n, i) for i, (t, n) in enumerate(BR.TABS)])
         cur.executemany("INSERT INTO jobs VALUES (?,?,?)", [(i, v["en"], v.get("ens")) for i, v in sorted(lua(res / "jobs.lua").items()) if isinstance(v, dict)])
         cur.executemany("INSERT INTO races VALUES (?,?)", [(i, v["en"]) for i, v in sorted(lua(res / "races.lua").items()) if isinstance(v, dict)])
@@ -244,7 +268,8 @@ def build(out=DEFAULT_OUT, src_dir=DEFAULT_SOURCES, overrides=DEFAULT_OVERRIDES,
 
 
 TABLES = ["meta", "sources", "tabs", "jobs", "races", "slots", "skills", "items", "recipes", "recipe_results", "recipe_crystal_items",
-          "recipe_ingredients", "recipe_ingredient_items", "recipe_crafts", "recipe_sources", "unconfirmed", "recipe_differs", "item_sources"]
+          "recipe_ingredients", "recipe_ingredient_items", "recipe_crafts", "recipe_sources", "unconfirmed", "recipe_differs", "item_sources",
+          "craft_ranks", "craft_rules"]
 
 
 def ensure(out=DEFAULT_OUT, src_dir=DEFAULT_SOURCES, overrides=DEFAULT_OVERRIDES, log=print):

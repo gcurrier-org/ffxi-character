@@ -155,4 +155,25 @@ function M.p008(d)
   if not M.size_ok(d, 0x04 + 48) then return nil end
   return {data = d:sub(0x04 + 1, 0x04 + 48)}
 end
+
+-- 0x062 Skills Update (fields.lua incoming 0x062, Windower libs/packets/fields.lua lines 3121-3138):
+--   _junk1 char[124] at 0x04; combat_skill x 0x30 at 0x80 (u16: Level bit[15], Capped boolbit);
+--   craft_skill x 0x0A at 0xE0, skill ids 0x30.. (48 Fishing .. 57 Synergy), each u16 with
+--   Rank bit[5] (bits 0-4, res.synth_ranks id), Level bit[10] (bits 5-14), Capped boolbit (bit 15); _junk2 at 0xF4.
+-- Bits are taken LSB first, as for every other bit field this addon decodes (see M.bit). Incoming only: never sent.
+M.P062_SIZE = 0xF4
+M.P062_CRAFT_FIRST = 0x30
+function M.p062(d)
+  if not M.size_ok(d, M.P062_SIZE) then return nil end
+  local any = false                                 -- a buffer of zeros is not a skills packet (never report zeros)
+  for o = 0x80, 0xF3, 2 do if u16(d, o) ~= 0 then any = true; break end end
+  if not any then return nil end
+  local crafts = {}
+  for i = 0, 9 do
+    local w = u16(d, 0xE0 + 2 * i)
+    crafts[#crafts + 1] = {id = M.P062_CRAFT_FIRST + i, rank = bitfield(w, 0, 5), level = bitfield(w, 5, 10), capped = bitfield(w, 15, 1) == 1}
+  end
+  return {crafts = crafts}
+end
+
 return M

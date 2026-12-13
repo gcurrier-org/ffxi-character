@@ -10,12 +10,13 @@ Missing folders are made with one Windows mkdir via os.execute (windower.create_
 No automation: the only packets it ever sends are the client's own menu-style info requests (0x061 char stats,
 0x10F/0x115 currency lists) and only while allow_packet_requests = true. With auto_checkparam (or //ci checkparam) it
 types the game's own "/checkparam <me>" command once after the login delay and after a job change; its result lines are
-read from incoming 0x029 and hidden from the chat log. It never reads or logs credentials,
+read from incoming 0x029 and hidden from the chat log. Craft ranks (0.2.4) are only read from incoming 0x062; nothing
+is sent for them. It never reads or logs credentials,
 and it never exports the server id, account data or the character's entity id.
 ]]
 _addon.name = 'CharacterInfo'
 _addon.author = 'FFXI Character Info contributors'
-_addon.version = '0.2.3'
+_addon.version = '0.2.4'
 _addon.commands = {'ci', 'characterinfo'}
 
 ---------------------------------------------------------------- debug trace (data/trace.log, only with debug = true)
@@ -996,6 +997,7 @@ windower.register_event('incoming chunk', function(id, original)
     if order == 2 then store('p063_2', original, 0x10); packet_dirty({'merits'})
     elseif order == 5 then store('p063_5', original, 0x0C + 6 * 24); packet_dirty({'job_points'}) end
   elseif id == 0x056 then on_056(original)
+  elseif id == 0x062 then if D.p062(original) then store('p062', original, D.P062_SIZE); packet_dirty({'skills'}) end   -- craft ranks (incoming only)
   elseif id == 0x08D then packet_dirty({'job_points'})   -- job point ranks arrived (fields.lua 0x08D); get_player().job_points has them now
   elseif id == 0x008 then
     local v = D.p008(original)
@@ -1041,7 +1043,7 @@ end)
 ---------------------------------------------------------------- lifecycle events
 local function seed_last_packets()   -- packets the client already received before the addon was loaded
   if not (windower.packets and windower.packets.last_incoming) then return end
-  for _, id in ipairs({0x061, 0x113, 0x118, 0x063, 0x056, 0x008}) do
+  for _, id in ipairs({0x061, 0x113, 0x118, 0x063, 0x056, 0x008, 0x062}) do
     local ok, d = pcall(windower.packets.last_incoming, id)
     if ok and type(d) == 'string' then
       if id == 0x061 and D.p061(d) then store('p061', d, 0x70, true)
@@ -1049,6 +1051,7 @@ local function seed_last_packets()   -- packets the client already received befo
       elseif id == 0x118 then store('p118', d, #d, true)
       elseif id == 0x063 and D.u16(d, 0x04) == 2 then store('p063_2', d, 0x10, true)
       elseif id == 0x063 and D.u16(d, 0x04) == 5 then store('p063_5', d, 0x0C + 6 * 24, true)
+      elseif id == 0x062 and D.p062(d) then store('p062', d, D.P062_SIZE, true)
       elseif id == 0x056 then local p = D.p056(d); if p and ch then ch.state.p056[p.type] = {hex = D.hex(p.data, 0, 32), t = os.time()} end
       elseif id == 0x008 and ch then local v = D.p008(d); if v then ch.state.travel = ch.state.travel or {}; ch.state.travel.visited = {hex = D.hex(v.data, 0, 48), t = os.time()} end end
     end

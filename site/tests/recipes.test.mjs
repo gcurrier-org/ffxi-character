@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { craftSkills, ownedCounts, haveOf, crystalHave, levelLines, levelText, mainLevel, displayName, matches, matchWhere,
-  highlightParts, SORTS, DEFAULT_SORT, craftableNow, craftCommand, byTab, groupLevel, groupByLevel, UNCONFIRMED_GROUP } from "../web/js/lib/recipes.js";
+  highlightParts, SORTS, DEFAULT_SORT, haveMaterials, craftCommand, byTab, groupLevel, groupByLevel, UNCONFIRMED_GROUP } from "../web/js/lib/recipes.js";
 
 const DB = fileURLToPath(new URL("../web/ref/ref.db", import.meta.url));
 let sqlite = null;
@@ -76,15 +76,16 @@ test("owned counts, candidate ids and clusters", () => {
   assert.deepEqual(crystalHave({ crystal: "Pyre Crystal", crystalIds: [6506], clusterId: 4104 }, owned), { crystals: 0, clusters: 0, total: 0 });
 });
 
-test("craftableNow: off unless every level is met and everything is in the bags", () => {
-  const s = craftSkills(skillsDoc);
-  const r = { crafts: [{ craft: "Cooking", level: 5 }], unconfirmed: [], crystal: "Fire Crystal", crystalIds: [4096], clusterId: 4104,
+test("haveMaterials: every ingredient and the crystal in the bags; skill does not factor in (0.8.2)", () => {
+  const r = { crafts: [{ craft: "Cooking", level: 90 }], unconfirmed: [], crystal: "Fire Crystal", crystalIds: [4096], clusterId: 4104,
     ingredients: [{ name: "A", qty: 2, ids: [1] }] };
-  assert.equal(craftableNow(r, s, new Map([[1, 2], [4104, 1]])), true);
-  assert.equal(craftableNow(r, s, new Map([[1, 1], [4096, 1]])), false);
-  assert.equal(craftableNow(r, s, new Map([[1, 2]])), false);
-  assert.equal(craftableNow({ ...r, crafts: [{ craft: "Cooking", level: null }] }, s, new Map([[1, 2], [4096, 1]])), false);
-  assert.equal(craftableNow(r, null, new Map()), false);
+  assert.equal(haveMaterials(r, new Map([[1, 2], [4104, 1]])), true, "a cluster counts as 12 crystals; level 90 does not matter");
+  assert.equal(haveMaterials(r, new Map([[1, 2], [4096, 1]])), true);
+  assert.equal(haveMaterials(r, new Map([[1, 1], [4096, 1]])), false);
+  assert.equal(haveMaterials(r, new Map([[1, 2]])), false, "no crystal");
+  assert.equal(haveMaterials({ ...r, crafts: [{ craft: "Cooking", level: null }] }, new Map([[1, 2], [4096, 1]])), true);
+  assert.equal(haveMaterials({ ...r, ingredients: [{ name: "B", qty: 1, ids: [] }] }, new Map([[4096, 1]])), false, "no item id");
+  assert.equal(haveMaterials(r, null), false);
 });
 
 test("search, where it hit, and highlight parts", () => {
