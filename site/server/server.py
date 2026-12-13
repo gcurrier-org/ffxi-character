@@ -71,7 +71,7 @@ MAGIC = {
 RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
 BAD_CHARS = set('/\\:*?"<>|')
 DATA_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
-SITE_VERSION = "0.8.2"
+SITE_VERSION = "0.8.3"
 MAX_NAME = 100
 MAX_PATH_DEPTH = 8
 MAX_REL_PATH = 200
@@ -601,7 +601,7 @@ class Handler:
             return self.get_version(path[len("/api/version/"):] if path != "/api/version" else "")
         if path == "/api/campaigns":
             return self.get_campaigns()
-        if path in ("/api/recipes", "/api/recipes/search", "/api/recipes/detail", "/api/refdb", "/api/items") or path.startswith("/api/items/"):
+        if path in ("/api/recipes", "/api/recipes/search", "/api/recipes/detail", "/api/recipes/sources", "/api/refdb", "/api/items") or path.startswith("/api/items/"):
             return self.get_refdb(path, urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query))
         if path.startswith("/data/"):
             return self.get_data(path[len("/data/"):])
@@ -663,6 +663,7 @@ class Handler:
         GET /api/recipes                    every recipe for the list (ETag; 304 when unchanged)
         GET /api/recipes/search?q=...       recipes whose name, ingredients or crystal contain q
         GET /api/recipes/detail?key=...     one recipe with reasons, credits and the result item's stats
+        GET /api/recipes/sources?ids=1,2    where each item comes from (vendors, guilds, gathering, fishing, drops, desynthesis)
         GET /api/items/<id>, /api/items?name=...   one res item
         GET /api/refdb                      build time, table counts and input credits"""
         db = self.cfg.get("refDb") or os.path.join(self.cfg["webRoot"], "ref", "ref.db")
@@ -694,6 +695,12 @@ class Handler:
                     return self.fail(400, "key required")
                 rec = refdb.detail(db, key)
                 return self.send_json(200, rec) if rec else self.fail(404, "no such recipe")
+            if path == "/api/recipes/sources":
+                raw = one("ids", 1600)
+                ids = [x for x in (raw or "").split(",") if x]
+                if not ids or len(ids) > 200 or not all(x.isdigit() and len(x) <= 7 for x in ids):
+                    return self.fail(400, "ids required: up to 200 item ids, comma-separated")
+                return self.send_json(200, refdb.material_sources(db, ids))
             if path == "/api/refdb":
                 return self.send_json(200, refdb.info(db))
             if path.startswith("/api/items/"):

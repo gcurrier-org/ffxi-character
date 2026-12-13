@@ -7,10 +7,13 @@ list scroll position kept across a live redraw, and that the page asks for nothi
 0.8.2: tolerance tier badges, success and HQ estimates, the Image Support toggle (persisted), "Have materials", the
 "In skill-up range" view, the rank cap from skills.json (fixture: Cooking 10 at the Amateur cap; live 0.2.3 data has no
 rank, which checks the fallback), the Craft addon delay note and the rule credits.
+0.8.3: the "Requires the Windower Craft addon" note, the key item against key_items.json, HQ results (with an HQ item's
+stats), desynthesis, the ingredient tree (nested recipe, alternatives), the shopping list (synths, clusters, whole tree)
+and where the materials come from (BG-Wiki confirmed, LandSandBoat labelled as emulator data).
 Default: starts its own server on a temporary copy of the Testchar fixture (Alchemy 7, Cooking 10).
 FFXI_SITE_BASE=http://127.0.0.1:8765 FFXI_RECIPES_CHAR=scratcht FFXI_RECIPES_ALCHEMY=9 runs it against a running server
 with real data instead (read-only: the live-redraw checks, which write a data file, run only on the fixture). Dev tool, box only."""
-import json, os, shutil, sys
+import json, os, re, shutil, sys
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
@@ -38,6 +41,7 @@ def check(name, cond, detail=""):
     results.append((name, bool(cond), detail))
 
 
+CRAFT_ADDON_NOTE = "Requires the Windower Craft addon."
 CRAFT_DELAY_NOTE = "Craft addon waits 24 s between synths by default (minimum 11): //craft delay N. It resets to 24 when the addon reloads."
 
 
@@ -167,7 +171,7 @@ def main():
             check(f"recipes: Black Ink shows 'Alchemy {alch} / needs 4' as met", f"Alchemy {alch} / needs 4" in det and "skill too low" not in det
                   and rp.locator("#recipe-detail-alchemy .badge.tier").first.inner_text() == "Capped skill-up", det[:300])
             check("recipes: repeated ingredients are grouped with a count (Win. Tea Leaves x2)",
-                  rp.locator("#recipe-detail-alchemy tr", has_text="Win. Tea Leaves").count() == 1 and "2" in rp.locator("#recipe-detail-alchemy tr", has_text="Win. Tea Leaves").inner_text())
+                  rp.locator("#recipe-detail-alchemy .recipe-ings tr", has_text="Win. Tea Leaves").count() == 1 and "2" in rp.locator("#recipe-detail-alchemy .recipe-ings tr", has_text="Win. Tea Leaves").inner_text())
             rp.click("#recipe-list-alchemy .recipe-item[data-key='Acid Baselard']")
             rp.wait_for_selector("#recipe-detail-alchemy .recipe-card[data-loaded='1']")
             det = rp.inner_text("#recipe-detail-alchemy")
@@ -185,6 +189,92 @@ def main():
             check("recipes: the copy button says what it copied and the clipboard has it",
                   rp.inner_text(".copy-status") == 'Copied: //craft make "Acid Baselard"' and rp.evaluate("navigator.clipboard.readText()") == '//craft make "Acid Baselard"',
                   rp.inner_text(".copy-status"))
+            # ---- 0.8.3
+            check("recipes: 'Requires the Windower Craft addon' sits next to //craft make, the delay note kept",
+                  rp.inner_text("#recipe-detail-alchemy .craft-addon") == CRAFT_ADDON_NOTE
+                  and rp.locator("#recipe-detail-alchemy .craft-cmd + .craft-addon + .craft-delay").count() == 1)
+            kis = rp.evaluate("""async (c) => { const cs = await (await fetch('/data/characters.json')).json();
+                const ch = (cs.characters || cs).find((x) => x.key === c); const r = await fetch('/data/' + ch.dataDir + '/key_items.json');
+                return r.ok ? ((await r.json()).keyItemIds || null) : null; }""", char)
+            for key, kid in (("Animal Glue 2", 2035), ("Amplifier", 2037)):
+                rp.fill("#recipe-filter-alchemy", key)
+                rp.click(f"#recipe-list-alchemy .recipe-item[data-key='{key}']")
+                rp.wait_for_selector(f"#recipe-detail-alchemy .recipe-card[data-key='{key}'][data-loaded='1']")
+                st = rp.get_attribute("#recipe-detail-alchemy .recipe-keyitem", "data-state")
+                want = "unknown" if kis is None else ("have" if kid in kis else "missing")
+                check(f"recipes: {key} needs key item {kid}; the page says '{want}' from key_items.json", st == want, f"{st} vs {want}")
+            check("recipes: a key item LandSandBoat alone gives is marked unconfirmed (Amplifier)",
+                  "unconfirmed" in rp.inner_text("#recipe-detail-alchemy .recipe-keyitem"))
+            rp.fill("#recipe-filter-alchemy", "")
+            rp.click("#recipe-list-alchemy .recipe-item[data-key='Black Ink']")
+            rp.wait_for_selector("#recipe-detail-alchemy .recipe-card[data-key='Black Ink'][data-loaded='1']")
+            tree = rp.locator("#recipe-detail-alchemy .recipe-tree")
+            dw = tree.locator("li[data-item='4509']").first
+            check("recipes: the ingredient tree nests Distilled Water's own recipe with bag counts and a tier",
+                  tree.count() == 1 and dw.locator(".tree-recipe button.linkish").count() == 1 and dw.locator(".tree-level").count() >= 1
+                  and "makes" in dw.locator(".tree-recipe").inner_text(), dw.inner_text()[:300] if dw.count() else "no node")
+            rp.click("#recipe-detail-alchemy .recipe-shopping > summary")
+            rp.fill("#recipe-detail-alchemy .recipe-qty", "3")
+            rp.wait_for_timeout(200)
+            sh = rp.locator("#recipe-detail-alchemy .recipe-shopping")
+            crow = sh.locator(".shopping-table .crystal-row").first.inner_text()
+            check("recipes: the shopping list counts 3 synths: 3 crystals, Win. Tea Leaves x6, Distilled Water x3",
+                  "3 synths" in sh.inner_text() and crow.split("\t")[1].strip() == "3"
+                  and sh.locator("tr", has_text="Win. Tea Leaves").locator("td").nth(1).inner_text() == "6"
+                  and sh.locator("tr", has_text="Distilled Water").locator("td").nth(1).inner_text() == "3", crow)
+            sh.locator(".recipe-whole").check()
+            rp.wait_for_timeout(200)
+            dw_row = sh.locator(".shopping-table tr", has_text="Distilled Water")
+            dw_bags = int(dw_row.locator("td").nth(2).inner_text()) if dw_row.count() else None
+            dw_y = recs["Distilled Water"].get("yield") or 1
+            want_dw = f"Distilled Water: {-(-(3 - min(3, dw_bags or 0)) // dw_y)} synth"
+            check("recipes: 'Whole tree' crafts the 3 Distilled Water rounded up by its yield, or takes them from the bags when they cover it",
+                  (dw_row.count() == 0 and want_dw in sh.inner_text() and f"makes {dw_y}" in sh.inner_text())
+                  or (dw_bags == 3 and "Distilled Water:" not in sh.inner_text()), sh.inner_text()[:600])
+            rp.click("#recipe-detail-alchemy .recipe-sources > summary")
+            rp.wait_for_selector("#recipe-detail-alchemy .item-sources")
+            srcs = rp.inner_text("#recipe-detail-alchemy .recipe-sources")
+            check("recipes: material sources load (vendors, drops, ...) with BG-Wiki credits and the emulator label",
+                  rp.locator("#recipe-detail-alchemy .item-sources").count() >= 2 and "BG-Wiki" in srcs and "private-server emulator" in srcs
+                  and rp.locator("#recipe-detail-alchemy .src-kind.confirmed").count() >= 1, srcs[:400])
+            check("recipes: LandSandBoat-only sources sit in their own group marked unconfirmed",
+                  all("unconfirmed" in x.inner_text() for x in rp.locator("#recipe-detail-alchemy .src-emulator > summary").all()))
+            rp.click("#recipe-list-alchemy .recipe-item[data-key='Enchanted Ink']")
+            rp.wait_for_selector("#recipe-detail-alchemy .recipe-card[data-key='Enchanted Ink'][data-loaded='1']")
+            bi = rp.locator("#recipe-detail-alchemy .recipe-tree li[data-item='929']").first
+            alts = bi.locator("select.tree-alt").first
+            n_alt = alts.locator("option").count() if alts.count() else 0
+            check("recipes: Black Ink (10 recipes) offers them in Enchanted Ink's tree, with Distilled Water nested a level down",
+                  n_alt == 10 and bi.locator("li[data-item='4509']").count() >= 1, f"{n_alt} options")
+            if n_alt > 1:
+                before = alts.input_value()
+                alts.select_option(index=1)
+                rp.wait_for_timeout(200)
+                alts = rp.locator("#recipe-detail-alchemy .recipe-tree li[data-item='929'] select.tree-alt").first
+                check("recipes: picking another Black Ink recipe redraws the tree with it", alts.input_value() != before, f"{before} -> {alts.input_value()}")
+            rp.click("[role=tab][data-tab='cooking']")
+            rp.fill("#recipe-filter-cooking", "Hard-boiled Egg")
+            rp.click("#recipe-list-cooking .recipe-item[data-key='Hard-boiled Egg']")
+            rp.wait_for_selector("#recipe-detail-cooking .recipe-card[data-key='Hard-boiled Egg'][data-loaded='1']")
+            hq = rp.locator("#recipe-detail-cooking .recipe-hq")
+            check("recipes: HQ results: HQ1 Soft-boiled Egg confirmed, HQ2/HQ3 LandSandBoat-only marked unconfirmed",
+                  hq.count() == 1 and "HQ1: Soft-boiled Egg ×1" in hq.inner_text()
+                  and hq.locator("li[data-quality='hq1'] .badge").count() == 0 and hq.locator("li[data-quality='hq2'] .badge").count() == 1, hq.inner_text() if hq.count() else "")
+            rp.fill("#recipe-filter-cooking", "")
+            rp.click("[role=tab][data-tab='smithing']")
+            rp.fill("#recipe-filter-smithing", "Aspis")
+            rp.click("#recipe-list-smithing .recipe-item[data-key='Aspis']")
+            rp.wait_for_selector("#recipe-detail-smithing .recipe-card[data-key='Aspis'][data-loaded='1']")
+            det = rp.inner_text("#recipe-detail-smithing")
+            dsy = rp.locator("#recipe-detail-smithing .recipe-desynth")
+            check("recipes: an HQ result that is equipment shows its stats (Aspis +1)",
+                  rp.locator("#recipe-detail-smithing .recipe-hq .recipe-equip").count() == 1 and "Aspis +1" in det)
+            check("recipes: a desynthesizable result is flagged and its desynthesis listed (NQ Ash Lumber, HQ Bronze Ingot)",
+                  "can be desynthesized" in det and dsy.count() == 1 and "Ash Lumber" in dsy.inner_text() and "Bronze Ingot" in dsy.inner_text()
+                  and "rates" in dsy.inner_text(), dsy.inner_text() if dsy.count() else det[-600:])
+            rp.fill("#recipe-filter-smithing", "")
+            rp.click("[role=tab][data-tab='alchemy']")
+            rp.wait_for_selector("#recipe-detail-alchemy .recipe-card[data-loaded='1']")
             rp.fill("#recipe-search", "distilled water")
             rp.wait_for_timeout(600)
             check("recipes: global search lists matches from several tabs with the hit marked (grouped view on)",
@@ -238,7 +328,7 @@ def main():
                 check("recipes: rank cap respected: Cooking at the Amateur cap has no skill-up list",
                       cook_n == 0 and "No recipe in skill-up range here." in rp.inner_text("#recipe-list-cooking"))
             else:
-                check("recipes: live data without ranks (0.2.3 skills.json): Cooking still has a skill-up list", cook_n > 0, str(cook_n))
+                check("recipes: live data: Cooking (below its rank cap) still has a skill-up list", cook_n > 0, str(cook_n))
             rp.uncheck("#recipe-skillup")
             rp.wait_for_timeout(300)
             # ---- rank cap and the no-rank fallback
@@ -251,6 +341,10 @@ def main():
                 check("recipes: the rank name shows (Cooking 10 (Amateur)) and the capped message replaces the skill-up tier",
                       "Cooking 10 (Amateur)" in head and "Skill-ups stop at 10 until the rank test (available from 8)." in det
                       and rp.locator("#recipe-detail-cooking .badge.tier").first.inner_text() == "Rank cap" and "Skill-up range" not in det, det[:400])
+            elif re.search(r"Cooking \d+ \((Amateur|Recruit|Initiate|Novice|Apprentice|Journeyman|Craftsman|Artisan|Adept|Veteran|Expert)\)", head):
+                # 0.2.4 skills.json carries craftRanks: the rank name shows and nothing says it is missing
+                check("recipes: live skills.json with ranks: the rank name shows and the header does not say 'rank not captured'",
+                      "rank not captured yet" not in head and rp.locator("#recipe-detail-cooking .badge.tier").count() >= 1, head[:300])
             else:
                 check("recipes: no rank in skills.json: no rank name, no capped message, the header says rank not captured",
                       "Amateur" not in head and "Recruit" not in head and "rank not captured yet" in head and "Skill-ups stop at" not in det

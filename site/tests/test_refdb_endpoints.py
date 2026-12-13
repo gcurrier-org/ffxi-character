@@ -127,10 +127,52 @@ class Endpoints(unittest.TestCase):
         cap = self.get("/api/recipes/detail?key=" + urllib.parse.quote("Brass Cap"))
         self.assertEqual(cap["results"][0]["slots"], ["Head"])
         self.assertEqual(cap["results"][0]["description"], "DEF:5")
-        self.assertEqual([x["field"] for x in cap["differs"]], ["crystal"])
+        self.assertEqual([x["field"] for x in cap["differs"]], ["crystal", "keyItem"])
         self.assertTrue(cap["sources"])
         food = self.get("/api/recipes/detail?key=" + urllib.parse.quote("Fish Stew"))
         self.assertFalse(food["results"][0].get("equipment"))
+
+    def test_hq_key_item_desynth(self):
+        """0.8.3: HQ results with item data and confirmation, the key item check, desynthesis and the list's flags."""
+        d = self.get("/api/recipes/detail?key=" + urllib.parse.quote("Sheep Leather"))
+        self.assertEqual([(h["quality"], h["item"]["id"], h["qty"], h["confirmed"]) for h in d["hq"]],
+                         [("hq1", 850, 2, True), ("hq2", 850, 3, False), ("hq3", 850, 4, False)])
+        self.assertIn("BG-Wiki lists only HQ1", d["hqNote"])
+        self.assertEqual(d["hqSrc"], "bg-wiki:Goldsmithing")
+        cap = self.get("/api/recipes/detail?key=" + urllib.parse.quote("Brass Cap"))
+        self.assertEqual(cap["keyItem"], {"id": 2401, "name": "Leather Purification", "confirmed": True})
+        self.assertEqual(cap["hq"][0]["item"]["slots"], ["Head"])          # an HQ item's equipment stats, as for NQ
+        sw = self.get("/api/recipes/detail?key=" + urllib.parse.quote("Iron Sword"))
+        self.assertEqual(len(sw["desynth"]), 1)
+        ds = sw["desynth"][0]
+        self.assertEqual((ds["item"], ds["crystal"], ds["confirmed"], ds["crafts"]), (16536, "Lightng. Crystal", True, [{"craft": "Smithing", "level": 12}]))
+        self.assertEqual([(x["quality"], x["name"], x["confirmed"]) for x in ds["results"]],
+                         [("nq", "Iron Ingot", True), ("hq1", "Iron Ingot", True), ("hq2", "Iron Ingot", False), ("hq3", "Iron Ingot", False)])
+        self.assertIn("bg-wiki:Iron Sword", [x["id"] for x in sw["sources"]])
+        by = {x["key"]: x for x in self.get("/api/recipes")["records"]}
+        self.assertTrue(by["Iron Sword"].get("desynth"))
+        self.assertFalse(by["Sheep Leather"].get("desynth"))
+        self.assertEqual(by["Brass Cap"]["keyItem"]["confirmed"], True)
+
+    def test_material_sources(self):
+        d = self.get("/api/recipes/sources?ids=651,505,16536")
+        iron = d["items"]["651"]
+        self.assertEqual(iron["name"], "Iron Ingot")
+        kinds = [(x["kind"], x["origin"], x["confirmed"]) for x in iron["sources"]]
+        # by kind, confirmed first: desynthesis of the Iron Sword gives NQ and HQ1 (confirmed), HQ2 and HQ3 (LandSandBoat only)
+        self.assertEqual(kinds, [("vendor", "bg-wiki", True), ("fish", "bg-wiki", True), ("drop", "landsandboat", False), ("desynth", "bg-wiki", True),
+                                 ("desynth", "bg-wiki", True), ("desynth", "landsandboat", False), ("desynth", "landsandboat", False)])
+        v = iron["sources"][0]
+        self.assertEqual((v["zone"], v["name"], v["position"], v["price"], v["alsoLsb"]), ("Bastok Markets", "Teerth", "H-8", 12, True))
+        self.assertEqual(iron["sources"][1]["zone"], "Ferry - Mhaura/Selbina")        # not a res zone: BG-Wiki's text
+        drop = [x for x in iron["sources"] if x["kind"] == "drop"][0]
+        self.assertEqual((drop["zone"], drop["level"], drop["permille"]), ("West Ronfaure", [3, 5], 50))
+        self.assertTrue(all(x["name"] == "Iron Sword" for x in iron["sources"] if x["kind"] == "desynth"))
+        self.assertEqual(d["items"]["505"]["sources"][0]["buyMax"], 160)
+        self.assertEqual(d["items"]["16536"]["sources"], [])
+        self.assertIn("bg-wiki:Iron Ingot", {x["id"] for x in d["sources"]})
+        for bad in ("", "abc", "1,,x", ",".join(["1"] * 201), "12345678"):
+            self.get("/api/recipes/sources?ids=" + bad, 400)
 
     def test_detail_errors(self):
         self.get("/api/recipes/detail", 400)

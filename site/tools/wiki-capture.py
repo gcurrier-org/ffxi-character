@@ -233,6 +233,46 @@ async def after_recipe_equipment(page):
     await page.wait_for_timeout(200)
 
 
+async def detail_to(page, tab, sel):
+    """Scroll the recipe details panel so sel is at its top."""
+    await page.evaluate("""([tab, sel]) => { const d = document.getElementById('recipe-detail-' + tab), e = d && d.querySelector(sel);
+        if (e) d.scrollTop += e.getBoundingClientRect().top - d.getBoundingClientRect().top - 8; }""", [tab, sel])
+    await page.wait_for_timeout(200)
+
+
+async def after_recipe_tree(page):
+    # site 0.8.3: Enchanted Ink's tree: Black Ink has ten recipes (menu), Distilled Water nests a level down
+    await pick_recipe(page, "alchemy", "Enchanted Ink")
+    await head_to_top(page, "alchemy", "Enchanted Ink")
+    await detail_to(page, "alchemy", ".recipe-tree")
+
+
+async def after_recipe_shopping(page):
+    await pick_recipe(page, "alchemy", "Black Ink")
+    await head_to_top(page, "alchemy", "Black Ink")
+    await page.click("#recipe-detail-alchemy .recipe-shopping > summary")
+    await page.fill("#recipe-detail-alchemy .recipe-qty", "12")
+    await page.check("#recipe-detail-alchemy .recipe-whole")
+    await page.wait_for_timeout(300)
+    await detail_to(page, "alchemy", ".recipe-shopping")
+
+
+async def after_recipe_sources(page):
+    await pick_recipe(page, "alchemy", "Black Ink")
+    await head_to_top(page, "alchemy", "Black Ink")
+    await page.click("#recipe-detail-alchemy .recipe-shopping > summary")   # the sources sit inside the shopping list
+    await page.click("#recipe-detail-alchemy .recipe-sources > summary")
+    await page.locator("#recipe-detail-alchemy .item-sources").first.wait_for(timeout=15000)
+    await page.wait_for_timeout(300)
+    await detail_to(page, "alchemy", ".recipe-sources")
+
+
+async def after_recipe_hq_desynth(page):
+    await pick_recipe(page, "smithing", "Aspis")
+    await head_to_top(page, "smithing", "Aspis")
+    await detail_to(page, "smithing", ".recipe-hq")
+
+
 async def pick_by_tier(page, tab, label):
     """Pick the first recipe of a tab whose first craft badge has the given tier (site 0.8.2)."""
     await select_tab(page, tab)
@@ -330,6 +370,10 @@ def shots():
         ("recipes-tiers", char_path("recipes.html", "alchemy"), ".tablist", after_recipe_tiers),
         ("recipes-skillup", char_path("recipes.html", "alchemy"), ".tablist", after_recipe_skillup),
         ("recipes-rankcap", char_path("recipes.html", "cooking"), ".tablist", after_recipe_rankcap),
+        ("recipes-tree", char_path("recipes.html", "alchemy"), ".tablist", after_recipe_tree),
+        ("recipes-shopping", char_path("recipes.html", "alchemy"), ".tablist", after_recipe_shopping),
+        ("recipes-sources", char_path("recipes.html", "alchemy"), ".tablist", after_recipe_sources),
+        ("recipes-hq-desynth", char_path("recipes.html", "smithing"), ".tablist", after_recipe_hq_desynth),
         ("trusts-roles", char_path("trusts.html"), ".tablist", None),
         ("trusts-not-learned", char_path("trusts.html", "not-learned"), ".tablist",
          lambda p: select_tab(p, "not-learned")),

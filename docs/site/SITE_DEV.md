@@ -17,7 +17,7 @@ site/
   server/config.default.json  shipped defaults; server/config.json (yours, not in the zip) wins when present
   server/requirements.txt     exact pins for a developer .venv (Python 3.14). Not copied into the zip
   web/                        pages, scripts, vendored libraries (web/vendor), reference data (web/ref, all of it)
-  tools/                      build_ref.py, build_refdb.py (+ build_recipes.py, recipe_overrides.json, refdb-sources/), make_trust_notes.py (+ trust_source_notes.py) and wiki-capture.py (wiki screenshots). Not copied into the release zip
+  tools/                      build_ref.py, build_refdb.py (+ build_recipes.py, build_extras.py, recipe_overrides.json, craft_rules.json, bgwiki_facts.json, refdb-sources/, research/), make_trust_notes.py (+ trust_source_notes.py) and wiki-capture.py (wiki screenshots). Not copied into the release zip
   tests/                      unittest, node --test and optional Playwright checks. Not copied into the release zip
   logs/                       request log and the campaign cache. The directory is gitignored apart from .gitkeep; the zip ships it empty
 ```
@@ -81,12 +81,14 @@ Recipes and items (`web/ref/ref.db`, a SQLite file, the Recipes page) are built 
 only, with the standard-library `sqlite3`; it makes no network calls (`tests/test_build_refdb.py` checks the imports of it,
 `build_recipes.py` and `build_ref.py`, and runs it with sockets disabled). Its inputs are committed verbatim in
 `tools/refdb-sources/` (`craft/recipes.lua`, `res/items.lua`, `res/item_descriptions.lua`, `res/key_items.lua`, `res/jobs.lua`,
-`res/races.lua`, `res/slots.lua`, `res/skills.lua`, `res/synth_ranks.lua`, `landsandboat/synth_recipes.sql`), each listed in `sources.json` with its URL,
+`res/races.lua`, `res/slots.lua`, `res/skills.lua`, `res/synth_ranks.lua`, `res/zones.lua`, `landsandboat/synth_recipes.sql`,
+`landsandboat/item_sources.json`), each listed in `sources.json` with its URL,
 revision, retrieval date, licence and SHA-256 (the build refuses a file whose hash differs), plus `tools/recipe_overrides.json`
 and `tools/craft_rules.json` (site 0.8.2: tolerance tiers, success and HQ estimates, image support, rank caps and the Craft
 addon delay, each with its sources; built into the `craft_rules`, `craft_ranks` and `sources` tables and returned by
 `/api/recipes` as `rules`, `ranks` and `ruleSources`). `web/js/lib/recipes.js` carries the same numbers, and
-`tests/recipes-tolerance.test.mjs` checks the two agree.
+`tests/recipes-tolerance.test.mjs` checks the two agree. Site 0.8.3 adds `tools/bgwiki_facts.json` (see Recipe research
+below), read by `tools/build_extras.py`.
 Git keeps only those sources and the script; `ref.db` is gitignored.
 
 ```
@@ -105,12 +107,17 @@ Tables: `items` (with `level`, `item_level`, `superior_level`, `jobs`/`races`/`s
 page groups by: the craft level, the highest one for Multi-Discipline, NULL for Special and any unconfirmed level),
 `recipe_results` (with a `quality` column, `nq` today, for HQ results later), `recipe_crafts`, `recipe_ingredients`,
 `recipe_ingredient_items`, `recipe_crystal_items`, `recipe_sources`, `unconfirmed` (field, reason, range), `recipe_differs`,
-`sources` and `meta` (schema version, build time, input digest, counts). `item_sources` (vendors, guild shops, mob drops) is
-created empty for material sourcing later.
+`sources` and `meta` (schema version, build time, input digest, counts). Schema 3 (site 0.8.3) adds: `recipe_results`
+rows for HQ1–HQ3 (or `hq` when a source gives no tier) with `confirmed` and `origin`; `recipes.key_item_confirmed`,
+`key_item_note`, `hq_note`, `hq_source_id`; `item_sources` (item, kind `vendor`/`guild`/`gather`/`fish`/`drop`, zone id
+and text, NPC/mob/method name, position, shop price, a JSON `detail`, `origin` `bg-wiki` or `landsandboat`, `confirmed`,
+`source_id`); `zones` (res zones); `desynth`, `desynth_crafts`, `desynth_results`.
 
 The server reads it read-only (`server/refdb.py`: a fresh `mode=ro` connection per request, parameterised queries) on
 127.0.0.1: `GET /api/recipes` (the list, ETag), `/api/recipes/search?q=`, `/api/recipes/detail?key=` (reasons, credits,
-the result item's stats), `/api/items/<id>`, `/api/items?name=` and `/api/refdb` (build info). `ref.db` itself is not served.
+the result item's stats; 0.8.3: HQ results with stats, key item, desynthesis), `/api/recipes/sources?ids=` (0.8.3: material
+sources for up to 200 item ids, plus which recipes desynthesize into them), `/api/items/<id>`, `/api/items?name=` and
+`/api/refdb` (build info). `ref.db` itself is not served.
 
 The recipe list, names and crystal names are the Craft addon's (so `//craft make "<name>"` works). Item ids come from res
 (`en`, then the long name), then the alias table in `tools/recipe_overrides.json`; a name with several ids keeps them all.
@@ -122,10 +129,43 @@ with the reason. Each entry carries `sig` (the Craft recipe it was checked for);
 not applied and the build prints it under "unused research entries". To refresh the overrides, look the recipes up again by
 hand and edit the file; the build itself never goes online, and the site never does either.
 
+### Recipe research (site 0.8.3)
+
+HQ results, crafting key items, desynthesis and material sources come from two committed inputs, each built by a
+developer-only tool in `tools/research/` (not run by the build, the server or the tests; not in the release zip):
+
+- `tools/refdb-sources/landsandboat/item_sources.json`: vendors (NPC shop scripts), guild shops, HELM points, fishing and
+  monster drops for every recipe ingredient and crystal, extracted from a LandSandBoat checkout by
+  `tools/research/lsb_item_sources.py` (needs PyYAML). The file records the LandSandBoat commit and the git blob id of
+  every file it read; `sources.json` lists it (kind `lsb-extract`, GPL-3.0) with its SHA-256. LandSandBoat is a
+  private-server emulator, so these rows are stored as unconfirmed and the page labels them
+  "LandSandBoat (private-server emulator data)".
+- `tools/bgwiki_facts.json`: the retail cross-check from BG-Wiki item pages (who sells or drops an item, where it is
+  gathered or fished; a recipe's HQ results and key item from the craft pages; desynthesis results), with the revision id,
+  permalink and timestamp of every page used. `tools/research/bgwiki_fetch.py` fetches the pages through the MediaWiki API
+  (`items`, then `desynth`; 50 titles per request, 1.5 s apart) and `tools/research/bgwiki_facts.py` turns them, plus the
+  0.8.0 craft pages, into the JSON. Only facts are kept, no page text.
+
+```
+python tools/research/lsb_item_sources.py --lsb ../LandSandBoat --commit <sha> --items web/ref/ref.db
+python tools/research/bgwiki_fetch.py items   --db web/ref/ref.db --out research/bgitems
+python tools/research/bgwiki_fetch.py desynth --db web/ref/ref.db --out research/bgdesynth --skip research/bgitems
+python tools/research/bgwiki_facts.py --items research/bgitems research/bgdesynth --crafts <0.8.0 craft pages>
+python tools/build_refdb.py
+```
+
+`tools/build_extras.py` merges them: a BG-Wiki fact is confirmed; a LandSandBoat source that BG-Wiki also lists (same
+item, kind, zone and name) is folded into the BG-Wiki row; the rest stay unconfirmed. HQ tiers BG-Wiki does not list stay
+unconfirmed, as do key items only LandSandBoat gives. Desynthesis rates are in neither source and are never shown.
+Shop prices are stored as data only (no auction-house data, no price advice). Source rows whose names would trip the
+release name check (`packaging/scrub_check.py`) are left out and counted in the build output.
+
 Tests: `tests/run_all.sh` (fixture check, Python unittest, `node --test`; browser checks only if Playwright is installed;
 `tests/e2e_partial_refresh.py` checks that selections, scroll and focus survive an update and that only changed parts redraw;
-`tests/e2e_recipes.py` checks the Recipes page, its grouping by level, equipment stats and that it requests nothing outside
-127.0.0.1; `tests/test_refdb_endpoints.py` covers the recipe and item endpoints).
+`tests/e2e_recipes.py` checks the Recipes page, its grouping by level, equipment stats, the 0.8.3 tree, shopping list,
+sources, HQ, key item and desynthesis, and that it requests nothing outside 127.0.0.1 (run it against a server on a copy
+of live data with `FFXI_SITE_BASE=http://127.0.0.1:8765 FFXI_RECIPES_CHAR=<key> FFXI_RECIPES_ALCHEMY=<skill>`);
+`tests/recipes-roadmap.test.mjs` covers the tree and shopping-list logic; `tests/test_refdb_endpoints.py` covers the recipe and item endpoints).
 They use a synthetic character (`Testchar`) generated by `tests/fixtures/make_fixtures.py`. Edit the generator, not the
 JSON, and rerun it (`--check` fails when the files and the generator disagree). `tests/test_build_ref.py` needs a
 Windower `res\` folder via `FFXI_RES_DIR`; otherwise those tests are skipped.

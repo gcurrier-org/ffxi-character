@@ -64,7 +64,9 @@ LSB_COLS = ["id", "desynth", "keyItem"] + CRAFTS + ["crystal", "hqCrystal"] + [f
            [f"r{n}" for n in range(1, 5)] + [f"q{n}" for n in range(1, 5)] + ["name", "tag"]
 
 
-def load_lsb(path):
+def load_lsb(path, desynth=False):
+    """LandSandBoat synth_recipes rows: the synthesis rows, or with desynth=True the desynthesis rows (Desynth = 1: the
+    ingredient is the item taken apart, Result and ResultHQ1..3 what it may give)."""
     rows = []
     vrx = re.compile(r"^(--\s?)?INSERT INTO `synth_recipes` VALUES \((.*?)\);\s*(?:--\s*(.*))?$")
     tok = re.compile(r"'(?:[^'\\]|\\.|'')*'|NULL|-?\d+")
@@ -77,12 +79,14 @@ def load_lsb(path):
             continue                                   # the column template line at the end of the file
         d = dict(zip(LSB_COLS, v))
         num = {k: int(x) for k, x in d.items() if k not in ("name", "tag")}
-        if num["desynth"]:
+        if bool(num["desynth"]) != desynth:
             continue
         rows.append({"id": num["id"], "line": ln, "commented": bool(m.group(1)), "note": (m.group(3) or "").strip() or None,
                      "keyItem": num["keyItem"], "skills": {c: num[c] for c in CRAFTS if num[c]},
                      "element": LSB_CRYSTAL.get(num["crystal"]), "ings": [num[f"i{n}"] for n in range(1, 9) if num[f"i{n}"]],
                      "result": num["r1"], "yield": num["q1"],
+                     # ResultHQ1..3 and their quantities (LandSandBoat fills all three on every row)
+                     "hq": [[f"hq{n - 1}", num[f"r{n}"], num[f"q{n}"]] for n in range(2, 5) if num[f"r{n}"]],
                      "name": d["name"].strip("'").replace("\\'", "'").replace("''", "'")})
     return rows
 
@@ -224,6 +228,8 @@ def build(recipes_path, res_dir, lsb_path, overrides_path):
             if lsb_row["keyItem"]:
                 ki = key_items.get(lsb_row["keyItem"])
                 rec["keyItem"] = {"id": lsb_row["keyItem"], "name": ki["en"] if ki else None}
+            rec["lsbHq"] = lsb_row["hq"]
+            rec["lsbYield"] = lsb_row["yield"]
         lsb_reason = {
             "ingredients-only": lambda: "LandSandBoat has this crystal and these ingredients only for another result (%s)" % rows[0]["name"],
             "result-only": lambda: "LandSandBoat lists this result only with a different crystal or ingredients",
