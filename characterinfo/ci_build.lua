@@ -761,4 +761,139 @@ function M.bag(ctx, bag_id)
   d.used, d.max, d.items = used, max, items
   return d, 'ok'
 end
+---------------------------------------------------------------- alter_ego_points (0x08E, incoming only; since 0.3.0)
+local KI_CIPHER_BRACELET = 3361
+local KI_CELESTITE_CASE = 3375
+local AEP_CAP = 1000
+-- Fallback table matching Windower res/alter_ego_points.lua (commit be9975cf, verified on PC1 2026-12-18).
+local AEP_META = {
+  [8]  = {en = 'Max HP',        max_level = 60, gain = 5},
+  [9]  = {en = 'Max MP',        max_level = 60, gain = 2},
+  [10] = {en = 'STR',           max_level = 60, gain = 1},
+  [11] = {en = 'DEX',           max_level = 60, gain = 1},
+  [12] = {en = 'VIT',           max_level = 60, gain = 1},
+  [13] = {en = 'AGI',           max_level = 60, gain = 1},
+  [14] = {en = 'INT',           max_level = 60, gain = 1},
+  [15] = {en = 'MND',           max_level = 60, gain = 1},
+  [16] = {en = 'CHR',           max_level = 60, gain = 1},
+  [17] = {en = 'Combat Skills', max_level = 60, gain = 1},
+  [18] = {en = 'Magic Skills',  max_level = 60, gain = 1},
+}
+local function has_ki(ctx, ki_id)
+  if type(ctx.key_items) ~= 'table' then return nil end
+  for _, id in ipairs(ctx.key_items) do if id == ki_id then return true end end
+  return false
+end
+local function item_name(ctx, item_id)
+  local it = ctx.res and ctx.res.items and ctx.res.items[item_id]
+  return it and it.en or ('Item #' .. tostring(item_id))
+end
+
+function M.alter_ego_points(ctx)
+  local J = ctx.J
+  local unlocked = has_ki(ctx, KI_CIPHER_BRACELET)
+  local d = header(ctx, 'alter_ego_points')
+  d.source = '0x08E'
+  d.unlocked = (unlocked == nil) and J.null or unlocked
+  d.cap = AEP_CAP
+  local st = ctx.state and ctx.state.p08e
+  local parsed = (type(st) == 'table' and type(st.hex) == 'string') and D.p08e(D.unhex(st.hex)) or nil
+  if not parsed then
+    d.unspent = J.null
+    d.totalSpent = J.null
+    d.upgrades = J.array({})
+    d.capturedAt = J.null
+    d.note = (unlocked == false)
+      and 'Alter Ego Points not unlocked (requires Cipher Bracelet key item).'
+      or 'Not yet captured — zone once to capture incoming 0x08E.'
+    return d, (unlocked == false and 'ok' or 'not_received')
+  end
+  local aep_res = ctx.res and ctx.res.alter_ego_points
+  local upgrades, total_spent = J.array({}), 0
+  for _, id in ipairs(D.AEP_IDS) do
+    local meta = AEP_META[id]
+    local r = aep_res and aep_res[id]
+    local name = (r and r.en) or meta.en
+    local max_lv = (r and tonumber(r.max_level)) or meta.max_level
+    local gain = meta.gain
+    local u = parsed.upgrades[id] or {level = 0, nextCost = 0}
+    local spent = D.aep_spent_for_level(u.level)
+    total_spent = total_spent + spent
+    upgrades[#upgrades + 1] = {
+      id = id,
+      name = name,
+      level = u.level,
+      maxLevel = max_lv,
+      gainPerLevel = gain,
+      totalBonus = u.level * gain,
+      nextCost = u.nextCost,
+      spentTotal = spent,
+    }
+  end
+  d.unspent = parsed.unspent
+  d.totalSpent = total_spent
+  d.upgrades = upgrades
+  d.capturedAt = tonumber(st.t) and ctx.iso(st.t) or J.null
+  local live = ctx.live_seen and ctx.live_seen.p08e
+  if ctx.live_seen ~= nil and not live then
+    d.updatedAt = d.capturedAt ~= J.null and d.capturedAt or d.updatedAt
+    return d, 'stale'
+  end
+  return d, 'ok'
+end
+
+---------------------------------------------------------------- celestite (0x08F, incoming only; since 0.3.0)
+local CELESTITE_MIN_SLOTS = 4   -- December 2026 retail has 4 equipment slots (#1-#4); include any higher unlocked slot too
+function M.celestite(ctx)
+  local J = ctx.J
+  local unlocked = has_ki(ctx, KI_CELESTITE_CASE)
+  local d = header(ctx, 'celestite')
+  d.source = '0x08F'
+  d.unlocked = (unlocked == nil) and J.null or unlocked
+  local st = ctx.state and ctx.state.p08f
+  local parsed = (type(st) == 'table' and type(st.hex) == 'string') and D.p08f(D.unhex(st.hex)) or nil
+  if not parsed then
+    d.owned = J.array({})
+    d.sets = J.array({})
+    d.capturedAt = J.null
+    d.note = (unlocked == false)
+      and 'Trust Ascension / Celestite not unlocked (requires Celestite Case key item).'
+      or 'Not yet captured — zone once to capture incoming 0x08F.'
+    return d, (unlocked == false and 'ok' or 'not_received')
+  end
+  local owned = J.array({})
+  for _, idx in ipairs(parsed.owned) do
+    local iid = D.CELESTITE_BASE_ID + idx
+    owned[#owned + 1] = {index = idx, itemId = iid, name = item_name(ctx, iid)}
+  end
+  local sets = J.array({})
+  for _, set in ipairs(parsed.sets) do
+    local slots = J.array({})
+    for s = 1, 10 do
+      local sl = set.slots[s]
+      if s <= CELESTITE_MIN_SLOTS or sl.level > 0 or sl.celestiteIndex > 0 then
+        local eq_id = sl.celestiteIndex > 0 and (D.CELESTITE_BASE_ID + sl.celestiteIndex) or nil
+        slots[#slots + 1] = {
+          slot = sl.slot,
+          level = sl.level,
+          locked = (sl.level == 0),
+          celestiteIndex = sl.celestiteIndex,
+          celestiteItemId = eq_id or J.null,
+          celestiteName = eq_id and item_name(ctx, eq_id) or J.null,
+        }
+      end
+    end
+    sets[#sets + 1] = {id = set.id, name = set.name, slots = slots}
+  end
+  d.owned = owned
+  d.sets = sets
+  d.capturedAt = tonumber(st.t) and ctx.iso(st.t) or J.null
+  local live = ctx.live_seen and ctx.live_seen.p08f
+  if ctx.live_seen ~= nil and not live then
+    d.updatedAt = d.capturedAt ~= J.null and d.capturedAt or d.updatedAt
+    return d, 'stale'
+  end
+  return d, 'ok'
+end
+
 return M

@@ -1,0 +1,279 @@
+{
+  "capturedAt": "2000-01-01T12:00:00+00:00",
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "owned": [
+    {
+      "index": 1,
+      "itemId": 29425,
+      "name": "Celestite (Acc.)"
+    },
+    {
+      "index": 2,
+      "itemId": 29426,
+      "name": "Celestite (Evasion)"
+    },
+    {
+      "index": 3,
+      "itemId": 29427,
+      "name": "Celestite (Attack)"
+    },
+    {
+      "index": 4,
+      "itemId": 29428,
+      "name": "Celestite (Defense)"
+    },
+    {
+      "index": 5,
+      "itemId": 29429,
+      "name": "Celestite (M. Atk.)"
+    },
+    {
+      "index": 6,
+      "itemId": 29430,
+      "name": "Celestite (M. Def.)"
+    }
+  ],
+  "schemaVersion": "0.2",
+  "section": "celestite",
+  "sets": [
+    {
+      "id": 1,
+      "name": "Tank",
+      "slots": [
+        {
+          "celestiteIndex": 4,
+          "celestiteItemId": 29428,
+          "celestiteName": "Celestite (Defense)",
+          "level": 1,
+          "locked": false,
+          "slot": 1
+        },
+        {
+          "celestiteIndex": 0,
+          "celestiteItemId": null,
+          "celestiteName": null,
+          "level": 0,
+          "locked": true,
+          "slot": 2
+        },
+        {
+          "celestiteIndex": 0,
+          "celestiteItemId": null,
+          "celestiteName": null,
+          "level": 0,
+          "locked": true,
+          "slot": 3
+        },
+        {
+          "celestiteIndex": 0,
+          "celestiteItemId": null,
+          "celestiteName": null,
+          "level": 0,
+          "locked": true,
+          "slot": 4
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Melee Fighter",
+      "slots": [
+        {
+          "celestiteIndex": 1,
+          "celestiteItemId": 29425,
+          "celestiteName": "Celestite (Acc.)",
+          "level": 1,
+          "locked": false,
+          "slot": 1
+        },
+        {
+          "celestiteIndex": 0,
+          "celestiteItemId": null,
+          "celestiteName": null,
+          "level": 0,
+          "locked": true,
+          "slot": 2
+        },
+        {
+          "celestiteIndex": 0,
+          "celestiteItemId": null,
+          "celestiteName": null,
+          "level": 0,
+          "locked": true,
+          "slot": 3
+        },
+        {
+          "celestiteIndex": 0,
+          "celestiteItemId": null,
+          "celestiteName": null,
+          "level": 0,
+          "locked": true,
+          "slot": 4
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Ranged Fighter",
+      "slots": [
+        {
+          "celestiteIndex": 1,
+          "celestiteItemId": 29425,
+          "celestiteName": "Celestite (Acc.)",
+          "level": 1,
+          "locked": false,
+          "slot": 1
+        },
+        {
+          "celestiteIndex": 0,
+          "celestiteItemId": null,
+          "celestiteName": null,
+          "level": 0,
+          "locked": true,
+          "slot": 2
+        },
+        {
+          "celestiteIndex": 0,
+          "celestiteItemId": null,
+          "celestiteName": null,
+          "level": 0,
+          "locked": true,
+          "slot": 3
+        },
+        {
+          "celestiteIndex": 0,
+          "celestiteItemId": null,
+          "celestiteName": null,
+          "level": 0,
+          "locked": true,
+          "slot": 4
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Offensive Caster",
+      "slots": [
+        {
+          "celestiteIndex": 5,
+          "celestiteItemId": 29429,
+          "celestiteName": "Celestite (M. Atk.)",
+          "level": 1,
+          "locked": false,
+          "slot": 1
+        },
+        {
+          "celestiteIndex": 0,
+          "celestiteItemId": null,
+          "celestiteName": null,
+          "level": 0,
+          "locked": true,
+          "slot": 2
+        },
+        {
+          "celestiteIndex": 0,
+          "celestiteItemId": null,
+          "celestiteName": null,
+          "level": 0,
+          "locked": true,
+          "slot": 3
+        },
+        {
+          "celestiteIndex": 0,
+          "celestiteItemId": null,
+          "celestiteName": null,
+          "level": 0,
+          "locked": true,
+          "slot": 4
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Healer",
+      "slots": [
+        {
+          "celestiteIndex": 6,
+          "celestiteItemId": 29430,
+          "celestiteName": "Celestite (M. Def.)",
+          "level": 1,
+          "locked": false,
+          "slot": 1
+        },
+        {
+          "celestiteIndex": 0,
+          "celestiteItemId": null,
+          "celestiteName": null,
+          "level": 0,
+          "locked": true,
+          "slot": 2
+        },
+        {
+          "celestiteIndex": 0,
+          "celestiteItemId": null,
+          "celestiteName": null,
+          "level": 0,
+          "locked": true,
+          "slot": 3
+        },
+        {
+          "celestiteIndex": 0,
+          "celestiteItemId": null,
+          "celestiteName": null,
+          "level": 0,
+          "locked": true,
+          "slot": 4
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Support",
+      "slots": [
+        {
+          "celestiteIndex": 2,
+          "celestiteItemId": 29426,
+          "celestiteName": "Celestite (Evasion)",
+          "level": 1,
+          "locked": false,
+          "slot": 1
+        },
+        {
+          "celestiteIndex": 0,
+          "celestiteItemId": null,
+          "celestiteName": null,
+          "level": 0,
+          "locked": true,
+          "slot": 2
+        },
+        {
+          "celestiteIndex": 0,
+          "celestiteItemId": null,
+          "celestiteName": null,
+          "level": 0,
+          "locked": true,
+          "slot": 3
+        },
+        {
+          "celestiteIndex": 0,
+          "celestiteItemId": null,
+          "celestiteName": null,
+          "level": 0,
+          "locked": true,
+          "slot": 4
+        }
+      ]
+    }
+  ],
+  "source": "0x08F",
+  "trigger": "manual",
+  "unlocked": true,
+  "updatedAt": "2000-01-01T12:00:00+00:00"
+}

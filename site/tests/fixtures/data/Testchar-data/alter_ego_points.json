@@ -1,0 +1,132 @@
+{
+  "cap": 1000,
+  "capturedAt": "2000-01-01T12:00:00+00:00",
+  "character": {
+    "key": "testchar",
+    "name": "Testchar"
+  },
+  "generator": {
+    "addon": "CharacterInfo",
+    "version": "0.2.0-spec"
+  },
+  "schemaVersion": "0.2",
+  "section": "alter_ego_points",
+  "source": "0x08E",
+  "totalSpent": 420,
+  "trigger": "manual",
+  "unlocked": true,
+  "unspent": 60,
+  "updatedAt": "2000-01-01T12:00:00+00:00",
+  "upgrades": [
+    {
+      "gainPerLevel": 5,
+      "id": 8,
+      "level": 50,
+      "maxLevel": 60,
+      "name": "Max HP",
+      "nextCost": 6,
+      "spentTotal": 150,
+      "totalBonus": 250
+    },
+    {
+      "gainPerLevel": 2,
+      "id": 9,
+      "level": 12,
+      "maxLevel": 60,
+      "name": "Max MP",
+      "nextCost": 2,
+      "spentTotal": 14,
+      "totalBonus": 24
+    },
+    {
+      "gainPerLevel": 1,
+      "id": 10,
+      "level": 10,
+      "maxLevel": 60,
+      "name": "STR",
+      "nextCost": 2,
+      "spentTotal": 10,
+      "totalBonus": 10
+    },
+    {
+      "gainPerLevel": 1,
+      "id": 11,
+      "level": 10,
+      "maxLevel": 60,
+      "name": "DEX",
+      "nextCost": 2,
+      "spentTotal": 10,
+      "totalBonus": 10
+    },
+    {
+      "gainPerLevel": 1,
+      "id": 12,
+      "level": 30,
+      "maxLevel": 60,
+      "name": "VIT",
+      "nextCost": 4,
+      "spentTotal": 60,
+      "totalBonus": 30
+    },
+    {
+      "gainPerLevel": 1,
+      "id": 13,
+      "level": 10,
+      "maxLevel": 60,
+      "name": "AGI",
+      "nextCost": 2,
+      "spentTotal": 10,
+      "totalBonus": 10
+    },
+    {
+      "gainPerLevel": 1,
+      "id": 14,
+      "level": 30,
+      "maxLevel": 60,
+      "name": "INT",
+      "nextCost": 4,
+      "spentTotal": 60,
+      "totalBonus": 30
+    },
+    {
+      "gainPerLevel": 1,
+      "id": 15,
+      "level": 30,
+      "maxLevel": 60,
+      "name": "MND",
+      "nextCost": 4,
+      "spentTotal": 60,
+      "totalBonus": 30
+    },
+    {
+      "gainPerLevel": 1,
+      "id": 16,
+      "level": 1,
+      "maxLevel": 60,
+      "name": "CHR",
+      "nextCost": 1,
+      "spentTotal": 1,
+      "totalBonus": 1
+    },
+    {
+      "gainPerLevel": 1,
+      "id": 17,
+      "level": 0,
+      "maxLevel": 60,
+      "name": "Combat Skills",
+      "nextCost": 1,
+      "spentTotal": 0,
+      "totalBonus": 0
+    },
+    {
+      "gainPerLevel": 1,
+      "id": 18,
+      "level": 25,
+      "maxLevel": 60,
+      "name": "Magic Skills",
+      "nextCost": 3,
+      "spentTotal": 45,
+      "totalBonus": 25
+    }
+  ]
+}

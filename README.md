@@ -10,7 +10,7 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 **Guides:** [Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Addon](https://github.com/gcurrier-org/ffxi-character/wiki/Addon-Installation), and [Usage](https://github.com/gcurrier-org/ffxi-character/wiki/Site-Usage). Full docs are on the [wiki](https://github.com/gcurrier-org/ffxi-character/wiki).
 
-Current versions: site **0.8.3**, CharacterInfo addon **0.2.4**.
+Current versions: site **0.9.0**, CharacterInfo addon **0.3.0**.
 
 Install the addon once, play, then start the site. The addon writes `characters.json` and a `<Name>-data\` folder into `FFXI-Character` (by default a folder beside Windower4); the site reads them.
 
@@ -67,6 +67,16 @@ stats when it is equipment), and a result that can be desynthesized is flagged w
 sources do not agree on, or only one emulator source gives, is marked unconfirmed; desynthesis rates are not in the
 sources and are not shown. `//craft make` requires the Windower Craft addon. All of it is in `web/ref/ref.db`; the page
 still looks nothing up online.
+
+**Trust Ascension — Alter Ego Points & Celestite (site 0.9.0, addon 0.3.0):** CharacterInfo 0.3.0 passively records
+incoming zoning packets `0x08E` (Alter Ego Points) and `0x08F` (Celestite equipment) into `alter_ego_points.json`
+and `celestite.json` — strictly read-only, with no outgoing packets. The **Trusts** page adds a **Trust Ascension**
+section showing unspent points (`X / 1,000`), total spent, all 11 upgrades (Max HP, Max MP, STR, DEX, VIT, AGI, INT,
+MND, CHR, Combat Skills, Magic Skills) with level, bonus, next cost and progress bar, plus your registered Celestite
+items and what is equipped across all 6 combat types (slots #1–#4). The **Stats** page adds a compact Alter Ego Points
+summary card with a jump link to Trusts. Older character data written before addon 0.3.0 continues to work cleanly and
+shows a note instead of empty numbers. To capture the new sections, reload the addon in game
+(`//lua reload characterinfo`) and zone once.
 
 GNU General Public License, version 3 only (`GPL-3.0-only`), see [LICENSE](LICENSE). Copyright (c) 2026 FFXI Character Info contributors.
 

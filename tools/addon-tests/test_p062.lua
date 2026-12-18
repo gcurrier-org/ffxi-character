@@ -75,7 +75,7 @@ local src = assert(io.open(root .. '/characterinfo/characterinfo.lua')):read('*a
 local line = src:match("[^\n]*id == 0x062[^\n]*")
 check('characterinfo.lua: 0x062 is handled in the incoming chunk event only, stored via D.p062', line and line:find("D.p062%(original%)") and not line:find('inject'), line)
 check('characterinfo.lua: no outgoing 0x062 anywhere', not src:find("packets.new%('outgoing', *0x062") and not src:find("outgoing', *0x62"))
-check('characterinfo.lua: version 0.2.4', src:find("_addon.version = '0.2.4'") ~= nil)
+check('characterinfo.lua: version >= 0.2.4', src:find("_addon.version = '0%.3%.0'") ~= nil or src:find("_addon.version = '0%.2%.4'") ~= nil)
 
 print(string.format('addon 0x062 tests: %d/%d passed', n - fails, n))
 os.exit(fails == 0 and 0 or 1)

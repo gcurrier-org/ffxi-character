@@ -6,19 +6,20 @@ import { normalizeState } from "../lib/state.js";
 import { fmtNum, fmtTime, age } from "../lib/format.js";
 import { attributeRows, combatRows, gearChangedSince, notSentRows, magicSkills, RESISTS, skillsByCategory, currencyGroups, enchantmentBadge, joinSpells } from "../lib/joins.js";
 import { dataTable } from "../table.js";
+import { summarizeAep } from "../lib/ascension.js";
 import { makeTabs, mountTabs } from "../tabs.js";
 
 const pretty = (k) => k.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 
-const KEYS = ["status", "profile_stats", "skills", "equipment", "merits", "job_points", "currencies", "spells"];
+const KEYS = ["status", "profile_stats", "skills", "equipment", "merits", "job_points", "currencies", "spells", "alter_ego_points"];
 // which files each tab is drawn from (a partial refresh redraws only the tabs whose files changed)
 const TAB_DEPS = {
-  overview: ["status", "profile_stats", "skills", "equipment"], spells: ["spells", "status"], skills: ["skills"],
+  overview: ["status", "profile_stats", "skills", "equipment", "alter_ego_points"], spells: ["spells", "status"], skills: ["skills"],
   equipment: ["equipment"], merits: ["merits", "job_points", "status"], currencies: ["currencies"],
 };
 
 initPage("stats", async ({ main, data, char, onUpdate }) => {
-  let [status, profile, skills, equipment, merits, jp, currencies, spells] = await Promise.all(KEYS.map((k) => data.section(k)));
+  let [status, profile, skills, equipment, merits, jp, currencies, spells, aep] = await Promise.all(KEYS.map((k) => data.section(k)));
   let enums = null;
   try { enums = await loadRef("enums"); } catch (e) { main.append(callout("warn", "This install is incomplete.", "Re-extract the release zip into the site folder so the reference files are present. Names fall back to the addon's own.")); }
   const missing = (sec, what) => el("p", { class: "empty", text: sec.error === "missing" ? `${what} has not been captured yet.` : `${what} could not be read (${sec.error}). Reload in a moment.` });
@@ -68,6 +69,23 @@ initPage("stats", async ({ main, data, char, onUpdate }) => {
       el("h3", { text: "Not sent by the game" }), notSentList(p, magicSkills(skills.data, enums))));
   } else grid.append(card("Attributes", null, missing(profile, "Profile stats")));
   overview.append(grid);
+  // ---- compact Alter Ego Points summary card (site 0.9.0)
+  {
+    const aepSum = summarizeAep(aep.data);
+    const link = el("a", { class: "aep-link", href: "trusts.html?c=" + encodeURIComponent(char.key) + "#trust-ascension", text: "Open Trust Ascension on Trusts page →" });
+    const aepCard = aepSum.state === "ready"
+      ? card("Alter Ego Points", el("span", {}, fileStatus(aep), " ", srcLine("packet " + aepSum.source, aepSum.capturedAt || aep.entry?.updatedAt)),
+          el("dl", { class: "kv kv4" },
+            el("dt", { text: "Unspent" }), el("dd", { text: fmtNum(aepSum.unspent) + " / " + fmtNum(aepSum.cap) }),
+            el("dt", { text: "Total spent" }), el("dd", { text: fmtNum(aepSum.totalSpent) + " / " + fmtNum(aepSum.maxPossible) }),
+            el("dt", { text: "Maxed upgrades" }), el("dd", { text: aepSum.maxedCount + " / " + aepSum.totalUpgrades }),
+            el("dt", { text: "Details" }), el("dd", {}, link)))
+      : card("Alter Ego Points", fileStatus(aep),
+          el("p", { class: "small", text: aepSum.state === "missing" ? "Not captured yet (requires CharacterInfo 0.3.0+ and zoning once)." : aepSum.note }),
+          link);
+    aepCard.classList.add("aep-summary-card");
+    overview.append(aepCard);
+  }
 
   // ---- skills
   const skillsBody = (T.skills = el("div"));
@@ -158,7 +176,7 @@ initPage("stats", async ({ main, data, char, onUpdate }) => {
   onUpdate(async ({ changed }) => {
     const tabs = Object.keys(TAB_DEPS).filter((k) => TAB_DEPS[k].some((d) => changed.has(d)));
     if (!tabs.length) return [];
-    [status, profile, skills, equipment, merits, jp, currencies, spells] = await Promise.all(KEYS.map((k) => data.section(k)));
+    [status, profile, skills, equipment, merits, jp, currencies, spells, aep] = await Promise.all(KEYS.map((k) => data.section(k)));
     const next = bodies();
     const LABEL = { overview: "Attributes & combat", spells: "Spells", skills: "Skills", equipment: "Equipment", merits: "Merits & JP", currencies: "Currencies" };
     const done = [];

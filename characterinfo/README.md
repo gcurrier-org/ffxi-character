@@ -1,4 +1,4 @@
-# CharacterInfo 0.2.4 (Windower 4 addon)
+# CharacterInfo 0.3.0 (Windower 4 addon)
 
 Writes one character's data as JSON files for the FFXI-Character site, following **CharacterInfo data spec v0.2**
 (`schemaVersion "0.2"`; schemas in `spec/schemas/`). It is meant to replace fullstatdump, fullcurrdump,
@@ -17,6 +17,7 @@ Status: **built and tested offline only (2026-11-28). Installed on PC1 as a new 
     manifest.json                    one entry per existing file: key, path, schemaVersion, updatedAt, status
     status.json profile_stats.json skills.json equipment.json merits.json job_points.json currencies.json
     weaponskills.json abilities.json key_items.json spells.json trusts.json missions.json quests.json travel.json
+    alter_ego_points.json celestite.json
     bags/<api>.json                  inventory safe storage temporary locker satchel sack case wardrobe safe2
                                      wardrobe2..wardrobe8 recycle  (file name = res.bags api name)
 ```
