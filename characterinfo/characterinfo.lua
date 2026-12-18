@@ -147,6 +147,9 @@ crumb('require ci_build done')
 crumb('require ci_store')
 local S = require('ci_store')
 crumb('require ci_store done')
+crumb('require ci_aepdump')
+local AEP = require('ci_aepdump')   -- temporary debug helper for //ci aepdump (passive 0x08E/0x08F recording)
+crumb('require ci_aepdump done')
 
 ---------------------------------------------------------------- settings
 local SECTION_ORDER = {'status', 'profile_stats', 'skills', 'equipment', 'merits', 'job_points', 'currencies',
@@ -1089,6 +1092,45 @@ local function begin_window(trigger)
     checkparam_auto('login', 3)
   end)
 end
+---------------------------------------------------------------- //ci aepdump (TEMPORARY debug command, working branch only)
+-- Passively records incoming 0x08E (Alter Ego Points) and 0x08F (Celestite State) from the moment the addon loads.
+-- Read-only toward the game: nothing is sent, injected or requested. //ci aepdump writes only aep_dump.txt next to this
+-- file (windower.addon_path); it never touches manifest.json or any <Name>-data JSON file.
+local aep_state = AEP.new()
+aep_state.loadedIso = T.iso()
+local function aep_zone()
+  local ok, info = pcall(windower.ffxi.get_info)
+  if not ok or type(info) ~= 'table' then return nil end
+  return info
+end
+windower.register_event('incoming chunk', function(id, original)
+  if id == 0x08E or id == 0x08F then
+    pcall(function()
+      local info = aep_zone() or {}
+      local z = info.zone
+      local zn = z and res.zones and res.zones[z] and res.zones[z].en or nil
+      AEP.record(aep_state, id, original, {t = os.time(), iso = T.iso(), zone = z, zoneName = zn, loggedIn = info.logged_in})
+    end)
+  end
+end)
+local function cmd_aepdump()
+  local path = (windower.addon_path:gsub('\\', '/')) .. 'aep_dump.txt'
+  for _, l in ipairs(AEP.summary(aep_state)) do chat(l) end
+  local okp, player = pcall(windower.ffxi.get_player)
+  local body = AEP.render(aep_state, {version = _addon.version, generatedIso = T.iso(),
+    charName = okp and type(player) == 'table' and player.name or nil,
+    itemName = function(iid) local it = res.items and res.items[iid]; return it and it.en or nil end})
+  -- plain text file: write it directly (ci_io's atomic write checks for a JSON ending)
+  local f, werr = io.open(path, 'wb')
+  local wrote = false
+  if f then wrote = f:write(body) ~= nil; f:close() end
+  if wrote then chat('aepdump: wrote ' .. path)
+  else chat('aepdump: could not write ' .. path .. ' (' .. tostring(werr) .. ')', 123) end
+  if aep_state.n[0x08E] == 0 or aep_state.n[0x08F] == 0 then
+    chat('aepdump: a missing packet may arrive on zoning; if not, open its menu once and run //ci aepdump again')
+  end
+end
+
 windower.register_event('load', function()
   crumb('load handler body')
   chat('v' .. _addon.version .. ' loaded. //ci help for commands.')
@@ -1136,6 +1178,7 @@ local HELP = {
   '//ci request <stats|currencies>  - send the client\'s own info request once (needs allow_packet_requests)',
   '//ci capture <on|off|note text>  - log menu packets (0x032/0x033/0x034/0x05C) to data/_capture for layout checks',
   '//ci maw <add|remove|list> [zone]  - manual Cavernous Maw overrides (present-day / [S])',
+  '//ci aepdump  - temporary debug: write recorded incoming 0x08E/0x08F packets to aep_dump.txt (read-only)',
   '//ci maw abyssea <add|remove|list> [zone]  - manual Abyssea Cavernous Maw overrides (destination zone id, catalog maw:abyssea:<zone>)',
   '//ci import navrouter  - one-time read-only import of NavRouter HP/SG/maw state for this character',
 }
@@ -1371,6 +1414,7 @@ windower.register_event('addon command', function(cmd, ...)
       if a == 'on' then capture_set(true) elseif a == 'off' then capture_set(false)
       elseif a == 'note' then capture_write({t = T.iso(), note = table.concat(args, ' ', 2)}); chat('note logged')
       else chat('usage: //ci capture <on|off|note text>', 123) end
+    elseif cmd == 'aepdump' then cmd_aepdump()
     elseif cmd == 'maw' then cmd_maw(unpack(args))
     elseif cmd == 'import' and args[1] and args[1]:lower() == 'navrouter' then import_navrouter()
     else chat('unknown command; //ci help', 123) end
