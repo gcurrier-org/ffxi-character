@@ -93,6 +93,25 @@ function wsIds(doc) {
   return ids(all);
 }
 
+function aepSnap(doc) {
+  if (!doc || doc.unspent == null || !Array.isArray(doc.upgrades) || !doc.upgrades.length) return null;
+  const upgrades = {};
+  for (const u of doc.upgrades) if (u && u.id != null) upgrades[String(u.id)] = { name: u.name || ("#" + u.id), level: Number(u.level) || 0 };
+  return { unspent: Number(doc.unspent) || 0, upgrades };
+}
+
+function celestiteSnap(doc) {
+  if (!doc || !Array.isArray(doc.sets) || !doc.sets.length) return null;
+  const owned = (doc.owned || []).map((o) => ({ id: Number(o.itemId), name: o.name || ("Item #" + o.itemId) })).sort((a, b) => a.id - b.id);
+  const equipped = {};
+  for (const s of doc.sets) {
+    for (const sl of s.slots || []) {
+      if (!sl.locked) equipped[s.name + " #" + sl.slot] = sl.celestiteName || "(empty)";
+    }
+  }
+  return { owned, equipped };
+}
+
 function meritsSnap(doc) {
   if (!doc) return null;
   const invested = {};
@@ -149,6 +168,10 @@ export function takeSnapshot(docs, now = Date.now()) {
   if (ws) snap.weaponskills = ws;
   const mer = meritsSnap(d.merits);
   if (mer) snap.merits = mer;
+  const aep = aepSnap(d.alterEgoPoints);
+  if (aep) snap.alterEgoPoints = aep;
+  const cel = celestiteSnap(d.celestite);
+  if (cel) snap.celestite = cel;
   const jp = jpSnap(d.jobPoints);
   if (jp) snap.jobPoints = jp;
   return snap;
@@ -317,6 +340,32 @@ export function diffSnapshots(prev, curr, names = {}) {
     const g = group("merits", "Merits", items);
     if (g) groups.push(g);
   }
+  if (prev.alterEgoPoints && curr.alterEgoPoints) {
+    const items = [];
+    if (prev.alterEgoPoints.unspent !== curr.alterEgoPoints.unspent) {
+      items.push({ kind: "num", label: "Unspent Alter Ego Points", from: prev.alterEgoPoints.unspent, to: curr.alterEgoPoints.unspent, delta: curr.alterEgoPoints.unspent - prev.alterEgoPoints.unspent });
+    }
+    const ua = prev.alterEgoPoints.upgrades || {}, ub = curr.alterEgoPoints.upgrades || {};
+    for (const k of [...new Set([...Object.keys(ua), ...Object.keys(ub)])].sort((x, y) => Number(x) - Number(y))) {
+      const a = ua[k]?.level || 0, b = ub[k]?.level || 0;
+      if (a !== b) items.push({ kind: "num", label: ub[k]?.name || ua[k]?.name || ("Upgrade #" + k), from: a, to: b, delta: b - a });
+    }
+    const g = group("alter_ego_points", "Alter Ego Points", items);
+    if (g) groups.push(g);
+  }
+  if (prev.celestite && curr.celestite) {
+    const items = [];
+    const oa = new Map((prev.celestite.owned || []).map((o) => [o.id, o.name]));
+    const ob = new Map((curr.celestite.owned || []).map((o) => [o.id, o.name]));
+    for (const [id, name] of ob) if (!oa.has(id)) items.push({ kind: "added", label: "Registered " + name });
+    for (const [id, name] of oa) if (!ob.has(id)) items.push({ kind: "removed", label: "Removed " + name });
+    const ea = prev.celestite.equipped || {}, eb = curr.celestite.equipped || {};
+    for (const k of [...new Set([...Object.keys(ea), ...Object.keys(eb)])].sort()) {
+      if ((ea[k] || "(empty)") !== (eb[k] || "(empty)")) items.push({ kind: "changed", label: k, from: ea[k] || "(empty)", to: eb[k] || "(empty)" });
+    }
+    const g = group("celestite", "Celestite", items);
+    if (g) groups.push(g);
+  }
 
   if (prev.jobPoints && curr.jobPoints) {
     const items = [];
@@ -383,6 +432,8 @@ export async function loadChangeDocs(data) {
     pick("weaponskills", "weaponskills"),
     pick("merits", "merits"),
     pick("job_points", "jobPoints"),
+    pick("alter_ego_points", "alterEgoPoints"),
+    pick("celestite", "celestite"),
   ]);
   const docs = Object.fromEntries(pairs);
   const bagEntries = typeof data.entries === "function" ? data.entries("bag.") : [];

@@ -82,6 +82,20 @@
       "updatedAt": "2000-01-01T12:00:00+00:00"
     },
     {
+      "key": "alter_ego_points",
+      "path": "alter_ego_points.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
+      "key": "celestite",
+      "path": "celestite.json",
+      "schemaVersion": "0.2",
+      "status": "ok",
+      "updatedAt": "2000-01-01T12:00:00+00:00"
+    },
+    {
       "key": "missions",
       "path": "missions.json",
       "schemaVersion": "0.2",

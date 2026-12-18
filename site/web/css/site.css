@@ -715,3 +715,25 @@ mark { background: #5a4a1a; color: var(--ink); border-radius: 2px; padding: 0 1p
 .src-emulator { margin: 2px 0 0 0; color: var(--ink-mute); }
 .src-emulator > summary { cursor: pointer; }
 @media (max-width: 760px) { .recipe-split { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); } }
+
+/* site 0.9.0: Trust Ascension (Alter Ego Points & Celestite) */
+.ascension-section { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+.ascension-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.ascension-head h2 { margin: 0; font-size: 1.15rem; color: var(--gold); }
+.aep-bar-wrap { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+.aep-progress { flex: 1; height: 8px; appearance: none; -webkit-appearance: none; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-2); overflow: hidden; }
+.aep-progress::-webkit-progress-bar { background: var(--bg-2); border-radius: 999px; }
+.aep-progress::-webkit-progress-value { background: linear-gradient(90deg, #b8913a, var(--gold)); border-radius: 999px; }
+.aep-progress.maxed::-webkit-progress-value { background: linear-gradient(90deg, #4b8f5c, #72c484); }
+.aep-progress::-moz-progress-bar { background: linear-gradient(90deg, #b8913a, var(--gold)); border-radius: 999px; }
+.aep-progress.maxed::-moz-progress-bar { background: linear-gradient(90deg, #4b8f5c, #72c484); }
+.cel-owned-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
+.cel-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-2); font-size: 0.85rem; }
+.cel-slot-lv { display: inline-block; font-size: 0.75rem; font-weight: 600; color: var(--gold); margin-right: 5px; }
+.cel-slot-empty { color: var(--ink-mute); font-style: italic; }
+.cel-slot-locked { color: var(--ink-dim); opacity: 0.7; }
+.aep-summary-card .aep-link { display: inline-block; margin-top: 6px; color: var(--gold); text-decoration: none; font-size: 0.9rem; }
+.aep-summary-card .aep-link:hover { text-decoration: underline; }
+
+.ascension-section .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 640px) { .ascension-section .stat-grid { grid-template-columns: 1fr; } }

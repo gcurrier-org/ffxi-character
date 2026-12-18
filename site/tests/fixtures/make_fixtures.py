@@ -249,6 +249,72 @@ def f_spells(trusts):
     return head("spells", source="windower-api", spellIds=ids)
 
 
+def f_alter_ego_points():
+    # Verified 2026-12-18 in-game 0x08E shape & values (11 upgrades, cap 1000, NO +1 offset)
+    rows = [
+        (8, "Max HP", 50, 60, 5, 6, 150),
+        (9, "Max MP", 12, 60, 2, 2, 14),
+        (10, "STR", 10, 60, 1, 2, 10),
+        (11, "DEX", 10, 60, 1, 2, 10),
+        (12, "VIT", 30, 60, 1, 4, 60),
+        (13, "AGI", 10, 60, 1, 2, 10),
+        (14, "INT", 30, 60, 1, 4, 60),
+        (15, "MND", 30, 60, 1, 4, 60),
+        (16, "CHR", 1, 60, 1, 1, 1),
+        (17, "Combat Skills", 0, 60, 1, 1, 0),
+        (18, "Magic Skills", 25, 60, 1, 3, 45),
+    ]
+    upgrades = [
+        {
+            "id": i, "name": n, "level": lv, "maxLevel": mx,
+            "gainPerLevel": g, "totalBonus": lv * g, "nextCost": nc, "spentTotal": sp,
+        }
+        for i, n, lv, mx, g, nc, sp in rows
+    ]
+    return head(
+        "alter_ego_points",
+        source="0x08E",
+        unlocked=True,
+        unspent=60,
+        cap=1000,
+        totalSpent=sum(u["spentTotal"] for u in upgrades),
+        upgrades=upgrades,
+        capturedAt=T0,
+    )
+
+
+def f_celestite():
+    # Verified 2026-12-18 in-game 0x08F shape & values
+    owned = [
+        {"index": 1, "itemId": 29425, "name": "Celestite (Acc.)"},
+        {"index": 2, "itemId": 29426, "name": "Celestite (Evasion)"},
+        {"index": 3, "itemId": 29427, "name": "Celestite (Attack)"},
+        {"index": 4, "itemId": 29428, "name": "Celestite (Defense)"},
+        {"index": 5, "itemId": 29429, "name": "Celestite (M. Atk.)"},
+        {"index": 6, "itemId": 29430, "name": "Celestite (M. Def.)"},
+    ]
+    by_idx = {o["index"]: o for o in owned}
+    set_defs = [
+        (1, "Tank", 4),
+        (2, "Melee Fighter", 1),
+        (3, "Ranged Fighter", 1),
+        (4, "Offensive Caster", 5),
+        (5, "Healer", 6),
+        (6, "Support", 2),
+    ]
+    sets = []
+    for sid, sname, eq_idx in set_defs:
+        eq = by_idx[eq_idx]
+        slots = [
+            {"slot": 1, "level": 1, "locked": False, "celestiteIndex": eq_idx, "celestiteItemId": eq["itemId"], "celestiteName": eq["name"]},
+            {"slot": 2, "level": 0, "locked": True, "celestiteIndex": 0, "celestiteItemId": None, "celestiteName": None},
+            {"slot": 3, "level": 0, "locked": True, "celestiteIndex": 0, "celestiteItemId": None, "celestiteName": None},
+            {"slot": 4, "level": 0, "locked": True, "celestiteIndex": 0, "celestiteItemId": None, "celestiteName": None},
+        ]
+        sets.append({"id": sid, "name": sname, "slots": slots})
+    return head("celestite", source="0x08F", unlocked=True, owned=owned, sets=sets, capturedAt=T0)
+
+
 def f_trusts(trusts):
     return head("trusts", source="windower-api", trustIds=trusts)
 
@@ -459,7 +525,7 @@ def build():
     sections = {
         "status": f_status(), "profile_stats": f_profile_stats(), "skills": f_skills(), "equipment": f_equipment(bagc), "merits": f_merits(),
         "job_points": f_job_points(), "currencies": f_currencies(), "weaponskills": f_weaponskills(), "key_items": f_key_items(),
-        "spells": f_spells(trusts), "trusts": f_trusts(trusts), "missions": f_missions(), "quests": f_quests(), "travel": f_travel(False),
+        "spells": f_spells(trusts), "trusts": f_trusts(trusts), "alter_ego_points": f_alter_ego_points(), "celestite": f_celestite(), "missions": f_missions(), "quests": f_quests(), "travel": f_travel(False),
     }
     status = {"profile_stats": "partial", "currencies": "stale", "travel": "partial"}
 

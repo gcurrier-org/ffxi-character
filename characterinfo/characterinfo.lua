@@ -10,13 +10,13 @@ Missing folders are made with one Windows mkdir via os.execute (windower.create_
 No automation: the only packets it ever sends are the client's own menu-style info requests (0x061 char stats,
 0x10F/0x115 currency lists) and only while allow_packet_requests = true. With auto_checkparam (or //ci checkparam) it
 types the game's own "/checkparam <me>" command once after the login delay and after a job change; its result lines are
-read from incoming 0x029 and hidden from the chat log. Craft ranks (0.2.4) are only read from incoming 0x062; nothing
-is sent for them. It never reads or logs credentials,
+read from incoming 0x029 and hidden from the chat log. Craft ranks (0.2.4, 0x062), Alter Ego Points (0.3.0, 0x08E) and Celestite (0.3.0, 0x08F)
+are only read from incoming packets; nothing is sent for them. It never reads or logs credentials,
 and it never exports the server id, account data or the character's entity id.
 ]]
 _addon.name = 'CharacterInfo'
 _addon.author = 'FFXI Character Info contributors'
-_addon.version = '0.2.4'
+_addon.version = '0.3.0'
 _addon.commands = {'ci', 'characterinfo'}
 
 ---------------------------------------------------------------- debug trace (data/trace.log, only with debug = true)
@@ -147,13 +147,10 @@ crumb('require ci_build done')
 crumb('require ci_store')
 local S = require('ci_store')
 crumb('require ci_store done')
-crumb('require ci_aepdump')
-local AEP = require('ci_aepdump')   -- temporary debug helper for //ci aepdump (passive 0x08E/0x08F recording)
-crumb('require ci_aepdump done')
 
 ---------------------------------------------------------------- settings
 local SECTION_ORDER = {'status', 'profile_stats', 'skills', 'equipment', 'merits', 'job_points', 'currencies',
-  'weaponskills', 'abilities', 'key_items', 'spells', 'trusts', 'missions', 'quests', 'travel'}
+  'weaponskills', 'abilities', 'key_items', 'spells', 'trusts', 'alter_ego_points', 'celestite', 'missions', 'quests', 'travel'}
 local defaults = {
   output_root = '../FFXI-Character',      -- relative to windower_path (=> sibling of Windower4) or absolute
   auto_update_zone = true, auto_update_login = true, auto_update_job_change = true,
@@ -429,7 +426,7 @@ local function build_ctx(trigger)
   return {res = res, J = J, iso = T.iso, version = _addon.version, trigger = trigger, now = os.time(),
     char = {name = ch.name, key = ch.key}, player = windower.ffxi.get_player(), info = windower.ffxi.get_info(),
     items = items, spells = windower.ffxi.get_spells(), key_items = windower.ffxi.get_key_items(),
-    abilities = windower.ffxi.get_abilities(), extdata = has_extdata and extdata or nil, state = ch.state, settings = settings,
+    abilities = windower.ffxi.get_abilities(), extdata = has_extdata and extdata or nil, state = ch.state, live_seen = live_seen, settings = settings,
     user_names = load_user_names(),
     prev_ids = function(sec, key)   -- ids already on disk, so a partial get_spells() never replaces a fuller list
       local old = J.decode(read_file(ch.dir .. '/' .. section_path(sec)) or '')
@@ -486,6 +483,7 @@ end
 local bag_attempt = 0
 -- One summary line per update (manual updates always, automatic ones only with announce_auto_updates). No "waiting" notices.
 local report = nil          -- {wrote = {sections}, bags = n, issues = {}, req = {stats = t, currencies = t}}
+local live_seen = {p08e = false, p08f = false}
 local reply_n = {stats = 0, p113 = 0, p118 = 0}   -- live packets seen from the server: stats (0x061), currencies (0x113, 0x118)
 -- awaiting[what] is set when the addon injects the client's own request and cleared when the game's answer has arrived
 -- (stats: one 0x061; currencies: one 0x113 AND one 0x118). While set, the stored values are the last known ones, not fresh.
@@ -559,6 +557,8 @@ local function section_issue(sec, doc, status)
   if sec == 'currencies' then return 'currencies: partial reply from server' end
   if sec == 'merits' then return 'merits: unspent/max not captured yet (0x063 merit list not received)' end
   if sec == 'job_points' then return 'job_points: category ranks not received yet for some jobs (they arrive later by themselves; zone, then //ci update)' end
+  if sec == 'alter_ego_points' then return status == 'stale' and 'alter_ego_points: kept last captured values (zone once to refresh)' or 'alter_ego_points: not captured yet - zone once to capture' end
+  if sec == 'celestite' then return status == 'stale' and 'celestite: kept last captured values (zone once to refresh)' or 'celestite: not captured yet - zone once to capture' end
   if sec == 'travel' then return travel_issue_text(doc) end
   return sec .. ': ' .. tostring(status)
 end
@@ -1002,10 +1002,12 @@ windower.register_event('incoming chunk', function(id, original)
   elseif id == 0x056 then on_056(original)
   elseif id == 0x062 then if D.p062(original) then store('p062', original, D.P062_SIZE); packet_dirty({'skills'}) end   -- craft ranks (incoming only)
   elseif id == 0x08D then packet_dirty({'job_points'})   -- job point ranks arrived (fields.lua 0x08D); get_player().job_points has them now
+  elseif id == 0x08E then if D.p08e(original) then live_seen.p08e = true; store('p08e', original, D.P08E_SIZE); packet_dirty({'alter_ego_points'}) end
+  elseif id == 0x08F then if D.p08f(original) then live_seen.p08f = true; store('p08f', original, D.P08F_SIZE); packet_dirty({'celestite'}) end
   elseif id == 0x008 then
     local v = D.p008(original)
     if v and ch then ch.state.travel = ch.state.travel or {}; ch.state.travel.visited = {hex = D.hex(v.data, 0, 48), t = os.time()}; packet_dirty({'travel'}) end
-  elseif id == 0x055 then packet_dirty({'key_items'})
+  elseif id == 0x055 then packet_dirty({'key_items', 'alter_ego_points', 'celestite'})
   elseif id == 0x034 then
     local m = D.p034(original)
     if not m or not ch then return end
@@ -1046,7 +1048,7 @@ end)
 ---------------------------------------------------------------- lifecycle events
 local function seed_last_packets()   -- packets the client already received before the addon was loaded
   if not (windower.packets and windower.packets.last_incoming) then return end
-  for _, id in ipairs({0x061, 0x113, 0x118, 0x063, 0x056, 0x008, 0x062}) do
+  for _, id in ipairs({0x061, 0x113, 0x118, 0x063, 0x056, 0x008, 0x062, 0x08E, 0x08F}) do
     local ok, d = pcall(windower.packets.last_incoming, id)
     if ok and type(d) == 'string' then
       if id == 0x061 and D.p061(d) then store('p061', d, 0x70, true)
@@ -1055,6 +1057,8 @@ local function seed_last_packets()   -- packets the client already received befo
       elseif id == 0x063 and D.u16(d, 0x04) == 2 then store('p063_2', d, 0x10, true)
       elseif id == 0x063 and D.u16(d, 0x04) == 5 then store('p063_5', d, 0x0C + 6 * 24, true)
       elseif id == 0x062 and D.p062(d) then store('p062', d, D.P062_SIZE, true)
+      elseif id == 0x08E and D.p08e(d) then live_seen.p08e = true; store('p08e', d, D.P08E_SIZE, true)
+      elseif id == 0x08F and D.p08f(d) then live_seen.p08f = true; store('p08f', d, D.P08F_SIZE, true)
       elseif id == 0x056 then local p = D.p056(d); if p and ch then ch.state.p056[p.type] = {hex = D.hex(p.data, 0, 32), t = os.time()} end
       elseif id == 0x008 and ch then local v = D.p008(d); if v then ch.state.travel = ch.state.travel or {}; ch.state.travel.visited = {hex = D.hex(v.data, 0, 48), t = os.time()} end end
     end
@@ -1092,45 +1096,6 @@ local function begin_window(trigger)
     checkparam_auto('login', 3)
   end)
 end
----------------------------------------------------------------- //ci aepdump (TEMPORARY debug command, working branch only)
--- Passively records incoming 0x08E (Alter Ego Points) and 0x08F (Celestite State) from the moment the addon loads.
--- Read-only toward the game: nothing is sent, injected or requested. //ci aepdump writes only aep_dump.txt next to this
--- file (windower.addon_path); it never touches manifest.json or any <Name>-data JSON file.
-local aep_state = AEP.new()
-aep_state.loadedIso = T.iso()
-local function aep_zone()
-  local ok, info = pcall(windower.ffxi.get_info)
-  if not ok or type(info) ~= 'table' then return nil end
-  return info
-end
-windower.register_event('incoming chunk', function(id, original)
-  if id == 0x08E or id == 0x08F then
-    pcall(function()
-      local info = aep_zone() or {}
-      local z = info.zone
-      local zn = z and res.zones and res.zones[z] and res.zones[z].en or nil
-      AEP.record(aep_state, id, original, {t = os.time(), iso = T.iso(), zone = z, zoneName = zn, loggedIn = info.logged_in})
-    end)
-  end
-end)
-local function cmd_aepdump()
-  local path = (windower.addon_path:gsub('\\', '/')) .. 'aep_dump.txt'
-  for _, l in ipairs(AEP.summary(aep_state)) do chat(l) end
-  local okp, player = pcall(windower.ffxi.get_player)
-  local body = AEP.render(aep_state, {version = _addon.version, generatedIso = T.iso(),
-    charName = okp and type(player) == 'table' and player.name or nil,
-    itemName = function(iid) local it = res.items and res.items[iid]; return it and it.en or nil end})
-  -- plain text file: write it directly (ci_io's atomic write checks for a JSON ending)
-  local f, werr = io.open(path, 'wb')
-  local wrote = false
-  if f then wrote = f:write(body) ~= nil; f:close() end
-  if wrote then chat('aepdump: wrote ' .. path)
-  else chat('aepdump: could not write ' .. path .. ' (' .. tostring(werr) .. ')', 123) end
-  if aep_state.n[0x08E] == 0 or aep_state.n[0x08F] == 0 then
-    chat('aepdump: a missing packet may arrive on zoning; if not, open its menu once and run //ci aepdump again')
-  end
-end
-
 windower.register_event('load', function()
   crumb('load handler body')
   chat('v' .. _addon.version .. ' loaded. //ci help for commands.')
@@ -1141,7 +1106,7 @@ windower.register_event('login', function(name)
   init_char(name)
   begin_window('login')
 end)
-windower.register_event('logout', function() active = false; zoning = false; cp.open = false; cp.auto_token = cp.auto_token + 1; window_token = window_token + 1; save_cache(); ch = nil; zone_wait = nil end)
+windower.register_event('logout', function() active = false; live_seen = {p08e = false, p08f = false}; zoning = false; cp.open = false; cp.auto_token = cp.auto_token + 1; window_token = window_token + 1; save_cache(); ch = nil; zone_wait = nil end)
 windower.register_event('unload', function() save_cache() end)
 windower.register_event('zone change', function(new_id, old_id)
   crumb('zone change handler body ' .. tostring(old_id) .. '->' .. tostring(new_id))
@@ -1178,7 +1143,6 @@ local HELP = {
   '//ci request <stats|currencies>  - send the client\'s own info request once (needs allow_packet_requests)',
   '//ci capture <on|off|note text>  - log menu packets (0x032/0x033/0x034/0x05C) to data/_capture for layout checks',
   '//ci maw <add|remove|list> [zone]  - manual Cavernous Maw overrides (present-day / [S])',
-  '//ci aepdump  - temporary debug: write recorded incoming 0x08E/0x08F packets to aep_dump.txt (read-only)',
   '//ci maw abyssea <add|remove|list> [zone]  - manual Abyssea Cavernous Maw overrides (destination zone id, catalog maw:abyssea:<zone>)',
   '//ci import navrouter  - one-time read-only import of NavRouter HP/SG/maw state for this character',
 }
@@ -1186,7 +1150,7 @@ local function section_key(s)
   s = s:lower()
   for _, k in ipairs(SECTION_ORDER) do if k == s or k:sub(1, #s) == s then return k end end
   if s == 'bags' then return 'bags' end
-  local alias = {stats = 'profile_stats', jp = 'job_points', ki = 'key_items', ws = 'weaponskills', currency = 'currencies', mission = 'missions', quest = 'quests', bag = 'bags'}
+  local alias = {stats = 'profile_stats', jp = 'job_points', ki = 'key_items', ws = 'weaponskills', currency = 'currencies', mission = 'missions', quest = 'quests', bag = 'bags', aep = 'alter_ego_points', alter_ego = 'alter_ego_points', ascension = 'celestite'}
   return alias[s]
 end
 local function cmd_update(args)
@@ -1414,7 +1378,6 @@ windower.register_event('addon command', function(cmd, ...)
       if a == 'on' then capture_set(true) elseif a == 'off' then capture_set(false)
       elseif a == 'note' then capture_write({t = T.iso(), note = table.concat(args, ' ', 2)}); chat('note logged')
       else chat('usage: //ci capture <on|off|note text>', 123) end
-    elseif cmd == 'aepdump' then cmd_aepdump()
     elseif cmd == 'maw' then cmd_maw(unpack(args))
     elseif cmd == 'import' and args[1] and args[1]:lower() == 'navrouter' then import_navrouter()
     else chat('unknown command; //ci help', 123) end

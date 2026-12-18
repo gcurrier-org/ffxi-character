@@ -176,4 +176,56 @@ function M.p062(d)
   return {crafts = crafts}
 end
 
+-- 0x08E Alter Ego Points (incoming only; Windower/Lua PR #2594, PR #2542, atom0s/XiPackets 0x008E, LandSandBoat 0x08e;
+-- verified in game 2026-12-18 against Scratcht's Alter Ego Points menu: raw level byte at 0x08+id is the exact menu level,
+-- with NO +1 offset):
+--   0x04 uint16  unspent Alter Ego Points (cap 1000)
+--   0x06 uint16  padding
+--   0x08 uint8[32]  upgrade level per id (ids 8..18 in use: Max HP, Max MP, STR..CHR, Combat Skills, Magic Skills)
+--   0x28 uint16[32] points required for the next level per id
+M.P08E_SIZE = 0x68
+M.AEP_IDS = {8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18}
+function M.aep_spent_for_level(level)
+  local lv = tonumber(level) or 0
+  if lv <= 0 then return 0 end
+  local total = 0
+  for i = 1, lv do total = total + floor((i - 1) / 10) + 1 end
+  return total
+end
+function M.p08e(d)
+  if not M.size_ok(d, M.P08E_SIZE) then return nil end
+  local upgrades = {}
+  for _, id in ipairs(M.AEP_IDS) do
+    upgrades[id] = {id = id, level = u8(d, 0x08 + id), nextCost = u16(d, 0x28 + 2 * id)}
+  end
+  return {unspent = u16(d, 0x04), upgrades = upgrades}
+end
+
+-- 0x08F Celestite State (incoming only; Windower/Lua PR #2593, LandSandBoat 0x08f; verified in game 2026-12-18 against
+-- Scratcht's Trust Ascension menu):
+--   0x04 data[32]  256-bit owned bitfield, LSB first; bit n set => item id 0x72F0 + n (29424 + n)
+--   0x24 data[20]  record 0 (unused by client)
+--   0x38 + 20*(k-1)  sets k = 1..6 (Tank, Melee Fighter, Ranged Fighter, Offensive Caster, Healer, Support):
+--     +0x00 uint8[10] slot levels (0 = locked, 1..15 = slot level)
+--     +0x0A uint8[10] equipped Celestite index (0 = empty, >0 => item id 0x72F0 + index)
+M.P08F_SIZE = 0xB0
+M.CELESTITE_BASE_ID = 0x72F0
+M.CELESTITE_SETS = {'Tank', 'Melee Fighter', 'Ranged Fighter', 'Offensive Caster', 'Healer', 'Support'}
+function M.p08f(d)
+  if not M.size_ok(d, M.P08F_SIZE) then return nil end
+  local raw_bits = M.bits_set(d:sub(0x04 + 1, 0x04 + 32), 256)
+  local owned = {}
+  for _, b in ipairs(raw_bits) do if b > 0 then owned[#owned + 1] = b end end
+  local sets = {}
+  for k = 1, 6 do
+    local base = 0x38 + 20 * (k - 1)
+    local slots = {}
+    for s = 1, 10 do
+      slots[s] = {slot = s, level = u8(d, base + s - 1), celestiteIndex = u8(d, base + 10 + s - 1)}
+    end
+    sets[k] = {id = k, name = M.CELESTITE_SETS[k], slots = slots}
+  end
+  return {owned = owned, sets = sets}
+end
+
 return M
