@@ -16,7 +16,7 @@ and it never exports the server id, account data or the character's entity id.
 ]]
 _addon.name = 'CharacterInfo'
 _addon.author = 'FFXI Character Info contributors'
-_addon.version = '0.3.0'
+_addon.version = '0.3.1'
 _addon.commands = {'ci', 'characterinfo'}
 
 ---------------------------------------------------------------- debug trace (data/trace.log, only with debug = true)
@@ -484,6 +484,14 @@ local bag_attempt = 0
 -- One summary line per update (manual updates always, automatic ones only with announce_auto_updates). No "waiting" notices.
 local report = nil          -- {wrote = {sections}, bags = n, issues = {}, req = {stats = t, currencies = t}}
 local live_seen = {p08e = false, p08f = false}
+-- bags the game finished sending since login (incoming 0x01D); bag_loaded.all after Flag 1 (all bags finished)
+local bag_loaded = {}
+local function note_01d(d)
+  local p = D.p01d(d); if not p then return nil end
+  if p.all then bag_loaded.all = true end
+  for i in pairs(p.done) do bag_loaded[i] = true end
+  return p
+end
 local reply_n = {stats = 0, p113 = 0, p118 = 0}   -- live packets seen from the server: stats (0x061), currencies (0x113, 0x118)
 -- awaiting[what] is set when the addon injects the client's own request and cleared when the game's answer has arrived
 -- (stats: one 0x061; currencies: one 0x113 AND one 0x118). While set, the stored values are the last known ones, not fresh.
@@ -642,21 +650,26 @@ write_dirty = function()
       local in_mh = ctx.info and ctx.info.mog_house
       local bags_ok = mkdirs(ch.dir .. '/bags')
       local n = 0
+      local waiting_bags = {}
       for id = bags_ok and 0 or 18, 17 do                -- bags folder missing: skip all bag writes this time
         local rb = res.bags[id]
         if rb and (dirty_bags.all or dirty_bags[id]) then
           local b = ctx.items(id)
           local empty = type(b) ~= 'table' or (tonumber(b.max) or 0) == 0 or (tonumber(b.count) or 1) == 0
-          local skip = rb.access == 'Mog House' and not in_mh and empty and file_exists(ch.dir .. '/' .. bag_path(rb.api))
-          if not skip then
+          local act = B.bag_decision({access = rb.access, in_mh = in_mh, empty = empty, manual = (trigger == 'manual'),
+            loaded = (bag_loaded.all or bag_loaded[id]) and true or false, file_exists = file_exists(ch.dir .. '/' .. bag_path(rb.api))})
+          if act == 'write' then
             local ok, doc, status = pcall(B.bag, ctx, id)
             if ok and doc and write_doc(bag_path(rb.api), 'bag.' .. rb.api, doc, status) then n = n + 1 end
+          elseif act == 'wait' then
+            waiting_bags[id] = true
+            dbg('bag ' .. rb.api .. ' not loaded by the game yet (no 0x01D): kept as is, written when it finishes')
           end
         end
       end
       wrote[#wrote + 1] = n .. ' bags'
       if rep then rep.bags = rep.bags + n end
-      dirty_bags = {}
+      dirty_bags = waiting_bags                       -- not-yet-loaded bags stay dirty; 0x01D flushes them
     else
       bag_attempt = 0; dirty_bags = {}
       if rep then rep.issues[#rep.issues + 1] = 'bags: inventory not ready - skipped this time' else chat('inventory not ready - bags skipped this time', 123) end
@@ -1001,6 +1014,9 @@ windower.register_event('incoming chunk', function(id, original)
     elseif order == 5 then store('p063_5', original, 0x0C + 6 * 24); packet_dirty({'job_points'}) end
   elseif id == 0x056 then on_056(original)
   elseif id == 0x062 then if D.p062(original) then store('p062', original, D.P062_SIZE); packet_dirty({'skills'}) end   -- craft ranks (incoming only)
+  elseif id == 0x01D then   -- Inventory Finish (read only): a bag, or all bags, finished loading
+    local p = note_01d(original)
+    if p then packet_dirty({}, p.all and true or (p.bag <= 17 and p.bag or true)) end
   elseif id == 0x08D then packet_dirty({'job_points'})   -- job point ranks arrived (fields.lua 0x08D); get_player().job_points has them now
   elseif id == 0x08E then if D.p08e(original) then live_seen.p08e = true; store('p08e', original, D.P08E_SIZE); packet_dirty({'alter_ego_points'}) end
   elseif id == 0x08F then if D.p08f(original) then live_seen.p08f = true; store('p08f', original, D.P08F_SIZE); packet_dirty({'celestite'}) end
@@ -1098,6 +1114,11 @@ local function begin_window(trigger)
 end
 windower.register_event('load', function()
   crumb('load handler body')
+  -- loaded mid-session: the client already holds the last Inventory Finish (0x01D) it received
+  if windower.packets and windower.packets.last_incoming then
+    local ok, d = pcall(windower.packets.last_incoming, 0x01D)
+    if ok and type(d) == 'string' then note_01d(d) end
+  end
   chat('v' .. _addon.version .. ' loaded. //ci help for commands.')
   if ensure_char() then begin_window('load') end
 end)
@@ -1106,7 +1127,7 @@ windower.register_event('login', function(name)
   init_char(name)
   begin_window('login')
 end)
-windower.register_event('logout', function() active = false; live_seen = {p08e = false, p08f = false}; zoning = false; cp.open = false; cp.auto_token = cp.auto_token + 1; window_token = window_token + 1; save_cache(); ch = nil; zone_wait = nil end)
+windower.register_event('logout', function() bag_loaded = {}; active = false; live_seen = {p08e = false, p08f = false}; zoning = false; cp.open = false; cp.auto_token = cp.auto_token + 1; window_token = window_token + 1; save_cache(); ch = nil; zone_wait = nil end)
 windower.register_event('unload', function() save_cache() end)
 windower.register_event('zone change', function(new_id, old_id)
   crumb('zone change handler body ' .. tostring(old_id) .. '->' .. tostring(new_id))
