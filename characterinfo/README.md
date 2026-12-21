@@ -1,4 +1,4 @@
-# CharacterInfo 0.3.0 (Windower 4 addon)
+# CharacterInfo 0.4.0 (Windower 4 addon)
 
 Writes one character's data as JSON files for the FFXI-Character site, following **CharacterInfo data spec v0.2**
 (`schemaVersion "0.2"`; schemas in `spec/schemas/`). It is meant to replace fullstatdump, fullcurrdump,
@@ -18,6 +18,7 @@ Status: **built and tested offline only (2026-11-28). Installed on PC1 as a new 
     status.json profile_stats.json skills.json equipment.json merits.json job_points.json currencies.json
     weaponskills.json abilities.json key_items.json spells.json trusts.json missions.json quests.json travel.json
     alter_ego_points.json celestite.json
+    job_history.json                 (since 0.4.0) append-only list of main/sub job with the local time, on login and job change
     bags/<api>.json                  inventory safe storage temporary locker satchel sack case wardrobe safe2
                                      wardrobe2..wardrobe8 recycle  (file name = res.bags api name)
 ```
@@ -28,6 +29,11 @@ Status: **built and tested offline only (2026-11-28). Installed on PC1 as a new 
   0x061 and `missions.json`/`quests.json` only after 0x056. `currencies.json` and `travel.json` are always written:
   data never received is `status:"not_received"` with `null` values, never `0` or `[]`.
 * Write order is: section files, then `manifest.json`, then `characters.json`.
+* `job_history.json` (since 0.4.0) is not a manifest section: it has the common header plus `entries`, each
+  `{timestamp (ISO 8601 with the local offset), mainJob {abbr,id,level}, subJob {abbr,id,level} or null, trigger "login"|"job_change"}`.
+  Entries are only ever appended; the first one is always written, later ones only when the main or sub job changed (no noise for a login with
+  unchanged jobs). A file the addon cannot read is left as it is. The site (Battle Stats) uses it to tell which job a past fight was played on.
+  After updating the addon, reload it with `//lua reload characterinfo` and capture.
 * Every write is atomic: `<file>.tmp` is written and read back, `<file>` is renamed to `.old`, `.tmp` is renamed to
   `<file>`, and `.old` is removed. On load, `recover()` finishes or rolls back an interrupted swap for every file it owns.
 * `skills.json` (since 0.2.4): each crafting skill (ids 48–57, Fishing to Synergy) can also carry `rank` (0–10, the
@@ -52,9 +58,9 @@ Status: **built and tested offline only (2026-11-28). Installed on PC1 as a new 
 
 | Event | What happens |
 |---|---|
-| `load` (logged in) / `login` (+10 s) | recover files, read caches, seed packets the client already has (`windower.packets.last_incoming`), request 0x061 + currencies (if allowed), write everything |
+| `load` (logged in) / `login` (+10 s) | (0.4.0) first entry in `job_history.json`, or one more if the jobs differ from the last entry; then recover files, read caches, seed packets the client already has (`windower.packets.last_incoming`), request 0x061 + currencies (if allowed), write everything |
 | `zone change` | all sections. Written `zone_debounce_seconds` (3) after the first 0x056 of the zone-in burst, or after `zone_fallback_seconds` (12). Currencies are requested at most every `currency_request_minutes` (30). Maw inference (below). |
-| `job change` | status, profile_stats, abilities, skills, job_points, weaponskills, equipment after `job_change_delay_seconds` (4) |
+| `job change` | (0.4.0) one entry in `job_history.json` at once when the main or sub job changed (read from Windower's job change event, else the player table). Then: status, profile_stats, abilities, skills, job_points, weaponskills, equipment after `job_change_delay_seconds` (4) |
 | incoming 0x061 / 0x062 / 0x113 / 0x118 / 0x063 / 0x056 / 0x055 / 0x008 / 0x08D / 0x034 (HP/SG menus) | cache the packet, then rewrite only the affected sections after `packet_debounce_seconds` (4) |
 | `logout` / `unload` | save caches |
 

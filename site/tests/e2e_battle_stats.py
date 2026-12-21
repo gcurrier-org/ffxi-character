@@ -269,11 +269,87 @@ def scenario_empty_and_upload(pw):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def scenario_jobs(pw):
+    print("== 4) job from status.json (any log date), trusts from ref/trusts.json, no job sidecar")
+    data = open(REAL, "rb").read() if REAL else tb.synthetic().encode()
+    tmp = tempfile.mkdtemp(prefix="ffxi-bs-e2e-")
+    proc = None
+    try:
+        # status.json captured long before the log's date, and a leftover per-log job file that must be ignored
+        root, ddir = make_char(tmp, logs={"Scratcht_2026.12.20.log": data}, status_day="2026-10-01")
+        with open(os.path.join(ddir, "logs", "jobs.json"), "w") as f:
+            json.dump({"Scratcht_2026.12.20.log": "WAR"}, f)
+        proc, base = bh.start_server(root)
+        b = launch(pw)
+        pg = b.new_page(viewport={"width": 1280, "height": 900})
+        w = Watch(pg)
+        pg.goto(base + "/battle_stats.html?c=scratcht")
+        pg.wait_for_selector("#bs-q5", timeout=20000)
+        q3 = pg.locator("#bs-q3").inner_text()
+        check("Q3 names the character's job from status.json although the log is months after the capture", re.search(r"RDM \(Scratcht", q3) is not None, q3[:300])
+        check("a job file next to the logs is ignored (no WAR anywhere in Q3)", not re.search(r"\bWAR\b", q3), q3[:300])
+        check("the character's job is never reported as missing", "not on file yet" not in q3)
+        check("a jobs.json file is not listed as a log", pg.locator("#bs-log option").count() == 2 and "jobs" not in " ".join(pg.locator("#bs-log option").all_inner_texts()).lower())
+        trust_jobs = pg.locator("#bs-q3 .bs-cat").all_inner_texts()
+        check("trust jobs from ref/trusts.json show up (BLM leads nukes via Shantotto)" if REAL else "trust jobs from ref/trusts.json show up", any(re.search(r"BLM \(Shantotto", t) for t in trust_jobs) or not REAL, trust_jobs[:2])
+        low = pg.inner_text("body").lower()
+        check("no mention of a job sidecar file on the page", "jobs.json" not in low and "capture day" not in low)
+        clean_page(pg, w, "job source")
+        b.close()
+    finally:
+        if proc:
+            proc.terminate()
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def scenario_swap(pw):
+    print("== 5) mid-session job swap from job_history.json, and the fallbacks")
+    text = bh.add_timestamps(tb.bs.decode_log(open(REAL, "rb").read()) if REAL else tb.synthetic(), "19:00:00", 2)
+    tmp = tempfile.mkdtemp(prefix="ffxi-bs-e2e-")
+    proc = None
+    try:
+        root, ddir = make_char(tmp, logs={"Scratcht_2026.12.20.log": text.encode(), "Scratcht_2026.12.19.log": (REAL and open(REAL, "rb").read() or tb.synthetic().encode())})
+        swap = "2026-12-20T20:30:00+01:00" if REAL else "2026-12-20T19:01:07+01:00"
+        bh.put_history(ddir, [("2026-12-20T18:30:00+01:00", "RDM", "login"), (swap, "WHM", "job_change")])
+        proc, base = bh.start_server(root)
+        b = launch(pw)
+        pg = b.new_page(viewport={"width": 1280, "height": 900}, device_scale_factor=2)
+        w = Watch(pg)
+        pg.goto(base + "/battle_stats.html?c=scratcht")
+        pg.wait_for_selector("#bs-q5", timeout=20000)
+        # the page starts on every log; pick the timestamped one so the swap sits inside it
+        pg.select_option("#bs-log", label=next(o for o in pg.locator("#bs-log option").all_inner_texts() if "2026.12.20" in o))
+        wait_until(pg, "document.querySelector('#bs-q3') !== null && document.getElementById('bs-q3').innerText.indexOf('WHM (Scratcht') >= 0")
+        q3 = pg.locator("#bs-q3").inner_text()
+        check("Q3 credits fights before the swap to RDM and after it to WHM", "RDM (Scratcht" in q3 and "WHM (Scratcht" in q3, q3[:300])
+        check("Q3 says the job changed during the logs", "Your job changed during these logs (RDM, then WHM)" in q3, q3[:400])
+        rows = [re.sub(r"\s+", " ", t).strip() for t in pg.locator("#bs-q3 details table tbody tr").all_text_contents()]
+        check("the all-jobs table lists both of the character's jobs", any(r.startswith("RDM") for r in rows) and any(r.startswith("WHM") for r in rows), rows[:5])
+        q2 = pg.locator("#bs-q2").inner_text()
+        check("Q2 member tables carry one of the two jobs for the character", re.search(r"Scratcht \(you\)\s+(RDM|WHM)", q2) is not None, q2[:300])
+        if SHOTS:
+            q3b = pg.locator("#bs-q3").bounding_box()
+            pg.screenshot(path=os.path.join(SHOTS, "07-q3-job-swap-mid-session.png"), full_page=True, clip={"x": 0, "y": q3b["y"] - 10, "width": 1280, "height": q3b["height"] + 20})
+        # the untimestamped log of the 19th has no clock: status.json job (RDM), whatever the history says
+        pg.select_option("#bs-log", label=next(o for o in pg.locator("#bs-log option").all_inner_texts() if "2026.12.19" in o))
+        wait_until(pg, "document.getElementById('bs-q3') !== null && document.getElementById('bs-q3').innerText.indexOf('WHM (Scratcht') < 0")
+        q3 = pg.locator("#bs-q3").inner_text()
+        check("an untimestamped log falls back to the status.json job", "RDM (Scratcht" in q3 and "WHM (Scratcht" not in q3 and "Your job changed" not in q3, q3[:300])
+        clean_page(pg, w, "job swap")
+        b.close()
+    finally:
+        if proc:
+            proc.terminate()
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
     with sync_playwright() as pw:
         scenario_real(pw)
         scenario_timestamps(pw)
         scenario_empty_and_upload(pw)
+        scenario_jobs(pw)
+        scenario_swap(pw)
     print("%d checks, %d failed" % (checks, fails))
     print("PASS" if fails == 0 else "FAIL", "e2e_battle_stats")
     sys.exit(1 if fails else 0)

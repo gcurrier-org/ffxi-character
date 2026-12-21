@@ -228,7 +228,9 @@ export function q3Overview(q3) {
   let headline = parts.length ? parts.join("; ") + "." : "No damage dealt in this selection.";
   const lines = [];
   if (q3.job_count <= 1) lines.push("Only one job appears in this selection; more jobs show up here automatically as more logs are added.");
-  if (q3.main_job === null) lines.push("The job you played is not recorded in these logs, so your damage is listed under Unknown. Add logs/jobs.json to name it.");
+  const cj = q3.char_jobs || [];
+  if (cj.length > 1) lines.push("Your job changed during these logs (" + cj.join(", then ") + "); each fight is credited to the job you were on at that time, from job_history.json.");
+  if (q3.main_job === null) lines.push("Your character's job is not on file yet (status.json has no main job), so your damage is listed under Unknown. Reload the CharacterInfo addon in game (//lua reload characterinfo) to record it.");
   return { headline, lines };
 }
 

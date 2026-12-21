@@ -10,7 +10,7 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 **Guides:** [Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Addon](https://github.com/gcurrier-org/ffxi-character/wiki/Addon-Installation), and [Usage](https://github.com/gcurrier-org/ffxi-character/wiki/Site-Usage). Full docs are on the [wiki](https://github.com/gcurrier-org/ffxi-character/wiki).
 
-Current versions: site **0.10.0**, CharacterInfo addon **0.3.0**.
+Current versions: site **0.10.0**, CharacterInfo addon **0.4.0**.
 
 Install the addon once, play, then start the site. The addon writes `characters.json` and a `<Name>-data\` folder into `FFXI-Character` (by default a folder beside Windower4); the site reads them.
 
@@ -77,7 +77,18 @@ skillchains, DoTs); (4) survivability and healing pressure (who took the hits, a
 spikes); (5) how reliably enfeebles and DoTs land versus resist, per enemy tier and spell. Put logs in `<Name>-data\logs\` or use the
 **Upload log** button; pick logs, a date range, an encounter or one fight with the controls. With `<AddTimestamp>true</AddTimestamp>` in
 the Logger settings the curve uses real clock time; without it the page falls back to battle-event buckets and says so. The job is
-not in the log, so it comes from an optional `logs\jobs.json` file or, on the capture day only, from the character's current main job.
+not in the log, so it is cross-referenced against the site's own data, per fight: your character's job is the latest entry of
+`<Name>-data\job_history.json` (new in addon 0.4.0) at or before that fight's `[HH:MM:SS]` time, so a job swap in the middle of a session
+credits the fights before it to the first job and the fights after it to the second. If there is no history, or nothing at or before the fight,
+or the log has no timestamps, it uses the main job in `status.json` (whatever the log's date). Each trust's job comes from the site's trust
+reference data, and anyone else stays Unknown.
+
+**CharacterInfo 0.4.0 — job history:** the addon now appends the main and sub job (with level) and the local time to
+`<Name>-data\job_history.json` once the login window ends (`login`) and whenever you change job (`job_change`); a login with unchanged
+jobs adds nothing, and entries are never rewritten or removed. It reads only Windower's own player data and sends nothing to the game.
+**After updating the addon, reload it in game with `//lua reload characterinfo` and run a capture (`//ci update`, or just zone once) so
+the new addon version shows up on the site.** The history starts from that first capture: fights logged before it use the
+`status.json` job. Addon 0.3.1 (login bag readiness) is a separate branch and has to be merged with 0.4.0.
 
 **Trust Ascension — Alter Ego Points & Celestite (site 0.9.0, addon 0.3.0):** CharacterInfo 0.3.0 passively records
 incoming zoning packets `0x08E` (Alter Ego Points) and `0x08F` (Celestite equipment) into `alter_ego_points.json`

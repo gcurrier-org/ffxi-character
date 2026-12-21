@@ -854,14 +854,13 @@ class Handler:
         name = char.get("name") if isinstance(char.get("name"), str) else key
         store = self.battle_store()
         entries = store.list_logs(ld) if ld else []
-        resolver = battle_stats.JobResolver(ddir, ld)
+        resolver = battle_stats.JobResolver(ddir)   # job_history.json per fight, else status.json mainJob.abbr; trusts come from ref/trusts.json
         for e in entries:
             e["date"] = battle_stats.log_date_from_name(e["name"]) or time.strftime("%Y-%m-%d", time.localtime(e["mtime"]))
-            e["job"] = resolver.job(e["name"], e["date"])
         if what == "logs":
-            return self.send_json(200, {"logs": [{"name": e["name"], "size": e["size"], "date": e["date"], "job": e["job"],
+            return self.send_json(200, {"logs": [{"name": e["name"], "size": e["size"], "date": e["date"],
                                                    "timestamps": battle_stats.sniff_timestamps(e["path"])} for e in entries],
-                                        "folder": "%s-data/logs" % name, "maxBytes": int(self.cfg.get("maxLogBytes") or 0)})
+                                        "charJob": resolver.char_job, "jobHistoryEntries": len(resolver.history), "folder": "%s-data/logs" % name, "maxBytes": int(self.cfg.get("maxLogBytes") or 0)})
 
         def one(qname, limit=200):
             v = qs.get(qname, [""])[0]
@@ -889,7 +888,7 @@ class Handler:
         parsed = []
         for e in picked:
             try:
-                parsed.append(store.parse(e, name, lambda n, _r=resolver, _d=e["date"]: _r.job(n, _d)))
+                parsed.append(store.parse(e, name, resolver))
             except (OSError, ValueError):
                 continue
         if what == "curve":

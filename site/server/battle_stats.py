@@ -927,11 +927,36 @@ def build_curve(logs, char, ref=None, enc="all", fight=None):
 
 
 # ---------------- shared helpers for Q2-Q5
-def _job_of(name, lg, char, ref):
+def _job_of(name, lg, f, char, ref):
+    """The character: the job on that fight (job_history.json at the fight's time, else status.json). A trust: ref/trusts.json by name.
+    Anyone else: unknown, never guessed."""
     if pkey(name) == pkey(char):
-        return lg.get("job")
+        return f.get("job") if "job" in f else lg.get("job")
     t = ref["trusts"].get(pkey(name)) if ref else None
     return t["job"] if t else None
+
+
+def _lineup_char_job(rr):
+    """The character's job across the fights of one lineup: the one used in most of them (ties: the earlier fight)."""
+    seen = collections.Counter()
+    order = []
+    for r in rr:
+        j = r["f"].get("job") if "job" in r["f"] else r["lg"].get("job")
+        if j:
+            if j not in seen:
+                order.append(j)
+            seen[j] += 1
+    return max(order, key=lambda j: (seen[j], -order.index(j))) if order else None
+
+
+def _char_jobs(fl):
+    """Distinct jobs the character played in these fights, in time order."""
+    out = []
+    for lg, f in fl:
+        j = f.get("job") if "job" in f else lg.get("job")
+        if j and j not in out:
+            out.append(j)
+    return out
 
 
 def _present(evs_f, char):
@@ -1020,7 +1045,7 @@ def _q2(fl, evs, char, ref):
                     continue
                 faced = m["melee_hits"] + m["avoided"]
                 tref = ref["trusts"].get(pkey(name)) if ref else None
-                members.append({"name": dname(name, ref), "is_char": is_char, "job": _job_of(name, rr[0]["lg"], char, ref),
+                members.append({"name": dname(name, ref), "is_char": is_char, "job": _lineup_char_job(rr) if is_char else _job_of(name, rr[0]["lg"], rr[0]["f"], char, ref),
                                 "ref_role": tref["role"] if tref else None, "leads": [], "dmg": m["dmg"],
                                 "dmg_pct": _rnd(100.0 * m["dmg"] / tot_dmg) if tot_dmg else 0, "taken": m["taken"], "avoided": m["avoided"],
                                 "faced": faced, "healed": m["healed"], "heal_casts": m["heal_casts"], "support": m["support"],
@@ -1065,8 +1090,8 @@ def _q2(fl, evs, char, ref):
             by_enemy.append({"enemy": en, "lineups": L})
         tiers.append({"tier": tier, "label": TIER_LABEL[tier], "fights": len(tr), "kills": sum(r["kills"] for r in tr), "lineups": lineups,
                       "by_enemy": by_enemy, "metric": "secs_per_kill" if use_time else "pace"})
-    return {"tiers": tiers, "metric": "seconds per kill" if use_time else "battle events per kill",
-            "main_job": next((lg.get("job") for lg, f in fl if lg.get("job")), None)}
+    cj = _char_jobs(fl)
+    return {"tiers": tiers, "metric": "seconds per kill" if use_time else "battle events per kill", "main_job": cj[0] if cj else None, "char_jobs": cj}
 
 
 # ---------------- Q3: best damage type by job
@@ -1102,7 +1127,7 @@ def _q3(fl, evs, char, ref):
         if not a:
             unattrib += e["amt"]
             continue
-        job = _job_of(a, lg, char, ref) or "Unknown"
+        job = _job_of(a, lg, f, char, ref) or "Unknown"
         J = jobs.setdefault(job, {"job": job, "members": collections.Counter(), "cats": collections.defaultdict(lambda: {"total": 0, "n": 0, "max": 0}), "total": 0})
         c = J["cats"][_cat_of(e)]
         c["total"] += e["amt"]
@@ -1132,7 +1157,7 @@ def _q3(fl, evs, char, ref):
             r["share"] = _rnd(100.0 * r["total"] / tot) if tot else 0
         leaders.append({"key": key, "label": label, "rank": rank, "total": tot})
     return {"jobs": out_jobs, "leaders": leaders, "unattributed": unattrib, "job_count": len([j for j in out_jobs if j["job"] != "Unknown"]),
-            "main_job": next((lg.get("job") for lg, f in fl if lg.get("job")), None)}
+            "main_job": (_char_jobs(fl) or [None])[0], "char_jobs": _char_jobs(fl)}
 
 
 # ---------------- Q4: survivability and healing pressure
@@ -1286,36 +1311,70 @@ def sniff_timestamps(path):
 
 
 class JobResolver:
-    """The character's job for a log. The log itself does not say which job was played, so this uses only what is on file:
-    1) logs/jobs.json, {"<log file name>": "RDM"}, which the owner may write; 2) the CharacterInfo status.json main job, but only for a
-    log from the same calendar day as that status capture. Otherwise the job stays unknown (never guessed)."""
+    """The character's job on a given fight, from the site's own data only:
+    1) <Name>-data/job_history.json (CharacterInfo 0.4.0): the latest entry at or before the fight's time. The entries' timestamps are local
+       wall-clock times with a numeric offset; the Logger's [HH:MM:SS] stamps are local wall-clock too, so the offset is dropped and the two are compared
+       directly (the log's date comes from its file name, and the parser already carries the clock across midnight);
+    2) otherwise status.json mainJob.abbr, whatever the log date: used when the history is missing, empty, has nothing at or before the fight,
+       or the log has no timestamps.
+    Trust jobs come from ref/trusts.json (see _job_of); any other combatant stays unknown, never guessed. No other file is read."""
 
-    def __init__(self, ddir, logs_dir):
-        import json
-        self.sidecar, self.status_job, self.status_day = {}, None, None
-        try:
-            with open(os.path.join(logs_dir, "jobs.json"), encoding="utf-8") as f:
-                d = json.load(f)
-            if isinstance(d, dict):
-                self.sidecar = {k: v for k, v in d.items() if isinstance(k, str) and isinstance(v, str) and re.match(r"^[A-Z]{3}$", v)}
-        except (OSError, ValueError):
-            pass
+    def __init__(self, ddir):
+        import json, bisect, hashlib
+        self.fallback = None
+        self.history = []   # [(datetime, "RDM")] oldest first
         try:
             with open(os.path.join(ddir, "status.json"), encoding="utf-8") as f:
                 st = json.load(f)
             mj = (st.get("mainJob") or {}).get("abbr")
-            stamp = ((st.get("vitals") or {}).get("capturedAt")) or st.get("updatedAt")
-            if isinstance(mj, str) and isinstance(stamp, str) and re.match(r"^\d{4}-\d{2}-\d{2}", stamp):
-                self.status_job, self.status_day = mj, stamp[:10]
+            if isinstance(mj, str) and re.match(r"^[A-Z]{3}$", mj):
+                self.fallback = mj
         except (OSError, ValueError, AttributeError):
             pass
+        try:
+            with open(os.path.join(ddir, "job_history.json"), encoding="utf-8") as f:
+                doc = json.load(f)
+            ents = doc.get("entries") if isinstance(doc, dict) else doc
+            rows = []
+            for i, e in enumerate(ents if isinstance(ents, list) else []):
+                try:
+                    ts = e["timestamp"]
+                    abbr = e["mainJob"]["abbr"]
+                    when = datetime.datetime.strptime(ts[:19], "%Y-%m-%dT%H:%M:%S")
+                except (KeyError, TypeError, ValueError):
+                    continue
+                if isinstance(abbr, str) and re.match(r"^[A-Z]{3}$", abbr):
+                    rows.append((when, i, abbr))
+            rows.sort()
+            self.history = [(w, a) for w, _, a in rows]
+        except (OSError, ValueError, AttributeError):
+            pass
+        self._times = [w for w, _ in self.history]
+        self._bisect = bisect.bisect_right
+        self.sig = hashlib.sha1(repr((self.fallback, [(w.isoformat(), a) for w, a in self.history])).encode()).hexdigest()[:12]
 
-    def job(self, name, date):
-        if name in self.sidecar:
-            return self.sidecar[name]
-        if self.status_job and date and date == self.status_day:
-            return self.status_job
-        return None
+    @property
+    def char_job(self):
+        return self.fallback
+
+    def job_at(self, when):
+        """when: naive local datetime of the fight start, or None (no timestamps)."""
+        if when is not None and self.history:
+            i = self._bisect(self._times, when)
+            if i:
+                return self.history[i - 1][1]
+        return self.fallback
+
+    def assign(self, parsed):
+        """Sets fight["job"] on every fight of a parsed log and parsed["job"] to the fallback."""
+        try:
+            base = datetime.datetime.strptime(parsed.get("date") or "", "%Y-%m-%d")
+        except ValueError:
+            base = None
+        for f in parsed["fights"]:
+            ts = f.get("start_ts")
+            f["job"] = self.job_at(base + datetime.timedelta(seconds=ts) if (base is not None and ts is not None and parsed.get("has_ts")) else None)
+        parsed["job"] = self.fallback
 
 
 
@@ -1343,8 +1402,8 @@ class LogStore:
             out.append({"name": e.name, "size": st.st_size, "mtime": st.st_mtime, "path": e.path})
         return out
 
-    def parse(self, entry, char, job_for):
-        key = (entry["path"], entry["size"], entry["mtime"], char, self.ref["sig"] if self.ref else "", job_for(entry["name"]) or "")
+    def parse(self, entry, char, resolver=None):
+        key = (entry["path"], entry["size"], entry["mtime"], char, self.ref["sig"] if self.ref else "", resolver.sig if resolver else "")
         hit = self.cache.get(key)
         if hit is not None:
             self.cache.move_to_end(key)
@@ -1353,7 +1412,8 @@ class LogStore:
             data = f.read()
         date = log_date_from_name(entry["name"]) or datetime.date.fromtimestamp(entry["mtime"]).isoformat()
         p = parse_log(decode_log(data), char, self.ref, entry["name"], date)
-        p["job"] = job_for(entry["name"])
+        if resolver:
+            resolver.assign(p)
         self.cache[key] = p
         while len(self.cache) > self.max_cache:
             self.cache.popitem(last=False)

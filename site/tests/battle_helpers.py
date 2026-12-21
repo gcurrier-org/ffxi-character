@@ -78,6 +78,18 @@ def start_server(root, port=None, timeout=60.0):
     raise RuntimeError("server did not start")
 
 
+def put_history(ddir, rows, as_text=None):
+    """<Name>-data/job_history.json as CharacterInfo 0.4.0 writes it. rows: [(iso timestamp, main abbr, trigger)] (sub job fixed to WHM 49)."""
+    ids = {"RDM": 5, "WHM": 3, "BLM": 4, "WAR": 1}
+    entries = [{"timestamp": ts, "mainJob": {"abbr": a, "id": ids[a], "level": 99}, "subJob": {"abbr": "WHM", "id": 3, "level": 49}, "trigger": trig} for ts, a, trig in rows]
+    doc = {"schemaVersion": "0.2", "section": "job_history", "updatedAt": rows[-1][0] if rows else None, "character": {"name": "Testchar", "key": "testchar"},
+           "generator": {"addon": "CharacterInfo", "version": "0.4.0"}, "entries": entries}
+    path = os.path.join(ddir, "job_history.json")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(as_text if as_text is not None else json.dumps(doc, indent=2))
+    return path
+
+
 def put_log(ddir, fname, text=None, data=None):
     os.makedirs(os.path.join(ddir, "logs"), exist_ok=True)
     p = os.path.join(ddir, "logs", fname)

@@ -301,6 +301,167 @@ class TestAggregation(unittest.TestCase):
         self.assertEqual(d["q5"]["total"], 2 * 5)  # per log: 2 Slow II, Distract II, Flash, Dia III
 
 
+class TestJobResolver(unittest.TestCase):
+    def status_dir(self, status):
+        tmp = tempfile.mkdtemp(prefix="ffxisite-bs-job-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        if status is not None:
+            with open(os.path.join(tmp, "status.json"), "w", encoding="utf-8") as f:
+                f.write(status if isinstance(status, str) else json.dumps(status))
+        return tmp
+
+    def test_reads_mainjob_abbr_from_status_json(self):
+        self.assertEqual(bs.JobResolver(self.status_dir({"mainJob": {"abbr": "RDM", "id": 5, "level": 99, "name": "Red Mage"}})).char_job, "RDM")
+
+    def test_no_date_gate_on_status_json(self):
+        st = {"mainJob": {"abbr": "WAR"}, "updatedAt": "2020-01-01T00:00:00+01:00", "vitals": {"capturedAt": "2020-01-01T00:00:00+01:00"}}
+        self.assertEqual(bs.JobResolver(self.status_dir(st)).char_job, "WAR")
+
+    def test_missing_or_odd_status_is_unknown(self):
+        for st in (None, "not json", {}, {"mainJob": None}, {"mainJob": {}}, {"mainJob": {"abbr": 5}}, {"mainJob": {"abbr": "red mage"}}, [1, 2]):
+            self.assertIsNone(bs.JobResolver(self.status_dir(st)).char_job, st)
+
+    def test_resolver_only_takes_the_data_folder(self):
+        # one argument: the character's data folder. Nothing in the logs folder can change the job.
+        d = self.status_dir({"mainJob": {"abbr": "RDM"}})
+        os.makedirs(os.path.join(d, "logs"))
+        with open(os.path.join(d, "logs", "jobs.json"), "w") as f:
+            json.dump({"x.log": "BLM"}, f)
+        self.assertEqual(bs.JobResolver(d).char_job, "RDM")
+        with self.assertRaises(TypeError):
+            bs.JobResolver(d, os.path.join(d, "logs"))
+
+    # ---- job_history.json, per fight
+    def stamped(self, start="19:00:00"):
+        return bs.parse_log(bh.add_timestamps(synthetic(), start, 2), "Testchar", REF, "Testchar_2026.12.20.log", "2026-12-20")
+
+    def hist_dir(self, rows, status="WAR", **kw):
+        d = self.status_dir({"mainJob": {"abbr": status}} if status else None)
+        if rows is not None:
+            bh.put_history(d, rows, **kw)
+        return d
+
+    def jobs_of(self, p, d):
+        r = bs.JobResolver(d)
+        r.assign(p)
+        return [f["job"] for f in p["fights"]]
+
+    def test_mid_session_swap_splits_the_fights(self):
+        p = self.stamped()   # fights start 19:00:16, 19:01:04, 19:01:10, 19:01:20
+        d = self.hist_dir([("2026-12-20T18:30:00+01:00", "RDM", "login"), ("2026-12-20T19:01:07+01:00", "WHM", "job_change")])
+        self.assertEqual(self.jobs_of(p, d), ["RDM", "RDM", "WHM", "WHM"])
+        self.assertEqual(p["job"], "WAR")   # the status.json job is only the fallback
+
+    def test_entry_exactly_at_the_fight_time_counts(self):
+        p = self.stamped()
+        d = self.hist_dir([("2026-12-20T18:30:00+01:00", "RDM", "login"), ("2026-12-20T19:01:10+01:00", "WHM", "job_change")])
+        self.assertEqual(self.jobs_of(p, d), ["RDM", "RDM", "WHM", "WHM"])
+
+    def test_history_offsets_are_wall_clock(self):
+        p = self.stamped()
+        for off in ("+01:00", "+02:00", "-05:00"):
+            d = self.hist_dir([("2026-12-20T18:30:00" + off, "RDM", "login"), ("2026-12-20T19:01:07" + off, "WHM", "job_change")])
+            self.assertEqual(self.jobs_of(p, d), ["RDM", "RDM", "WHM", "WHM"], off)
+
+    def test_history_is_sorted_and_bad_entries_skipped(self):
+        p = self.stamped()
+        d = self.hist_dir([("2026-12-20T19:01:07+01:00", "WHM", "job_change"), ("2026-12-20T18:30:00+01:00", "RDM", "login")])
+        self.assertEqual(self.jobs_of(p, d), ["RDM", "RDM", "WHM", "WHM"])
+        raw = json.dumps({"entries": [{"timestamp": "yesterday", "mainJob": {"abbr": "BLM"}}, {"timestamp": "2026-12-20T18:30:00+01:00", "mainJob": {"abbr": "red"}},
+                                      {"timestamp": "2026-12-20T18:30:00+01:00"}, 5, {"timestamp": "2026-12-20T18:00:00+01:00", "mainJob": {"abbr": "RDM"}}]})
+        d2 = self.hist_dir([], as_text=raw)
+        self.assertEqual(self.jobs_of(p, d2), ["RDM"] * 4)
+        self.assertEqual(len(bs.JobResolver(d2).history), 1)
+
+    def test_midnight_rollover_in_the_log(self):
+        p = bs.parse_log(bh.add_timestamps(synthetic(), "23:59:30", 2), "Testchar", REF, "Testchar_2026.12.20.log", "2026-12-20")
+        starts = [f["start_ts"] for f in p["fights"]]
+        self.assertTrue(starts[0] < 86400 <= starts[-1], starts)   # the log runs past midnight
+        d = self.hist_dir([("2026-12-20T18:00:00+01:00", "RDM", "login"), ("2026-12-21T00:00:10+01:00", "WHM", "job_change")])
+        jobs = self.jobs_of(p, d)
+        self.assertEqual(jobs, ["WHM" if (s - 86400) >= 10 else "RDM" for s in starts])
+        self.assertEqual(jobs[0], "RDM")
+        self.assertEqual(jobs[-1], "WHM")
+        # entries on both sides of midnight: before the first one the status.json job is used
+        d2 = self.hist_dir([("2026-12-20T23:59:50+01:00", "WHM", "job_change"), ("2026-12-21T00:00:30+01:00", "RDM", "job_change")])
+        self.assertEqual(self.jobs_of(p, d2), [("WHM" if s < 86430 else "RDM") if s >= 86390 else "WAR" for s in starts])
+
+    def test_fallback_to_status_json(self):
+        p = self.stamped()
+        self.assertEqual(self.jobs_of(p, self.hist_dir(None)), ["WAR"] * 4)          # no history file
+        self.assertEqual(self.jobs_of(p, self.hist_dir([])), ["WAR"] * 4)            # empty history
+        self.assertEqual(self.jobs_of(p, self.hist_dir([], as_text="not json at all")), ["WAR"] * 4)
+        late = self.hist_dir([("2026-12-20T20:00:00+01:00", "RDM", "login")])         # nothing at or before the fights
+        self.assertEqual(self.jobs_of(p, late), ["WAR"] * 4)
+        self.assertEqual(self.jobs_of(self.stamped("21:00:00"), late), ["RDM"] * 4)  # ...but fine for later fights
+        self.assertEqual(self.jobs_of(p, self.hist_dir(None, status=None)), [None] * 4)   # nothing anywhere: unknown
+
+    def test_fallback_for_untimestamped_logs_even_with_a_history(self):
+        p = bs.parse_log(synthetic(), "Testchar", REF, "Testchar_2026.12.20.log", "2026-12-20")
+        d = self.hist_dir([("2026-12-20T00:00:00+01:00", "RDM", "login"), ("2026-12-20T12:00:00+01:00", "WHM", "job_change")])
+        self.assertEqual(self.jobs_of(p, d), ["WAR"] * 4)   # no clock in the log: the status.json job, never a guess from the history
+
+    def test_each_log_is_placed_by_its_own_date(self):
+        d = self.hist_dir([("2026-12-19T18:00:00+01:00", "BLM", "login"), ("2026-12-20T18:00:00+01:00", "RDM", "job_change")])
+        a = bs.parse_log(bh.add_timestamps(synthetic(), "19:00:00", 2), "Testchar", REF, "Testchar_2026.12.19.log", "2026-12-19")
+        b = self.stamped()
+        r = bs.JobResolver(d)
+        r.assign(a)
+        r.assign(b)
+        self.assertEqual({f["job"] for f in a["fights"]}, {"BLM"})
+        self.assertEqual({f["job"] for f in b["fights"]}, {"RDM"})
+
+    def test_signature_changes_with_the_history(self):
+        a = bs.JobResolver(self.hist_dir([("2026-12-20T18:30:00+01:00", "RDM", "login")])).sig
+        b = bs.JobResolver(self.hist_dir([("2026-12-20T18:30:00+01:00", "RDM", "login"), ("2026-12-20T19:01:07+01:00", "WHM", "job_change")])).sig
+        self.assertNotEqual(a, b)
+
+    def test_q3_credits_each_fight_to_the_job_played_then(self):
+        p = self.stamped()
+        d = self.hist_dir([("2026-12-20T18:30:00+01:00", "RDM", "login"), ("2026-12-20T19:01:07+01:00", "WHM", "job_change")])
+        bs.JobResolver(d).assign(p)
+        out = bs.build_stats([p], "Testchar", REF, "all")
+        q3 = out["q3"]
+        jobs = {j["job"]: j for j in q3["jobs"]}
+        self.assertIn("Testchar", jobs["RDM"]["members"])
+        self.assertIn("Testchar", jobs["WHM"]["members"])
+        self.assertEqual(q3["char_jobs"], ["RDM", "WHM"])
+        self.assertEqual(q3["main_job"], "RDM")
+        # the character's damage is split between the two jobs, and nothing is lost: the whole equals the all-RDM and all-WHM runs
+        def char_total(rows, job):
+            q = bs.build_stats([rows], "Testchar", REF, "all")["q3"]
+            return {j["job"]: j for j in q["jobs"]}[job]["total"]
+        whole = char_total(self.stamped_with(self.hist_dir([("2026-12-20T18:30:00+01:00", "RDM", "login")])), "RDM")
+        part_rdm, part_whm = jobs["RDM"]["total"], jobs["WHM"]["total"]
+        self.assertEqual(part_rdm + part_whm, whole)
+        self.assertTrue(0 < part_rdm < whole and 0 < part_whm < whole)
+
+    def stamped_with(self, d):
+        p = self.stamped()
+        bs.JobResolver(d).assign(p)
+        return p
+
+    def test_q2_member_job_is_the_one_used_in_most_of_the_lineup_fights(self):
+        rr = [{"f": {"job": "RDM"}, "lg": {}}, {"f": {"job": "WHM"}, "lg": {}}, {"f": {"job": "WHM"}, "lg": {}}]
+        self.assertEqual(bs._lineup_char_job(rr), "WHM")
+        self.assertEqual(bs._lineup_char_job(rr[:2]), "RDM")   # tie: the earlier fight
+        self.assertIsNone(bs._lineup_char_job([{"f": {"job": None}, "lg": {}}]))
+
+    def test_combatant_jobs(self):
+        lg = {"job": "RDM"}
+        f = {"job": "WHM"}
+        self.assertEqual(bs._job_of("Testchar", lg, f, "Testchar", REF), "WHM")                   # the character: the job on that fight
+        self.assertEqual(bs._job_of("Shantotto", lg, f, "Testchar", REF), REF["trusts"][bs.pkey("Shantotto")]["job"])   # a trust: ref/trusts.json
+        self.assertIsNone(bs._job_of("Some Stranger", lg, f, "Testchar", REF))                    # anyone else: unknown, never guessed
+        self.assertIsNone(bs._job_of("Testchar", lg, {"job": None}, "Testchar", REF))
+
+    def test_no_sidecar_in_shipped_sources(self):
+        banned = "jobs" + ".json"
+        for rel in ("server/battle_stats.py", "server/server.py", "web/battle_stats.html", "web/js/pages/battle_stats.js", "web/js/lib/battle_stats.js"):
+            with open(os.path.join(SITE, rel), encoding="utf-8") as f:
+                self.assertNotIn(banned, f.read(), rel)
+
+
 @unittest.skipUnless(os.path.isfile(REAL), "real Logger file not present")
 class TestRealLog(unittest.TestCase):
     @classmethod
@@ -415,8 +576,8 @@ class Api(unittest.TestCase):
         by = {x["name"]: x for x in d["logs"]}
         self.assertFalse(by["Testchar_2026.12.19.log"]["timestamps"])
         self.assertTrue(by["Testchar_2026.12.20.log"]["timestamps"])
-        self.assertEqual(by["Testchar_2026.12.20.log"]["job"], "RDM")   # same day as the status capture
-        self.assertIsNone(by["Testchar_2026.12.19.log"]["job"])         # other day: never guessed
+        self.assertEqual(d["charJob"], "RDM")                           # status.json mainJob.abbr
+        self.assertNotIn("job", by["Testchar_2026.12.19.log"])          # one job for the character, not one per log
         self.assertEqual(d["folder"], "Testchar-data/logs")
 
     def test_stats_all_and_filters(self):
@@ -443,16 +604,101 @@ class Api(unittest.TestCase):
         st, c = self.get("/api/battle-stats/testchar/curve")   # one log with and one without stamps: no real clock
         self.assertEqual(c["mode"], "events")
 
-    def test_job_sidecar_overrides(self):
+    # ---- job resolution: status.json for the character, ref/trusts.json for trusts, nothing else
+    def status_path(self):
+        return os.path.join(self.ddir, "status.json")
+
+    def with_status(self, edit):
+        """Edit status.json for one test and restore it afterwards."""
+        with open(self.status_path(), "rb") as f:
+            raw = f.read()
+        st = json.loads(raw.decode("utf-8"))
+        edit(st)
+        with open(self.status_path(), "w", encoding="utf-8") as f:
+            json.dump(st, f)
+        self.addCleanup(lambda: open(self.status_path(), "wb").write(raw))
+
+    def test_status_job_is_used_for_logs_of_any_date(self):
+        # the status capture is dated 2026-12-20; the 2026-12-19 log (and an old one) still get the character's job
+        for q in ("logs=Testchar_2026.12.19.log", "logs=Testchar_2026.12.20.log", "to=2026-12-19"):
+            st, d = self.get("/api/battle-stats/testchar/stats?" + q)
+            self.assertEqual(st, 200, q)
+            self.assertEqual(d["q3"]["main_job"], "RDM", q)
+            jobs = {j["job"]: j for j in d["q3"]["jobs"]}
+            self.assertIn("RDM", jobs, q)
+            self.assertIn("Testchar", jobs["RDM"]["members"], q)
+        self.with_status(lambda s: (s.update(updatedAt="2026-01-01T00:00:00+01:00"), s["vitals"].update(capturedAt="2026-01-01T00:00:00+01:00")))
+        st, d = self.get("/api/battle-stats/testchar/stats?logs=Testchar_2026.12.19.log")
+        self.assertEqual(d["q3"]["main_job"], "RDM")   # the capture date does not gate it
+
+    def test_per_fight_job_from_job_history(self):
+        p = bh.put_history(self.ddir, [("2026-12-20T18:30:00+01:00", "RDM", "login"), ("2026-12-20T19:01:07+01:00", "WHM", "job_change")])
+        self.addCleanup(os.remove, p)
+        st, d = self.get("/api/battle-stats/testchar/stats?logs=Testchar_2026.12.20.log")
+        self.assertEqual(st, 200)
+        self.assertEqual(d["q3"]["char_jobs"], ["RDM", "WHM"])
+        jobs = {j["job"]: j for j in d["q3"]["jobs"]}
+        self.assertIn("Testchar", jobs["RDM"]["members"])
+        self.assertIn("Testchar", jobs["WHM"]["members"])
+        for tier in d["q2"]["tiers"]:
+            for lu in tier["lineups"]:
+                for m in lu["members"]:
+                    if m["is_char"]:
+                        self.assertIn(m["job"], ("RDM", "WHM"))
+        st, d = self.get("/api/battle-stats/testchar/stats?logs=Testchar_2026.12.19.log")   # no clock in this log: status.json
+        self.assertEqual(d["q3"]["char_jobs"], ["RDM"])
+        st, d = self.get("/api/battle-stats/testchar/logs")
+        self.assertEqual((d["charJob"], d["jobHistoryEntries"]), ("RDM", 2))
+        os.remove(p)
+        st, d = self.get("/api/battle-stats/testchar/stats?logs=Testchar_2026.12.20.log")   # the file went away: back to status.json for every fight
+        self.assertEqual(d["q3"]["char_jobs"], ["RDM"])
+        bh.put_history(self.ddir, [])   # recreated empty so the cleanup above still finds a file
+
+    def test_job_follows_status_json(self):
+        self.with_status(lambda s: s["mainJob"].update(abbr="WHM"))
+        st, d = self.get("/api/battle-stats/testchar/stats")
+        self.assertEqual(d["q3"]["main_job"], "WHM")
+        self.assertIn("WHM", {j["job"] for j in d["q3"]["jobs"]})
+        self.assertEqual(self.get("/api/battle-stats/testchar/logs")[1]["charJob"], "WHM")
+
+    def test_no_status_job_stays_unknown(self):
+        def drop(s):
+            s["mainJob"] = {}
+        self.with_status(drop)
+        st, d = self.get("/api/battle-stats/testchar/stats")
+        self.assertIsNone(d["q3"]["main_job"])
+        jobs = {j["job"] for j in d["q3"]["jobs"]}
+        self.assertIn("Unknown", jobs)
+        self.assertIn("BLM", jobs)   # the trust still gets its reference job
+        self.assertIsNone(self.get("/api/battle-stats/testchar/logs")[1]["charJob"])
+
+    def test_old_jobs_sidecar_file_is_ignored(self):
         p = os.path.join(self.ddir, "logs", "jobs.json")
         with open(p, "w") as f:
-            json.dump({"Testchar_2026.12.19.log": "BLM"}, f)
-        try:
-            st, d = self.get("/api/battle-stats/testchar/logs")
-            by = {x["name"]: x for x in d["logs"]}
-            self.assertEqual(by["Testchar_2026.12.19.log"]["job"], "BLM")
-        finally:
-            os.remove(p)
+            json.dump({"Testchar_2026.12.19.log": "BLM", "Testchar_2026.12.20.log": "WAR"}, f)
+        self.addCleanup(os.remove, p)
+        st, d = self.get("/api/battle-stats/testchar/stats?logs=Testchar_2026.12.19.log")
+        self.assertEqual(d["q3"]["main_job"], "RDM")
+        self.assertNotIn("WAR", {j["job"] for j in d["q3"]["jobs"]})
+        st, d = self.get("/api/battle-stats/testchar/logs")
+        self.assertEqual(d["charJob"], "RDM")
+        self.assertEqual(sorted(x["name"] for x in d["logs"]), ["Testchar_2026.12.19.log", "Testchar_2026.12.20.log"])   # and it is not listed as a log
+
+    def test_trust_jobs_come_from_ref_trusts_json(self):
+        st, d = self.get("/api/battle-stats/testchar/stats")
+        seen = 0
+        for tier in d["q2"]["tiers"]:
+            for lu in tier["lineups"]:
+                for m in lu["members"]:
+                    if m["is_char"]:
+                        self.assertEqual(m["job"], "RDM")
+                        continue
+                    ref = REF["trusts"].get(bs.pkey(m["name"]))
+                    self.assertIsNotNone(ref, m["name"])
+                    self.assertEqual(m["job"], ref["job"], m["name"])
+                    seen += 1
+        self.assertGreaterEqual(seen, 2)
+        self.assertEqual(REF["trusts"][bs.pkey("Shantotto")]["job"], "BLM")
 
     # ---- safety
     def test_unknown_character_and_bad_routes(self):

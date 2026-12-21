@@ -128,8 +128,24 @@ test('Q3 per-type conclusions and the one-line overview', () => {
   const o = q3Overview({ leaders: leaders(), job_count: 1, main_job: null });
   assert.equal(o.headline, 'BLM leads melee; RDM leads weapon skills.');
   assert.match(o.lines[0], /Only one job appears/);
-  assert.match(o.lines[1], /jobs\.json/);
-  assert.equal(q3Overview({ leaders: leaders(), job_count: 3, main_job: 'RDM' }).lines.length, 0);
+  assert.match(o.lines[1], /status\.json has no main job/);
+  assert.match(o.lines[1], /Unknown/);
+  assert.ok(!/jobs\.json/.test(o.lines.join(' ')));
+  assert.match(o.lines[1], /\/\/lua reload characterinfo/);
+  assert.ok(!/jobs\.json/.test(o.lines.join(' ')));
+  assert.equal(q3Overview({ leaders: leaders(), job_count: 3, main_job: 'RDM', char_jobs: ['RDM'] }).lines.length, 0);
+  assert.equal(q3Overview({ leaders: leaders(), job_count: 3, main_job: 'RDM' }).lines.length, 0);   // an older payload without char_jobs
+});
+
+test('Q3 overview says when the job changed mid-session', () => {
+  const o = q3Overview({ leaders: leaders(), job_count: 2, main_job: 'RDM', char_jobs: ['RDM', 'WHM'] });
+  assert.equal(o.lines.length, 1);
+  assert.match(o.lines[0], /Your job changed during these logs \(RDM, then WHM\)/);
+  assert.match(o.lines[0], /each fight is credited to the job you were on at that time, from job_history\.json/);
+  const three = q3Overview({ leaders: leaders(), job_count: 3, main_job: 'RDM', char_jobs: ['RDM', 'WHM', 'BLM'] });
+  assert.match(three.lines[0], /\(RDM, then WHM, then BLM\)|\(RDM, then WHM, BLM\)/);
+  const unknownFirst = q3Overview({ leaders: leaders(), job_count: 1, main_job: null, char_jobs: [] });
+  assert.equal(unknownFirst.lines.length, 2);
 });
 
 test('Q4 conclusion: leak, tank, healing, removals, danger and knock-outs', () => {
