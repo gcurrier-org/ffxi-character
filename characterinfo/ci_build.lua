@@ -896,4 +896,17 @@ function M.celestite(ctx)
   return d, 'ok'
 end
 
+-- Bag write decision (0.3.1). 'keep' = leave the file on disk as it is, 'wait' = keep the bag dirty until the game says
+-- it finished loading it (incoming 0x01D), 'write' = write the bag literally as Windower holds it now.
+-- o = {access, in_mh, empty, file_exists, loaded, manual}
+--  * A Mog House bag read outside the Mog House while empty keeps its file (unchanged 0.2.x rule).
+--  * A bag the game has not finished sending (no 0x01D for it since login) is never written: an empty read then is
+--    indistinguishable from a genuinely empty bag. A manual //ci update writes such a bag only if it holds items.
+--  * Once loaded, an empty bag is written as used 0, items [] (genuinely empty).
+function M.bag_decision(o)
+  if o.access == 'Mog House' and not o.in_mh and o.empty and o.file_exists then return 'keep' end
+  if not o.loaded and not (o.manual and not o.empty) then return 'wait' end
+  return 'write'
+end
+
 return M

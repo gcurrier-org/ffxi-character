@@ -228,4 +228,20 @@ function M.p08f(d)
   return {owned = owned, sets = sets}
 end
 
+-- Incoming 0x01D Inventory Finish (Windower 4 libs/packets/fields.lua): Flag @0x04 (0 = one bag finished updating,
+-- 1 = finished loading all bags), Bag @0x05 (0x12 when Flag is 1), bag bits @0x08 for bags 0..17 (true = finished;
+-- false does not necessarily mean unfinished). Read only.
+M.P01D_SIZE = 0x0C
+function M.p01d(d)
+  if type(d) ~= 'string' or #d < 0x0B then return nil end
+  local flag, bag = u8(d, 0x04), u8(d, 0x05)
+  local done = {}
+  for i = 0, 17 do
+    local byte = u8(d, 0x08 + math.floor(i / 8))
+    if math.floor(byte / 2 ^ (i % 8)) % 2 == 1 then done[i] = true end
+  end
+  if flag == 0 and bag <= 17 then done[bag] = true end
+  return {flag = flag, bag = bag, all = (flag == 1), done = done}
+end
+
 return M

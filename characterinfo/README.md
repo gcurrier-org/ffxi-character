@@ -1,4 +1,4 @@
-# CharacterInfo 0.3.0 (Windower 4 addon)
+# CharacterInfo 0.3.1 (Windower 4 addon)
 
 Writes one character's data as JSON files for the FFXI-Character site, following **CharacterInfo data spec v0.2**
 (`schemaVersion "0.2"`; schemas in `spec/schemas/`). It is meant to replace fullstatdump, fullcurrdump,
@@ -191,3 +191,18 @@ has seen in its own cache, and (2) fills parts it never saw from FullStatDump's 
    outputs. Their bit-to-mission mapping is not verified.
 3. Manifest `stale` (since 0.2.3) is written for `currencies` and `profile_stats` only, when the addon asked the game for fresh values and no answer has arrived. `currencies.json` then carries the last-received time as `updatedAt`; the values are the last ones received. The next answer rewrites the section as `ok`.
 4. No auto-detection of a character rename. The data folder is keyed by name.
+
+## Bag readiness (0.3.1)
+
+Bags are written only after the game has finished sending them since login. The addon reads incoming `0x01D`
+(Inventory Finish; Windower 4 `libs/packets/fields.lua`): `Flag` @0x04 is 0 when one bag finished updating and 1 when all
+bags finished loading; `Bag` @0x05 names the bag (0x12 with Flag 1); the bag bits @0x08 cover bags 0-17, where a set bit
+means finished and a clear bit does not necessarily mean unfinished. Rules (`ci_build.bag_decision`):
+
+* Not yet finished: the bag stays dirty and its file on disk is left as is (an empty read then cannot be told from a
+  really empty bag); it is written as soon as `0x01D` reports it. A manual `//ci update` writes an unconfirmed bag only
+  when it holds items.
+* Finished: written literally, slot by slot (an empty bag becomes `used: 0, items: []`).
+* Mog House bags read outside the Mog House while empty still keep their file (unchanged).
+* The finished state is cleared on logout; when the addon is loaded mid-session it starts from the last `0x01D` the client
+  holds (`windower.packets.last_incoming`). Nothing is ever sent to the server for this.

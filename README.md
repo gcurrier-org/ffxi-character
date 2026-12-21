@@ -10,7 +10,7 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 **Guides:** [Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Addon](https://github.com/gcurrier-org/ffxi-character/wiki/Addon-Installation), and [Usage](https://github.com/gcurrier-org/ffxi-character/wiki/Site-Usage). Full docs are on the [wiki](https://github.com/gcurrier-org/ffxi-character/wiki).
 
-Current versions: site **0.9.0**, CharacterInfo addon **0.3.0**.
+Current versions: site **0.9.0**, CharacterInfo addon **0.3.1**.
 
 Install the addon once, play, then start the site. The addon writes `characters.json` and a `<Name>-data\` folder into `FFXI-Character` (by default a folder beside Windower4); the site reads them.
 
@@ -77,6 +77,13 @@ items and what is equipped across all 6 combat types (slots #1–#4). The **Stat
 summary card with a jump link to Trusts. Older character data written before addon 0.3.0 continues to work cleanly and
 shows a note instead of empty numbers. To capture the new sections, reload the addon in game
 (`//lua reload characterinfo`) and zone once.
+
+**Login bag fix (addon 0.3.1):** at login the game sends each bag's contents a little after the character appears, and
+the Mog Case (or Sack, Satchel, a Wardrobe) could be read before it arrived and saved as an empty bag. CharacterInfo 0.3.1
+waits for the game's own "inventory finished" notice (incoming packet `0x01D`, read only) before it writes a bag, keeps the
+existing file until then, and writes the bag on its own as soon as it has loaded; there is no need to open the inventory menu.
+A bag that has loaded and really is empty is still written as empty. Reload the addon in game (`//lua reload characterinfo`)
+to pick up the fix.
 
 GNU General Public License, version 3 only (`GPL-3.0-only`), see [LICENSE](LICENSE). Copyright (c) 2026 FFXI Character Info contributors.
 
