@@ -10,7 +10,7 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 **Guides:** [Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Addon](https://github.com/gcurrier-org/ffxi-character/wiki/Addon-Installation), and [Usage](https://github.com/gcurrier-org/ffxi-character/wiki/Site-Usage). Full docs are on the [wiki](https://github.com/gcurrier-org/ffxi-character/wiki).
 
-Current versions: site **0.9.0**, CharacterInfo addon **0.3.0**.
+Current versions: site **0.10.0**, CharacterInfo addon **0.3.0**.
 
 Install the addon once, play, then start the site. The addon writes `characters.json` and a `<Name>-data\` folder into `FFXI-Character` (by default a folder beside Windower4); the site reads them.
 
@@ -67,6 +67,17 @@ stats when it is equipment), and a result that can be desynthesized is flagged w
 sources do not agree on, or only one emulator source gives, is marked unconfirmed; desynthesis rates are not in the
 sources and are not shown. `//craft make` requires the Windower Craft addon. All of it is in `web/ref/ref.db`; the page
 still looks nothing up online.
+
+**Battle Stats (site 0.10.0):** a new **Battle Stats** tab reads the Windower **Logger** plugin's `.log` text files (nothing is read
+from the game, and no new addon data is needed) and answers five questions, each with a plain-English conclusion first, then charts and
+drill-down tables: (1) how the damage intensity curve of your party and the enemy runs, with enemy danger spikes and the windows where
+weapon skills, skillchains and magic bursts landed together; (2) which trust lineup clears fastest, split by Field/CP, NM and
+Battlefield and by enemy; (3) which job does the most damage by type (melee, crits, weapon skills, magic, enspell/additional effect,
+skillchains, DoTs); (4) survivability and healing pressure (who took the hits, avoidance, healer workload, status removals, KOs, danger
+spikes); (5) how reliably enfeebles and DoTs land versus resist, per enemy tier and spell. Put logs in `<Name>-data\logs\` or use the
+**Upload log** button; pick logs, a date range, an encounter or one fight with the controls. With `<AddTimestamp>true</AddTimestamp>` in
+the Logger settings the curve uses real clock time; without it the page falls back to battle-event buckets and says so. The job is
+not in the log, so it comes from an optional `logs\jobs.json` file or, on the capture day only, from the character's current main job.
 
 **Trust Ascension — Alter Ego Points & Celestite (site 0.9.0, addon 0.3.0):** CharacterInfo 0.3.0 passively records
 incoming zoning packets `0x08E` (Alter Ego Points) and `0x08F` (Celestite equipment) into `alter_ego_points.json`

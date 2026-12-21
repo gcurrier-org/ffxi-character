@@ -4,6 +4,7 @@
   "dataRoot": "../..",
   "webRoot": "../web",
   "maxUploadBytes": 26214400,
+  "maxLogBytes": 33554432,
   "allowedNoteExtensions": [
     ".md",
     ".txt",
