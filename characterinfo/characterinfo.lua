@@ -11,12 +11,14 @@ No automation: the only packets it ever sends are the client's own menu-style in
 0x10F/0x115 currency lists) and only while allow_packet_requests = true. With auto_checkparam (or //ci checkparam) it
 types the game's own "/checkparam <me>" command once after the login delay and after a job change; its result lines are
 read from incoming 0x029 and hidden from the chat log. Craft ranks (0.2.4, 0x062), Alter Ego Points (0.3.0, 0x08E) and Celestite (0.3.0, 0x08F)
-are only read from incoming packets; nothing is sent for them. It never reads or logs credentials,
+are only read from incoming packets; nothing is sent for them. Since 0.4.0 it also appends the main/sub job to <Name>-data/job_history.json
+on login and on a job change (read from Windower's own player data; nothing is sent), so the site can tell which job a past fight was played on, and,
+only after //ci log on, saves every chat/battle line (from the incoming text event, nothing is blocked or sent) to <Name>-data/logs/<Name>_YYYY.MM.DD.log. It never reads or logs credentials,
 and it never exports the server id, account data or the character's entity id.
 ]]
 _addon.name = 'CharacterInfo'
 _addon.author = 'FFXI Character Info contributors'
-_addon.version = '0.3.1'
+_addon.version = '0.4.0'
 _addon.commands = {'ci', 'characterinfo'}
 
 ---------------------------------------------------------------- debug trace (data/trace.log, only with debug = true)
@@ -147,6 +149,8 @@ crumb('require ci_build done')
 crumb('require ci_store')
 local S = require('ci_store')
 crumb('require ci_store done')
+local JH = require('ci_jobhistory')
+local JL = require('ci_logger')
 
 ---------------------------------------------------------------- settings
 local SECTION_ORDER = {'status', 'profile_stats', 'skills', 'equipment', 'merits', 'job_points', 'currencies',
@@ -169,6 +173,7 @@ local defaults = {
   announce_auto_updates = false,          -- true: one summary line after automatic updates too
   auto_checkparam = true,                 -- send /checkparam <me> once after the login delay and after a job change (debounced); result lines hidden from chat
   login_delay = 15,                       -- seconds after login / load while logged in before ANY active work (dirs, writes, flushes, requests); packets are buffered meanwhile
+  chat_log = JL.DEFAULT,                  -- 0.4.0: //ci log on|off. Saves every chat/battle line to <Name>-data/logs/<Name>_YYYY.MM.DD.log (Battle Stats reads it). Off until enabled.
   debug = false,
   sections = {bags = true},
 }
@@ -250,7 +255,7 @@ local function cache_paths(key) return addon_data .. '_cache/' .. key .. '_056.l
 local function section_path(sec) return sec .. '.json' end
 local function bag_path(api) return 'bags/' .. api .. '.json' end
 local function all_known_rel()
-  local l = {'manifest.json'}
+  local l = {'manifest.json', 'job_history.json'}
   for _, s in ipairs(SECTION_ORDER) do l[#l + 1] = section_path(s) end
   for id = 0, 17 do if res.bags[id] then l[#l + 1] = bag_path(res.bags[id].api) end end
   return l
@@ -440,6 +445,27 @@ local function write_doc(rel, key, doc, status)
   local ok, err = IO.write_atomic(path, body)
   if not ok then chat('write failed: ' .. rel .. ' (' .. tostring(err) .. ')', 123); return false end
   ch.manifest[key] = {path = rel, updatedAt = doc.updatedAt, status = status or 'ok'}
+  return true
+end
+
+-- job_history.json (0.4.0): append-only; own file, not a manifest section. Returns true when an entry was written.
+-- 'login' (login window over, also after //lua reload) and 'job_change'. The first entry is always kept; later ones only when the main
+-- or sub job differs from the last entry, so a login with unchanged jobs adds nothing. An unreadable existing file is never overwritten.
+local jobhist_warned = false
+local function record_jobs(trigger, p)
+  if not ch then return false end
+  p = p or windower.ffxi.get_player()
+  local entry = JH.make_entry(J, res, T.iso(os.time()), p, trigger)
+  if not entry then crumb('job_history: main job not known yet (' .. trigger .. ')'); return false end
+  if not mkdirs(ch.dir) then return false end
+  local status, err = JH.record({J = J, path = ch.dir .. '/job_history.json', read_file = read_file, write_atomic = IO.write_atomic, encode = encode,
+    header = function() return B.header(build_ctx(trigger), JH.SECTION) end, entry = entry})
+  if status == 'unreadable' then
+    if not jobhist_warned then jobhist_warned = true; chat('job_history.json is not readable; left as it is', 123) end
+    return false
+  elseif status == 'failed' then chat('write failed: job_history.json (' .. tostring(err) .. ')', 123); return false
+  elseif status == 'unchanged' then crumb('job_history: no change (' .. trigger .. ')'); return false end
+  dbg('job_history: ' .. entry.mainJob.abbr .. entry.mainJob.level .. '/' .. (type(entry.subJob) == 'table' and (entry.subJob.abbr .. entry.subJob.level) or '-') .. ' (' .. trigger .. ')')
   return true
 end
 
@@ -1107,11 +1133,29 @@ local function begin_window(trigger)
     active = true
     crumb('login window over (' .. trigger .. ')')
     ensure_dirs()
+    record_jobs('login')
     if settings.auto_update_login then start_capture_all(trigger)
     elseif next(dirty) ~= nil or next(dirty_bags) ~= nil then schedule_flush(0, 'packet') end
     checkparam_auto('login', 3)
   end)
 end
+-- built-in chat/battle log (0.4.0, //ci log on): listens to 'incoming text' only; never blocks, edits or sends anything
+local chat_logger = JL.new({
+  enabled = function() return settings.chat_log == true end,
+  character = function() if active and ch then return {name = ch.name, dir = ch.dir} end return nil end,   -- follows the logged-in character; idle during the login window
+  now = os.time,
+  mkdirs = function(p) return mkdirs(p) end,
+  append = function(path, data)
+    local f, err = io.open(path, 'ab'); if not f then return false, err end
+    local ok, werr = f:write(data); f:close()
+    return ok and true or false, werr
+  end,
+  warn = function(msg) chat(msg, 123) end,
+})
+windower.register_event('incoming text', function(original, modified, original_mode, modified_mode, blocked)
+  chat_logger.handle(original, modified, original_mode, modified_mode, blocked)
+end)
+
 windower.register_event('load', function()
   crumb('load handler body')
   -- loaded mid-session: the client already holds the last Inventory Finish (0x01D) it received
@@ -1143,8 +1187,15 @@ windower.register_event('zone change', function(new_id, old_id)
   local seq = zone_seq
   later(settings.zone_fallback_seconds or 12, function() if zone_wait and zone_wait.seq == seq then zone_wait = nil; schedule_flush(0, 'zone') end end)
 end)
-windower.register_event('job change', function()
+windower.register_event('job change', function(main_id, main_lv, sub_id, sub_lv)
   crumb('job change handler body')
+  if ensure_char() and active then   -- inside the login window the 'login' entry written at its end covers it
+    local p = windower.ffxi.get_player()
+    if type(main_id) == 'number' and main_id > 0 then   -- the event's own arguments (Windower docs, unconfirmed in game); else the player table
+      p = {main_job_id = main_id, main_job_level = main_lv, sub_job_id = sub_id, sub_job_level = sub_lv}
+    end
+    record_jobs('job_change', p)
+  end
   if ensure_char() then checkparam_auto('job_change', (settings.job_change_delay_seconds or 4) + 2) end
   if not settings.auto_update_job_change or not ensure_char() then return end
   request('stats')
@@ -1158,6 +1209,7 @@ local HELP = {
   '//ci status  - settings in effect, last update per file, packets never received',
   '//ci auto [zone|login|jobchange] [on|off]  - show/toggle auto updates',
   '//ci set <setting> <value> | //ci set sections.<name> on|off | //ci settings  - change/list settings',
+  '//ci log on|off|status  - save every chat and battle line to <Name>-data\\logs\\<Name>_YYYY.MM.DD.log for the Battle Stats page (off by default)',
   '//ci path  - output folder and data folder',
   '//ci reindex  - rebuild manifest.json + characters.json from files on disk',
   '//ci checkparam (cp)  - snapshot accuracy/attack/evasion/defense via /checkparam <me> now (result lines hidden from chat)',
@@ -1221,7 +1273,7 @@ local function cmd_update(args)
   later(0.5, step)
 end
 local function cmd_status()
-  chat('output: ' .. output_root() .. (ch and ('  data: ' .. ch.name .. '-data') or '  (no character)'))
+  chat('output: ' .. output_root() .. (ch and ('  data: ' .. ch.name .. '-data') or '  (no character)') .. '  chat log=' .. (settings.chat_log and 'on' or 'off'))
   chat(string.format('auto zone=%s login=%s jobchange=%s checkparam=%s  packet requests=%s  capture=%s',
     tostring(settings.auto_update_zone), tostring(settings.auto_update_login), tostring(settings.auto_update_job_change),
     tostring(settings.auto_checkparam), tostring(settings.allow_packet_requests), capture.on and 'on' or 'off'))
@@ -1382,6 +1434,10 @@ windower.register_event('addon command', function(cmd, ...)
       local k = args[1] and map[args[1]:lower()]
       if k and args[2] then settings[k] = (args[2]:lower() == 'on'); config.save(settings) end
       chat(string.format('auto zone=%s login=%s jobchange=%s', tostring(settings.auto_update_zone), tostring(settings.auto_update_login), tostring(settings.auto_update_job_change)))
+    elseif cmd == 'log' then
+      local info = {written = chat_logger.written}
+      if ch then info.folder = (ch.dir .. '/logs'):gsub('/', '\\'); info.file = JL.file_name(ch.name, os.time()) end
+      for _, line in ipairs(JL.command(settings, args[1], config.save, info)) do chat(line) end
     elseif cmd == 'set' then cmd_set(args[1], table.concat(args, ' ', 2))
     elseif cmd == 'settings' then cmd_settings()
     elseif cmd == 'path' then chat('output root: ' .. output_root()); if ensure_char() then chat('data folder: ' .. ch.dir) end

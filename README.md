@@ -10,7 +10,7 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 **Guides:** [Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Addon](https://github.com/gcurrier-org/ffxi-character/wiki/Addon-Installation), and [Usage](https://github.com/gcurrier-org/ffxi-character/wiki/Site-Usage). Full docs are on the [wiki](https://github.com/gcurrier-org/ffxi-character/wiki).
 
-Current versions: site **0.9.0**, CharacterInfo addon **0.3.1**.
+Current versions: site **0.10.0**, CharacterInfo addon **0.4.0**.
 
 Install the addon once, play, then start the site. The addon writes `characters.json` and a `<Name>-data\` folder into `FFXI-Character` (by default a folder beside Windower4); the site reads them.
 
@@ -67,6 +67,33 @@ stats when it is equipment), and a result that can be desynthesized is flagged w
 sources do not agree on, or only one emulator source gives, is marked unconfirmed; desynthesis rates are not in the
 sources and are not shown. `//craft make` requires the Windower Craft addon. All of it is in `web/ref/ref.db`; the page
 still looks nothing up online.
+
+**Battle Stats (site 0.10.0):** a new **Battle Stats** tab reads chat/battle `.log` text files (nothing is read
+from the game by the site): the easiest way to get them is **`//ci log on` in game**, a new CharacterInfo 0.4.0 setting that saves every chat and battle line to
+`<Name>-data\logs\<Name>_YYYY.MM.DD.log` with a `[HH:MM:SS]` stamp, with no extra addon to set up; Windower **Logger** `.log` files work as well and answers five questions, each with a plain-English conclusion first, then charts and
+drill-down tables: (1) how the damage intensity curve of your party and the enemy runs, with enemy danger spikes and the windows where
+weapon skills, skillchains and magic bursts landed together; (2) which trust lineup clears fastest, split by Field/CP, NM and
+Battlefield and by enemy; (3) which job does the most damage by type (melee, crits, weapon skills, magic, enspell/additional effect,
+skillchains, DoTs); (4) survivability and healing pressure (who took the hits, avoidance, healer workload, status removals, KOs, danger
+spikes); (5) how reliably enfeebles and DoTs land versus resist, per enemy tier and spell. Put logs in `<Name>-data\logs\` (CharacterInfo writes them there) or use the
+**Upload log** button; pick logs, a date range, an encounter or one fight with the controls. With the stamps CharacterInfo writes (or `<AddTimestamp>true</AddTimestamp>` plus `<TimestampFormat>[%H:%M:%S] </TimestampFormat>` in the Logger settings; the Logger's default format has no brackets and the site would not read it) the curve uses real clock time; without it the page falls back to battle-event buckets and says so. The job is
+not in the log, so it is cross-referenced against the site's own data, per fight: your character's job is the latest entry of
+`<Name>-data\job_history.json` (new in addon 0.4.0) at or before that fight's `[HH:MM:SS]` time, so a job swap in the middle of a session
+credits the fights before it to the first job and the fights after it to the second. If there is no history, or nothing at or before the fight,
+or the log has no timestamps, it uses the main job in `status.json` (whatever the log's date). Each trust's job comes from the site's trust
+reference data, and anyone else stays Unknown.
+
+**CharacterInfo 0.4.0 — built-in chat/battle log:** type `//ci log on` once (`//ci log off` stops it, `//ci log status` shows the state; it is off
+until you switch it on) and the addon appends each chat-log line to `<Name>-data\logs\<Name>_YYYY.MM.DD.log`, following whichever character is logged in and
+starting a new file at midnight. It only reads the text the client shows (the same Windower `incoming text` event the Logger plugin uses), strips colour and
+auto-translate codes, sends nothing to the game, and does not log during the first seconds after login. No Logger setup is needed any more.
+
+**CharacterInfo 0.4.0 — job history:** the addon now appends the main and sub job (with level) and the local time to
+`<Name>-data\job_history.json` once the login window ends (`login`) and whenever you change job (`job_change`); a login with unchanged
+jobs adds nothing, and entries are never rewritten or removed. It reads only Windower's own player data and sends nothing to the game.
+**After updating the addon, reload it in game with `//lua reload characterinfo` and run a capture (`//ci update`, or just zone once) so
+the new addon version shows up on the site.** The history starts from that first capture: fights logged before it use the
+`status.json` job. Addon 0.4.0 includes the 0.3.1 login bag-readiness fix.
 
 **Trust Ascension — Alter Ego Points & Celestite (site 0.9.0, addon 0.3.0):** CharacterInfo 0.3.0 passively records
 incoming zoning packets `0x08E` (Alter Ego Points) and `0x08F` (Celestite equipment) into `alter_ego_points.json`

@@ -123,7 +123,7 @@ check('celestite build: locked (no KI 3375) -> ok + unlocked false', clst == 'ok
 
 -- 5. Source safety checks on characterinfo.lua (strictly read-only toward game, no temp debug code left)
 local src = assert(io.open(root .. '/characterinfo/characterinfo.lua')):read('*a')
-check('characterinfo.lua: version 0.3.x', src:find("_addon.version = '0%.3%.%d+'") ~= nil)
+check('characterinfo.lua: version 0.3.x or 0.4.x', src:find("_addon.version = '0%.[34]%.%d+'") ~= nil)
 check('characterinfo.lua: no aepdump debug code left', not src:find('aepdump') and not src:find('ci_aepdump'))
 check('characterinfo.lua: no outgoing 0x0C1/0x0C2/0x0C5/0x0C6/0x08E/0x08F', not src:find("outgoing', *0x0[Cc][1256]") and not src:find("outgoing', *0x08[EeFf]"))
 check('characterinfo.lua: passive incoming 0x08E and 0x08F wired', src:find('id == 0x08E') ~= nil and src:find('id == 0x08F') ~= nil)

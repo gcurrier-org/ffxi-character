@@ -27,6 +27,7 @@ from starlette.applications import Starlette
 from starlette.responses import Response
 from starlette.routing import Route
 
+import battle_stats
 import campaigns
 import refdb
 
@@ -71,7 +72,7 @@ MAGIC = {
 RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
 BAD_CHARS = set('/\\:*?"<>|')
 DATA_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
-SITE_VERSION = "0.9.0"
+SITE_VERSION = "0.10.0"
 MAX_NAME = 100
 MAX_PATH_DEPTH = 8
 MAX_REL_PATH = 200
@@ -227,6 +228,7 @@ def load_config(path=None):
     cfg["travelRefDir"] = os.path.realpath(os.path.join(base, trd)) if trd else os.path.join(cfg["webRoot"], "ref", "travel")
     cfg["allowedNoteExtensions"] = [e.lower() for e in cfg.get("allowedNoteExtensions", list(NOTE_TYPES))]
     cfg.setdefault("maxUploadBytes", 25 * 1024 * 1024)
+    cfg.setdefault("maxLogBytes", 32 * 1024 * 1024)  # Battle Stats: Windower Logger .log uploads
     cfg.setdefault("checkMagicBytes", True)
     cfg.setdefault("refreshSettleSeconds", REFRESH_SETTLE_SECONDS)
     cfg.setdefault("host", "127.0.0.1")
@@ -605,6 +607,8 @@ class Handler:
             return self.get_refdb(path, urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query))
         if path.startswith("/data/"):
             return self.get_data(path[len("/data/"):])
+        if path.startswith("/api/battle-stats/"):
+            return self.get_battle(path[len("/api/battle-stats/"):], urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query))
         if path.startswith("/api/notes/"):
             return self.list_notes(path[len("/api/notes/"):])
         if path.startswith("/notes/"):
@@ -733,6 +737,8 @@ class Handler:
         raw = parts.path
         if raw == WEIGHTS_PATH:
             return self.put_weights()
+        if raw.startswith("/api/battle-stats/"):
+            return self.put_battle_log(urllib.parse.unquote(raw[len("/api/battle-stats/"):]))
         if not raw.startswith("/api/notes/"):
             return self.fail(405, "method not allowed")
         mkdir = urllib.parse.parse_qs(parts.query).get("mkdir", ["0"])[0].lower() in ("1", "true", "yes")
@@ -806,6 +812,149 @@ class Handler:
         if not within(ddir, real):
             return self.fail(404, "not found")
         return self.send_file(real, STATIC_TYPES[".json"], {"Cache-Control": "no-store"})
+
+    # ------------------------------------------------------------ battle stats (Windower Logger .log files)
+    def battle_dir(self, key, create=False):
+        """<dataDir>/logs: None = unknown character or unsafe folder, "" = the folder does not exist yet."""
+        char = self.char_by_key(key)
+        if not char:
+            return None, None
+        ddir = self.data_dir(char.get("dataDir"))
+        if not ddir:
+            return None, None
+        ld = os.path.join(ddir, "logs")
+        if os.path.islink(ld):
+            return None, None
+        if not os.path.isdir(ld):
+            if not create:
+                return "", ddir
+            os.makedirs(ld, exist_ok=True)
+        real = os.path.realpath(ld)
+        if not within(ddir, real) or real == ddir:
+            return None, None
+        return real, ddir
+
+    def battle_store(self):
+        store = self.cfg.get("_battle")
+        if store is None:
+            store = battle_stats.LogStore(ref=battle_stats.load_ref(self.cfg["webRoot"]))
+            self.cfg["_battle"] = store
+        return store
+
+    def get_battle(self, rest, qs):
+        """GET /api/battle-stats/<key>/logs | stats | curve. Read-only; parses log files in <dataDir>/logs."""
+        parts = rest.split("/")
+        if len(parts) != 2 or parts[1] not in ("logs", "stats", "curve"):
+            return self.fail(404, "not found")
+        key, what = parts
+        ld, ddir = self.battle_dir(key)
+        if ld is None:
+            return self.fail(404, "unknown character")
+        char = self.char_by_key(key)
+        name = char.get("name") if isinstance(char.get("name"), str) else key
+        store = self.battle_store()
+        entries = store.list_logs(ld) if ld else []
+        resolver = battle_stats.JobResolver(ddir)   # job_history.json per fight, else status.json mainJob.abbr; trusts come from ref/trusts.json
+        for e in entries:
+            e["date"] = battle_stats.log_date_from_name(e["name"]) or time.strftime("%Y-%m-%d", time.localtime(e["mtime"]))
+        if what == "logs":
+            return self.send_json(200, {"logs": [{"name": e["name"], "size": e["size"], "date": e["date"],
+                                                   "timestamps": battle_stats.sniff_timestamps(e["path"])} for e in entries],
+                                        "charJob": resolver.char_job, "jobHistoryEntries": len(resolver.history), "folder": "%s-data/logs" % name, "maxBytes": int(self.cfg.get("maxLogBytes") or 0)})
+
+        def one(qname, limit=200):
+            v = qs.get(qname, [""])[0]
+            return v if len(v) <= limit else None
+        enc, fight = one("enc"), one("fight", 40)
+        enc = enc or "all"
+        frm, to = one("from", 10), one("to", 10)
+        names = one("logs", 4000)
+        if enc is None or fight is None or frm is None or to is None or names is None:
+            return self.fail(400, "bad query")
+        for d in (frm, to):
+            if d and not re.match(r"^\d{4}-\d{2}-\d{2}$", d):
+                return self.fail(400, "bad date")
+        if enc != "all" and not re.match(r"^(area|bf|enemy):", enc):
+            return self.fail(400, "bad encounter")
+        want = [n for n in names.split(",") if n] if names else None
+        if want is not None:
+            if len(want) > 60 or any(not battle_stats.LOG_NAME_RE.match(n) for n in want):
+                return self.fail(400, "bad log name")
+        picked = [e for e in entries if (want is None or e["name"] in want)
+                  and (not frm or e["date"] >= frm) and (not to or e["date"] <= to)]
+        picked.sort(key=lambda e: (e["date"], e["name"].lower()))
+        if len(picked) > 60:
+            return self.fail(400, "too many logs selected")
+        parsed = []
+        for e in picked:
+            try:
+                parsed.append(store.parse(e, name, resolver))
+            except (OSError, ValueError):
+                continue
+        if what == "curve":
+            return self.send_json(200, battle_stats.build_curve(parsed, name, store.ref, enc, fight))
+        return self.send_json(200, battle_stats.build_stats(parsed, name, store.ref, enc))
+
+    def put_battle_log(self, rest):
+        """PUT /api/battle-stats/<key>/logs/<name>.log: add a Windower Logger file. Never overwrites (a clash gets ' (2)')."""
+        if self.headers.get("Transfer-Encoding"):
+            return self.fail(411, "Content-Length required")
+        parts = rest.split("/")
+        if len(parts) != 3 or parts[1] != "logs":
+            return self.fail(400, "bad path")
+        key, _, fname = parts
+        if not battle_stats.LOG_NAME_RE.match(fname) or ".." in fname or fname.upper().split(".")[0] in RESERVED:
+            return self.fail(400, "bad filename")
+        cl = self.headers.get("Content-Length")
+        if cl is None or not cl.isdigit():
+            return self.fail(411, "Content-Length required")
+        length = int(cl)
+        if length > int(self.cfg.get("maxLogBytes") or 0):
+            return self.fail(413, "file too large")
+        if length == 0:
+            return self.fail(400, "empty file")
+        if self.char_by_key(key) is None:
+            return self.fail(404, "unknown character")
+        ld, _ = self.battle_dir(key, create=True)
+        if not ld:
+            return self.fail(404, "unknown character")
+        dest_probe = os.path.join(ld, fname)
+        if os.path.isdir(dest_probe) or os.path.islink(dest_probe):
+            return self.fail(409, "already exists")
+        part = os.path.join(ld, fname + ".part")
+        try:
+            fd = os.open(part, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o644)
+        except FileExistsError:
+            return self.fail(409, "upload in progress")
+        except OSError:
+            return self.fail(500, "could not store file")
+        ok = False
+        try:
+            remaining, first = length, True
+            with os.fdopen(fd, "wb") as f:
+                while remaining > 0:
+                    chunk = self.rfile.read(min(65536, remaining))
+                    if not chunk:
+                        break
+                    if first:
+                        first = False
+                        if b"\x00" in chunk[:65536]:
+                            return self.fail(415, "not a text log file")
+                    f.write(chunk)
+                    remaining -= len(chunk)
+            if remaining:
+                return self.fail(400, "incomplete upload")
+            stored = self._finalize(part, ld, fname)
+            if stored is None:
+                return self.fail(500, "could not store file")
+            ok = True
+            return self.send_json(201, {"name": stored})
+        finally:
+            if not ok and os.path.exists(part):
+                try:
+                    os.remove(part)
+                except OSError:
+                    pass
 
     # ------------------------------------------------------------ notes
     def notes_dir(self, key, create=False):
@@ -1300,7 +1449,12 @@ async def _asgi_app(scope, receive, send):
             return
         cl = hdrs.get("Content-Length")
         if cl is not None and str(cl).isdigit():
-            limit = MAX_WEIGHTS_BYTES if raw_path == WEIGHTS_PATH else int(cfg.get("maxUploadBytes") or 25 * 1024 * 1024)
+            if raw_path == WEIGHTS_PATH:
+                limit = MAX_WEIGHTS_BYTES
+            elif raw_path.startswith("/api/battle-stats/"):
+                limit = int(cfg.get("maxLogBytes") or 32 * 1024 * 1024)
+            else:
+                limit = int(cfg.get("maxUploadBytes") or 25 * 1024 * 1024)
             if int(cl) > limit:
                 early = Handler(cfg, port, method, path, hdrs, b"")
                 early.fail(413, "file too large")

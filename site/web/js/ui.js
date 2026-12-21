@@ -10,7 +10,7 @@ import { mountChangesBadge } from "./lib/changes-ui.js";
 import { mountTicker, fetchCampaigns } from "./lib/ticker-ui.js";
 import { TICKER_PAGES } from "./lib/ticker.js";
 
-export const SITE_VERSION = "0.9.0";
+export const SITE_VERSION = "0.10.0";
 
 export function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
@@ -63,6 +63,7 @@ export function na(text = "not available") {
 const NAV = [
   ["index", "Characters", "index.html"],
   ["stats", "Stats", "stats.html"],
+  ["battle_stats", "Battle Stats", "battle_stats.html"],
   ["inventories", "Inventories", "inventories.html"],
   ["recipes", "Recipes", "recipes.html"],
   ["trusts", "Trusts", "trusts.html"],

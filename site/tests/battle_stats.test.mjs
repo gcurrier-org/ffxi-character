@@ -1,0 +1,220 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  fmtInt, fmtPct, fmtClock, fmtDur, plural, joinNames, xLabel, whereText, syncText, q1Conclusion, curveGeometry, pathOf, areaOf, niceMax, tickIndexes,
+  q2Conclusion, q2Intro, q3Leader, q3Overview, q4Conclusion, reliability, q5Conclusion, encounterGroups, encounterText, fightText, logPrecheck, buildQuery, TIMESTAMP_TIP,
+} from '../web/js/lib/battle_stats.js';
+
+const bucket = (o = {}) => ({ party: 0, enemy: 0, ws: 0, sc: 0, mb: 0, n: 1, clock: null, sc_names: [], top_party: null, top_enemy: null, ...o });
+
+test('number and time formatting', () => {
+  assert.equal(fmtInt(1234567), '1,234,567');
+  assert.equal(fmtInt(null), '—');
+  assert.equal(fmtPct(83.33), '83%');
+  assert.equal(fmtPct(83.33, 1), '83.3%');
+  assert.equal(fmtClock(19 * 3600 + 4 * 60 + 9), '19:04:09');
+  assert.equal(fmtClock(86400 + 5), '00:00:05');
+  assert.equal(fmtDur(42), '42s');
+  assert.equal(fmtDur(18 * 60 + 29), '18m 29s');
+  assert.equal(plural(1, 'fight'), '1 fight');
+  assert.equal(plural(3, 'fight'), '3 fights');
+  assert.equal(joinNames(['A']), 'A');
+  assert.equal(joinNames(['A', 'B', 'C']), 'A, B and C');
+  assert.equal(joinNames([]), 'no trusts');
+});
+
+const events = () => ({
+  mode: 'events', step: 50, unit: 'events', empty: false, label: 'x', fight: 'all',
+  buckets: [bucket({ party: 1000, enemy: 50 }), bucket({ party: 14200, enemy: 100, ws: 4, sc: 1, sc_names: ['Darkness'], top_party: [3000, 'Scratcht', 'Savage Blade', 'Omega'] }),
+    bucket({ party: 800, enemy: 3180, top_enemy: [1500, 'Ultima', 'Equalizer', 'Kupipi'] })],
+  breaks: [], spikes: [2], sync: [{ from: 1, to: 1, ws: 4, sc: 1, mb: 0, sc_names: ['Darkness'], party: 14200 }], sync_total: 1,
+  peak_party: 1, peak_enemy: 2, party_total: 16000, enemy_total: 3330,
+});
+
+test('Q1 conclusion names the peak, the sync cluster and the enemy spike (event mode)', () => {
+  const c = q1Conclusion(events());
+  assert.match(c.headline, /peaked at 14,200 damage in battle events 51–100/);
+  assert.match(c.headline, /during a Darkness skillchain and 4 weapon skills cluster/);
+  assert.match(c.headline, /biggest enemy burst hit 3,180 damage in battle events 101–150/);
+  assert.match(c.headline, /Ultima's Equalizer for 1,500 on Kupipi/);
+  assert.match(c.lines[0], /4\.8 to 1/);
+  assert.equal(c.note, TIMESTAMP_TIP);
+  assert.match(TIMESTAMP_TIP, /<AddTimestamp>true<\/AddTimestamp>/);
+  assert.match(TIMESTAMP_TIP, /<TimestampFormat>\[%H:%M:%S\] <\/TimestampFormat>/);
+  assert.match(TIMESTAMP_TIP, /^These logs have no \[HH:MM:SS\] stamps/);
+  assert.ok(TIMESTAMP_TIP.indexOf('//ci log on') < TIMESTAMP_TIP.indexOf('AddTimestamp'), 'the CharacterInfo command comes first');
+});
+
+test('Q1 conclusion uses real clock labels and no timestamp tip in time mode', () => {
+  const c = events();
+  c.mode = 'time'; c.unit = 's'; c.step = 10;
+  c.buckets[0].clock = 19 * 3600; c.buckets[1].clock = 19 * 3600 + 10; c.buckets[2].clock = null;
+  assert.equal(xLabel(c, 1), '19:00:10');
+  assert.equal(xLabel(c, 2), '19:00:10'); // falls back to the last known clock
+  assert.equal(whereText(c, 1), 'the 10-second window starting 19:00:10');
+  const r = q1Conclusion(c);
+  assert.match(r.headline, /window starting 19:00:10/);
+  assert.equal(r.note, null);
+  assert.equal(xLabel(events(), 2), '101');
+});
+
+test('Q1 empty selection', () => {
+  const c = q1Conclusion({ empty: true, buckets: [] });
+  assert.match(c.headline, /No fights to chart/);
+});
+
+test('Q1 geometry and paths stay inside the plot box', () => {
+  const g = curveGeometry(events(), 960, 300, { left: 60, right: 10, top: 10, bottom: 30 });
+  assert.equal(g.max, 14200);
+  for (const [x, y] of [...g.party, ...g.enemy]) { assert.ok(x >= 60 && x <= 950); assert.ok(y >= 10 && y <= 270); }
+  assert.equal(g.party[1][1], 10);          // the party peak touches the top
+  assert.match(pathOf(g.party), /^M60\.0 /);
+  assert.match(areaOf(g.party, 270), /Z$/);
+  assert.equal(areaOf([], 0), '');
+  assert.equal(niceMax(14200), 20000);
+  assert.equal(niceMax(0), 1);
+  assert.equal(niceMax(730), 1000);
+  assert.deepEqual(tickIndexes(3), [0, 1, 2]);
+  assert.equal(tickIndexes(80, 6).length, 6);
+  assert.equal(tickIndexes(80, 6)[5], 79);
+  assert.equal(syncText({ sc: 2, sc_names: ['A', 'B'], mb: 1, ws: 3 }), 'A / B 2 skillchains, a magic burst and 3 weapon skills');
+});
+
+const lineup = (trusts, fights, pace, taken, enemies = ['Hadal Gigas'], secs = null) => ({ trusts, fights, kills: fights, pace, secs_per_kill: secs, taken_per_kill: taken, dmg_per_kill: 0, enemies, members: [] });
+
+test('Q2 conclusion picks the fastest lineup that has two or more fights', () => {
+  const q2 = { metric: 'battle events per kill' };
+  const tier = { tier: 'field', label: 'Field / CP', lineups: [lineup(['A'], 8, 13, 34), lineup(['B', 'A'], 3, 17.3, 73), lineup(['C'], 1, 5, 0)], by_enemy: [] };
+  const c = q2Conclusion(tier, q2, 'RDM');
+  assert.match(c.headline, /For RDM in Field \/ CP content, A cleared fastest: 13 battle events per kill over 8 fights, versus 17 for B and A \(3 fights\)/);
+  assert.match(c.lines[0], /less damage per kill \(34 vs 73\)/);
+});
+
+test('Q2 conclusion in seconds, with a different-enemy caveat and a per-enemy line', () => {
+  const q2 = { metric: 'seconds per kill' };
+  const tier = { tier: 'nm', label: 'NM (named enemy)', lineups: [lineup(['A'], 2, 0, 90, ['X'], 41.5), lineup(['B'], 2, 0, 50, ['Y'], 60)],
+    by_enemy: [{ enemy: 'X', lineups: [lineup(['A'], 2, 0, 90, ['X'], 41.5), lineup(['B'], 2, 0, 80, ['X'], 70)] }] };
+  const c = q2Conclusion(tier, q2, null);
+  assert.match(c.headline, /42 seconds per kill/);
+  assert.ok(c.lines.some((l) => /more damage per kill/.test(l)));
+  assert.ok(c.lines.some((l) => /different enemies/.test(l)));
+  assert.ok(c.lines.some((l) => /^Against X: A \(2 fights, 42 seconds per kill\) beat B/.test(l)));
+  assert.match(q2Intro(q2), /seconds per kill/);
+  assert.match(q2Intro({ metric: 'battle events per kill' }), /no timestamps/);
+});
+
+test('Q2 conclusion when nothing can be compared yet', () => {
+  const q2 = { metric: 'battle events per kill' };
+  const one = q2Conclusion({ label: 'Battlefield / BCNM', lineups: [lineup(['A'], 1, 400, 100)], by_enemy: [] }, q2, 'RDM');
+  assert.match(one.headline, /each lineup has only one fight so far/);
+  const solo = q2Conclusion({ label: 'NM', lineups: [lineup(['A'], 2, 120, 10), lineup(['B'], 1, 90, 5)], by_enemy: [] }, q2, 'RDM');
+  assert.match(solo.headline, /A is the only lineup with two or more fights/);
+  assert.match(solo.lines[0], /1 other lineup has a single fight/);
+  assert.match(q2Conclusion({ label: 'Field / CP', lineups: [], by_enemy: [] }, q2, null).headline, /No kills logged/);
+});
+
+const leaders = () => [
+  { key: 'melee', label: 'Melee', rank: [{ job: 'BLM', members: ['Shantotto'], per_fight: 2764, share: 20.8, fights: 14 }, { job: 'RDM', members: ['Scratcht'], per_fight: 2405, share: 50.3, fights: 39 }] },
+  { key: 'ws', label: 'Weapon skills', rank: [{ job: 'RDM', members: ['Scratcht', 'Koru-Moru'], per_fight: 3045, share: 47, fights: 2 }] },
+  { key: 'dot', label: 'DoTs', rank: [] },
+  { key: 'other', label: 'Other', rank: [{ job: 'RNG', members: [], per_fight: 9, share: 1, fights: 5 }] },
+];
+
+test('Q3 per-type conclusions and the one-line overview', () => {
+  const [melee, ws, dot] = leaders();
+  assert.equal(q3Leader(melee).headline, "BLM (Shantotto) is best at melee: 2,764 per fight, 21% of the party's melee damage.");
+  assert.equal(q3Leader(melee).lines[0], 'Next: RDM with 2,405 per fight.');
+  assert.match(q3Leader(ws).lines[0], /only 2 fights/);
+  assert.match(q3Leader(dot).headline, /No dots damage/);
+  const o = q3Overview({ leaders: leaders(), job_count: 1, main_job: null });
+  assert.equal(o.headline, 'BLM leads melee; RDM leads weapon skills.');
+  assert.match(o.lines[0], /Only one job appears/);
+  assert.match(o.lines[1], /status\.json has no main job/);
+  assert.match(o.lines[1], /Unknown/);
+  assert.ok(!/jobs\.json/.test(o.lines.join(' ')));
+  assert.match(o.lines[1], /\/\/lua reload characterinfo/);
+  assert.ok(!/jobs\.json/.test(o.lines.join(' ')));
+  assert.equal(q3Overview({ leaders: leaders(), job_count: 3, main_job: 'RDM', char_jobs: ['RDM'] }).lines.length, 0);
+  assert.equal(q3Overview({ leaders: leaders(), job_count: 3, main_job: 'RDM' }).lines.length, 0);   // an older payload without char_jobs
+});
+
+test('Q3 overview says when the job changed mid-session', () => {
+  const o = q3Overview({ leaders: leaders(), job_count: 2, main_job: 'RDM', char_jobs: ['RDM', 'WHM'] });
+  assert.equal(o.lines.length, 1);
+  assert.match(o.lines[0], /Your job changed during these logs \(RDM, then WHM\)/);
+  assert.match(o.lines[0], /each fight is credited to the job you were on at that time, from job_history\.json/);
+  const three = q3Overview({ leaders: leaders(), job_count: 3, main_job: 'RDM', char_jobs: ['RDM', 'WHM', 'BLM'] });
+  assert.match(three.lines[0], /\(RDM, then WHM, then BLM\)|\(RDM, then WHM, BLM\)/);
+  const unknownFirst = q3Overview({ leaders: leaders(), job_count: 1, main_job: null, char_jobs: [] });
+  assert.equal(unknownFirst.lines.length, 2);
+});
+
+test('Q4 conclusion: leak, tank, healing, removals, danger and knock-outs', () => {
+  const q4 = {
+    total_taken: 72889, total_healed: 73803, char_taken: 13151, char_share: 18,
+    members: [{ name: 'Valaineral', is_char: false, taken: 25166, share: 35, faced: 357, avoid_pct: 27 }, { name: 'Scratcht', is_char: true, taken: 13151, share: 18, faced: 81, avoid_pct: 46 }],
+    healers: [{ name: 'Apururu', hp: 37126, casts: 71, avg: 523 }],
+    removers: [{ name: 'Apururu', n: 53, spells: [{ name: 'Erase', n: 36 }, { name: 'Paralyna', n: 7 }] }],
+    top_hits: [{ amt: 2057, victim: 'Valaineral', src: 'Omega', move: 'Pile Pitch', fight: 'x' }],
+    kos: [{ victim: 'Valaineral', by: 'Ultima', fight: 'x' }], bursts: [],
+  };
+  const c = q4Conclusion(q4);
+  assert.equal(c.headline, 'Scratcht took 18% of the enemy damage (13,151 of 72,889); Valaineral drew the most attacks (357) and avoided 27% of them.');
+  assert.match(c.lines[0], /Apururu carried the healing: 37,126 HP in 71 casts \(about 523 each\)\. The party healed 73,803 HP against 72,889 damage taken — 101% of it\./);
+  assert.match(c.lines[1], /Apururu removed 53 status effects \(Erase x36, Paralyna x7\)/);
+  assert.match(c.lines[2], /Heaviest single hit: 2,057 on Valaineral from Omega's Pile Pitch/);
+  assert.match(c.lines[3], /1 party member knocked out: Valaineral \(by Ultima\)/);
+  q4.kos = [];
+  assert.match(q4Conclusion(q4).lines.at(-1), /Nobody in the party was knocked out/);
+  assert.match(q4Conclusion({ members: [], healers: [], removers: [], top_hits: [], kos: [] }).headline, /Nothing hit the party/);
+});
+
+test('Q5 reliability bands and conclusion', () => {
+  assert.equal(reliability(95, 4).text, 'too few casts');
+  assert.equal(reliability(90, 10).text, 'reliable');
+  assert.equal(reliability(85, 10).text, 'reliable');
+  assert.equal(reliability(70, 10).text, 'mostly lands');
+  assert.equal(reliability(59.9, 10).text, 'often resisted');
+  assert.equal(reliability(null, 10).text, 'too few casts');
+  const q5 = {
+    total: 213, land: 188, rate: 88.3,
+    tiers: { field: { label: 'Field / CP', n: 160, land: 152, rate: 95 }, bf: { label: 'Battlefield / BCNM', n: 49, land: 33, rate: 67.3 } },
+    spells: [{ spell: 'Dia III', n: 35, rate: 100 }, { spell: 'Flash', n: 53, rate: 83 }, { spell: 'Dispel', n: 8, rate: 40 }, { spell: 'Slow', n: 2, rate: 0 }],
+  };
+  const c = q5Conclusion(q5);
+  assert.match(c.headline, /landed 88% of the time \(188 of 213 casts\)/);
+  assert.match(c.headline, /Dia III was the most reliable \(100% over 35 casts\) and Dispel the most resisted \(40% over 8\)/);
+  assert.match(c.lines[0], /Field \/ CP 95% \(160 casts\), Battlefield \/ BCNM 67% \(49 casts\)/);
+  assert.match(c.lines[1], /Resisted often: Dispel/);
+  assert.match(q5Conclusion({ total: 0, spells: [], tiers: {} }).headline, /No enfeebles or DoTs/);
+});
+
+test('encounter picker grouping and labels', () => {
+  const encs = [{ key: 'enemy:Omega', kind: 'enemy', label: 'Omega', fights: 1, kills: 1 }, { key: 'bf:T', kind: 'bf', label: '★T', fights: 2, kills: 0 }, { key: 'area:', kind: 'area', label: 'Zone not recorded in the log', fights: 3, kills: 3 }];
+  const g = encounterGroups(encs);
+  assert.deepEqual(g.map(([l]) => l), ['Battlefields', 'Areas', 'Enemies']);
+  assert.equal(encounterText(encs[1]), '★T — 2 fights, no kills');
+  assert.equal(encounterText(encs[0]), 'Omega — 1 fight, 1 kill');
+  assert.deepEqual(encounterGroups([]), []);
+  assert.equal(fightText({ n: 3, enemies: ['Omega', 'Ultima', 'X'], label: 'bf', clock: 19 * 3600 + 5, seconds: 75, party_dmg: 1200 }), '3. Omega & Ultima · 19:00:05 · 1m 15s · 1,200 dmg dealt');
+  assert.equal(fightText({ n: 1, enemies: [], label: 'Escha', clock: null, seconds: null, party_dmg: 5 }), '1. Escha · 5 dmg dealt');
+});
+
+test('upload precheck mirrors the server rules', () => {
+  const f = (name, size = 10) => ({ name, size });
+  assert.equal(logPrecheck(f('Scratcht_2026.12.20.log')), null);
+  assert.match(logPrecheck(f('notes.txt')), /only \.log files \(saved by CharacterInfo or Windower's Logger\)/);
+  assert.match(logPrecheck(f('bad:name.log')), /rename the file/);
+  assert.match(logPrecheck(f('.hidden.log')), /rename the file/);
+  assert.match(logPrecheck(f('empty.log', 0)), /empty/);
+  assert.match(logPrecheck(f('big.log', 40 * 1024 * 1024)), /larger than 32 MB/);
+  assert.match(logPrecheck(f('x'.repeat(120) + '.log')), /rename the file/);
+});
+
+test('query string for the API', () => {
+  assert.equal(buildQuery({}), '');
+  assert.equal(buildQuery({ enc: 'all', fight: 'all', logs: [] }), '');
+  assert.equal(buildQuery({ logs: ['a.log', 'b c.log'], from: '2026-12-01', enc: 'bf:★T', fight: '0.3' }), '?logs=a.log%2Cb+c.log&from=2026-12-01&enc=bf%3A%E2%98%85T&fight=0.3');
+});
