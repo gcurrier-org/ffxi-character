@@ -19,6 +19,7 @@ Status: **built and tested offline only (2026-11-28). Installed on PC1 as a new 
     weaponskills.json abilities.json key_items.json spells.json trusts.json missions.json quests.json travel.json
     alter_ego_points.json celestite.json
     job_history.json                 (since 0.4.0) append-only list of main/sub job with the local time, on login and job change
+    logs/<Name>_YYYY.MM.DD.log       (since 0.4.0, only after `//ci log on`) the chat/battle log, one stamped line per message
     bags/<api>.json                  inventory safe storage temporary locker satchel sack case wardrobe safe2
                                      wardrobe2..wardrobe8 recycle  (file name = res.bags api name)
 ```
@@ -34,6 +35,17 @@ Status: **built and tested offline only (2026-11-28). Installed on PC1 as a new 
   Entries are only ever appended; the first one is always written, later ones only when the main or sub job changed (no noise for a login with
   unchanged jobs). A file the addon cannot read is left as it is. The site (Battle Stats) uses it to tell which job a past fight was played on.
   After updating the addon, reload it with `//lua reload characterinfo` and capture.
+* **Chat/battle log (since 0.4.0, `characterinfo/ci_logger.lua`; off by default).** `//ci log on` makes the addon append every chat-log line the
+  game shows to `<Name>-data/logs/<Name>_YYYY.MM.DD.log` (the folder is created the first time a line is written, `mkdir` only, as for the data folders).
+  This is exactly what Windower's Logger plugin does, so **no other addon or Logger setting is needed**; the site's Battle Stats page reads these files.
+  Each line is `[HH:MM:SS] <text>` (24 h local time, LF line ending, a new file at midnight), text taken from the `incoming text` event after the other
+  addons' changes (`modified`), with Windower's colour codes (`0x1E`/`0x1F`/`0x7F` and the byte after) and auto-translate brackets (`EF 27`/`EF 28`)
+  removed, as Windower's `strip_format` does. A message with embedded line breaks becomes one stamped line per break. Blocked or empty lines are skipped.
+  It follows whoever is logged in (log in as another character and the lines go to that character's folder) and logs nothing in the first
+  `login_delay` seconds after login (the same window in which the addon itself stays idle). It never sends anything to the game, only reads the text
+  the client already shows. The log is not a manifest section and is never rewritten or deleted by the addon, it is append-only; it grows over
+  time, so delete old files when you like. `//ci log on|off` is remembered in `settings.xml` (`chat_log`). The log holds chat as shown (tells, linkshell and party talk
+  included), so keep the folder private.
 * Every write is atomic: `<file>.tmp` is written and read back, `<file>` is renamed to `.old`, `.tmp` is renamed to
   `<file>`, and `.old` is removed. On load, `recover()` finishes or rolls back an interrupted swap for every file it owns.
 * `skills.json` (since 0.2.4): each crafting skill (ids 48–57, Fishing to Synergy) can also carry `rank` (0–10, the
@@ -62,6 +74,7 @@ Status: **built and tested offline only (2026-11-28). Installed on PC1 as a new 
 | `zone change` | all sections. Written `zone_debounce_seconds` (3) after the first 0x056 of the zone-in burst, or after `zone_fallback_seconds` (12). Currencies are requested at most every `currency_request_minutes` (30). Maw inference (below). |
 | `job change` | (0.4.0) one entry in `job_history.json` at once when the main or sub job changed (read from Windower's job change event, else the player table). Then: status, profile_stats, abilities, skills, job_points, weaponskills, equipment after `job_change_delay_seconds` (4) |
 | incoming 0x061 / 0x062 / 0x113 / 0x118 / 0x063 / 0x056 / 0x055 / 0x008 / 0x08D / 0x034 (HP/SG menus) | cache the packet, then rewrite only the affected sections after `packet_debounce_seconds` (4) |
+| `incoming text` (0.4.0, only when `chat_log` is on) | one `[HH:MM:SS] <text>` line appended to the day's log file for the logged-in character (not during the login window, never blocked text); nothing is rewritten and no data section is touched |
 | `logout` / `unload` | save caches |
 
 Bags: if the inventory is not ready, the addon retries `bag_retry_count` × `bag_retry_delay_seconds` (3 × 3 s).
@@ -78,6 +91,7 @@ existing file.
 | `//ci auto [zone\|login\|jobchange] [on\|off]` | show/toggle the auto-update switches |
 | `//ci set <setting> <value>` · `//ci set sections.<name> on\|off` · `//ci settings` | change/list settings (saved to `data/settings.xml`) |
 | `//ci path` | output root and this character's data folder |
+| `//ci log [on\|off\|status]` | (0.4.0) switch the built-in chat/battle log on or off (saved in `settings.xml` as `chat_log`, default off), or show whether it is on, the folder and today's file, and how many lines were written this session |
 | `//ci reindex` | rebuild `manifest.json` + `characters.json` from the files on disk (deletes nothing) |
 | `//ci request <stats\|currencies>` | send the client's own info request once (only with `allow_packet_requests`) |
 | `//ci capture <on\|off\|note text>` | one-time layout capture: logs incoming 0x032/0x033/0x034/0x05C menu id + parameter bytes (no NPC id) to `data/_capture/menus-YYYYMMDD.jsonl`. Turns itself off after `capture_minutes`. |
@@ -94,6 +108,7 @@ existing file.
 | `job_change_delay_seconds` / `packet_debounce_seconds` | `4` / `4` | |
 | `bag_retry_count` / `bag_retry_delay_seconds` | `3` / `3` | |
 | `pretty_print` | `true` | |
+| `chat_log` | **`false`** | (0.4.0) write the chat/battle log to `<Name>-data/logs/`. Switch it with `//ci log on` / `//ci log off`; it is not written until you turn it on. |
 | `allow_packet_requests` | **`true`** | **Changed from the spec draft (`false`) by a project decision of 2026-11-28.** Lets the addon send the same info requests the client sends when you open the status/currency menus: outgoing 0x061, 0x10F, 0x115. Nothing else is ever sent. |
 | `currency_request_minutes` | `30` | throttle for the zone-change currency request (`0` = never on zone change) |
 | `request_wait_seconds` | `2` | Automatic updates (login, job change): wait this long for the requested packets before writing. |

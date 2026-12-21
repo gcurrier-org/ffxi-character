@@ -129,7 +129,7 @@ def scenario_real(pw):
         axis = pg.locator("#bs-q1 svg .bs-axis").all_text_contents()
         check("Q1 x-axis falls back to battle events without timestamps", any("Battle events" in t for t in axis), axis[-3:])
         note = pg.locator("#bs-ts-note")
-        check("Q1 tells the user how to get a real clock", note.count() == 1 and "<AddTimestamp>true</AddTimestamp>" in note.inner_text())
+        check("Q1 tells the user how to get a real clock: //ci log on first, Logger settings second", note.count() == 1 and "//ci log on" in note.inner_text() and "<AddTimestamp>true</AddTimestamp>" in note.inner_text())
         check("Q2 shows lineup tables for the content types", pg.locator("#bs-q2 .bs-tier").count() >= 2 and pg.locator("#bs-q2 table.data tbody tr").count() >= 4)
         check("Q2 breaks a lineup down by member", pg.locator("#bs-q2 details.bs-lineup").count() >= 2)
         check("Q3 shows damage-type cards", pg.locator("#bs-q3 .bs-cat").count() >= 6)
@@ -235,7 +235,9 @@ def scenario_empty_and_upload(pw):
         pg.wait_for_selector("#bs-empty", timeout=20000)
         txt = pg.inner_text("#app")
         check("empty state explains what to do", "No battle logs yet for Scratcht" in txt and "Scratcht-data/logs" in txt and "Upload" in txt)
-        check("empty state repeats the timestamp tip", "<AddTimestamp>true</AddTimestamp>" in txt)
+        check("empty state points to //ci log on first, then to Logger files and upload", "//ci log on" in txt and "Windower's Logger" in txt and "Upload" in txt and txt.index("//ci log on") < txt.index("Windower's Logger"), txt[:400])
+        check("empty state names the file CharacterInfo writes", "Scratcht_YYYY.MM.DD.log" in txt and "//lua reload characterinfo" in txt)
+        check("empty state still carries the standalone Logger timestamp tip", "<AddTimestamp>true</AddTimestamp>" in txt and "<TimestampFormat>" in txt)
         check("upload button is there", pg.locator("#bs-upload").is_visible())
         check("no question sections yet", pg.locator("#bs-q1").count() == 0)
         if SHOTS:
@@ -245,7 +247,7 @@ def scenario_empty_and_upload(pw):
         open(bad, "w").write("hello")
         pg.set_input_files("#bs-file", bad)
         pg.wait_for_selector("#bs-msg .callout.warn")
-        check("a non-.log file is refused with a clear message", "only Windower Logger .log files" in pg.locator("#bs-msg").inner_text())
+        check("a non-.log file is refused with a clear message", "only .log files (saved by CharacterInfo or Windower's Logger)" in pg.locator("#bs-msg").inner_text())
         check("nothing was written for the refused file", not os.path.isdir(os.path.join(ddir, "logs")) or not os.listdir(os.path.join(ddir, "logs")))
         # then a real upload
         good = os.path.join(tmp, "Scratcht_2026.12.20.log")

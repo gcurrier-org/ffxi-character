@@ -11,6 +11,7 @@
         <bag_retry_count>3</bag_retry_count>
         <bag_retry_delay_seconds>3</bag_retry_delay_seconds>
         <capture_minutes>30</capture_minutes>
+        <chat_log>false</chat_log>
         <currency_request_minutes>30</currency_request_minutes>
         <debug>false</debug>
         <job_change_delay_seconds>4</job_change_delay_seconds>

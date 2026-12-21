@@ -42,6 +42,9 @@ test('Q1 conclusion names the peak, the sync cluster and the enemy spike (event 
   assert.match(c.lines[0], /4\.8 to 1/);
   assert.equal(c.note, TIMESTAMP_TIP);
   assert.match(TIMESTAMP_TIP, /<AddTimestamp>true<\/AddTimestamp>/);
+  assert.match(TIMESTAMP_TIP, /<TimestampFormat>\[%H:%M:%S\] <\/TimestampFormat>/);
+  assert.match(TIMESTAMP_TIP, /^These logs have no \[HH:MM:SS\] stamps/);
+  assert.ok(TIMESTAMP_TIP.indexOf('//ci log on') < TIMESTAMP_TIP.indexOf('AddTimestamp'), 'the CharacterInfo command comes first');
 });
 
 test('Q1 conclusion uses real clock labels and no timestamp tip in time mode', () => {
@@ -202,7 +205,7 @@ test('encounter picker grouping and labels', () => {
 test('upload precheck mirrors the server rules', () => {
   const f = (name, size = 10) => ({ name, size });
   assert.equal(logPrecheck(f('Scratcht_2026.12.20.log')), null);
-  assert.match(logPrecheck(f('notes.txt')), /only Windower Logger \.log files/);
+  assert.match(logPrecheck(f('notes.txt')), /only \.log files \(saved by CharacterInfo or Windower's Logger\)/);
   assert.match(logPrecheck(f('bad:name.log')), /rename the file/);
   assert.match(logPrecheck(f('.hidden.log')), /rename the file/);
   assert.match(logPrecheck(f('empty.log', 0)), /empty/);

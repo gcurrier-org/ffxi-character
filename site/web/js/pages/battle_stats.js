@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
-// Battle Stats page: five combat questions answered from Windower Logger files in <Name>-data/logs/.
+// Battle Stats page: five combat questions answered from the battle logs in <Name>-data/logs/ (written by CharacterInfo "//ci log on", or Windower Logger files).
 // Every section leads with a plain-English conclusion (lib/battle_stats.js); charts are SVG built from attributes and CSS classes only.
 import { el, initPage, card, callout, badge } from "../ui.js";
 import { dataTable } from "../table.js";
@@ -98,7 +98,7 @@ initPage("battle_stats", async ({ main, char }) => {
 
   main.append(el("div", { class: "page-intro" },
     el("h2", { class: "page-title", text: "Battle Stats" }),
-    el("p", { class: "small", text: "Five questions about how your fights went, answered from the Windower Logger files for " + char.name + ". Everything is worked out on this computer from the battle lines in those files." })));
+    el("p", { class: "small", text: "Five questions about how your fights went, answered from the battle logs for " + char.name + " (saved by CharacterInfo with //ci log on, or by Windower's Logger plugin). Everything is worked out on this computer from the battle lines in those files." })));
 
   const status = el("p", { class: "small bs-status", id: "bs-status", "aria-live": "polite" });
   const results = el("div", { id: "bs-results" });
@@ -174,12 +174,12 @@ initPage("battle_stats", async ({ main, char }) => {
   function emptyState() {
     results.replaceChildren(
       callout("info", "No battle logs yet for " + char.name + ".",
-        "Battle Stats reads the text files that Windower's Logger plugin writes. Upload one with the button above, or copy the .log files into the folder " + logInfo.folder + " next to this site's data."),
+        "Type //ci log on in game and CharacterInfo saves every chat and battle line to " + logInfo.folder + " as you play, with timestamps and no other addon. Log files from Windower's Logger plugin work too: upload them with the button above or copy them into that folder."),
       el("section", { class: "card bs-empty", id: "bs-empty" },
         el("h3", { text: "How to get your first answers" }),
         el("ol", { class: "bs-steps" },
-          el("li", { text: "Play a few fights with the Logger plugin running so it writes a .log file for " + char.name + "." }),
-          el("li", { text: "Upload that file here (or drop it into " + logInfo.folder + ")." }),
+          el("li", { text: "In game, type //ci log on once (it stays on until you type //ci log off), then play a few fights. Update CharacterInfo and reload it with //lua reload characterinfo first if the command is unknown." }),
+          el("li", { text: "The log " + char.name + "_YYYY.MM.DD.log appears in " + logInfo.folder + "; reload this page to see it. Already have Windower Logger .log files? Upload them here or drop them into the same folder." }),
           el("li", { text: "This page then shows when your fights heated up, which trusts work best, which jobs hit hardest, who took the damage and which debuffs land.", })),
         el("p", { class: "small", text: TIMESTAMP_TIP })));
     status.textContent = "No logs found.";

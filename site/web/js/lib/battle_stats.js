@@ -3,7 +3,7 @@
 // Battle Stats: pure helpers (no DOM). Every section leads with a plain-English conclusion built here from the server's numbers.
 
 export const TIER_LABEL = { field: "Field / CP", nm: "NM (named enemy)", bf: "Battlefield / BCNM" };
-export const TIMESTAMP_TIP = "Turn on <AddTimestamp>true</AddTimestamp> in Windower's Logger settings and the chart gets a real clock on its x-axis.";
+export const TIMESTAMP_TIP = "These logs have no [HH:MM:SS] stamps, so the chart steps through battle events. For a real clock, type //ci log on in game: CharacterInfo then saves a stamped log for you. (A standalone Windower Logger file needs <AddTimestamp>true</AddTimestamp> and <TimestampFormat>[%H:%M:%S] </TimestampFormat> in the Logger settings.)";
 
 export function fmtInt(n) {
   if (n === null || n === undefined || Number.isNaN(n)) return "—";
@@ -318,7 +318,7 @@ export const MAX_LOG_BYTES_DEFAULT = 32 * 1024 * 1024;
 
 export function logPrecheck(file, maxBytes = MAX_LOG_BYTES_DEFAULT) {
   const name = (file && file.name) || "";
-  if (!/\.log$/i.test(name)) return name + ": only Windower Logger .log files can be added here.";
+  if (!/\.log$/i.test(name)) return name + ": only .log files (saved by CharacterInfo or Windower's Logger) can be added here.";
   if (!/^[A-Za-z0-9][A-Za-z0-9 _.()+-]{0,95}\.log$/.test(name)) return name + ": rename the file (letters, numbers, spaces and _ . ( ) + - only, under 100 characters).";
   if (file.size === 0) return name + ": the file is empty.";
   if (file.size > maxBytes) return name + ": larger than " + Math.round(maxBytes / 1048576) + " MB.";
