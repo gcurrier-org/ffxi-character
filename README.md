@@ -10,7 +10,7 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 **Guides:** [Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Addon](https://github.com/gcurrier-org/ffxi-character/wiki/Addon-Installation), and [Usage](https://github.com/gcurrier-org/ffxi-character/wiki/Site-Usage). Full docs are on the [wiki](https://github.com/gcurrier-org/ffxi-character/wiki).
 
-Current versions: site **0.10.0**, CharacterInfo addon **0.4.0**.
+Current versions: site **0.10.1**, CharacterInfo addon **0.4.0**.
 
 Install the addon once, play, then start the site. The addon writes `characters.json` and a `<Name>-data\` folder into `FFXI-Character` (by default a folder beside Windower4); the site reads them.
 
@@ -67,6 +67,13 @@ stats when it is equipment), and a result that can be desynthesized is flagged w
 sources do not agree on, or only one emulator source gives, is marked unconfirmed; desynthesis rates are not in the
 sources and are not shown. `//craft make` requires the Windower Craft addon. All of it is in `web/ref/ref.db`; the page
 still looks nothing up online.
+
+**Battle Stats trust fixes (site 0.10.1):** Battle Stats now recognises trusts whose combat-log name differs from the Trust spell name
+(the Ark Angels: the spell **AAEV** is printed **ArkEV**, and likewise AAHM/ArkHM, AATT/ArkTT, AAMR/ArkMR, AAGK/ArkGK; also I. Shield (UC) as InvincibleShld and
+Jakoh (UC) as JakohWahcondalo), and trusts that only shoot, use abilities or cast, so they are no longer counted as enemies and the damage enemies deal to them
+(including every target of an area attack) is counted as damage taken. The "II", "[S]" and some "(UC)" trusts are printed under their base name
+(Shantotto II as Shantotto); their job and role now follow the trust summoned in the log when that line is there. A spell result printed with a leading arrow
+(`→Lumber Jill resists the spell.`) no longer adds a stray enemy name. Site only; the CharacterInfo addon stays 0.4.0.
 
 **Battle Stats (site 0.10.0):** a new **Battle Stats** tab reads chat/battle `.log` text files (nothing is read
 from the game by the site): the easiest way to get them is **`//ci log on` in game**, a new CharacterInfo 0.4.0 setting that saves every chat and battle line to

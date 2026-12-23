@@ -65,6 +65,36 @@ def clean_bf_name(raw):
     return s.strip() or "Battlefield"
 
 
+# Trust names as the combat log prints them, where that differs from the Trust spell name by more than spaces or a
+# "(UC)" suffix (pkey already folds those). Source: the party_name field of the Trust spells in Windower 4 res/spells.lua
+# (the same names are in the Windower Trusts addon's data), keyed by spell id. Where the log name is also another trust's
+# own name (the "II" / "[S]" / "(UC)" variants print the base name), the summon line in the log
+# ("<char> starts casting <spell> on <char>.") decides which trust it is; see _trust_of.
+TRUST_LOG_NAMES = {
+    954: "InvincibleShld",    # I. Shield (UC)
+    956: "JakohWahcondalo",   # Jakoh (UC)
+    992: "ArkHM",            # AAHM
+    993: "ArkEV",            # AAEV
+    994: "ArkMR",            # AAMR
+    995: "ArkTT",            # AATT
+    996: "ArkGK",            # AAGK
+    1004: "Excenmille",      # Excenmille [S]
+    1008: "NajaSalaheem",    # Naja (UC)
+    1009: "Lion",            # Lion II
+    1010: "Zeid",            # Zeid II
+    1011: "Prishe",          # Prishe II
+    1012: "Nashmeira",       # Nashmeira II
+    1013: "Lilisette",       # Lilisette II
+    1014: "Tenzen",          # Tenzen II
+    1015: "Mumor",           # Mumor II
+    1016: "Ingrid",          # Ingrid II
+    1017: "Arciela",         # Arciela II
+    1018: "Iroha",           # Iroha II
+    1019: "Shantotto",       # Shantotto II
+}
+RESULT_ARROW = "\u2192"   # result lines on a multi-part chat line can start with this arrow ("\x07\u2192Lumber Jill resists the spell.")
+
+
 def load_ref(web_root):
     """Reference data the parser may use (all local files): trust names, weapon skill names, spell skills."""
     import json
@@ -77,9 +107,22 @@ def load_ref(web_root):
                 return json.load(f).get("records", [])
         except (OSError, ValueError):
             return []
+    by_id = {}
     for r in recs("trusts.json"):
         if isinstance(r, dict) and r.get("en"):
-            ref["trusts"][pkey(r["en"])] = {"name": re.sub(r"\s*\(.*?\)", "", r["en"]).strip(), "job": r.get("mainJob"), "role": r.get("role")}
+            k = pkey(r["en"])
+            ref["trusts"][k] = {"name": re.sub(r"\s*\(.*?\)", "", r["en"]).strip(), "job": r.get("mainJob"), "role": r.get("role"), "key": k}
+            by_id[r.get("id")] = k
+    # log name -> [(spell key, is the spell's own name?)]: every trust under its spell name, plus its combat-log name
+    names = collections.defaultdict(list)
+    for k in ref["trusts"]:
+        names[k].append((k, True))
+    for sid, log_name in TRUST_LOG_NAMES.items():
+        k = by_id.get(sid)
+        lk = pkey(log_name)
+        if k and lk != k and (k, False) not in names[lk]:
+            names[lk].append((k, False))
+    ref["trust_names"] = dict(names)
     for r in recs("weapon_skills.json"):
         if isinstance(r, dict) and r.get("en"):
             ref["ws"].add(r["en"].lower())
@@ -138,6 +181,7 @@ class _Ctx:
         self.char = char
         self.ref = ref
         self.party = {pkey(char)}
+        self.summoned = set()      # spell keys of trusts the character summoned in this log
         self.foes = set()
         self.article = collections.defaultdict(set)   # name -> {True, False}: written with "the" in the log?
         self.events = []
@@ -145,48 +189,89 @@ class _Ctx:
         self.areas = []
 
 
+def _trust_keys(ref):
+    """Every name key that can be a trust in the log: spell names and combat-log names."""
+    if not ref:
+        return set()
+    return set(ref.get("trust_names") or ref["trusts"])
+
+
+def _trust_of(name, ref, summoned=None):
+    """The ref/trusts.json record for a name as printed in the log, or None.
+
+    A log name can belong to more than one trust (Shantotto II is printed "Shantotto"). Then the trust the character
+    summoned in this log decides; without such a summon line the trust whose own spell name it is wins."""
+    if not ref or not name:
+        return None
+    k = pkey(name)
+    cands = (ref.get("trust_names") or {}).get(k)
+    if not cands:
+        return ref["trusts"].get(k)
+    if len(cands) > 1 and summoned:
+        hit = [c for c in cands if c[0] in summoned]
+        if len(hit) == 1:
+            return ref["trusts"].get(hit[0][0])
+    own = [c for c in cands if c[1]]
+    return ref["trusts"].get((own or cands)[0][0])
+
+
+def _log_keys_of(spell_key, ref):
+    """The spell key plus every combat-log name key that can stand for this trust."""
+    out = {spell_key}
+    for lk, cands in ((ref or {}).get("trust_names") or {}).items():
+        if any(c[0] == spell_key for c in cands):
+            out.add(lk)
+    return out
+
+
+# Lines that name a combatant. _prescan reads the actor (and, where the line has one, the target) from each of them, so a
+# trust that only shoots, casts or uses abilities is still recognised as part of the party.
+_ACTOR_PATTERNS = (
+    ("P_RANGED_HIT", 1, 2), ("P_RANGED_CRIT", 1, None), ("P_RANGED_MISS", 1, None),
+    ("P_CRIT", 1, None), ("P_HIT", 1, 2), ("P_USES_MISS", 1, 3), ("P_MISS", 1, 2),
+    ("P_PARRY", 1, 2), ("P_EVADES", 1, None), ("P_COUNTER", 2, 3), ("P_COUNTER_SH", 2, 1),
+    ("P_SPIKES", 1, 3), ("P_READIES", 1, None), ("P_USES", 1, 3), ("P_CASTS", 1, None), ("P_START", 1, 3),
+    ("P_INTERRUPT", 1, None), ("P_DEFEATS", 1, 2), ("P_NOEFFECT", 1, 3),
+)
+
+
 def _prescan(lines, st):
     ref = st.ref
-    ref_keys = set(ref["trusts"]) if ref else set()
+    ref_keys = _trust_keys(ref)
     banter, actors = set(), set()
     ck = pkey(st.char)
+    pats = [(globals()[n], a, t) for n, a, t in _ACTOR_PATTERNS]
     for raw in lines:
         a = raw.split("\x07")[0]
         m = P_BANTER.match(a)
         if m:
             banter.add(pkey(m.group(1)))
             continue
-        m = P_START.match(a)
-        if m:
-            actors.add(pkey(m.group(1)))
-            if pkey(m.group(1)) == ck and m.group(3) and pkey(m.group(3)) == ck:
-                k = pkey(m.group(2))
-                if k and (k in ref_keys or k in banter):
-                    st.party.add(k)
-            continue
-        if P_USES_MISS.match(a):
-            continue
-        if P_USES_MISS.match(a):
-            continue
-        m = (P_HIT.match(a) or P_MISS.match(a) or P_DEFEATS.match(a))
-        if m:
-            actors.add(pkey(m.group(1)))
+        ms = P_START.match(a)
+        if ms and pkey(_nm(ms.group(1))[0]) == ck and ms.group(3) and pkey(_nm(ms.group(3))[0]) == ck:
+            k = pkey(ms.group(2))
+            if k and (k in ref_keys or k in banter):
+                st.summoned.add(k)
+                st.party |= _log_keys_of(k, ref) if k in (ref["trusts"] if ref else {}) else {k}
+        for pat, ai, ti in pats:
+            m = pat.match(a)
+            if not m:
+                continue
+            actors.add(pkey(_nm(m.group(ai))[0]))
+            if ti is not None and m.group(ti):
+                actors.add(pkey(_nm(m.group(ti))[0]))
+            break
     st.party |= {k for k in actors if k in ref_keys}
-    # who is an enemy: the other side of a hit / miss / defeat that involves the party
+    # who is an enemy: the other side of a hit / miss / defeat / ranged attack / missed ability that involves the party
     for raw in lines:
         a = raw.split("\x07")[0]
-        mu = P_USES_MISS.match(a)
-        if mu:
-            x, y = _nm(mu.group(1), st)[0], _nm(mu.group(3), st)[0]
-            if pkey(x) in st.party and pkey(y) not in st.party:
-                st.foes.add(y)
-            elif pkey(y) in st.party and pkey(x) not in st.party:
-                st.foes.add(x)
+        for pat, xi, yi in ((P_USES_MISS, 1, 3), (P_RANGED_HIT, 1, 2), (P_HIT, 1, 2), (P_MISS, 1, 2), (P_DEFEATS, 1, 2)):
+            m = pat.match(a)
+            if m:
+                break
+        else:
             continue
-        m = P_HIT.match(a) or P_MISS.match(a) or P_DEFEATS.match(a)
-        if not m:
-            continue
-        x, y = _nm(m.group(1), st)[0], _nm(m.group(2), st)[0]
+        x, y = _nm(m.group(xi), st)[0], _nm(m.group(yi), st)[0]
         if pkey(x) in st.party and pkey(y) not in st.party:
             st.foes.add(y)
         elif pkey(y) in st.party and pkey(x) not in st.party:
@@ -195,6 +280,8 @@ def _prescan(lines, st):
 
 def _nm(raw, st=None):
     s = raw.strip()
+    if s.startswith(RESULT_ARROW):
+        s = s[len(RESULT_ARROW):].lstrip()
     if s.startswith("Magic Burst! "):
         s = s[13:]
     m = THE_RE.match(s)
@@ -560,7 +647,7 @@ def parse_log(text, char, ref=None, file_name="", file_date=None):
         "name": file_name, "date": file_date or log_date_from_name(file_name), "has_ts": has_ts, "lines": len(lines),
         "events": ev, "fights": fights, "areas": st.areas, "party": sorted(st.party), "foes": sorted(st.foes),
         "article": {k: sorted(v) for k, v in st.article.items() if k in st.foes},
-        "char": char,
+        "char": char, "summoned": sorted(st.summoned),
     }
 
 
@@ -690,10 +777,16 @@ def _finish_fights(st, ev, has_ts):
 
 # ------------------------------------------------------------------ aggregation
 def dname(name, ref):
+    """Display name: a trust's reference name when the log name is its spell name, the log name itself when the trust is
+    printed under a different combat-log name (ArkEV for AAEV), otherwise the name as it is."""
     if not name:
         return name
-    t = ref["trusts"].get(pkey(name)) if ref else None
-    return t["name"] if t else name
+    if not ref:
+        return name
+    t = ref["trusts"].get(pkey(name))
+    if t:
+        return t["name"]
+    return name
 
 
 def _members_of(e):
@@ -932,7 +1025,7 @@ def _job_of(name, lg, f, char, ref):
     Anyone else: unknown, never guessed."""
     if pkey(name) == pkey(char):
         return f.get("job") if "job" in f else lg.get("job")
-    t = ref["trusts"].get(pkey(name)) if ref else None
+    t = _trust_of(name, ref, lg.get("summoned") if lg else None)
     return t["job"] if t else None
 
 
@@ -1044,7 +1137,7 @@ def _q2(fl, evs, char, ref):
                 if not is_char and dname(name, ref) not in key:
                     continue
                 faced = m["melee_hits"] + m["avoided"]
-                tref = ref["trusts"].get(pkey(name)) if ref else None
+                tref = _trust_of(name, ref, rr[0]["lg"].get("summoned"))
                 members.append({"name": dname(name, ref), "is_char": is_char, "job": _lineup_char_job(rr) if is_char else _job_of(name, rr[0]["lg"], rr[0]["f"], char, ref),
                                 "ref_role": tref["role"] if tref else None, "leads": [], "dmg": m["dmg"],
                                 "dmg_pct": _rnd(100.0 * m["dmg"] / tot_dmg) if tot_dmg else 0, "taken": m["taken"], "avoided": m["avoided"],

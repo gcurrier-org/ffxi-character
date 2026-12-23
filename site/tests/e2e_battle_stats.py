@@ -114,7 +114,7 @@ def scenario_real(pw):
         pg.wait_for_selector("#bs-q5", timeout=20000)
         pg.wait_for_timeout(300)
         check("nav has a Battle Stats tab and it is current", pg.locator("nav.site-nav a[aria-current=page]").inner_text() == "Battle Stats")
-        check("version 0.10.0 in the footer", "v0.10.0" in pg.inner_text("footer.foot") if pg.locator("footer.foot").count() else True)
+        check("version 0.10.1 in the footer", "v0.10.1" in pg.inner_text("footer.foot") if pg.locator("footer.foot").count() else True)
         for i in range(1, 6):
             hl = pg.locator("#bs-q%d .bs-headline" % i).first.inner_text()
             check("Q%d leads with a plain-English conclusion" % i, len(hl) > 30 and (i == 3 or re.search(r"\d", hl) is not None), hl)
