@@ -462,6 +462,135 @@ class TestJobResolver(unittest.TestCase):
                 self.assertNotIn(banned, f.read(), rel)
 
 
+class TestTrustLogNames(unittest.TestCase):
+    """Site 0.10.1: trust combat-log names, ranged / ability-only trusts in the pre-scan, area damage on every target, no arrow in enemy names.
+    All logs here are made up."""
+
+    def parse(self, lines, char="Testchar"):
+        return bs.parse_log("\r\n".join(lines) + "\r\n", char, REF, char + "_2026.12.23.log", "2026-12-23")
+
+    def fight(self, p, i=0):
+        return p["fights"][i]
+
+    def test_ark_angel_log_names_are_trusts(self):
+        for spell, log_name, job in (("AAEV", "ArkEV", "PLD"), ("AAHM", "ArkHM", "NIN"), ("AATT", "ArkTT", "BLM"),
+                                     ("AAMR", "ArkMR", "BST"), ("AAGK", "ArkGK", "SAM")):
+            t = bs._trust_of(log_name, REF)
+            self.assertIsNotNone(t, log_name)
+            self.assertEqual(t["job"], job, log_name)
+            self.assertEqual(bs.dname(log_name, REF), log_name)          # the log name stays the display name
+            self.assertEqual(bs._job_of(log_name, {"summoned": []}, {}, "Testchar", REF), job)
+        self.assertEqual(bs._trust_of("ArkEV", REF)["role"], "Tank")
+        # schema of ref/trusts.json is untouched: the spell names are still the keys
+        self.assertIn("aaev", REF["trusts"])
+        self.assertNotIn("arkev", REF["trusts"])
+        self.assertEqual(REF["sig"].split("-")[0], str(len(REF["trusts"])))
+
+    def test_other_log_name_aliases(self):
+        self.assertEqual(bs._trust_of("InvincibleShld", REF)["name"], "I. Shield")
+        self.assertEqual(bs._trust_of("JakohWahcondalo", REF)["name"], "Jakoh")
+        self.assertEqual(bs._trust_of("SemihLafihna", REF)["name"], "Semih Lafihna")   # spaces are folded by pkey
+        self.assertEqual(bs._trust_of("Apururu", REF)["name"], "Apururu")
+
+    def test_shared_log_names_follow_the_summon_line(self):
+        # Shantotto II is printed "Shantotto"; so are the other "II" trusts under their base name
+        self.assertEqual(bs._trust_of("Shantotto", REF, ["shantottoii"])["name"], "Shantotto II")
+        self.assertEqual(bs._trust_of("Shantotto", REF, ["shantotto"])["name"], "Shantotto")
+        self.assertEqual(bs._trust_of("Shantotto", REF, [])["name"], "Shantotto")      # no summon line: the trust of that name
+        self.assertEqual(bs._trust_of("Excenmille", REF, ["excenmilles"])["job"], "WAR")
+        self.assertEqual(bs._trust_of("Excenmille", REF, [])["job"], "PLD")
+        self.assertEqual(bs._trust_of("Mumor", REF, ["mumorii"])["job"], "BLM")
+        self.assertEqual(bs._trust_of("NajaSalaheem", REF, ["naja"])["name"], "Naja")
+        self.assertEqual(bs._trust_of("NajaSalaheem", REF, [])["name"], "Naja Salaheem")
+        p = self.parse(["Testchar starts casting Shantotto II on Testchar.", "(Shantotto) Ohohohohoho!",
+                        "Shantotto hits the Big Bat for 100 points of damage.", "The Big Bat hits Shantotto for 10 points of damage.",
+                        "Shantotto defeats the Big Bat."])
+        self.assertIn("shantottoii", p["summoned"])
+        self.assertEqual(bs._job_of("Shantotto", p, {}, "Testchar", REF), "BLM")
+        self.assertEqual(bs._trust_of("Shantotto", REF, p["summoned"])["name"], "Shantotto II")
+
+    def lumber(self):
+        """Made-up fight like the Lumber Jill log: ArkEV tanks, SemihLafihna only shoots and uses abilities, an area spell hits ArkEV first."""
+        return [
+            "Lumber Jill hits Testchar for 300 points of damage.",
+            "ArkEV hits Lumber Jill for 15 points of damage.",
+            "Lumber Jill hits ArkEV for 150 points of damage.",
+            "Additional effect: ArkEV takes 45 additional points of damage.",
+            "SemihLafihna's ranged attack scores a critical hit!" + BEL + "Lumber Jill takes 110 points of damage.",
+            "SemihLafihna's ranged attack strikes true, pummeling Lumber Jill for 90 points of damage!",
+            "SemihLafihna uses Stealth Shot.",
+            "Lumber Jill casts Stonega V." + BEL + "ArkEV takes 1000 points of damage.",
+            "Koru-Moru takes 1100 points of damage.",
+            "Testchar takes 800 points of damage.",
+            "Koru-Moru casts Refresh II." + BEL + "Koru-Moru gains the effect of Refresh.",
+            "Testchar casts Slow II." + BEL + "\u2192Lumber Jill resists the spell." + BEL + "\u2192Immunobreak!",
+            "Lumber Jill uses Whirling." + BEL + "Testchar takes 50 points of damage.",
+            "ArkEV takes 60 points of damage.",
+            "SemihLafihna takes 70 points of damage.",
+            "Testchar defeats Lumber Jill.",
+        ]
+
+    def test_arkev_and_ranged_trust_are_party_not_enemies(self):
+        p = self.parse(self.lumber())
+        for t in ("arkev", "semihlafihna", "korumoru"):
+            self.assertIn(t, p["party"])
+        self.assertEqual(p["foes"], ["Lumber Jill"])
+        f = self.fight(p)
+        self.assertEqual(f["enemies"], ["Lumber Jill"])
+        # enemy damage: melee 300+150, addl 45, Stonega V 1000+1100+800, Whirling 50+60+70
+        self.assertEqual(f["enemy_dmg"], 300 + 150 + 45 + 1000 + 1100 + 800 + 50 + 60 + 70)
+        # party damage: ArkEV 15, Semih ranged crit 110 + ranged 90
+        self.assertEqual(f["party_dmg"], 15 + 110 + 90)
+        d = bs.build_stats([p], "Testchar", REF, "all")
+        self.assertEqual([e["name"] for e in d["summary"]["enemies"]], ["Lumber Jill"])
+
+    def test_ranged_only_trust_is_found_by_prescan(self):
+        # only ranged lines name this trust: no hits, uses or casts
+        p = self.parse(["Testchar hits the Big Bat for 10 points of damage.",
+                        "SemihLafihna's ranged attack strikes true, pummeling the Big Bat for 90 points of damage!",
+                        "The Big Bat hits SemihLafihna for 40 points of damage.",
+                        "SemihLafihna's ranged attack misses.",
+                        "Testchar defeats the Big Bat."])
+        self.assertIn("semihlafihna", p["party"])
+        self.assertEqual(self.fight(p)["enemies"], ["Big Bat"])
+        self.assertEqual(self.fight(p)["party_dmg"], 100)
+        self.assertEqual(self.fight(p)["enemy_dmg"], 40)
+
+    def test_uses_miss_names_the_actor_and_duplicate_guard_is_gone(self):
+        import inspect
+        src = inspect.getsource(bs._prescan)
+        self.assertEqual(src.count("if P_USES_MISS.match(a):"), 0)
+        p = self.parse(["Testchar hits the Big Bat for 10 points of damage.",
+                        "Qultada uses Light Shot, but misses the Big Bat.",
+                        "The Big Bat hits Qultada for 40 points of damage.",
+                        "Testchar defeats the Big Bat."])
+        self.assertIn("qultada", p["party"])
+        self.assertEqual(self.fight(p)["enemies"], ["Big Bat"])
+        self.assertEqual(self.fight(p)["enemy_dmg"], 40)
+
+    def test_area_follow_up_damage_counts_for_every_party_member_and_trust(self):
+        p = self.parse(self.lumber())
+        hits = [e for e in p["events"] if e["k"] == "hit"]
+        stonega = sorted((e["v"], e["amt"]) for e in hits if e.get("nm") == "Stonega V")
+        self.assertEqual(stonega, [("ArkEV", 1000), ("Koru-Moru", 1100), ("Testchar", 800)])
+        whirling = sorted((e["v"], e["amt"]) for e in hits if e.get("nm") == "Whirling")
+        self.assertEqual(whirling, [("ArkEV", 60), ("SemihLafihna", 70), ("Testchar", 50)])
+        self.assertTrue(all(e["src"] == "Lumber Jill" for e in hits if e.get("nm") in ("Stonega V", "Whirling")))
+        d = bs.build_stats([p], "Testchar", REF, "all")
+        taken = {m["name"]: m["taken"] for m in d["q4"]["members"]}
+        self.assertEqual(taken["ArkEV"], 150 + 45 + 1000 + 60)
+        self.assertEqual(taken["Semih Lafihna"], 70)
+
+    def test_no_arrow_in_enemy_names(self):
+        p = self.parse(self.lumber())
+        res = [e for e in p["events"] if e["k"] == "enf" and e.get("out") == "resist"]
+        self.assertEqual([(e["e"], e["nm"]) for e in res], [("Lumber Jill", "Slow II")])
+        names = [n for f in p["fights"] for n in f["enemies"]] + p["foes"]
+        self.assertFalse(any("\u2192" in n for n in names), names)
+        self.assertEqual(bs._nm("\u2192Lumber Jill")[0], "Lumber Jill")
+        self.assertEqual(bs._nm("\u2192the Big Bat")[0], "Big Bat")
+
+
 @unittest.skipUnless(os.path.isfile(REAL), "real Logger file not present")
 class TestRealLog(unittest.TestCase):
     @classmethod
