@@ -11,7 +11,12 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 **Guides:** [Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Addon](https://github.com/gcurrier-org/ffxi-character/wiki/Addon-Installation), and [Usage](https://github.com/gcurrier-org/ffxi-character/wiki/Site-Usage). Full docs are on the [wiki](https://github.com/gcurrier-org/ffxi-character/wiki).
 
-Current versions: site **1.1.1**, CharacterInfo addon **0.5.0**.
+Current versions: site **1.2.0**, CharacterInfo addon **0.5.0**.
+
+**Battle Stats Q1 — Per-mob synced fight timeline (site 1.2.0):**
+- **Per-mob synced timeline (`t = 0:00`):** Battle Stats Q1 now aligns every timestamped fight against a selected enemy to elapsed fight time from first combat event (`t = 0:00`), with adaptive time bins (`5s` for `<2m`, `15s` for `2–5m`, `20s` for `5–10m`, `30s` for `10m+`) averaged by `active_fights(t)`. Fights without timestamps are skipped with an explicit count, and an optional short-kill filter excludes brief outlier kills.
+- **4-layer party damage + enemy damage + markers:** Splits party damage into **Physical**, **Magical**, **Additional Effect**, and **Skillchain** stacked above a mirrored **Enemy damage dealt** series, with distinct **Magic Burst** and **Skillchain** point markers and an interactive CSP-clean hover readout.
+- **Aligned DoT uptime strip & MB target fix:** Displays an aligned DoT uptime strip (`% of active fights` for tracked DoTs like `Dia`, `Bio`, `Poison`, elemental DoTs, and `Helix` derived from cast/infliction to wear-off/defeat lines — never fabricating periodic tick damage) and fixes `classify_log_line` stripping `"Magic Burst! "` prefixes from spell targets (with safe read-time normalization for existing SQLite rows).
 
 Install the addon once, play, then start the site. The addon writes `characters.json` and a `<Name>-data\` folder into `FFXI-Character` (by default a folder beside Windower4) and pushes each write to the site server on
 `127.0.0.1:8765`; the site stores those files and pushes in each character's SQLite database.

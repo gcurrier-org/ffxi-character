@@ -332,6 +332,132 @@ export function buildQuery(sel) {
   if (sel.to) q.set("to", sel.to);
   if (sel.enc && sel.enc !== "all") q.set("enc", sel.enc);
   if (sel.fight && sel.fight !== "all") q.set("fight", sel.fight);
+  if (sel.enemy) q.set("enemy", sel.enemy);
+  if (sel.min_dur && Number(sel.min_dur) > 0) q.set("min_dur", String(Math.round(Number(sel.min_dur))));
   const s = q.toString();
   return s ? "?" + s : "";
 }
+
+// ---------- Q1 (v1.2.0): Per-mob synced fight timeline ----------
+export function fmtElapsed(sec) {
+  if (sec === null || sec === undefined || Number.isNaN(sec)) return "—";
+  const s = Math.max(0, Math.round(Number(sec)));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return m + ":" + String(r).padStart(2, "0");
+}
+
+export function timelineEnemyOptionText(e) {
+  const bits = [plural(e.timed_fights, "timed fight")];
+  if (e.skipped_null_ts > 0) bits.push(e.skipped_null_ts + " skipped");
+  return e.name + " (" + bits.join(" · ") + ")";
+}
+
+export function dotHeatClass(pct) {
+  const v = Number(pct) || 0;
+  if (v <= 0) return "bs-dot-0";
+  if (v <= 25) return "bs-dot-1";
+  if (v <= 50) return "bs-dot-2";
+  if (v <= 75) return "bs-dot-3";
+  return "bs-dot-4";
+}
+
+export function dotLabel(d) {
+  if (!d) return "";
+  const tiers = (d.tiers || []).filter((t) => t.toLowerCase() !== (d.family || "").toLowerCase());
+  return tiers.length ? d.family + " (" + tiers.slice(0, 2).join("/") + ")" : d.family;
+}
+
+export function timelineGeometry(tl, W, H, pad) {
+  const B = (tl && tl.buckets) || [];
+  const iw = W - pad.left - pad.right;
+  const ih = H - pad.top - pad.bottom;
+  const n = Math.max(1, B.length);
+  const slot = iw / n;
+  const gap = Math.min(4, Math.max(1, slot * 0.14));
+  const barW = Math.max(4, slot - gap);
+  const partyH = Math.round(ih * 0.68);
+  const enemyH = ih - partyH;
+  const zeroY = pad.top + partyH;
+  const maxParty = Math.max(1, ...B.map((b) => Number(b.party_total) || 0));
+  const maxEnemy = Math.max(1, ...B.map((b) => Number(b.enemy) || 0));
+  const maxActive = Math.max(1, ...B.map((b) => Number(b.active_fights) || 0));
+  const partyTop = niceMax(maxParty);
+  const enemyTop = niceMax(maxEnemy);
+  return {
+    iw, ih, n, slot, gap, barW, partyH, enemyH, zeroY,
+    partyTop, enemyTop, maxActive,
+    binX: (i) => pad.left + i * slot + (slot - barW) / 2,
+    centerX: (i) => pad.left + (i + 0.5) * slot,
+    yParty: (v) => zeroY - (Math.max(0, v) / partyTop) * partyH,
+    yEnemy: (v) => zeroY + (Math.max(0, v) / enemyTop) * enemyH,
+    yActive: (a) => zeroY - (Math.max(0, a) / maxActive) * partyH,
+  };
+}
+
+export function q1TimelineConclusion(tl) {
+  if (!tl || tl.empty) {
+    if (tl && tl.reason === "no_timestamps") {
+      const s = tl.summary || {};
+      return {
+        headline: tl.enemy + " has no timestamped fights in this selection.",
+        lines: [
+          plural(s.skipped_null_ts || 0, "fight") + " skipped because timestamps are missing (NULL start/end timestamps). Synced elapsed timelines require [HH:MM:SS] log timestamps.",
+        ],
+      };
+    }
+    if (tl && tl.reason === "filtered_out") {
+      const s = tl.summary || {};
+      return {
+        headline: "All " + plural(s.timed_fights || 0, "timed fight") + " against " + tl.enemy + " were shorter than " + tl.min_dur_filter + "s.",
+        lines: ["Lower or disable the short-kill filter to inspect those fights."],
+      };
+    }
+    return { headline: "No fights matched this selection.", lines: [] };
+  }
+  const s = tl.summary || {};
+  const B = tl.buckets || [];
+  let peakIdx = 0;
+  for (let i = 1; i < B.length; i++) if (B[i].party_total > B[peakIdx].party_total) peakIdx = i;
+  const peak = B[peakIdx];
+  const headline = tl.enemy + " synced timeline across " + plural(s.included_fights, "fight") + " (" + tl.step + "s bins): party peaked at "
+    + fmtElapsed(peak.t_start) + "–" + fmtElapsed(peak.t_end) + " (" + fmtInt(Math.round(peak.party_total)) + " avg dmg / active fight).";
+  const lines = [
+    "Duration: median " + fmtElapsed(s.median_dur) + ", avg " + fmtElapsed(s.avg_dur) + ", range " + fmtElapsed(s.min_dur) + "–" + fmtElapsed(s.max_dur) + ".",
+  ];
+  if (s.skipped_null_ts > 0) {
+    lines.push(plural(s.skipped_null_ts, "fight") + " without timestamps skipped.");
+  }
+  if (s.excluded_short > 0) {
+    lines.push(plural(s.excluded_short, "short fight") + " under " + tl.min_dur_filter + "s excluded by filter.");
+  }
+  const mk = tl.markers || {};
+  const mkBits = [];
+  if (mk.mb_count > 0) mkBits.push(plural(mk.mb_count, "Magic Burst") + (mk.mb_avg ? " (avg " + fmtInt(Math.round(mk.mb_avg)) + ")" : ""));
+  if (mk.sc_count > 0) mkBits.push(plural(mk.sc_count, "Skillchain") + (mk.sc_avg ? " (avg " + fmtInt(Math.round(mk.sc_avg)) + ")" : ""));
+  if (mkBits.length) lines.push("Highlights: " + mkBits.join(" · ") + ".");
+  return { headline, lines };
+}
+
+export function formatBinReadout(b) {
+  const win = fmtElapsed(b.t_start) + "–" + fmtElapsed(b.t_end);
+  const parts = [
+    win + " (" + plural(b.active_fights, "active fight") + ")",
+    "Party avg: " + fmtInt(Math.round(b.party_total))
+      + " [Phys " + fmtInt(Math.round(b.physical))
+      + " · Mag " + fmtInt(Math.round(b.magical))
+      + " · Addl " + fmtInt(Math.round(b.addl))
+      + " · SC " + fmtInt(Math.round(b.sc)) + "]",
+    "Enemy avg: " + fmtInt(Math.round(b.enemy)),
+  ];
+  if (b.mb_count > 0) {
+    const topMb = b.mb.slice(0, 3).map((m) => m.actor + " " + m.ability + (m.value > 0 ? " " + fmtInt(m.value) : " (enfeeble)") + " @" + fmtElapsed(m.t)).join(", ");
+    parts.push("MB (" + b.mb_count + (b.mb_avg ? ", avg " + fmtInt(Math.round(b.mb_avg)) : "") + "): " + topMb);
+  }
+  if (b.sc_count > 0) {
+    const topSc = b.sc_events.slice(0, 3).map((s) => s.actor + " " + s.ability + " " + fmtInt(s.value) + " @" + fmtElapsed(s.t)).join(", ");
+    parts.push("SC (" + b.sc_count + (b.sc_avg ? ", avg " + fmtInt(Math.round(b.sc_avg)) : "") + "): " + topSc);
+  }
+  return parts.join("  |  ");
+}
+

@@ -953,5 +953,158 @@ class Api(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+
+
+class TestBattleStatsQ1Timeline(unittest.TestCase):
+    """v1.2.0: Per-mob synced fight timeline, active_fights(t) averaging, DoT uptime, and Magic Burst target fix."""
+
+    def test_magic_burst_target_prefix_stripped_in_parser(self):
+        import char_db
+        cases = [
+            ("Valaineral casts Flash.\x07Magic Burst! Omega is afflicted with Flash.", "Valaineral", "Omega", "Flash"),
+            ("[23:20:29] Valaineral casts Flash.\x07Magic Burst! Briareus is afflicted with Flash.", "Valaineral", "Briareus", "Flash"),
+            ("[22:42:11] Scratcht casts Poison II.\x07Magic Burst! The Eschan Il'aern is poisoned.", "Scratcht", "Eschan Il'aern", "Poison II"),
+        ]
+        for line, exp_actor, exp_target, exp_spell in cases:
+            info = char_db.classify_log_line(line, "Scratcht", REF)
+            self.assertEqual(info["actor"], exp_actor)
+            self.assertEqual(info["target"], exp_target)
+            self.assertEqual(info["ability_or_spell"], exp_spell)
+            self.assertTrue(info["meta"].get("mb"))
+
+    def test_legacy_db_rows_normalized_on_read_without_mutation(self):
+        import char_db, tempfile, sqlite3
+        tmp = tempfile.mkdtemp(prefix="ffxi-q1-mb-")
+        try:
+            db_path = os.path.join(tmp, "Scratcht.db")
+            db = char_db.CharacterDB(db_path)
+            db.upsert_character("scratcht", name="Scratcht")
+            # Insert a legacy pre-fix row directly into SQLite
+            db._conn.execute(
+                "INSERT INTO log_events (character_key, event_ts, event_date, source_file, line_no, dedup_hash, "
+                "event_type, actor, target, ability_or_spell, value, meta_json, raw_text) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                ("scratcht", "2026-12-23T22:42:11", "2026-12-23", "Scratcht_2026.12.23.log", 1, "h1",
+                 "enfeeble", "Valaineral", "Magic Burst! Omega", "Flash", None, "{}",
+                 "[22:42:11] Valaineral casts Flash.\x07Magic Burst! Omega is afflicted with Flash."),
+            )
+            db._conn.commit()
+            rows = db.get_timeline_log_events("scratcht")["Scratcht_2026.12.23.log"]
+            self.assertEqual(rows[0]["target"], "Omega")
+            # Verify raw SQLite row was NOT mutated
+            raw_t = db._conn.execute("SELECT target FROM log_events WHERE dedup_hash='h1'").fetchone()[0]
+            self.assertEqual(raw_t, "Magic Burst! Omega")
+            db.close()
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_adaptive_step_sizing(self):
+        self.assertEqual(bs._adaptive_timeline_step(45), 5)
+        self.assertEqual(bs._adaptive_timeline_step(120), 5)
+        self.assertEqual(bs._adaptive_timeline_step(180), 15)
+        self.assertEqual(bs._adaptive_timeline_step(300), 15)
+        self.assertEqual(bs._adaptive_timeline_step(450), 20)
+        self.assertEqual(bs._adaptive_timeline_step(622), 30)
+
+    def test_timeline_bucketing_active_fights_layers_markers_and_dots(self):
+        # Two timed fights of Eschan Il'aern: Fight 1 lasts 12s (0..12), Fight 2 lasts 4s (0..4, short kill)
+        # Plus one untimestamped log with Eschan Il'aern (must be skipped)
+        log_ts = "\n".join([
+            "[21:00:00] Entering Escha - Ru'Aun.",
+            "[21:00:01] Scratcht hits the Eschan Il'aern for 100 points of damage.",
+            "[21:00:01] Additional effect: The Eschan Il'aern takes 40 additional points of damage.",
+            "[21:00:02] Scratcht casts Dia III.\x07The Eschan Il'aern takes 10 points of damage.",
+            "[21:00:03] The Eschan Il'aern hits Scratcht for 50 points of damage.",
+            "[21:00:06] Skillchain: Light.\x07The Eschan Il'aern takes 600 points of damage.",
+            "[21:00:07] Scratcht casts Blizzard IV.\x07Magic Burst! The Eschan Il'aern takes 2000 points of damage.",
+            "[21:00:10] The Eschan Il'aern's Dia effect wears off.",
+            "[21:00:13] Scratcht defeats the Eschan Il'aern.",
+            # Second fight (short 4s kill)
+            "[21:01:00] Scratcht hits the Eschan Il'aern for 150 points of damage.",
+            "[21:01:02] Scratcht hits the Eschan Il'aern for 150 points of damage.",
+            "[21:01:04] Scratcht defeats the Eschan Il'aern.",
+        ])
+        log_no_ts = "\n".join([
+            "Entering Escha - Ru'Aun.",
+            "Scratcht hits the Eschan Il'aern for 500 points of damage.",
+            "Scratcht hits the Eschan Il'aern for 450 points of damage.",
+            "The Eschan Il'aern hits Scratcht for 60 points of damage.",
+            "Scratcht defeats the Eschan Il'aern.",
+        ])
+        p1 = bs.parse_log(log_ts, "Scratcht", REF, "Scratcht_2026.12.23.log", "2026-12-23")
+        p2 = bs.parse_log(log_no_ts, "Scratcht", REF, "Scratcht_2026.12.20.log", "2026-12-20")
+        # Build log_events_by_file matching char_db.get_timeline_log_events
+        import char_db
+        le_rows = []
+        for idx, raw in enumerate(log_ts.split("\n"), start=1):
+            inf = char_db.classify_log_line(raw, "Scratcht", REF)
+            le_rows.append({
+                "line_no": idx,
+                "event_ts": ("2026-12-23T" + inf["ts_hms"]) if inf["ts_hms"] else None,
+                "event_type": inf["event_type"],
+                "actor": inf["actor"],
+                "target": inf["target"],
+                "ability_or_spell": inf["ability_or_spell"],
+                "value": inf["value"],
+                "meta": inf["meta"],
+                "raw_text": raw,
+            })
+        tl = bs.build_timeline([p1, p2], "Scratcht", REF, log_events_by_file={"Scratcht_2026.12.23.log": le_rows})
+        self.assertFalse(tl["empty"])
+        self.assertEqual(tl["enemy"], "Eschan Il'aern")
+        self.assertEqual(tl["summary"]["total_fights"], 3)
+        self.assertEqual(tl["summary"]["timed_fights"], 2)
+        self.assertEqual(tl["summary"]["skipped_null_ts"], 1)
+        self.assertEqual(tl["summary"]["included_fights"], 2)
+        self.assertEqual(tl["step"], 5)
+        # Bin 0 (0..5s): both fights active (active_fights == 2)
+        b0 = tl["buckets"][0]
+        self.assertEqual(b0["active_fights"], 2)
+        # Raw physical = 100 + 300 = 400 -> avg 200.0; addl = 40 -> 20.0; magical = 10 -> 5.0; enemy = 50 -> 25.0
+        self.assertEqual(b0["physical"], 200.0)
+        self.assertEqual(b0["addl"], 20.0)
+        self.assertEqual(b0["magical"], 5.0)
+        self.assertEqual(b0["enemy"], 25.0)
+        # Conservation across all bins
+        for b in tl["buckets"]:
+            r = b["raw"]
+            self.assertEqual(r["physical"] + r["magical"] + r["addl"] + r["sc"], r["party_total"])
+        # Bin 1 (5..10s): only Fight 1 active (active_fights == 1), has SC 600 & MB 2000
+        b1 = tl["buckets"][1]
+        self.assertEqual(b1["active_fights"], 1)
+        self.assertEqual(b1["sc"], 600.0)
+        self.assertEqual(b1["magical"], 2000.0)
+        self.assertEqual(b1["sc_count"], 1)
+        self.assertEqual(b1["mb_count"], 1)
+        self.assertEqual(tl["markers"]["mb_count"], 1)
+        self.assertEqual(tl["markers"]["mb_avg"], 2000.0)
+        self.assertEqual(tl["markers"]["sc_count"], 1)
+        self.assertEqual(tl["markers"]["sc_avg"], 600.0)
+        # DoT uptime: Dia active in Fight 1 from t=1..9s (bins 0 & 1), wore off at t=9s so NOT in bin 2 (10..15s)
+        dia = next(d for d in tl["dots"] if d["family"] == "Dia")
+        self.assertEqual(dia["tiers"], ["Dia III"])
+        self.assertEqual(dia["bins"][0], 50.0)   # 1 of 2 active fights
+        self.assertEqual(dia["bins"][1], 100.0)  # 1 of 1 active fight
+        self.assertEqual(dia["bins"][2], 0.0)    # wore off at t=9s
+
+        # Short-kill filter (min_dur=10 excludes the 4s fight)
+        tl_f = bs.build_timeline([p1, p2], "Scratcht", REF, enemy="Eschan Il'aern", min_dur=10, log_events_by_file={"Scratcht_2026.12.23.log": le_rows})
+        self.assertEqual(tl_f["summary"]["included_fights"], 1)
+        self.assertEqual(tl_f["summary"]["excluded_short"], 1)
+        self.assertEqual(tl_f["buckets"][0]["active_fights"], 1)
+        self.assertEqual(tl_f["buckets"][0]["physical"], 100.0)
+
+        # Filter excluding all fights returns empty with reason="filtered_out"
+        tl_none = bs.build_timeline([p1, p2], "Scratcht", REF, enemy="Eschan Il'aern", min_dur=60)
+        self.assertTrue(tl_none["empty"])
+        self.assertEqual(tl_none["reason"], "filtered_out")
+
+        # All-NULL-timestamp mob returns empty with reason="no_timestamps"
+        tl_null = bs.build_timeline([p2], "Scratcht", REF)
+        self.assertTrue(tl_null["empty"])
+        self.assertEqual(tl_null["reason"], "no_timestamps")
+        self.assertEqual(tl_null["summary"]["skipped_null_ts"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

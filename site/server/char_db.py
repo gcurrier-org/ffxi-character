@@ -93,6 +93,16 @@ def _int_val(s):
         return None
 
 
+def clean_entity(raw):
+    """Normalize an actor/target entity name: strip result arrow, leading 'Magic Burst! ', and leading 'The '."""
+    s = (raw or "").strip()
+    if s.startswith(battle_stats.RESULT_ARROW):
+        s = s[len(battle_stats.RESULT_ARROW):].lstrip()
+    if s.lower().startswith("magic burst! "):
+        s = s[13:].lstrip()
+    return battle_stats.THE_RE.sub("", s).strip()
+
+
 def classify_log_line(raw_line, char_name=None, ref=None):
     """Classify any single log line (with optional [HH:MM:SS] prefix) into a structured log_events record.
     Never drops a line: unrecognised lines get event_type='other'."""
@@ -117,6 +127,8 @@ def classify_log_line(raw_line, char_name=None, ref=None):
     }
     if not a:
         return out
+    if "magic burst!" in body.lower():
+        out["meta"]["mb"] = True
 
     # Zone markers
     mz = battle_stats.P_AREA.match(a) or battle_stats.P_CI_ZONE.match(a)
@@ -219,7 +231,7 @@ def classify_log_line(raw_line, char_name=None, ref=None):
                 out["target"] = battle_stats.THE_RE.sub("", mg.group(1)).strip()
             elif ma or mres:
                 out["event_type"] = "enfeeble"
-                out["target"] = battle_stats.THE_RE.sub("", (ma or mres).group(1)).strip()
+                out["target"] = clean_entity((ma or mres).group(1))
         return out
     mt = battle_stats.P_TAKES.match(a)
     if mt:
@@ -1169,6 +1181,42 @@ class CharacterDB:
                 })
             return out
 
+    def get_timeline_log_events(self, character_key, source_files=None):
+        """Return log_events relevant to Q1 DoT uptime and Magic Burst verification, grouped by source_file.
+        Normalizes actor/target on read (stripping legacy 'Magic Burst! ' / 'The ' prefixes) without mutating SQLite."""
+        with self._lock:
+            sql = (
+                "SELECT source_file, line_no, event_ts, event_type, actor, target, ability_or_spell, value, meta_json, raw_text "
+                "FROM log_events WHERE character_key = ? "
+                "AND (event_type IN ('spell', 'enfeeble', 'buff', 'defeat') "
+                "     OR raw_text LIKE '%wears off%' OR raw_text LIKE '%disappears%' "
+                "     OR raw_text LIKE '%no longer poisoned%' OR raw_text LIKE '%is poisoned%' "
+                "     OR raw_text LIKE '%Magic Burst%')"
+            )
+            params = [character_key]
+            if source_files is not None:
+                sf_list = [s for s in source_files if s]
+                if not sf_list:
+                    return {}
+                sql += " AND source_file IN (%s)" % ",".join("?" for _ in sf_list)
+                params.extend(sf_list)
+            sql += " ORDER BY source_file ASC, line_no ASC, id ASC"
+            rows = self._conn.execute(sql, params).fetchall()
+            grouped = collections.defaultdict(list)
+            for r in rows:
+                grouped[r["source_file"]].append({
+                    "line_no": int(r["line_no"]),
+                    "event_ts": r["event_ts"],
+                    "event_type": r["event_type"],
+                    "actor": clean_entity(r["actor"]) if r["actor"] else None,
+                    "target": clean_entity(r["target"]) if r["target"] else None,
+                    "ability_or_spell": r["ability_or_spell"],
+                    "value": r["value"],
+                    "meta": json.loads(r["meta_json"] or "{}"),
+                    "raw_text": r["raw_text"] or "",
+                })
+            return dict(grouped)
+
     # -------------------------------------------------------------- disk import + archiving
     def import_character_dir(self, character_key, data_dir, ref=None, char_info=None, archive_logs=True):
         """Idempotently import all *.json, bags/*.json, and logs/*.log from a character's data dir.
@@ -1717,6 +1765,10 @@ class CharacterDBManager:
         db = self.get_db(character_key, create=False)
         return db.get_parsed_logs(character_key.strip().lower(), ref=ref, names=names,
                                   date_from=date_from, date_to=date_to) if db else []
+
+    def get_timeline_log_events(self, character_key, source_files=None):
+        db = self.get_db(character_key, create=False)
+        return db.get_timeline_log_events(character_key.strip().lower(), source_files=source_files) if db else {}
 
     def rebuild_fights(self, character_key, source_file, ref=None, char_name=None):
         db = self.get_db(character_key, create=False)

@@ -5,9 +5,11 @@
 import { el, initPage, card, callout, badge } from "../ui.js";
 import { dataTable } from "../table.js";
 import {
-  TIER_LABEL, fmtInt, fmtPct, fmtClock, fmtDur, plural, joinNames, isTimeMode, xLabel, whereText, q1Conclusion, curveGeometry, pathOf, areaOf, niceMax,
-  tickIndexes, lineupName, metricUnit, q2Conclusion, q2Intro, q3Leader, q3Overview, q4Conclusion, reliability, q5Conclusion, encounterGroups, encounterText,
-  fightText, logPrecheck, buildQuery, TIMESTAMP_TIP, MAX_LOG_BYTES_DEFAULT,
+  TIER_LABEL, fmtInt, fmtPct, plural, pathOf, tickIndexes,
+  lineupName, metricUnit, q2Conclusion, q2Intro, encounterGroups, encounterText,
+  logPrecheck, buildQuery, TIMESTAMP_TIP, MAX_LOG_BYTES_DEFAULT,
+  fmtElapsed, timelineEnemyOptionText, dotHeatClass, dotLabel, timelineGeometry,
+  q1TimelineConclusion, formatBinReadout,
 } from "../lib/battle_stats.js";
 
 const SVGNS = "http://www.w3.org/2000/svg";
@@ -39,61 +41,200 @@ function section(id, num, title, ...kids) {
   return el("section", { class: "card bs-section", id }, el("div", { class: "card-head" }, el("h3", {}, el("span", { class: "bs-qnum", text: num }), " " + title)), ...kids);
 }
 
-// ---------------------------------------------------------------- Q1 chart
-function drawCurve(curve, headline) {
-  const W = 960, H = 300, pad = { left: 62, right: 16, top: 14, bottom: 34 };
-  const B = curve.buckets;
-  const g = curveGeometry(curve, W, H, pad);
-  const top = niceMax(g.max);
-  const y = (v) => pad.top + g.ih - (v / top) * g.ih;
-  const x = g.x;
-  const s = svg("svg", { class: "bs-chart", viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": headline, preserveAspectRatio: "xMidYMid meet" });
-  // grid
-  for (let k = 0; k <= 4; k++) {
-    const v = (top * k) / 4;
-    s.append(svg("line", { class: "bs-grid", x1: pad.left, x2: W - pad.right, y1: y(v), y2: y(v) }));
-    s.append(svg("text", { class: "bs-axis", x: pad.left - 8, y: y(v) + 4, "text-anchor": "end" }, document.createTextNode(fmtInt(v))));
-  }
-  // in-sync windows
-  const half = g.slot / 2;
-  for (const w of curve.sync || []) {
-    s.append(svg("rect", { class: "bs-sync", x: x(w.from) - half, y: pad.top, width: (w.to - w.from + 1) * g.slot, height: g.ih }, titled("In sync: " + joinNames([w.ws ? plural(w.ws, "weapon skill") : null, w.sc ? plural(w.sc, "skillchain") : null, w.mb ? plural(w.mb, "magic burst") : null].filter(Boolean)))));
-  }
-  for (const i of curve.breaks || []) s.append(svg("line", { class: "bs-break", x1: x(i) - half, x2: x(i) - half, y1: pad.top, y2: pad.top + g.ih }));
-  const base = pad.top + g.ih;
-  const pp = B.map((b, i) => [x(i), y(b.party)]);
-  const ep = B.map((b, i) => [x(i), y(b.enemy)]);
-  s.append(svg("path", { class: "bs-party-fill", d: areaOf(pp, base) }));
-  s.append(svg("path", { class: "bs-enemy-fill", d: areaOf(ep, base) }));
-  s.append(svg("path", { class: "bs-party-line", d: pathOf(pp), fill: "none" }));
-  s.append(svg("path", { class: "bs-enemy-line", d: pathOf(ep), fill: "none" }));
-  for (const i of curve.spikes || []) {
-    const t = B[i].top_enemy;
-    s.append(svg("circle", { class: "bs-spike", cx: x(i), cy: y(B[i].enemy), r: 5 }, titled("Enemy danger spike: " + fmtInt(B[i].enemy) + (t ? " (" + t[1] + "'s " + t[2] + " for " + fmtInt(t[0]) + " on " + t[3] + ")" : ""))));
-  }
-  // x axis
-  s.append(svg("line", { class: "bs-axisline", x1: pad.left, x2: W - pad.right, y1: base, y2: base }));
-  const ticks = tickIndexes(B.length, 7);
-  for (const i of ticks) {
-    s.append(svg("line", { class: "bs-tick", x1: x(i), x2: x(i), y1: base, y2: base + 4 }));
-    s.append(svg("text", { class: "bs-axis", x: x(i), y: base + 18, "text-anchor": i === ticks[ticks.length - 1] && ticks.length > 1 ? "end" : "middle" }, document.createTextNode(xLabel(curve, i))));
-  }
-  s.append(svg("text", { class: "bs-axis bs-axis-title", x: pad.left + g.iw / 2, y: H - 3, "text-anchor": "middle" },
-    document.createTextNode(isTimeMode(curve) ? "Clock time (each point = " + curve.step + " s)" : "Battle events (each point = " + curve.step + " events)")));
-  // hover cells
-  B.forEach((b, i) => {
-    const bits = [xLabel(curve, i), "party " + fmtInt(b.party), "enemy " + fmtInt(b.enemy)];
-    if (b.sc) bits.push((b.sc_names || []).join("/") + " skillchain");
-    if (b.mb) bits.push(plural(b.mb, "magic burst"));
-    s.append(svg("rect", { class: "bs-hover", x: x(i) - half, y: pad.top, width: g.slot, height: g.ih }, titled(bits.join(" · "))));
+// ---------------------------------------------------------------- Q1 chart (v1.2.0: per-mob synced timeline + DoT uptime strip)
+const Q1_W = 960;
+const Q1_PAD = { left: 108, right: 48, top: 22, bottom: 40 };
+
+function drawTimeline(tl, headline, onHover) {
+  const H = 330;
+  const B = tl.buckets || [];
+  const g = timelineGeometry(tl, Q1_W, H, Q1_PAD);
+  const s = svg("svg", {
+    class: "bs-chart bs-q1-chart",
+    id: "bs-q1-chart",
+    viewBox: "0 0 " + Q1_W + " " + H,
+    role: "img",
+    "aria-label": headline,
+    preserveAspectRatio: "xMidYMid meet",
   });
+
+  // Upper party Y grid (0 .. partyTop)
+  for (let k = 0; k <= 4; k++) {
+    const v = (g.partyTop * k) / 4;
+    const yy = g.yParty(v);
+    s.append(svg("line", { class: k === 0 ? "bs-axisline" : "bs-grid", x1: Q1_PAD.left, x2: Q1_W - Q1_PAD.right, y1: yy, y2: yy }));
+    s.append(svg("text", { class: "bs-axis", x: Q1_PAD.left - 8, y: yy + 4, "text-anchor": "end" }, document.createTextNode(fmtInt(Math.round(v)))));
+  }
+
+  // Lower enemy Y grid (enemyTop/2 and enemyTop)
+  for (let k = 1; k <= 2; k++) {
+    const v = (g.enemyTop * k) / 2;
+    const yy = g.yEnemy(v);
+    s.append(svg("line", { class: "bs-grid", x1: Q1_PAD.left, x2: Q1_W - Q1_PAD.right, y1: yy, y2: yy }));
+    s.append(svg("text", { class: "bs-axis bs-axis-enemy", x: Q1_PAD.left - 8, y: yy + 4, "text-anchor": "end" }, document.createTextNode("-" + fmtInt(Math.round(v)))));
+  }
+
+  // Y-axis section captions
+  s.append(svg("text", { class: "bs-axis bs-axis-title", x: Q1_PAD.left, y: Q1_PAD.top - 8, "text-anchor": "start" },
+    document.createTextNode("Party dmg / active fight (stacked)")));
+  s.append(svg("text", { class: "bs-axis bs-axis-enemy", x: Q1_PAD.left, y: H - 4, "text-anchor": "start" },
+    document.createTextNode("Enemy dmg / active fight (below 0)")));
+
+  // Right Y-axis for active_fights(t)
+  s.append(svg("text", { class: "bs-axis bs-axis-active", x: Q1_W - Q1_PAD.right + 6, y: Q1_PAD.top + 4, "text-anchor": "start" },
+    document.createTextNode("n=" + g.maxActive)));
+  s.append(svg("text", { class: "bs-axis bs-axis-active", x: Q1_W - Q1_PAD.right + 6, y: g.zeroY + 4, "text-anchor": "start" },
+    document.createTextNode("0")));
+
+  // Stacked bars per bin
+  B.forEach((b, i) => {
+    const bx = g.binX(i);
+    let cum = 0;
+    const layers = [
+      { key: "physical", cls: "bs-layer-physical", v: b.physical },
+      { key: "magical", cls: "bs-layer-magical", v: b.magical },
+      { key: "addl", cls: "bs-layer-addl", v: b.addl },
+      { key: "sc", cls: "bs-layer-sc", v: b.sc },
+    ];
+    let magTopY = g.zeroY;
+    let scTopY = g.zeroY;
+    for (const ly of layers) {
+      if (ly.v > 0) {
+        const yBot = g.yParty(cum);
+        cum += ly.v;
+        const yTop = g.yParty(cum);
+        const h = Math.max(1, yBot - yTop);
+        s.append(svg("rect", { class: ly.cls, x: bx, y: yTop, width: g.barW, height: h }));
+        if (ly.key === "magical") magTopY = yTop;
+        if (ly.key === "sc") scTopY = yTop;
+      }
+    }
+
+    // Enemy damage bar below zeroY
+    if (b.enemy > 0) {
+      const eh = Math.max(1, g.yEnemy(b.enemy) - g.zeroY);
+      s.append(svg("rect", { class: "bs-layer-enemy", x: bx, y: g.zeroY, width: g.barW, height: eh }));
+    }
+
+    // Point markers: Skillchain (circle on SC/top) & Magic Burst (diamond on Magical/top)
+    const cx = g.centerX(i);
+    if (b.sc_count > 0) {
+      const sy = Math.max(Q1_PAD.top + 8, Math.min(g.zeroY - 6, scTopY < g.zeroY ? scTopY : g.yParty(b.party_total)));
+      const scTip = "Skillchain (" + b.sc_count + (b.sc_avg ? ", avg " + fmtInt(Math.round(b.sc_avg)) : "") + "): "
+        + b.sc_events.map((ev) => ev.actor + " " + ev.ability + " " + fmtInt(ev.value) + " @" + fmtElapsed(ev.t)).join("; ");
+      const mk = svg("circle", { class: "bs-sc-marker", cx, cy: sy, r: 4.8 }, titled(scTip));
+      s.append(mk);
+    }
+    if (b.mb_count > 0) {
+      const my = Math.max(Q1_PAD.top + 8, Math.min(g.zeroY - 6, (magTopY < g.zeroY ? magTopY : g.yParty(b.party_total)) - (b.sc_count > 0 ? 11 : 0)));
+      const r = 5.5;
+      const pts = [cx + "," + (my - r), (cx + r) + "," + my, cx + "," + (my + r), (cx - r) + "," + my].join(" ");
+      const mbTip = "Magic Burst (" + b.mb_count + (b.mb_avg ? ", avg " + fmtInt(Math.round(b.mb_avg)) : "") + "): "
+        + b.mb.map((ev) => ev.actor + " " + ev.ability + (ev.value > 0 ? " " + fmtInt(ev.value) : " (enfeeble)") + " @" + fmtElapsed(ev.t)).join("; ");
+      const mk = svg("polygon", { class: "bs-mb-marker", points: pts }, titled(mbTip));
+      s.append(mk);
+    }
+  });
+
+  // Active fights dashed line (secondary right axis)
+  if (B.length > 1) {
+    const pts = B.map((b, i) => [g.centerX(i), g.yActive(b.active_fights)]);
+    s.append(svg("path", { class: "bs-active-line", d: pathOf(pts), fill: "none" }));
+  }
+
+  // X-axis ticks (elapsed time m:ss)
+  const xAxisY = H - Q1_PAD.bottom;
+  s.append(svg("line", { class: "bs-axisline", x1: Q1_PAD.left, x2: Q1_W - Q1_PAD.right, y1: xAxisY, y2: xAxisY }));
+  const ticks = tickIndexes(B.length, 9);
+  for (const i of ticks) {
+    const cx = g.centerX(i);
+    s.append(svg("line", { class: "bs-tick", x1: cx, x2: cx, y1: xAxisY, y2: xAxisY + 4 }));
+    s.append(svg("text", { class: "bs-axis", x: cx, y: xAxisY + 18, "text-anchor": "middle" },
+      document.createTextNode(fmtElapsed(B[i].t_start))));
+  }
+
+  // Interactive hover columns (CSP-clean: updates readout bar + native SVG <title>)
+  B.forEach((b, i) => {
+    const tip = formatBinReadout(b);
+    const col = svg("rect", {
+      class: "bs-hover",
+      x: Q1_PAD.left + i * g.slot,
+      y: Q1_PAD.top,
+      width: g.slot,
+      height: g.ih,
+      tabindex: "0",
+      "aria-label": tip,
+    }, titled(tip));
+    if (onHover) {
+      col.addEventListener("mouseenter", () => onHover(tip));
+      col.addEventListener("focus", () => onHover(tip));
+    }
+    s.append(col);
+  });
+
+  return s;
+}
+
+function drawDotStrip(tl, onHover) {
+  const dots = tl.dots || [];
+  const B = tl.buckets || [];
+  if (!dots.length || !B.length) return null;
+  const rowH = 24;
+  const gapY = 4;
+  const topPad = 20;
+  const botPad = 6;
+  const H = topPad + dots.length * (rowH + gapY) + botPad;
+  const iw = Q1_W - Q1_PAD.left - Q1_PAD.right;
+  const slot = iw / B.length;
+  const cellGap = Math.min(3, Math.max(1, slot * 0.1));
+  const cellW = Math.max(3, slot - cellGap);
+
+  const s = svg("svg", {
+    class: "bs-chart bs-dot-strip",
+    id: "bs-q1-dots",
+    viewBox: "0 0 " + Q1_W + " " + H,
+    role: "img",
+    "aria-label": "DoT uptime strip aligned to elapsed fight time",
+    preserveAspectRatio: "xMidYMid meet",
+  });
+  s.append(svg("text", { class: "bs-axis bs-axis-title", x: Q1_PAD.left, y: 13, "text-anchor": "start" },
+    document.createTextNode("DoT uptime (% of active fights, aligned to t = 0:00)")));
+
+  dots.forEach((d, ri) => {
+    const ry = topPad + ri * (rowH + gapY);
+    s.append(svg("text", { class: "bs-axis bs-dot-row-lbl", x: Q1_PAD.left - 8, y: ry + rowH / 2 + 4, "text-anchor": "end" },
+      document.createTextNode(dotLabel(d))));
+    d.bins.forEach((pct, bi) => {
+      const b = B[bi];
+      const cx = Q1_PAD.left + bi * slot + cellGap / 2;
+      const tip = dotLabel(d) + " @ " + fmtElapsed(b.t_start) + "–" + fmtElapsed(b.t_end)
+        + ": " + fmtPct(pct) + " (" + d.active_counts[bi] + "/" + b.active_fights + " active fights)";
+      const rect = svg("rect", {
+        class: "bs-dot-cell " + dotHeatClass(pct),
+        x: cx,
+        y: ry,
+        width: cellW,
+        height: rowH,
+        rx: 2,
+      }, titled(tip));
+      if (onHover) rect.addEventListener("mouseenter", () => onHover(tip));
+      s.append(rect);
+      if (pct >= 10 && cellW >= 28) {
+        s.append(svg("text", { class: "bs-dot-pct", x: cx + cellW / 2, y: ry + rowH / 2 + 3.5, "text-anchor": "middle" },
+          document.createTextNode(Math.round(pct) + "%")));
+      }
+    });
+    s.append(svg("text", { class: "bs-axis", x: Q1_W - Q1_PAD.right + 6, y: ry + rowH / 2 + 4, "text-anchor": "start" },
+      document.createTextNode(Math.round(d.avg_uptime_pct) + "%")));
+  });
+
   return s;
 }
 
 // ---------------------------------------------------------------- page
 initPage("battle_stats", async ({ main, char }) => {
   const key = char.key;
-  const state = { logs: [], from: "", to: "", enc: "all", fight: "all", token: 0 };
+  const state = { logs: [], from: "", to: "", enc: "all", q1Enemy: "", q1ShortOn: false, q1ShortSec: 15, token: 0 };
   let logInfo = { logs: [], folder: char.name + "-data/logs", maxBytes: MAX_LOG_BYTES_DEFAULT };
 
   main.append(el("div", { class: "page-intro" },
@@ -237,10 +378,10 @@ initPage("battle_stats", async ({ main, char }) => {
     await refresh();
   }
 
-  selLog.addEventListener("change", () => { state.logs = selLog.value === "all" ? [] : [selLog.value]; state.enc = "all"; state.fight = "all"; refresh(); });
-  inFrom.addEventListener("change", () => { state.from = inFrom.value; state.enc = "all"; state.fight = "all"; refresh(); });
-  inTo.addEventListener("change", () => { state.to = inTo.value; state.enc = "all"; state.fight = "all"; refresh(); });
-  selEnc.addEventListener("change", () => { state.enc = selEnc.value; state.fight = "all"; refresh(false); });
+  selLog.addEventListener("change", () => { state.logs = selLog.value === "all" ? [] : [selLog.value]; state.enc = "all"; state.q1Enemy = ""; refresh(); });
+  inFrom.addEventListener("change", () => { state.from = inFrom.value; state.enc = "all"; state.q1Enemy = ""; refresh(); });
+  inTo.addEventListener("change", () => { state.to = inTo.value; state.enc = "all"; state.q1Enemy = ""; refresh(); });
+  selEnc.addEventListener("change", () => { state.enc = selEnc.value; state.q1Enemy = ""; refresh(false); });
 
   function emptyState() {
     results.replaceChildren(
@@ -260,10 +401,11 @@ initPage("battle_stats", async ({ main, char }) => {
   async function refresh(refit = true) {
     const token = ++state.token;
     if (!logInfo.logs.length) { emptyState(); return; }
-    const q = buildQuery({ logs: state.logs, from: state.from, to: state.to, enc: state.enc, fight: "all" });
-    let stats, curve;
+    const qStats = buildQuery({ logs: state.logs, from: state.from, to: state.to, enc: state.enc });
+    const qTl = buildQuery({ logs: state.logs, from: state.from, to: state.to, enc: state.enc, enemy: state.q1Enemy, min_dur: state.q1ShortOn ? state.q1ShortSec : 0 });
+    let stats, timeline;
     try {
-      [stats, curve] = await Promise.all([getJSON(api(key, "stats", q)), getJSON(api(key, "curve", q))]);
+      [stats, timeline] = await Promise.all([getJSON(api(key, "stats", qStats)), getJSON(api(key, "timeline", qTl))]);
     } catch (e) { showMsg("warn", "Could not read the logs.", String(e.message || e)); return; }
     if (token !== state.token) return;
     clearMsg();
@@ -274,7 +416,7 @@ initPage("battle_stats", async ({ main, char }) => {
       if (token !== state.token) return;
       fillEncSelect(all.encounters);
     }
-    draw(stats, curve);
+    draw(stats, timeline);
   }
 
   function draw(stats, curve0) {
@@ -294,38 +436,128 @@ initPage("battle_stats", async ({ main, char }) => {
   }
   const m = (val, label, detail) => el("div", { class: "metric" }, el("div", { class: "metric-val", text: val }), el("div", { class: "metric-label", text: label }), el("div", { class: "metric-detail", text: detail }));
 
-  // ---- Q1
-  function q1Section(stats, curve0) {
+  // ---- Q1 (v1.2.0: Per-mob synced fight timeline)
+  function q1Section(stats, tl0) {
     const host = el("div", { class: "bs-q1-body" });
-    const picker = el("select", { id: "bs-fight", "aria-label": "Fight" },
-      el("option", { value: "all", text: "All fights in this selection (" + stats.fights.length + ")" }),
-      ...stats.fights.slice(0, 200).map((f) => el("option", { value: f.id, text: fightText(f) })));
-    const paint = (curve) => {
-      const c = q1Conclusion(curve);
-      host.replaceChildren(conclusion(c, "bs-q1-conclusion"));
-      if (curve.empty) return;
-      host.append(el("div", { class: "bs-chart-wrap" }, drawCurve(curve, c.headline)),
-        el("div", { class: "bs-legend" },
-          el("span", { class: "bs-key party", text: "Party damage dealt" }), el("span", { class: "bs-key enemy", text: "Enemy damage dealt" }),
-          el("span", { class: "bs-key sync", text: "In sync (weapon skills, skillchains, magic bursts together)" }), el("span", { class: "bs-key spike", text: "Enemy danger spike" })));
-      if (c.note) host.append(el("p", { class: "small bs-note", id: "bs-ts-note", text: c.note }));
-      const rows = [];
-      for (const i of curve.spikes || []) {
-        const b = curve.buckets[i], t = b.top_enemy;
-        rows.push({ kind: "Danger spike", where: whereText(curve, i), what: fmtInt(b.enemy) + " damage taken" + (t ? " · " + t[1] + "'s " + t[2] + " hit " + t[3] + " for " + fmtInt(t[0]) : "") });
+    const enemySel = el("select", { id: "bs-q1-enemy", "aria-label": "Enemy" });
+    const fillEnemies = (tl) => {
+      const list = (tl && tl.enemies) || [];
+      enemySel.replaceChildren(...list.map((e) => el("option", { value: e.name, text: timelineEnemyOptionText(e) })));
+      if (tl && tl.enemy) {
+        enemySel.value = tl.enemy;
+        state.q1Enemy = tl.enemy;
       }
-      for (const w of (curve.sync || []).slice(0, 4)) rows.push({ kind: "In sync", where: whereText(curve, w.from), what: fmtInt(w.party) + " damage dealt · " + joinNames([w.ws ? plural(w.ws, "weapon skill") : null, w.sc ? plural(w.sc, "skillchain") + (w.sc_names.length ? " (" + w.sc_names.join(", ") + ")" : "") : null, w.mb ? plural(w.mb, "magic burst") : null].filter(Boolean)) });
-      if (rows.length) host.append(el("details", { class: "bs-details", open: rows.length <= 8 }, el("summary", { text: "Spikes and in-sync windows" }),
-        dataTable([{ key: "kind", label: "What" }, { key: "where", label: "When" }, { key: "what", label: "Detail" }], rows)));
     };
-    picker.addEventListener("change", async () => {
-      const q = buildQuery({ logs: state.logs, from: state.from, to: state.to, enc: state.enc, fight: picker.value });
-      try { paint(await getJSON(api(key, "curve", q))); } catch (e) { showMsg("warn", "Could not read the logs.", String(e.message || e)); }
-    });
-    paint(curve0);
-    return section("bs-q1", "1", "When did the fight heat up?",
-      el("p", { class: "small bs-ask", text: "Party damage against enemy damage over time. Look for enemy danger spikes and for the moments your party was in sync." }),
-      el("label", { class: "bs-field bs-field-wide" }, el("span", { text: "Fight" }), picker), host);
+
+    const shortChk = el("input", { type: "checkbox", id: "bs-q1-short-toggle" });
+    shortChk.checked = state.q1ShortOn;
+    const shortSec = el("select", { id: "bs-q1-short-sec", "aria-label": "Short-kill threshold" },
+      ...[10, 15, 20, 30, 60].map((v) => el("option", { value: String(v), text: "< " + v + "s" })));
+    shortSec.value = String(state.q1ShortSec);
+    shortSec.disabled = !state.q1ShortOn;
+
+    const paint = (tl) => {
+      fillEnemies(tl);
+      const c = q1TimelineConclusion(tl);
+      const kids = [conclusion(c, "bs-q1-conclusion")];
+      const s = tl.summary || {};
+
+      // Duration & fight summary chips
+      if (s && s.total_fights) {
+        const chips = [
+          el("span", { class: "bs-chip", id: "bs-q1-chip-fights" }, el("strong", { text: plural(s.included_fights, "fight") }), " included"),
+        ];
+        if (s.skipped_null_ts > 0) {
+          chips.push(el("span", { class: "bs-chip bs-chip-warn", id: "bs-q1-chip-skipped" }, el("strong", { text: String(s.skipped_null_ts) }), " skipped (no timestamps)"));
+        }
+        if (s.excluded_short > 0) {
+          chips.push(el("span", { class: "bs-chip", id: "bs-q1-chip-short" }, el("strong", { text: String(s.excluded_short) }), " short (<" + tl.min_dur_filter + "s) excluded"));
+        }
+        if (!tl.empty) {
+          chips.push(
+            el("span", { class: "bs-chip" }, "Median ", el("strong", { text: fmtElapsed(s.median_dur) }), " · Avg ", el("strong", { text: fmtElapsed(s.avg_dur) })),
+            el("span", { class: "bs-chip" }, "Range ", el("strong", { text: fmtElapsed(s.min_dur) + "–" + fmtElapsed(s.max_dur) })),
+            el("span", { class: "bs-chip" }, "Bins ", el("strong", { text: tl.step + "s" })),
+          );
+          const mk = tl.markers || {};
+          if (mk.mb_count > 0) {
+            chips.push(el("span", { class: "bs-chip bs-chip-mb" }, "MB ", el("strong", { text: String(mk.mb_count) }), mk.mb_avg ? " (avg " + fmtInt(Math.round(mk.mb_avg)) + ")" : ""));
+          }
+          if (mk.sc_count > 0) {
+            chips.push(el("span", { class: "bs-chip bs-chip-sc" }, "SC ", el("strong", { text: String(mk.sc_count) }), mk.sc_avg ? " (avg " + fmtInt(Math.round(mk.sc_avg)) + ")" : ""));
+          }
+        }
+        kids.push(el("div", { class: "bs-chips bs-q1-summary", id: "bs-q1-summary" }, chips));
+      }
+
+      if (tl.empty) {
+        if (tl.reason === "no_timestamps") {
+          kids.push(el("p", { class: "small bs-note", id: "bs-ts-note", text: TIMESTAMP_TIP }));
+        }
+        host.replaceChildren(...kids);
+        return;
+      }
+
+      const readout = el("div", { class: "bs-hover-readout", id: "bs-q1-readout", text: "Hover or focus any time bin to inspect per-active-fight damage, Magic Bursts, Skillchains, and DoT uptime." });
+      const setReadout = (txt) => { readout.textContent = txt; };
+
+      const chartWrap = el("div", { class: "bs-chart-wrap" }, drawTimeline(tl, c.headline, setReadout));
+      const dotSvg = drawDotStrip(tl, setReadout);
+      if (dotSvg) {
+        chartWrap.append(dotSvg);
+      } else {
+        chartWrap.append(el("p", { class: "small bs-dot-empty", id: "bs-q1-dot-empty", text: "No tracked DoTs (Dia, Bio, Poison, Elemental DoTs, Helix) were cast on " + tl.enemy + " in these fights." }));
+      }
+      kids.push(chartWrap, readout);
+
+      kids.push(el("div", { class: "bs-legend" },
+        el("span", { class: "bs-key physical", text: "Physical (melee / ranged / WS)" }),
+        el("span", { class: "bs-key magical", text: "Magical (spells)" }),
+        el("span", { class: "bs-key addl", text: "Additional effect" }),
+        el("span", { class: "bs-key sc-layer", text: "Skillchain" }),
+        el("span", { class: "bs-key enemy", text: "Enemy damage dealt" }),
+        el("span", { class: "bs-key active-line", text: "Active fights n(t)" }),
+        el("span", { class: "bs-key mb-mk", text: "Magic Burst" }),
+        el("span", { class: "bs-key sc-mk", text: "Skillchain marker" })));
+
+      kids.push(el("p", { class: "small bs-note", id: "bs-dot-note", text: "Bins are averaged by active_fights(t) — fights still running at elapsed time t. DoT uptime is derived from cast / infliction to wear-off / defeat log lines; FFXI battle logs do not emit periodic DoT tick damage lines." }));
+
+      host.replaceChildren(...kids);
+    };
+
+    const reloadTimeline = async () => {
+      state.q1Enemy = enemySel.value;
+      state.q1ShortOn = shortChk.checked;
+      state.q1ShortSec = Number(shortSec.value) || 15;
+      shortSec.disabled = !state.q1ShortOn;
+      const q = buildQuery({
+        logs: state.logs,
+        from: state.from,
+        to: state.to,
+        enc: state.enc,
+        enemy: state.q1Enemy,
+        min_dur: state.q1ShortOn ? state.q1ShortSec : 0,
+      });
+      try {
+        paint(await getJSON(api(key, "timeline", q)));
+      } catch (e) {
+        showMsg("warn", "Could not read the logs.", String(e.message || e));
+      }
+    };
+
+    enemySel.addEventListener("change", reloadTimeline);
+    shortChk.addEventListener("change", reloadTimeline);
+    shortSec.addEventListener("change", reloadTimeline);
+
+    paint(tl0);
+    return section("bs-q1", "1", "Per-mob synced fight timeline",
+      el("p", { class: "small bs-ask", text: "Every timestamped fight against the selected enemy aligned to t = 0:00, averaged by active fights at each elapsed bin, with Magic Burst / Skillchain markers and DoT uptime." }),
+      el("div", { class: "bs-q1-controls" },
+        el("label", { class: "bs-field bs-field-wide" }, el("span", { text: "Enemy" }), enemySel),
+        el("div", { class: "bs-short-filter" },
+          el("label", { class: "bs-check-lbl" }, shortChk, el("span", { text: "Exclude short kills" })),
+          shortSec)),
+      host);
   }
 
   // ---- Q2

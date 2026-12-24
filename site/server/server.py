@@ -73,7 +73,7 @@ MAGIC = {
 RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
 BAD_CHARS = set('/\\:*?"<>|')
 DATA_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
-SITE_VERSION = "1.1.1"
+SITE_VERSION = "1.2.0"
 MAX_NAME = 100
 MAX_PATH_DEPTH = 8
 MAX_REL_PATH = 200
@@ -933,7 +933,7 @@ class Handler:
     def get_battle(self, rest, qs):
         """GET /api/battle-stats/<key>/logs | stats | curve. Read-only; parses log files in <dataDir>/logs."""
         parts = rest.split("/")
-        if len(parts) != 2 or parts[1] not in ("logs", "stats", "curve"):
+        if len(parts) != 2 or parts[1] not in ("logs", "stats", "curve", "timeline"):
             return self.fail(404, "not found")
         key, what = parts
         ld, ddir = self.battle_dir(key)
@@ -998,6 +998,22 @@ class Handler:
         parsed = db.get_parsed_logs(key.casefold(), ref=store.ref, names=[e["name"] for e in picked], date_from=frm or None, date_to=to or None)
         for lg in parsed:
             resolver.assign(lg)
+        if what == "timeline":
+            enemy_q = one("enemy", 120)
+            min_dur_raw = one("min_dur", 10)
+            if enemy_q is None or min_dur_raw is None:
+                return self.fail(400, "bad query")
+            min_dur_val = 0
+            if min_dur_raw:
+                if not min_dur_raw.isdigit():
+                    return self.fail(400, "bad min_dur")
+                min_dur_val = int(min_dur_raw)
+            sf_names = [e["name"] for e in picked]
+            le_by_file = db.get_timeline_log_events(key.casefold(), source_files=sf_names)
+            return self.send_json(200, battle_stats.build_timeline(
+                parsed, name, store.ref, enemy=enemy_q or None, min_dur=min_dur_val,
+                log_events_by_file=le_by_file, enc=enc,
+            ))
         if what == "curve":
             return self.send_json(200, battle_stats.build_curve(parsed, name, store.ref, enc, fight))
         return self.send_json(200, battle_stats.build_stats(parsed, name, store.ref, enc))
