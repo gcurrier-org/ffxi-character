@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
-"""Playwright E2E for Site v1.3.0: Trust Lineup 6-axis radar graphs, Ascension/Celestite layer,
+"""Playwright E2E for Site v1.3.1: Trust Lineup 6-axis radar graphs, Ascension/Celestite layer,
 live trust swap, Windower script folder picker, Compare script card, and dashed radar overlay.
 Starts its own local server; uses FFXI_SCRATCHT_DB if set (read-only copy), else test fixtures."""
 import json
@@ -125,6 +125,22 @@ def main():
                 'input /ma "Totally Fake Trust" <me>\nwait 6\n'
                 'input /ma "Monberaux" <me>\n'
             )
+        # v1.3.1 filter fixtures: equipset scripts, another character's trust script, a misnamed non-trust script,
+        # plus BLM trust scripts of the primary character (must stay selectable on any main job).
+        for n in ("blm-equipset-5.txt", "blm-equipset-seer.txt", "rdm-equipset-jakhri.txt"):
+            with open(os.path.join(scripts_dir, n), "w", encoding="utf-8") as f:
+                f.write("input /equipset 5\n")
+        with open(os.path.join(scripts_dir, "otherchar-rdm-escha.txt"), "w", encoding="utf-8") as f:
+            f.write('input /ma "Valaineral" <me>\nwait 6\ninput /ma "Joachim" <me>\n')
+        with open(os.path.join(scripts_dir, f"{primary_key}-rdm-equipset.txt"), "w", encoding="utf-8") as f:
+            f.write("input /equipset 12\n")
+        with open(os.path.join(scripts_dir, f"{primary_key}-blm-wajaom.txt"), "w", encoding="utf-8") as f:
+            f.write('input /ma "Koru-Moru" <me>\nwait 6\ninput /ma "Shantotto II" <me>\n')
+        if primary_key != "scratcht":
+            for n in os.listdir(scripts_dir):
+                if n.startswith("scratcht-"):
+                    os.rename(os.path.join(scripts_dir, n), os.path.join(scripts_dir, primary_key + n[len("scratcht"):]))
+
         # Non-compliant filenames (must be ignored!)
         with open(os.path.join(scripts_dir, "trust-default.txt"), "w", encoding="utf-8") as f:
             f.write('input /ma "Valaineral" <me>\n')
@@ -153,6 +169,7 @@ def main():
 
         base = f"http://127.0.0.1:{port}"
         data_reqs = []
+        script_reqs = []
         bad_statuses = []
         console_errs = []
         page_errs = []
@@ -165,13 +182,14 @@ def main():
             page.on("console", lambda m: console_errs.append(m.text) if m.type == "error" else None)
             page.on("pageerror", lambda e: page_errs.append(str(e)))
             page.on("request", lambda r: data_reqs.append(r.url) if "/data/" in r.url else None)
+            page.on("request", lambda r: script_reqs.append(r.url) if "/api/scripts/" in r.url else None)
             page.on("response", lambda r: bad_statuses.append((r.status, r.url)) if r.status >= 400 and "/ref/lineups/weights.json" not in r.url else None)
 
             page.goto(f"{base}/trusts.html?c={primary_key}#lineups", wait_until="networkidle")
             page.wait_for_selector(".lineup-card .lr-svg", timeout=15000)
 
             footer_txt = page.locator("footer.foot").inner_text()
-            check("footer shows v1.3.0", "v1.3.0" in footer_txt, footer_txt)
+            check("footer shows v1.3.1", "v1.3.1" in footer_txt, footer_txt)
 
             cards = page.locator(".lineup-grid .lineup-card")
             card_cnt = cards.count()
@@ -243,7 +261,8 @@ def main():
             page.locator("#scripts-dir-save").click()
             page.wait_for_function("() => !document.querySelector('#scripts-file-select').disabled", timeout=5000)
             ign_txt = page.locator("#scripts-ignored-note").inner_text()
-            check("ignored count shows 2 non-standard files", "2 files ignored" in ign_txt, ign_txt)
+            check("ignored count shows 7 ignored files (2 non-standard + 3 equipset + 1 other character + 1 misnamed non-trust)",
+                  "7 files ignored" in ign_txt, ign_txt)
 
             # Reload page to verify server-side persistence!
             page.reload(wait_until="networkidle")
@@ -251,11 +270,25 @@ def main():
             page.wait_for_function("() => document.querySelector('#scripts-dir-input').value.length > 0", timeout=5000)
             opts_txt = [page.locator("#scripts-file-select option").nth(i).get_attribute("value") for i in range(page.locator("#scripts-file-select option").count())]
             check("scripts_dir persists across reload and filters non-standard names",
-                  "scratcht-rdm-escha-zitah.txt" in opts_txt and "trust-default.txt" not in opts_txt and "whm_trusts.txt" not in opts_txt,
+                  f"{primary_key}-rdm-escha-zitah.txt" in opts_txt and "trust-default.txt" not in opts_txt and "whm_trusts.txt" not in opts_txt,
                   str(opts_txt))
 
+            # v1.3.1: tightened picker filter
+            check("v1.3.1: equipset scripts are not listed",
+                  not any("equipset" in (o or "") for o in opts_txt), str(opts_txt))
+            check("v1.3.1: another character's trust script is not listed",
+                  "otherchar-rdm-escha.txt" not in opts_txt, str(opts_txt))
+            check("v1.3.1: misnamed non-trust script (no trust-summon line) is not listed",
+                  f"{primary_key}-rdm-equipset.txt" not in opts_txt, str(opts_txt))
+            check("v1.3.1: BLM and WHM trust scripts of the active character stay selectable",
+                  f"{primary_key}-blm-wajaom.txt" in opts_txt and f"{primary_key}-whm-exp.txt" in opts_txt, str(opts_txt))
+            listed = sorted(o for o in opts_txt if o)
+            check("v1.3.1: exactly the 5 trust scripts of the active character are listed", len(listed) == 5, str(listed))
+            check("v1.3.1: list request carries the active character",
+                  any("/api/scripts/list?character=" + primary_key in u for u in script_reqs), str(script_reqs))
+
             # Pick compliant script -> Compare script card renders
-            page.locator("#scripts-file-select").select_option("scratcht-rdm-escha-zitah.txt")
+            page.locator("#scripts-file-select").select_option(f"{primary_key}-rdm-escha-zitah.txt")
             page.wait_for_selector(".lineup-compare-card .lr-svg", timeout=5000)
             check("Compare script card renders with radar", page.locator(".lineup-compare-card .lr-svg").count() == 1)
 
@@ -271,7 +304,7 @@ def main():
                 page.screenshot(path=os.path.join(SHOTS, "02-trusts-compare-script-overlay.png"))
 
             # Pick warnings script -> verify unrecognized & unlearned warning chips
-            page.locator("#scripts-file-select").select_option("scratcht-rdm-warnings.txt")
+            page.locator("#scripts-file-select").select_option(f"{primary_key}-rdm-warnings.txt")
             page.wait_for_selector(".scripts-warn-chip.is-err", timeout=5000)
             err_chips = page.locator(".scripts-warn-chip.is-err").all_inner_texts()
             warn_chips = page.locator(".scripts-warn-chip.is-warn").all_inner_texts()

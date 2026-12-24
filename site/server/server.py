@@ -73,7 +73,7 @@ MAGIC = {
 RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
 BAD_CHARS = set('/\\:*?"<>|')
 DATA_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
-SITE_VERSION = "1.3.0"
+SITE_VERSION = "1.3.1"
 MAX_NAME = 100
 MAX_PATH_DEPTH = 8
 MAX_REL_PATH = 200
@@ -81,8 +81,50 @@ MAX_REL_PATH = 200
 WEIGHTS_PATH = "/ref/lineups/weights.json"
 WEIGHTS_SCHEMA = "ffxi-lineups-weights/1"
 
-# Windower trust scripts comparison picker (v1.3.0): strict <character>-<mainjob>-<situation>[-n].txt format.
-SCRIPT_NAME_RE = re.compile(r"^[a-z0-9]+-[a-z0-9]+-[a-z0-9-]+(?:-[2-9]\d*)?\.txt$")
+# Windower trust scripts comparison picker (v1.3.0, tightened in v1.3.1):
+# strict <character>-<mainjob>-<situation>[-n].txt format where <mainjob> is one of the 22 FFXI job abbreviations
+# (kept in sync with site/web/ref/lineups/job_profiles.json and lineup-radar.js by unit tests).
+FFXI_JOB_CODES = (
+    "war", "mnk", "whm", "blm", "rdm", "thf", "pld", "drk", "bst", "brd", "rng",
+    "sam", "nin", "drg", "smn", "blu", "cor", "pup", "dnc", "sch", "geo", "run",
+)
+SCRIPT_NAME_RE = re.compile(
+    r"^[a-z0-9]+-(?:" + "|".join(FFXI_JOB_CODES) + r")-[a-z0-9-]+(?:-[2-9]\d*)?\.txt$"
+)
+# Optional ?character=<key> filter: lowercase alphanumeric only (no separators, so no traversal or regex injection).
+SCRIPT_CHARACTER_RE = re.compile(r"^[a-z0-9]+$")
+# Same trust-summon line pattern as parseTrustScript() in site/web/js/lib/lineup-radar.js.
+TRUST_MA_LINE_RE = re.compile(r"""^\s*input\s+/ma\s+(?:"([^"]+)"|'([^']+)'|([^\s;]+))\s+<me>\s*(?:;.*)?$""", re.IGNORECASE)
+_WAIT_LINE_RE = re.compile(r"^wait\s+\d+(?:\.\d+)?$", re.IGNORECASE)
+
+
+def script_has_trust_summon(text):
+    """True when the script text has at least one trust-summon line `input /ma "<Trust Name>" <me>` (comments / waits skipped)."""
+    for raw in str(text or "").splitlines():
+        trimmed = raw.strip()
+        if not trimmed or trimmed.startswith("//") or trimmed.startswith("#") or trimmed.startswith(";") \
+                or _WAIT_LINE_RE.match(trimmed):
+            continue
+        m = TRUST_MA_LINE_RE.match(raw)
+        if m and (m.group(1) or m.group(2) or m.group(3) or "").strip():
+            return True
+    return False
+
+
+def parse_scripts_character(qs):
+    """Return (character or None, error or None) for the optional ?character= query parameter."""
+    if not qs or "character" not in qs:
+        return None, None
+    vals = qs.get("character") or []
+    raw = vals[0] if vals else ""
+    if not isinstance(raw, str):
+        return None, "invalid character"
+    raw = raw.strip().lower()
+    if raw == "":
+        return None, None
+    if len(raw) > MAX_NAME or not SCRIPT_CHARACTER_RE.match(raw):
+        return None, "invalid character"
+    return raw, None
 MAX_SCRIPT_BYTES = 64 * 1024
 MAX_WEIGHTS_BYTES = 64 * 1024
 
@@ -652,9 +694,9 @@ class Handler:
         if path == "/api/logs/archive":
             return self.get_logs_archive(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query))
         if path == "/api/scripts/config":
-            return self.get_scripts_config()
+            return self.get_scripts_config(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query, keep_blank_values=True))
         if path == "/api/scripts/list":
-            return self.get_scripts_list()
+            return self.get_scripts_list(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query, keep_blank_values=True))
         if path == "/api/scripts/file":
             return self.get_scripts_file(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query))
         if path == "/api/characters":
@@ -1707,7 +1749,22 @@ class Handler:
             return self.fail(500, "could not delete")
         return self.send_json(200, {"ok": True, "path": "/".join(segs), "files": removed[0], "folders": removed[1]})
 
-    def _scan_scripts_dir(self):
+    def _script_has_trust_summon(self, real_entry):
+        """Light content check (read-only, within the 64 KB cap): at least one trust-summon line."""
+        try:
+            if os.path.getsize(real_entry) > MAX_SCRIPT_BYTES:
+                return False
+            with open(real_entry, "r", encoding="utf-8", errors="replace") as f:
+                text = f.read(MAX_SCRIPT_BYTES + 1)
+        except OSError:
+            return False
+        return script_has_trust_summon(text)
+
+    def _scan_scripts_dir(self, character=None):
+        """List trust scripts. ignored_count = every scanned non-directory entry that is not listed:
+        symlinks / entries resolving outside the folder, non-compliant names (incl. a non-job 2nd segment),
+        files of another character (when `character` is given), and name-compliant files without any
+        trust-summon line or larger than 64 KB. Sub-directories are not scanned and not counted."""
         raw = str(self.cfg.get("scriptsDir") or "").strip()
         if not raw:
             return {"scripts_dir": "", "exists": False, "files": [], "ignored_count": 0}
@@ -1733,9 +1790,15 @@ class Handler:
                     if not SCRIPT_NAME_RE.match(name):
                         ignored += 1
                         continue
+                    if character and name.split("-", 1)[0] != character:
+                        ignored += 1
+                        continue
+                    if not self._script_has_trust_summon(real_entry):
+                        ignored += 1
+                        continue
                     stem = name[:-4]
                     parts = stem.split("-")
-                    character = parts[0]
+                    file_character = parts[0]
                     job = parts[1].upper()
                     rest = parts[2:]
                     index = 1
@@ -1748,7 +1811,7 @@ class Handler:
                         size = 0
                     files.append({
                         "name": name,
-                        "character": character,
+                        "character": file_character,
                         "job": job,
                         "situation": situation,
                         "index": index,
@@ -1784,16 +1847,27 @@ class Handler:
         os.replace(tmp, target)
         self.cfg["_config_path"] = target
 
-    def get_scripts_config(self):
-        """GET /api/scripts/config: saved scripts_dir + current listing."""
-        return self.send_json(200, self._scan_scripts_dir())
+    def get_scripts_config(self, qs=None):
+        """GET /api/scripts/config[?character=<key>]: saved scripts_dir + current listing."""
+        character, err = parse_scripts_character(qs)
+        if err:
+            return self.fail(400, err)
+        return self.send_json(200, self._scan_scripts_dir(character))
 
-    def get_scripts_list(self):
-        """GET /api/scripts/list: list strictly compliant Windower trust scripts in scripts_dir."""
-        return self.send_json(200, self._scan_scripts_dir())
+    def get_scripts_list(self, qs=None):
+        """GET /api/scripts/list[?character=<key>]: list strictly compliant Windower trust scripts in scripts_dir.
+        With ?character=, only <character>-<job>-<situation>[-n].txt files of that character (any of the 22 jobs)."""
+        character, err = parse_scripts_character(qs)
+        if err:
+            return self.fail(400, err)
+        return self.send_json(200, self._scan_scripts_dir(character))
 
     def put_scripts_config(self):
-        """PUT/POST /api/scripts/config: validate and persist scripts_dir (local-only, never creates dirs)."""
+        """PUT/POST /api/scripts/config[?character=<key>]: validate and persist scripts_dir (local-only, never creates dirs)."""
+        character, err = parse_scripts_character(
+            urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query, keep_blank_values=True))
+        if err:
+            return self.fail(400, err)
         if self.client_host not in ("127.0.0.1", "::1", "localhost", None, "testclient"):
             return self.fail(403, "loopback only")
         try:
@@ -1811,7 +1885,7 @@ class Handler:
                 self._persist_scripts_dir("")
             except OSError:
                 return self.fail(500, "could not save config")
-            return self.send_json(200, self._scan_scripts_dir())
+            return self.send_json(200, self._scan_scripts_dir(character))
         if not os.path.exists(raw):
             return self.fail(400, "directory does not exist")
         if not os.path.isdir(raw):
@@ -1821,7 +1895,7 @@ class Handler:
             self._persist_scripts_dir(real_dir)
         except OSError:
             return self.fail(500, "could not save config")
-        return self.send_json(200, self._scan_scripts_dir())
+        return self.send_json(200, self._scan_scripts_dir(character))
 
     def get_scripts_file(self, qs):
         """GET /api/scripts/file?name=<filename>: read one validated Windower trust script."""
@@ -1833,6 +1907,11 @@ class Handler:
             return self.fail(400, "missing script name")
         if "/" in name or "\\" in name or ".." in name or "\x00" in name or not SCRIPT_NAME_RE.match(name):
             return self.fail(400, "invalid script filename")
+        character, err = parse_scripts_character(qs)
+        if err:
+            return self.fail(400, err)
+        if character and name.split("-", 1)[0] != character:
+            return self.fail(400, "script belongs to another character")
         real_dir = os.path.realpath(raw_dir)
         candidate = os.path.join(real_dir, name)
         real_file = os.path.realpath(candidate)
@@ -1851,6 +1930,8 @@ class Handler:
                 text = f.read()
         except OSError:
             return self.fail(500, "could not read script")
+        if not script_has_trust_summon(text):
+            return self.fail(400, "not a trust script")
         return self.send_json(200, {"name": name, "text": text, "size": size})
 
     def put_weights(self):
