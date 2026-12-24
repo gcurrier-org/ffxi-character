@@ -862,6 +862,11 @@ mark { background: #5a4a1a; color: var(--ink); border-radius: 2px; padding: 0 1p
 .radar-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
 .radar-swatch-base { background: rgba(227, 167, 79, 0.55); border: 1.5px dashed #e3a74f; }
 .radar-swatch-total { background: rgba(91, 160, 255, 0.45); border: 1.5px solid #5ba0ff; }
+/* v1.1.1: 3-layer attribute breakdown (job base / merits / gear + effects) */
+.radar-poly-merits { fill: rgba(62, 201, 176, 0.30); stroke: #3ec9b0; stroke-width: 1.75; stroke-linejoin: round; }
+.radar-dot-merits { fill: #3ec9b0; stroke: #0e1420; stroke-width: 1; cursor: pointer; }
+.radar-swatch-merits { background: rgba(62, 201, 176, 0.55); border: 1.5px solid #3ec9b0; }
+.radar-leg-note { flex-basis: 100%; }
 .radar-leg-scale { margin-left: auto; }
 .char-switcher-list { display: flex; flex-wrap: wrap; gap: 0.55rem; }
 .char-switch-pill { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.4rem 0.7rem; border-radius: 6px; border: 1px solid var(--line, #2a3344); text-decoration: none; color: inherit; background: rgba(255, 255, 255, 0.02); }
@@ -874,12 +879,14 @@ mark { background: #5a4a1a; color: var(--ink); border-radius: 2px; padding: 0 1p
 .sk-cap-tag { fill: var(--warn, #d99b43); font-size: 9.5px; font-weight: 600; font-family: inherit; }
 .attr-bar-base { fill: #d99b43; }
 .attr-bar-added { fill: #4f8fe8; }
+.attr-bar-merits { fill: #3ec9b0; }
 .attr-sub-lbl { font-size: 9.5px; fill: var(--muted, #8b97ab); }
 .chart-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.45rem; font-size: 0.8rem; color: var(--muted, #9aa6ba); }
 .chart-leg-item { display: inline-flex; align-items: center; gap: 0.35rem; }
 .chart-swatch { display: inline-block; width: 11px; height: 11px; border-radius: 2px; }
 .attr-swatch-base { background: #d99b43; }
 .attr-swatch-added { background: #4f8fe8; }
+.attr-swatch-merits { background: #3ec9b0; }
 
 /* v1.1.0: Trust Ascension AEP column chart */
 .aep-chart-svg { min-width: 540px; }

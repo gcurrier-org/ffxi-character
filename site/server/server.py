@@ -73,7 +73,7 @@ MAGIC = {
 RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
 BAD_CHARS = set('/\\:*?"<>|')
 DATA_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
-SITE_VERSION = "1.1.0"
+SITE_VERSION = "1.1.1"
 MAX_NAME = 100
 MAX_PATH_DEPTH = 8
 MAX_REL_PATH = 200
@@ -1969,9 +1969,9 @@ def _arg_parser():
     parser.add_argument("--port", type=int, default=None, help="Listen port (default from config, 8765; or FFXI_SITE_PORT).")
     parser.add_argument("--host", default=None, help="Must be 127.0.0.1 (the default).")
     parser.add_argument("--config", default=None, help="Path to config.json (default site/server/config.json; or FFXI_SITE_CONFIG).")
-    parser.add_argument("--data-root", default=None, help="Folder that holds characters.json (overrides config dataRoot).")
+    parser.add_argument("--data-root", default=None, help="Data folder holding <Name>-data/ character folders, each with its per-character SQLite DB <Name>-data/<Name>.db (overrides config dataRoot).")
     parser.add_argument("--web-root", default=None, help="Folder that holds the site pages (overrides config webRoot).")
-    parser.add_argument("--char-db", default=None, help="Path to shared character SQLite DB (default <dataRoot>/character_data.db).")
+    parser.add_argument("--char-db", default=None, help="Optional path to a single SQLite DB file to use instead of the per-character <dataRoot>/<Name>-data/<Name>.db files (default: per-character DBs).")
     parser.add_argument("--no-browser", action="store_true", help="Do not open the browser after start.")
     parser.add_argument("--version", action="version", version="%(prog)s " + SITE_VERSION)
     return parser

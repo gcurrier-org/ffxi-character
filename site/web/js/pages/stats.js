@@ -4,8 +4,9 @@ import { el, initPage, card, srcLine, callout, badge, na, statusBadge } from "..
 import { loadRef } from "../lib/data.js";
 import { normalizeState } from "../lib/state.js";
 import { fmtNum, fmtTime, age } from "../lib/format.js";
-import { attributeRows, skillsByCategory, currencyGroups, enchantmentBadge, joinSpells } from "../lib/joins.js";
+import { skillsByCategory, currencyGroups, enchantmentBadge, joinSpells } from "../lib/joins.js";
 import { dataTable } from "../table.js";
+import { attributeLayers, layerBreakdown, layerTooltip } from "../lib/attrs.js";
 import { summarizeAep, summarizeCelestite } from "../lib/ascension.js";
 import { makeTabs, mountTabs } from "../tabs.js";
 
@@ -19,7 +20,7 @@ const KEYS = [
 
 // Which sections each tab is drawn from (partial refresh redraws only affected tabs)
 const TAB_DEPS = {
-  overview: ["status", "profile_stats", "skills"],
+  overview: ["status", "profile_stats", "skills", "merits"],
   "trust-ascension": ["alter_ego_points", "celestite"],
   spells: ["spells", "status"],
   equipment: ["equipment"],
@@ -104,7 +105,7 @@ initPage("stats", async ({ main, data, char, onUpdate }) => {
     // 2x2 grid: Row 1 (Attributes | Combat Skills), Row 2 (Magic Skills | Crafting Skills)
     const chartGrid = el("div", { class: "stats-charts-2x2" });
     if (profile.data) {
-      chartGrid.append(attributesChartCard(profile.data, profile.entry));
+      chartGrid.append(attributesChartCard(profile.data, profile.entry, merits.data));
     } else {
       chartGrid.append(card("Attributes", null, missing(profile, "Attributes")));
     }
@@ -240,9 +241,9 @@ initPage("stats", async ({ main, data, char, onUpdate }) => {
   });
 });
 
-// ---- Attributes stacked vertical column bar chart (Job base + Gear/effects)
-function attributesChartCard(profileData, entry) {
-  const rows = attributeRows(profileData);
+// ---- Attributes stacked vertical column bar chart (Job base + Merits + Gear / effects, site v1.1.1)
+function attributesChartCard(profileData, entry, meritsData = null) {
+  const rows = attributeLayers(profileData, meritsData);
   const maxVal = Math.max(50, ...rows.map((r) => Number(r.total) || 0));
   const yMax = Math.max(100, Math.ceil(maxVal / 50) * 50);
   const step = yMax <= 200 ? 50 : 100;
@@ -261,7 +262,7 @@ function attributesChartCard(profileData, entry) {
     class: "skills-chart-svg attr-chart-svg",
     viewBox: `0 0 ${W} ${H}`,
     role: "img",
-    "aria-label": `Attributes stacked column chart (0 to ${yMax})`,
+    "aria-label": `Attributes stacked column chart: job base, merits, and gear / effects (0 to ${yMax})`,
   });
 
   for (const t of ticks) {
@@ -274,23 +275,38 @@ function attributesChartCard(profileData, entry) {
   const slot = iw / Math.max(rows.length, 1);
   const bw = Math.max(24, Math.min(46, slot * 0.56));
   rows.forEach((r, i) => {
-    const bVal = Math.max(0, Number(r.base) || 0);
+    const bVal = Math.max(0, Number(r.pureBase) || 0);
+    const mVal = Math.max(0, Number(r.meritShown) || 0);
     const aVal = Number(r.added) || 0;
     const tVal = Math.max(0, Number(r.total) || 0);
     const cx = pad.left + (i + 0.5) * slot;
     const x = cx - bw / 2;
 
-    const hBase = (Math.min(yMax, bVal) / yMax) * ih;
+    const hgt = (v) => (Math.min(yMax, Math.max(0, v)) / yMax) * ih;
+    const hBase = hgt(bVal);
     const yBase = baseY - hBase;
-    const hTotal = (Math.min(yMax, tVal) / yMax) * ih;
+    const hMeritsTop = hgt(bVal + mVal);
+    const yMerits = baseY - hMeritsTop;
+    const hMerits = Math.max(0, hMeritsTop - hBase);
+    const hTotal = hgt(tVal);
     const yTotal = baseY - hTotal;
-    const hAdded = Math.max(0, hTotal - hBase);
+    const hAdded = Math.max(0, hTotal - hMeritsTop);
 
-    const tip = svgEl("title", {}, document.createTextNode(`${r.label}: Base ${bVal} ${aVal >= 0 ? "+" : ""}${aVal} = ${tVal}`));
-    const g = svgEl("g", { class: "sk-col" }, tip);
+    const tip = svgEl("title", {}, document.createTextNode(layerTooltip(r)));
+    const g = svgEl("g", {
+      class: "sk-col attr-col",
+      "data-stat": r.key,
+      "data-pure-base": bVal,
+      "data-merit": mVal,
+      "data-added": aVal,
+      "data-total": tVal,
+    }, tip);
 
     if (hBase > 0) {
       g.append(svgEl("rect", { class: "sk-bar attr-bar-base", x, y: yBase, width: bw, height: hBase, rx: 2 }));
+    }
+    if (hMerits > 0) {
+      g.append(svgEl("rect", { class: "sk-bar attr-bar-merits", x, y: yMerits, width: bw, height: hMerits, rx: hMerits < 3 ? 0 : 2 }));
     }
     if (hAdded > 0) {
       g.append(svgEl("rect", { class: "sk-bar attr-bar-added", x, y: yTotal, width: bw, height: hAdded, rx: 2 }));
@@ -312,12 +328,13 @@ function attributesChartCard(profileData, entry) {
       x: cx,
       y: baseY + 32,
       "text-anchor": "middle",
-    }, document.createTextNode(`${bVal}${aVal >= 0 ? "+" : ""}${aVal}`)));
+    }, document.createTextNode(layerBreakdown(r))));
     s.append(g);
   });
 
   const legend = el("div", { class: "chart-legend" },
     el("span", { class: "chart-leg-item" }, el("span", { class: "chart-swatch attr-swatch-base" }), "Job base"),
+    el("span", { class: "chart-leg-item" }, el("span", { class: "chart-swatch attr-swatch-merits" }), "Merits"),
     el("span", { class: "chart-leg-item" }, el("span", { class: "chart-swatch attr-swatch-added" }), "Gear / effects"));
 
   const c = card("Attributes", srcLine(profileData.source || "packet 0x061", profileData.capturedAt || entry?.updatedAt),
