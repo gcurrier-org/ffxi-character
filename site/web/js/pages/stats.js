@@ -401,8 +401,11 @@ function skillChartCard(grp, source, updatedAt) {
   }
   if (meta.refLine) {
     const ry = yOf(meta.refLine.val);
-    s.append(svgEl("line", { class: "sk-cap-line", x1: pad.left, x2: W - pad.right, y1: ry, y2: ry }));
-    s.append(svgEl("text", { class: "sk-cap-tag", x: W - pad.right - 2, y: ry - 3, "text-anchor": "end" }, document.createTextNode(meta.refLine.label)));
+    // The dashed cap line carries no floating value label: the chart subtitle already names the cap, and a
+    // right-edge label either repeats a Y-axis tick (70) or collides with the last bar value (424 behind Parrying).
+    const refEl = svgEl("line", { class: "sk-cap-line", x1: pad.left, x2: W - pad.right, y1: ry, y2: ry });
+    refEl.append(svgEl("title", {}, document.createTextNode(meta.capText.split("·").pop().trim())));
+    s.append(refEl);
   }
   s.append(svgEl("line", { class: "sk-axisline", x1: pad.left, x2: W - pad.right, y1: base, y2: base }));
 
