@@ -1,0 +1,212 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+  RADAR_AXES,
+  CELESTITE_EFFECTS,
+  celestiteBonus,
+  scoreBaseAxes,
+  scoreAscensionLayer,
+  summarizeSynergy,
+  scoreLineupRadar,
+  SCRIPT_NAME_RE,
+  isStandardScriptName,
+  parseScriptFilename,
+  parseTrustScript,
+} from "../web/js/lib/lineup-radar.js";
+import { scriptFilename, execScript } from "../web/js/lib/lineups.js";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const LDIR = path.join(HERE, "..", "web", "ref", "lineups");
+const rd = (f) => JSON.parse(fs.readFileSync(path.join(LDIR, f), "utf8"));
+
+const TRUSTS = rd("trust_features.json");
+const JOBS = rd("job_profiles.json");
+const SYNERGY = rd("synergy_pairs.json");
+const FACTORS = rd("scoring_factors.json");
+const BY_NAME = new Map(TRUSTS.records.map((r) => [r.name, r]));
+const RDM = JOBS.jobs.find((j) => j.job === "RDM");
+const WAR = JOBS.jobs.find((j) => j.job === "WAR");
+
+const SCRATCHT_AEP = {
+  unlocked: true,
+  unspent: 0,
+  cap: 1000,
+  totalSpent: 420,
+  upgrades: [
+    { id: 8, name: "Max HP", level: 50, maxLevel: 60, gainPerLevel: 5, totalBonus: 250 },
+    { id: 9, name: "Max MP", level: 12, maxLevel: 60, gainPerLevel: 2, totalBonus: 24 },
+    { id: 10, name: "STR", level: 10, maxLevel: 60, gainPerLevel: 1, totalBonus: 10 },
+    { id: 11, name: "DEX", level: 10, maxLevel: 60, gainPerLevel: 1, totalBonus: 10 },
+    { id: 12, name: "VIT", level: 30, maxLevel: 60, gainPerLevel: 1, totalBonus: 30 },
+    { id: 13, name: "AGI", level: 10, maxLevel: 60, gainPerLevel: 1, totalBonus: 10 },
+    { id: 14, name: "INT", level: 30, maxLevel: 60, gainPerLevel: 1, totalBonus: 30 },
+    { id: 15, name: "MND", level: 30, maxLevel: 60, gainPerLevel: 1, totalBonus: 30 },
+    { id: 16, name: "CHR", level: 1, maxLevel: 60, gainPerLevel: 1, totalBonus: 1 },
+    { id: 17, name: "Combat Skills", level: 0, maxLevel: 60, gainPerLevel: 1, totalBonus: 0 },
+    { id: 18, name: "Magic Skills", level: 25, maxLevel: 60, gainPerLevel: 1, totalBonus: 25 },
+  ],
+};
+
+const SCRATCHT_CELESTITE = {
+  unlocked: true,
+  owned: [
+    { index: 1, itemId: 29425, name: "Celestite (Acc.)" },
+    { index: 2, itemId: 29426, name: "Celestite (Evasion)" },
+    { index: 3, itemId: 29427, name: "Celestite (Attack)" },
+    { index: 4, itemId: 29428, name: "Celestite (Defense)" },
+    { index: 5, itemId: 29429, name: "Celestite (M. Atk.)" },
+    { index: 6, itemId: 29430, name: "Celestite (M. Def.)" },
+  ],
+  sets: [
+    { id: 1, name: "Tank", slots: [{ slot: 1, level: 1, locked: false, celestiteName: "Celestite (Defense)" }] },
+    { id: 2, name: "Melee Fighter", slots: [{ slot: 1, level: 1, locked: false, celestiteName: "Celestite (Acc.)" }] },
+    { id: 3, name: "Ranged Fighter", slots: [{ slot: 1, level: 1, locked: false, celestiteName: "Celestite (Acc.)" }] },
+    { id: 4, name: "Offensive Caster", slots: [{ slot: 1, level: 1, locked: false, celestiteName: "Celestite (M. Atk.)" }] },
+    { id: 5, name: "Healer", slots: [{ slot: 1, level: 1, locked: false, celestiteName: "Celestite (M. Def.)" }] },
+    { id: 6, name: "Support", slots: [{ slot: 1, level: 1, locked: false, celestiteName: "Celestite (Evasion)" }] },
+  ],
+};
+
+test("RADAR_AXES has 6 axes and scores are deterministic & clamped 0..100", () => {
+  assert.equal(RADAR_AXES.length, 6);
+  const picks = ["Valaineral", "Apururu (UC)", "Koru-Moru", "Shantotto II", "Zeid II"].map((n) => BY_NAME.get(n));
+  const a = scoreBaseAxes(picks, { jobProfile: RDM, factors: FACTORS });
+  const b = scoreBaseAxes(picks, { jobProfile: RDM, factors: FACTORS });
+  assert.deepEqual(a, b);
+  for (const ax of RADAR_AXES) {
+    assert.ok(Number.isInteger(a[ax.key]), `${ax.key} should be integer`);
+    assert.ok(a[ax.key] >= 0 && a[ax.key] <= 100, `${ax.key}=${a[ax.key]} out of 0..100`);
+  }
+});
+
+test("Buffs & Support deduplicates redundant Haste II (two Haste II casters do not double-count)", () => {
+  const km = BY_NAME.get("Koru-Moru"); // haste_ii, refresh_ii
+  const king = BY_NAME.get("King of Hearts"); // haste_ii, refresh_ii
+  const oneHaste = scoreBaseAxes([km], { jobProfile: WAR });
+  const twoHaste = scoreBaseAxes([km, king], { jobProfile: WAR });
+  // Neither adds a second haste_ii or second refresh_ii
+  assert.equal(oneHaste.buffs, twoHaste.buffs, "Redundant Haste II / Refresh II must not double-count");
+});
+
+test("Ascension & Celestite honest mapping: Healer M. Def. boosts Survivability (not Healing); Special excluded; Combat Skills Lv 0 adds 0", () => {
+  // Healer-only with Celestite (M. Def.) and no AEP -> Survivability boosted, Healing boost = 0
+  const apu = [BY_NAME.get("Apururu (UC)")];
+  const baseHealer = scoreBaseAxes(apu, { jobProfile: WAR });
+  const ascCelOnly = scoreAscensionLayer(apu, baseHealer, { aepDoc: null, celestiteDoc: SCRATCHT_CELESTITE });
+  assert.equal(ascCelOnly.available, true);
+  assert.ok(ascCelOnly.boosts.survivability > 0, "Healer Celestite (M. Def.) must boost Survivability");
+  assert.equal(ascCelOnly.boosts.healing, 0, "Healer Celestite (M. Def.) must NOT boost Healing & Recovery");
+
+  // Special trust (Star Sibyl) receives NO Celestite bonuses
+  const sibyl = [BY_NAME.get("Star Sibyl")];
+  const baseSibyl = scoreBaseAxes(sibyl, { jobProfile: WAR });
+  const ascSibyl = scoreAscensionLayer(sibyl, baseSibyl, { aepDoc: null, celestiteDoc: SCRATCHT_CELESTITE });
+  assert.deepEqual(ascSibyl.specialExcluded, ["Star Sibyl"]);
+  for (const ax of RADAR_AXES) assert.equal(ascSibyl.boosts[ax.key], 0, `Special trust must get 0 Celestite boost on ${ax.key}`);
+
+  // Full Scratcht AEP + Celestite on balanced lineup: Combat Skills +0 shown honestly
+  const picks = ["Valaineral", "Apururu (UC)", "Koru-Moru", "Shantotto II", "Star Sibyl"].map((n) => BY_NAME.get(n));
+  const res = scoreLineupRadar(picks, {
+    jobProfile: RDM,
+    jobCode: "RDM",
+    synergySpec: SYNERGY,
+    factors: FACTORS,
+    aepDoc: SCRATCHT_AEP,
+    celestiteDoc: SCRATCHT_CELESTITE,
+  });
+  assert.equal(res.ascension.available, true);
+  assert.ok(res.ascension.axisNotes.physical.some((s) => s.includes("Combat Skills +0")), "Combat Skills +0 must be shown honestly");
+  assert.ok(res.ascension.axisNotes.survivability.some((s) => s.includes("+50 Def")), "Tank Defense +50 Def shown");
+  assert.ok(res.ascension.axisNotes.survivability.some((s) => s.includes("+10 MDB")), "Healer M. Def. +10 MDB shown on Survivability");
+  assert.ok(res.ascension.axisNotes.magic.some((s) => s.includes("+30 MAB")), "Offensive Caster M. Atk. +30 MAB shown on Magic");
+  assert.deepEqual(res.ascension.specialExcluded, ["Star Sibyl"]);
+});
+
+test("Fervor and Conceal Celestite are qualitative badges only (0 numeric boost)", () => {
+  const b1 = celestiteBonus("Celestite (Fervor)", 1, "Tank");
+  const b2 = celestiteBonus("Celestite (Conceal)", 2, "Healer");
+  assert.equal(b1.qualitative, true);
+  assert.equal(b1.value, null);
+  assert.equal(b2.qualitative, true);
+  const celQual = {
+    unlocked: true,
+    owned: [],
+    sets: [{ id: 1, name: "Tank", slots: [{ slot: 1, level: 1, locked: false, celestiteName: "Celestite (Fervor)" }] }],
+  };
+  const tank = [BY_NAME.get("Valaineral")];
+  const base = scoreBaseAxes(tank, { jobProfile: WAR });
+  const asc = scoreAscensionLayer(tank, base, { aepDoc: null, celestiteDoc: celQual });
+  assert.equal(asc.boosts.survivability, 0);
+  assert.ok(asc.qualitativeBadges.some((s) => s.includes("Fervor")));
+});
+
+test("Missing or locked AEP and Celestite fall back cleanly to Base layer only", () => {
+  const picks = ["Valaineral", "Apururu (UC)", "Koru-Moru", "Shantotto II", "Zeid II"].map((n) => BY_NAME.get(n));
+  const resMissing = scoreLineupRadar(picks, { jobProfile: RDM, aepDoc: null, celestiteDoc: null });
+  assert.equal(resMissing.ascension.available, false);
+  assert.deepEqual(resMissing.ascension.scores, resMissing.base);
+
+  const resLocked = scoreLineupRadar(picks, {
+    jobProfile: RDM,
+    aepDoc: { unlocked: false, upgrades: [] },
+    celestiteDoc: { unlocked: false, sets: [] },
+  });
+  assert.equal(resLocked.ascension.available, false);
+  assert.deepEqual(resLocked.ascension.scores, resLocked.base);
+});
+
+test("Synergy badge summarizes pairs, SC->MB chains, and job reactions", () => {
+  const picks = ["Curilla", "Rainemard", "Apururu (UC)", "Ayame", "Shantotto II"].map((n) => BY_NAME.get(n));
+  const syn = summarizeSynergy(picks, { jobCode: "RDM", synergySpec: SYNERGY });
+  assert.ok(syn.pairs.some((p) => p.id === "rainemard_curilla"), "Should detect Rainemard + Curilla pair");
+  assert.equal(syn.hasScMb, true, "Should detect Ayame -> Shantotto II SC->MB chain");
+  assert.ok(syn.label.includes("pair") && syn.label.includes("SC→MB"));
+});
+
+test("SCRIPT_NAME_RE matches scriptFilename() outputs and rejects non-standard/traversal names", () => {
+  const good = [
+    scriptFilename("Scratcht", "RDM", "Escha - Zi'Tah", 1),
+    scriptFilename("Scratcht", "RDM", "Ambuscade", 2),
+    scriptFilename("Scratcht", "WHM", "EXP", 1),
+    "scratcht-rdm-escha-zitah.txt",
+    "scratcht-rdm-ambuscade-3.txt",
+  ];
+  for (const name of good) {
+    assert.ok(SCRIPT_NAME_RE.test(name), `Expected valid: ${name}`);
+    assert.equal(isStandardScriptName(name), true);
+    const parsed = parseScriptFilename(name);
+    assert.ok(parsed && parsed.character === "scratcht");
+  }
+  assert.equal(parseScriptFilename("scratcht-rdm-ambuscade-2.txt").index, 2);
+  assert.equal(parseScriptFilename("scratcht-rdm-ambuscade-2.txt").situation, "ambuscade");
+
+  const bad = [
+    "trust-default.txt",
+    "whm_trusts.txt",
+    "Scratcht-RDM-Exp.txt",
+    "../scratcht-rdm-exp.txt",
+    "sub/scratcht-rdm-exp.txt",
+    "scratcht-rdm-exp.lua",
+    "scratcht-rdm.txt",
+    "scratcht-rdm-.txt",
+    "scratcht rdm exp.txt",
+    "",
+  ];
+  for (const name of bad) {
+    assert.equal(isStandardScriptName(name), false, `Expected invalid: ${name}`);
+  }
+});
+
+test("parseTrustScript round-trips execScript() and handles comments/whitespace", () => {
+  const names = ["Valaineral", "Apururu (UC)", "Koru-Moru", "Shantotto II", "Zeid II"];
+  const text = "// comment line\n" + execScript(names) + "\n\n# another comment\n";
+  const parsed = parseTrustScript(text);
+  assert.deepEqual(parsed.trusts, names);
+  assert.equal(parsed.ignoredLines, 0);
+});
