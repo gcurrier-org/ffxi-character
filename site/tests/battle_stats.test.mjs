@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   fmtInt, fmtPct, fmtClock, fmtDur, plural, joinNames, xLabel, whereText, syncText, q1Conclusion, curveGeometry, pathOf, areaOf, niceMax, tickIndexes,
-  q2Conclusion, q2Intro, q3Leader, q3Overview, q4Conclusion, reliability, q5Conclusion, encounterGroups, encounterText, fightText, logPrecheck, buildQuery, TIMESTAMP_TIP,
+  q2Conclusion, q2Intro, q3Leader, q3Overview, q4Conclusion, reliability, q5Conclusion, encounterGroups, encounterText, fightText, logPrecheck, buildQuery, fmtElapsed, timelineEnemyOptionText, dotHeatClass, dotLabel, timelineGeometry, q1TimelineConclusion, formatBinReadout, TIMESTAMP_TIP,
 } from '../web/js/lib/battle_stats.js';
 
 const bucket = (o = {}) => ({ party: 0, enemy: 0, ws: 0, sc: 0, mb: 0, n: 1, clock: null, sc_names: [], top_party: null, top_enemy: null, ...o });
@@ -217,4 +217,29 @@ test('query string for the API', () => {
   assert.equal(buildQuery({}), '');
   assert.equal(buildQuery({ enc: 'all', fight: 'all', logs: [] }), '');
   assert.equal(buildQuery({ logs: ['a.log', 'b c.log'], from: '2026-12-01', enc: 'bf:★T', fight: '0.3' }), '?logs=a.log%2Cb+c.log&from=2026-12-01&enc=bf%3A%E2%98%85T&fight=0.3');
+});
+
+
+test('v1.2.0 Q1 timeline helpers format elapsed times, heat classes, labels, and queries', () => {
+  assert.equal(fmtElapsed(0), '0:00');
+  assert.equal(fmtElapsed(75), '1:15');
+  assert.equal(fmtElapsed(281), '4:41');
+  assert.equal(timelineEnemyOptionText({ name: "Eschan Il'aern", timed_fights: 40, skipped_null_ts: 29 }), "Eschan Il'aern (40 timed fights · 29 skipped)");
+  assert.equal(timelineEnemyOptionText({ name: 'Grandgousier', timed_fights: 3, skipped_null_ts: 0 }), 'Grandgousier (3 timed fights)');
+  assert.equal(dotHeatClass(0), 'bs-dot-0');
+  assert.equal(dotHeatClass(20), 'bs-dot-1');
+  assert.equal(dotHeatClass(50), 'bs-dot-2');
+  assert.equal(dotHeatClass(72.8), 'bs-dot-3');
+  assert.equal(dotHeatClass(100), 'bs-dot-4');
+  assert.equal(dotLabel({ family: 'Dia', tiers: ['Dia III'] }), 'Dia (Dia III)');
+  assert.equal(dotLabel({ family: 'Burn', tiers: ['Burn'] }), 'Burn');
+  assert.equal(buildQuery({ enemy: 'Omega', min_dur: 15 }), '?enemy=Omega&min_dur=15');
+  const g = timelineGeometry({ buckets: [{ party_total: 1200, enemy: 300, active_fights: 4 }, { party_total: 600, enemy: 100, active_fights: 2 }] }, 960, 330, { left: 108, right: 48, top: 22, bottom: 30 });
+  assert.equal(g.n, 2);
+  assert.ok(g.partyTop >= 1200 && g.enemyTop >= 300);
+  const cEmpty = q1TimelineConclusion({ empty: true, reason: 'no_timestamps', enemy: 'Bathyal Gigas', summary: { skipped_null_ts: 5 } });
+  assert.match(cEmpty.headline, /Bathyal Gigas has no timestamped fights/);
+  assert.match(cEmpty.lines[0], /5 fights skipped/);
+  const r = formatBinReadout({ t_start: 15, t_end: 20, active_fights: 10, party_total: 1500, physical: 900, magical: 400, addl: 100, sc: 100, enemy: 200, mb_count: 1, mb_avg: 400, mb: [{ actor: 'Scratcht', ability: 'Blizzard IV', value: 400, t: 17 }], sc_count: 0, sc_events: [] });
+  assert.match(r, /0:15–0:20.*10 active fights.*MB \(1, avg 400\): Scratcht Blizzard IV 400 @0:17/);
 });

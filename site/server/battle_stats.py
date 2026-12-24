@@ -1074,6 +1074,524 @@ def build_curve(logs, char, ref=None, enc="all", fight=None):
             "fights": len({t[2]["uid"] for t in evs}), "party_total": sum(b["party"] for b in B), "enemy_total": sum(b["enemy"] for b in B)}
 
 
+# ---------------- Q1 (v1.2.0): Per-mob synced fight timeline
+_DOT_SPELLS = {
+    "dia": "Dia", "dia ii": "Dia", "dia iii": "Dia", "diaga": "Dia", "diaga ii": "Dia",
+    "bio": "Bio", "bio ii": "Bio", "bio iii": "Bio",
+    "poison": "Poison", "poison ii": "Poison", "poisonga": "Poison",
+    "burn": "Burn", "choke": "Choke", "shock": "Shock",
+    "drown": "Drown", "rasp": "Rasp", "frost": "Frost",
+    "kaustra": "Helix",
+}
+_HELIX_RE = re.compile(r"^(?:geo|hydro|anemo|pyro|cryo|iono|nocto|lumino)helix(?:\s+ii)?$", re.I)
+_REQUIEM_RE = re.compile(r"^foe requiem(?:\s+[ivx]+)?$", re.I)
+_DOT_WEAR_RE = re.compile(
+    r"^(?:\[\d{2}:\d{2}:\d{2}\]\s*)?(?:.*?\x07)?(?:The\s+)?(.+?)'s\s+"
+    r"(Dia|Bio|Poison|Burn|Choke|Shock|Drown|Rasp|Frost|Helix|(?:Geo|Hydro|Anemo|Pyro|Cryo|Iono|Nocto|Lumino)helix|Requiem)"
+    r"\s+effect\s+(?:wears off|disappears)!?\.?$",
+    re.I,
+)
+_DOT_NO_POISON_RE = re.compile(
+    r"^(?:\[\d{2}:\d{2}:\d{2}\]\s*)?(?:The\s+)?(.+?)\s+is no longer poisoned\.?$",
+    re.I,
+)
+_DOT_IS_POISONED_RE = re.compile(
+    r"(?:Magic Burst!\s+)?(?:The\s+)?(.+?)\s+is poisoned\.?$",
+    re.I,
+)
+_DOT_RECEIVES_RE = re.compile(
+    r"(?:Magic Burst!\s+)?(?:The\s+)?(.+?)\s+receives the effect of\s+([A-Za-z0-9' \-]+?)\.?$",
+    re.I,
+)
+_ISO_HMS_RE = re.compile(r"(\d{2}):(\d{2}):(\d{2})$")
+
+
+def clean_target_name(raw):
+    """Strip result arrow, leading 'Magic Burst! ', and leading 'The '."""
+    s = (raw or "").strip()
+    if s.startswith(RESULT_ARROW):
+        s = s[len(RESULT_ARROW):].lstrip()
+    if s.lower().startswith("magic burst! "):
+        s = s[13:].lstrip()
+    return THE_RE.sub("", s).strip()
+
+
+def _dot_family(spell):
+    if not spell:
+        return None
+    low = spell.strip().lower()
+    if low in _DOT_SPELLS:
+        return _DOT_SPELLS[low]
+    if _HELIX_RE.match(low):
+        return "Helix"
+    if _REQUIEM_RE.match(low):
+        return "Requiem"
+    return None
+
+
+def _adaptive_timeline_step(max_dur):
+    """Choose readable time bin width (seconds) based on max fight duration."""
+    if max_dur <= 120:
+        return 5
+    if max_dur <= 300:
+        return 15
+    if max_dur <= 600:
+        return 20
+    return 30
+
+
+def _hms_to_rel_sec(event_ts, t0):
+    """Convert ISO event_ts ('YYYY-MM-DDTHH:MM:SS') to elapsed seconds from fight t0 (handling midnight wrap)."""
+    if not event_ts or t0 is None:
+        return None
+    m = _ISO_HMS_RE.search(event_ts)
+    if not m:
+        return None
+    sec = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + int(m.group(3))
+    base_day = (t0 // 86400) * 86400
+    cand = base_day + sec
+    if cand + 43200 < t0:
+        cand += 86400
+    elif cand - 43200 > t0:
+        cand -= 86400
+    return cand - t0
+
+
+def _event_matches_enemy(e, enemy_key):
+    for field in ("e", "src", "t"):
+        v = e.get(field)
+        if v and clean_target_name(v).lower() == enemy_key:
+            return True
+    return False
+
+
+def _extract_dot_intervals(mob_name, mob_key, fight_meta, log_events_file, mob_evs):
+    """Derive DoT active intervals [(start_rel, end_rel)] per DoT family for one fight of mob_name.
+    Uses observed cast/inflict -> wear-off/disappears/defeat/fight-end events only (never fabricates ticks)."""
+    t0 = fight_meta["t0"]
+    dur = fight_meta["dur"]
+    min_n = fight_meta["min_n"]
+    max_n = fight_meta["max_n"]
+    open_dots = {}   # family -> start_rel
+    intervals = collections.defaultdict(list)
+    tiers = collections.defaultdict(set)
+    casts = collections.Counter()
+
+    def _start(fam, rel, tier_name=None):
+        if rel is None:
+            return
+        rel = max(0, min(dur, rel))
+        if tier_name:
+            tiers[fam].add(tier_name)
+        casts[fam] += 1
+        if fam not in open_dots:
+            open_dots[fam] = rel
+
+    def _close(fam, rel):
+        if fam in open_dots:
+            s = open_dots.pop(fam)
+            e = max(s, min(dur, rel if rel is not None else dur))
+            intervals[fam].append((s, e))
+
+    def _close_all(rel):
+        for fam in list(open_dots.keys()):
+            _close(fam, rel)
+
+    if log_events_file:
+        for row in log_events_file:
+            ln = row["line_no"]
+            if ln < min_n or ln > max_n:
+                continue
+            rel = _hms_to_rel_sec(row.get("event_ts"), t0)
+            if rel is None:
+                continue
+            rt = row.get("raw_text") or ""
+            et = row.get("event_type") or ""
+            sp = row.get("ability_or_spell") or ""
+            tgt = clean_target_name(row.get("target") or "")
+            tgt_low = tgt.lower()
+
+            # Defeat closes all open DoTs on this mob
+            if et == "defeat" and tgt_low == mob_key:
+                _close_all(rel)
+                continue
+
+            # Explicit wear-off / disappears / no longer poisoned on this mob
+            mw = _DOT_WEAR_RE.match(rt)
+            if mw:
+                who = clean_target_name(mw.group(1)).lower()
+                fam = _dot_family(mw.group(2)) or (mw.group(2).capitalize() if mw.group(2).lower() == "helix" else None)
+                if who == mob_key and fam:
+                    _close(fam, rel)
+                continue
+            mnp = _DOT_NO_POISON_RE.match(rt)
+            if mnp:
+                who = clean_target_name(mnp.group(1)).lower()
+                if who == mob_key:
+                    _close("Poison", rel)
+                continue
+
+            # Tracked DoT spell cast / infliction on this mob
+            fam = _dot_family(sp)
+            if fam:
+                if "resists the spell" in rt.lower() or "has no effect" in rt.lower():
+                    continue
+                if tgt_low == mob_key:
+                    _start(fam, rel, sp)
+                    continue
+                # Fallback check on raw_text result segment if target was None
+                if "\x07" in rt:
+                    seg_b = rt.split("\x07", 1)[1].strip()
+                    mp = _DOT_IS_POISONED_RE.search(seg_b)
+                    if mp and clean_target_name(mp.group(1)).lower() == mob_key and fam == "Poison":
+                        _start("Poison", rel, sp)
+                        continue
+                    mr = _DOT_RECEIVES_RE.search(seg_b)
+                    if mr and clean_target_name(mr.group(1)).lower() == mob_key:
+                        _start(fam, rel, sp)
+                        continue
+    else:
+        # Fallback when build_timeline is called directly from parse_log without SQLite log_events
+        for e in mob_evs:
+            ts = e.get("ts")
+            if ts is None:
+                continue
+            rel = max(0, min(dur, ts - t0))
+            k = e.get("k")
+            if k == "defeat" and clean_target_name(e.get("e") or "").lower() == mob_key:
+                _close_all(rel)
+            elif k == "dmg" and e.get("sub") == "dot":
+                fam = _dot_family(e.get("nm"))
+                if fam:
+                    _start(fam, rel, e.get("nm"))
+            elif k == "enf" and e.get("res") == "land":
+                fam = _dot_family(e.get("nm"))
+                if fam:
+                    _start(fam, rel, e.get("nm"))
+
+    # Any DoT still active at end of fight closes at dur
+    _close_all(dur)
+    return intervals, tiers, casts
+
+
+def build_timeline(logs, char, ref=None, enemy=None, min_dur=0, log_events_by_file=None, enc="all"):
+    """Q1 (v1.2.0): Per-mob synced fight timeline (t = 0:00), averaged by active_fights(t),
+    with 4 party damage layers + enemy damage, Magic Burst & Skillchain markers, and aligned DoT uptime strip."""
+    sel = _select(logs, enc)
+    by_fight = _by_fight(sel["events"])
+    min_dur = max(0, int(min_dur or 0))
+    log_events_by_file = log_events_by_file or {}
+
+    # Catalog all enemies across selected fights
+    catalog = {}  # lower_name -> {"name": display, "total": 0, "timed": [], "skipped": 0}
+    for lg, f in sel["fights"]:
+        f_evs = by_fight.get(f["uid"], [])
+        seen_in_fight = set()
+        for raw_e in (f.get("enemies") or []):
+            ename = clean_target_name(raw_e)
+            if not ename:
+                continue
+            ekey = ename.lower()
+            if ekey in seen_in_fight:
+                continue
+            seen_in_fight.add(ekey)
+            rec = catalog.get(ekey)
+            if rec is None:
+                rec = {"name": ename, "total": 0, "timed": [], "skipped": 0}
+                catalog[ekey] = rec
+            rec["total"] += 1
+            mob_evs = [e for e in f_evs if _event_matches_enemy(e, ekey)]
+            has_valid_ts = bool(lg.get("has_ts")) and f.get("start_ts") is not None and f.get("end_ts") is not None
+            combat_ts = [e["ts"] for e in mob_evs if e.get("ts") is not None and e.get("k") in ("dmg", "hit", "defeat", "enf", "ability", "miss", "evade")]
+            if not combat_ts:
+                combat_ts = [e["ts"] for e in mob_evs if e.get("ts") is not None]
+            if not has_valid_ts or not combat_ts:
+                rec["skipped"] += 1
+                continue
+            t0 = min(combat_ts)
+            t1 = max(combat_ts)
+            dur = max(0, int(t1 - t0))
+            line_nos = [e["n"] for e in mob_evs if isinstance(e.get("n"), int)]
+            rec["timed"].append({
+                "uid": f["uid"],
+                "source_file": lg["name"],
+                "t0": t0,
+                "t1": t1,
+                "dur": dur,
+                "min_n": min(line_nos) if line_nos else 0,
+                "max_n": max(line_nos) if line_nos else 0,
+                "evs": mob_evs,
+            })
+
+    enemies_out = sorted(
+        [
+            {
+                "name": rec["name"],
+                "total_fights": rec["total"],
+                "timed_fights": len(rec["timed"]),
+                "skipped_null_ts": rec["skipped"],
+                "min_dur": min((x["dur"] for x in rec["timed"]), default=None),
+                "max_dur": max((x["dur"] for x in rec["timed"]), default=None),
+            }
+            for rec in catalog.values()
+        ],
+        key=lambda x: (-x["timed_fights"], -x["total_fights"], x["name"].lower()),
+    )
+
+    if not enemies_out:
+        return {
+            "schema": SCHEMA,
+            "empty": True,
+            "reason": "no_fights",
+            "enemy": None,
+            "enemies": [],
+            "min_dur_filter": min_dur,
+            "summary": None,
+            "step": 5,
+            "buckets": [],
+            "dots": [],
+            "markers": {"mb_count": 0, "mb_avg": 0, "sc_count": 0, "sc_avg": 0},
+        }
+
+    # Select requested enemy or default to most-fought enemy with valid timestamps
+    chosen_rec = None
+    if enemy:
+        chosen_rec = catalog.get(clean_target_name(enemy).lower())
+    if chosen_rec is None:
+        chosen_rec = catalog[enemies_out[0]["name"].lower()]
+
+    timed_all = chosen_rec["timed"]
+    included = [x for x in timed_all if x["dur"] >= min_dur]
+    excluded_short = len(timed_all) - len(included)
+
+    if not included:
+        reason = "no_timestamps" if not timed_all else "filtered_out"
+        return {
+            "schema": SCHEMA,
+            "empty": True,
+            "reason": reason,
+            "enemy": chosen_rec["name"],
+            "enemies": enemies_out,
+            "min_dur_filter": min_dur,
+            "summary": {
+                "total_fights": chosen_rec["total"],
+                "timed_fights": len(timed_all),
+                "skipped_null_ts": chosen_rec["skipped"],
+                "excluded_short": excluded_short,
+                "included_fights": 0,
+                "min_dur": min((x["dur"] for x in timed_all), default=None),
+                "max_dur": max((x["dur"] for x in timed_all), default=None),
+                "avg_dur": _rnd(sum(x["dur"] for x in timed_all) / len(timed_all), 1) if timed_all else None,
+                "median_dur": _rnd(_median([x["dur"] for x in timed_all]), 1) if timed_all else None,
+            },
+            "step": 5,
+            "buckets": [],
+            "dots": [],
+            "markers": {"mb_count": 0, "mb_avg": 0, "sc_count": 0, "sc_avg": 0},
+        }
+
+    durs = [x["dur"] for x in included]
+    max_dur = max(durs)
+    step = _adaptive_timeline_step(max_dur)
+    nb = (max_dur // step) + 1
+
+    bins = []
+    for bi in range(nb):
+        t_start = bi * step
+        t_end = (bi + 1) * step
+        act = sum(1 for x in included if x["dur"] >= t_start)
+        bins.append({
+            "t_start": t_start,
+            "t_end": t_end,
+            "active_fights": act,
+            "raw_physical": 0,
+            "raw_magical": 0,
+            "raw_addl": 0,
+            "raw_sc": 0,
+            "raw_enemy": 0,
+            "mb": [],
+            "sc": [],
+        })
+
+    ekey = chosen_rec["name"].lower()
+    all_mb_vals = []
+    all_sc_vals = []
+    total_mb = 0
+    total_sc = 0
+
+    # Per-fight DoT intervals
+    fight_dots = []  # list of (fight_dur, intervals_dict)
+    dot_tiers = collections.defaultdict(set)
+    dot_casts = collections.Counter()
+
+    for fm in included:
+        t0 = fm["t0"]
+        seen_mb_lines = set()
+        for e in fm["evs"]:
+            ts = e.get("ts")
+            if ts is None:
+                continue
+            rel = max(0, int(ts - t0))
+            bi = min(nb - 1, rel // step)
+            b = bins[bi]
+            k = e.get("k")
+            if k == "dmg":
+                amt = int(e.get("amt") or 0)
+                sub = e.get("sub") or ""
+                if sub == "sc":
+                    b["raw_sc"] += amt
+                    total_sc += 1
+                    all_sc_vals.append(amt)
+                    b["sc"].append({
+                        "actor": dname(e.get("a"), ref) or "Party",
+                        "ability": e.get("nm") or "Skillchain",
+                        "value": amt,
+                        "t": rel,
+                    })
+                elif sub == "addl":
+                    b["raw_addl"] += amt
+                elif sub in ("nuke", "dot", "spikes"):
+                    b["raw_magical"] += amt
+                else:
+                    b["raw_physical"] += amt
+                if e.get("mb"):
+                    seen_mb_lines.add(e.get("n"))
+                    total_mb += 1
+                    if amt > 0:
+                        all_mb_vals.append(amt)
+                    b["mb"].append({
+                        "actor": dname(e.get("a"), ref) or "Party",
+                        "ability": e.get("nm") or "Magic Burst",
+                        "value": amt,
+                        "t": rel,
+                    })
+            elif k == "hit":
+                b["raw_enemy"] += int(e.get("amt") or 0)
+
+        # Also check log_events for any Magic Burst enfeeble lines (e.g. Flash / Poison II MB) in this fight
+        sf_rows = log_events_by_file.get(fm["source_file"])
+        if sf_rows:
+            for row in sf_rows:
+                ln = row["line_no"]
+                if ln < fm["min_n"] or ln > fm["max_n"] or ln in seen_mb_lines:
+                    continue
+                if "magic burst!" in (row.get("raw_text") or "").lower():
+                    tgt = clean_target_name(row.get("target") or "").lower()
+                    if tgt == ekey:
+                        rel = _hms_to_rel_sec(row.get("event_ts"), t0)
+                        if rel is not None and 0 <= rel <= fm["dur"] + step:
+                            bi = min(nb - 1, max(0, rel) // step)
+                            val = int(row.get("value") or 0)
+                            total_mb += 1
+                            if val > 0:
+                                all_mb_vals.append(val)
+                            bins[bi]["mb"].append({
+                                "actor": dname(row.get("actor"), ref) or "Party",
+                                "ability": row.get("ability_or_spell") or "Magic Burst",
+                                "value": val,
+                                "t": max(0, rel),
+                                "kind": "enfeeble" if val == 0 else "damage",
+                            })
+
+        ivs, tiers, casts = _extract_dot_intervals(chosen_rec["name"], ekey, fm, sf_rows, fm["evs"])
+        fight_dots.append((fm["dur"], ivs))
+        for fam, tset in tiers.items():
+            dot_tiers[fam].update(tset)
+        for fam, cnt in casts.items():
+            dot_casts[fam] += cnt
+
+    # Finalize bin averages by active_fights(t)
+    buckets_out = []
+    for b in bins:
+        act = max(1, b["active_fights"])
+        raw_party = b["raw_physical"] + b["raw_magical"] + b["raw_addl"] + b["raw_sc"]
+        mb_vals = [x["value"] for x in b["mb"] if x["value"] > 0]
+        sc_vals = [x["value"] for x in b["sc"] if x["value"] > 0]
+        buckets_out.append({
+            "t_start": b["t_start"],
+            "t_end": b["t_end"],
+            "active_fights": b["active_fights"],
+            "physical": _rnd(b["raw_physical"] / act, 1),
+            "magical": _rnd(b["raw_magical"] / act, 1),
+            "addl": _rnd(b["raw_addl"] / act, 1),
+            "sc": _rnd(b["raw_sc"] / act, 1),
+            "party_total": _rnd(raw_party / act, 1),
+            "enemy": _rnd(b["raw_enemy"] / act, 1),
+            "raw": {
+                "physical": b["raw_physical"],
+                "magical": b["raw_magical"],
+                "addl": b["raw_addl"],
+                "sc": b["raw_sc"],
+                "party_total": raw_party,
+                "enemy": b["raw_enemy"],
+            },
+            "mb": b["mb"],
+            "mb_count": len(b["mb"]),
+            "mb_avg": _rnd(sum(mb_vals) / len(mb_vals), 1) if mb_vals else 0,
+            "sc_events": b["sc"],
+            "sc_count": len(b["sc"]),
+            "sc_avg": _rnd(sum(sc_vals) / len(sc_vals), 1) if sc_vals else 0,
+        })
+
+    # Finalize aligned DoT uptime strip
+    dots_out = []
+    for fam in sorted(dot_casts.keys(), key=lambda f: (-dot_casts[f], f)):
+        pcts = []
+        active_counts = []
+        for bi, b in enumerate(bins):
+            t_start = b["t_start"]
+            t_end = b["t_end"]
+            act = max(1, b["active_fights"])
+            up = 0
+            for fdur, ivs in fight_dots:
+                if fdur < t_start:
+                    continue
+                if any(s < t_end and e >= t_start for s, e in ivs.get(fam, [])):
+                    up += 1
+            active_counts.append(up)
+            pcts.append(_rnd(100.0 * up / act, 1))
+        avg_uptime = _rnd(sum(pcts) / len(pcts), 1) if pcts else 0.0
+        dots_out.append({
+            "family": fam,
+            "tiers": sorted(dot_tiers[fam]),
+            "casts": dot_casts[fam],
+            "avg_uptime_pct": avg_uptime,
+            "bins": pcts,
+            "active_counts": active_counts,
+        })
+
+    return {
+        "schema": SCHEMA,
+        "empty": False,
+        "reason": None,
+        "enemy": chosen_rec["name"],
+        "enemies": enemies_out,
+        "min_dur_filter": min_dur,
+        "step": step,
+        "summary": {
+            "total_fights": chosen_rec["total"],
+            "timed_fights": len(timed_all),
+            "skipped_null_ts": chosen_rec["skipped"],
+            "excluded_short": excluded_short,
+            "included_fights": len(included),
+            "min_dur": min(durs),
+            "max_dur": max_dur,
+            "avg_dur": _rnd(sum(durs) / len(durs), 1),
+            "median_dur": _rnd(_median(durs), 1),
+            "party_total_raw": sum(b["raw"]["party_total"] for b in buckets_out),
+            "enemy_total_raw": sum(b["raw"]["enemy"] for b in buckets_out),
+        },
+        "buckets": buckets_out,
+        "dots": dots_out,
+        "markers": {
+            "mb_count": total_mb,
+            "mb_avg": _rnd(sum(all_mb_vals) / len(all_mb_vals), 1) if all_mb_vals else 0,
+            "sc_count": total_sc,
+            "sc_avg": _rnd(sum(all_sc_vals) / len(all_sc_vals), 1) if all_sc_vals else 0,
+        },
+    }
+
+
 # ---------------- shared helpers for Q2-Q5
 def _job_of(name, lg, f, char, ref):
     """The character: the job on that fight (job_history.json at the fight's time, else status.json). A trust: ref/trusts.json by name.
