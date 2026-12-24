@@ -231,7 +231,7 @@ def main():
             _check_layers(check, "stats attributes", _layers(pg, "g.attr-col"), True)
             check("stats: Character Stats redraws on merits changes (TAB_DEPS.overview includes merits)",
                   '"merits"' in (pg.evaluate("async () => (await (await fetch('js/pages/stats.js')).text())") or "").split('"trust-ascension"')[0])
-            check("footer shows v1.3.1 and SQLite wording", "v1.3.1" in pg.locator("footer.foot").inner_text() and "local SQLite database view" in pg.locator("footer.foot").inner_text())
+            check("footer shows v1.3.2 and SQLite wording", "v1.3.2" in pg.locator("footer.foot").inner_text() and "local SQLite database view" in pg.locator("footer.foot").inner_text())
             if shots:
                 pg.screenshot(path=os.path.join(shots, "02-stats-character-stats-2x2.png"), full_page=True)
 

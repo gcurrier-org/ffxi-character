@@ -331,6 +331,73 @@ def _archive_dest_path(archive_dir, filename):
         n += 1
 
 
+def _merge_line_streams(a, b):
+    """Merge two in-order copies of the same log stream into one sequence.
+
+    Lines present in both copies are kept once; lines only one copy has (for example lines written
+    while the site server was offline, which only the file import sees) are kept in place.
+    Identical repeated lines inside one copy (multi-hits, repeated NPC dialogue) stay repeated,
+    because alignment only collapses lines that match ACROSS the two copies."""
+    import difflib
+    if not a:
+        return list(b)
+    if not b:
+        return list(a)
+    ta = [r["raw_text"] for r in a]
+    tb = [r["raw_text"] for r in b]
+    if ta == tb:
+        return list(a)
+    sm = difflib.SequenceMatcher(None, ta, tb, autojunk=False)
+    out = []
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal" or tag == "delete":
+            out.extend(a[i1:i2])
+        elif tag == "insert":
+            out.extend(b[j1:j2])
+        else:
+            out.extend(a[i1:i2])
+            out.extend(b[j1:j2])
+    return out
+
+
+def canonical_log_rows(character_key, source_file, rows):
+    """Return the log lines of one source file once each, in log order.
+
+    rows: sqlite rows (id order) with id, line_no, raw_text, dedup_hash and any other columns.
+    A line reaches log_events through two paths whose dedup keys differ:
+      * file import (startup, Battle Stats reads, upload): key includes the file line number;
+      * live push from CharacterInfo (/api/ingest/log-batch, no line number): key includes "live".
+    When the same day's file is imported after its lines were already pushed live (Battle Stats
+    imports pending logs/*.log without archiving them), every line is stored twice, and the live
+    copies get line numbers that drift away from the file line numbers. Ordering by line_no then
+    interleaves the two copies, which scrambles timestamps and fight boundaries.
+    Rows are split back into the file-import stream (ordered by file position, split into separate
+    files whenever the line number restarts, e.g. a new file archived as "<name> (2).log") and the
+    live stream (arrival order), then merged. Without live rows the stored order is returned as is."""
+    rows = list(rows)
+    explicit, live = [], []
+    for r in rows:
+        ek = _sha256_text("%s\0%s\0%d\0%s" % (character_key, source_file, int(r["line_no"]), r["raw_text"]))
+        (explicit if ek == r["dedup_hash"] else live).append(r)
+    gens, cur = [], []
+    for r in explicit:
+        if cur and int(r["line_no"]) <= int(cur[-1]["line_no"]):
+            gens.append(cur)
+            cur = []
+        cur.append(r)
+    if cur:
+        gens.append(cur)
+    if not live and len(gens) <= 1:
+        return sorted(rows, key=lambda r: (int(r["line_no"]), int(r["id"])))
+    file_stream = []
+    for g in gens:
+        g_sorted = sorted(g, key=lambda r: (int(r["line_no"]), int(r["id"])))
+        file_stream = g_sorted if not file_stream else _merge_line_streams(file_stream, g_sorted)
+    if not live:
+        return file_stream
+    return _merge_line_streams(live, file_stream)
+
+
 class _DbJobResolver:
     """JobResolver backed by section_snapshots in SQLite (with optional disk fallback)."""
 
@@ -397,6 +464,7 @@ class CharacterDB:
             self._conn.execute("PRAGMA busy_timeout=5000")
             self._conn.execute("PRAGMA foreign_keys=ON")
             self._migrate()
+        self._dup_repaired = False
 
     def close(self):
         with self._lock:
@@ -928,7 +996,7 @@ class CharacterDB:
                 "FROM log_events WHERE character_key = ? AND source_file = ?",
                 (character_key, source_file),
             ).fetchone()
-            total_lines = int(tot_row["n"])
+            total_lines = len(self._canonical_rows_locked(character_key, source_file))
             has_ts_flag = 1 if (has_ts_any or int(tot_row["hts"] or 0) > 0) else 0
             fhash = _sha256_text("%s:%d:%s" % (source_file, total_lines, date_str))
             self._conn.execute(
@@ -938,9 +1006,14 @@ class CharacterDB:
                 "log_date = COALESCE(excluded.log_date, ingested_logs.log_date), "
                 "sha256 = excluded.sha256, line_count = excluded.line_count, "
                 "has_ts = MAX(ingested_logs.has_ts, excluded.has_ts), "
-                "size_bytes = CASE WHEN excluded.size_bytes > 0 THEN excluded.size_bytes ELSE ingested_logs.size_bytes END, "
+                "size_bytes = CASE "
+                "WHEN excluded.size_bytes <= 0 THEN ingested_logs.size_bytes "
+                "WHEN excluded.size_bytes >= ingested_logs.size_bytes THEN excluded.size_bytes "
+                "WHEN ? > 0 THEN ingested_logs.size_bytes + excluded.size_bytes "
+                "ELSE ingested_logs.size_bytes END, "
                 "ingested_at = excluded.ingested_at",
-                (character_key, source_file, date_str, fhash, total_lines, has_ts_flag, int(size_bytes or 0), _utc_now()),
+                (character_key, source_file, date_str, fhash, total_lines, has_ts_flag, int(size_bytes or 0), _utc_now(),
+                 inserted),
             )
 
             fights_count = 0
@@ -976,12 +1049,55 @@ class CharacterDB:
             self._conn.commit()
             return n
 
-    def _rebuild_fights_locked(self, character_key, source_file, char_name, date_str, ref):
+    def _canonical_rows_locked(self, character_key, source_file):
+        """log_events of one source file once each, in log order (see canonical_log_rows)."""
         rows = self._conn.execute(
-            "SELECT raw_text FROM log_events WHERE character_key = ? AND source_file = ? "
-            "ORDER BY line_no ASC, id ASC",
+            "SELECT id, line_no, event_ts, event_type, actor, target, ability_or_spell, value, meta_json, raw_text, dedup_hash "
+            "FROM log_events WHERE character_key = ? AND source_file = ? ORDER BY id ASC",
             (character_key, source_file),
         ).fetchall()
+        return canonical_log_rows(character_key, source_file, rows)
+
+    def repair_duplicated_logs(self, character_key=None, ref=None):
+        """Rebuild derived fights for logs whose stored lines are duplicated or out of order
+        (live pushes plus file imports of the same lines). Raw log_events rows are kept as stored;
+        reads use the canonical sequence. Also corrects line_count to the canonical line count.
+        Returns the number of source files rebuilt."""
+        rebuilt = 0
+        with self._lock:
+            if character_key:
+                logs = self._conn.execute(
+                    "SELECT character_key, source_file, log_date, line_count FROM ingested_logs WHERE character_key = ?",
+                    (character_key,),
+                ).fetchall()
+            else:
+                logs = self._conn.execute(
+                    "SELECT character_key, source_file, log_date, line_count FROM ingested_logs"
+                ).fetchall()
+            for lr in logs:
+                ck, sf = lr["character_key"], lr["source_file"]
+                stored = self._conn.execute(
+                    "SELECT COUNT(*) AS n FROM log_events WHERE character_key = ? AND source_file = ?", (ck, sf)
+                ).fetchone()["n"]
+                canon = self._canonical_rows_locked(ck, sf)
+                if len(canon) == int(stored) and int(lr["line_count"]) == len(canon):
+                    by_ln = [r["id"] for r in sorted(canon, key=lambda r: (int(r["line_no"]), int(r["id"])))]
+                    if by_ln == [r["id"] for r in canon]:
+                        continue
+                ch = self.get_character(ck)
+                cname = ch["name"] if ch else ck
+                date_str = lr["log_date"] or battle_stats.log_date_from_name(sf)
+                self._rebuild_fights_locked(ck, sf, cname, date_str, ref)
+                self._conn.execute(
+                    "UPDATE ingested_logs SET line_count = ? WHERE character_key = ? AND source_file = ?",
+                    (len(canon), ck, sf),
+                )
+                rebuilt += 1
+            self._conn.commit()
+        return rebuilt
+
+    def _rebuild_fights_locked(self, character_key, source_file, char_name, date_str, ref):
+        rows = self._canonical_rows_locked(character_key, source_file)
         text = "\n".join(r["raw_text"] for r in rows)
         parsed = battle_stats.parse_log(text, char_name, ref, file_name=source_file, file_date=date_str)
         resolver = self.job_resolver(character_key)
@@ -1102,6 +1218,9 @@ class CharacterDB:
 
     def get_parsed_logs(self, character_key, ref=None, names=None, date_from=None, date_to=None):
         """Reconstruct battle_stats.parse_log-compatible dicts directly from SQLite (no raw .log file reads)."""
+        if not self._dup_repaired:
+            self._dup_repaired = True
+            self.repair_duplicated_logs(ref=ref)
         with self._lock:
             ch = self.get_character(character_key)
             cname = ch["name"] if ch else character_key
@@ -1183,39 +1302,41 @@ class CharacterDB:
 
     def get_timeline_log_events(self, character_key, source_files=None):
         """Return log_events relevant to Q1 DoT uptime and Magic Burst verification, grouped by source_file.
-        Normalizes actor/target on read (stripping legacy 'Magic Burst! ' / 'The ' prefixes) without mutating SQLite."""
+        Normalizes actor/target on read (stripping legacy 'Magic Burst! ' / 'The ' prefixes) without mutating SQLite.
+        Uses the canonical (deduplicated, log-ordered) lines; line_no is the canonical position, matching the
+        line numbers stored in the derived fight events."""
         with self._lock:
-            sql = (
-                "SELECT source_file, line_no, event_ts, event_type, actor, target, ability_or_spell, value, meta_json, raw_text "
-                "FROM log_events WHERE character_key = ? "
-                "AND (event_type IN ('spell', 'enfeeble', 'buff', 'defeat') "
-                "     OR raw_text LIKE '%wears off%' OR raw_text LIKE '%disappears%' "
-                "     OR raw_text LIKE '%no longer poisoned%' OR raw_text LIKE '%is poisoned%' "
-                "     OR raw_text LIKE '%Magic Burst%')"
-            )
-            params = [character_key]
-            if source_files is not None:
-                sf_list = [s for s in source_files if s]
-                if not sf_list:
-                    return {}
-                sql += " AND source_file IN (%s)" % ",".join("?" for _ in sf_list)
-                params.extend(sf_list)
-            sql += " ORDER BY source_file ASC, line_no ASC, id ASC"
-            rows = self._conn.execute(sql, params).fetchall()
-            grouped = collections.defaultdict(list)
-            for r in rows:
-                grouped[r["source_file"]].append({
-                    "line_no": int(r["line_no"]),
-                    "event_ts": r["event_ts"],
-                    "event_type": r["event_type"],
-                    "actor": clean_entity(r["actor"]) if r["actor"] else None,
-                    "target": clean_entity(r["target"]) if r["target"] else None,
-                    "ability_or_spell": r["ability_or_spell"],
-                    "value": r["value"],
-                    "meta": json.loads(r["meta_json"] or "{}"),
-                    "raw_text": r["raw_text"] or "",
-                })
-            return dict(grouped)
+            if source_files is None:
+                sf_list = [r["source_file"] for r in self._conn.execute(
+                    "SELECT DISTINCT source_file FROM log_events WHERE character_key = ? ORDER BY source_file ASC",
+                    (character_key,),
+                ).fetchall()]
+            else:
+                sf_list = sorted(set(s for s in source_files if s))
+            grouped = {}
+            for sf in sf_list:
+                out = []
+                for pos, r in enumerate(self._canonical_rows_locked(character_key, sf), start=1):
+                    rt = r["raw_text"] or ""
+                    et = r["event_type"] or ""
+                    if not (et in ("spell", "enfeeble", "buff", "defeat")
+                            or "wears off" in rt or "disappears" in rt or "no longer poisoned" in rt
+                            or "is poisoned" in rt or "Magic Burst" in rt):
+                        continue
+                    out.append({
+                        "line_no": pos,
+                        "event_ts": r["event_ts"],
+                        "event_type": r["event_type"],
+                        "actor": clean_entity(r["actor"]) if r["actor"] else None,
+                        "target": clean_entity(r["target"]) if r["target"] else None,
+                        "ability_or_spell": r["ability_or_spell"],
+                        "value": r["value"],
+                        "meta": json.loads(r["meta_json"] or "{}"),
+                        "raw_text": rt,
+                    })
+                if out:
+                    grouped[sf] = out
+            return grouped
 
     # -------------------------------------------------------------- disk import + archiving
     def import_character_dir(self, character_key, data_dir, ref=None, char_info=None, archive_logs=True):
@@ -1300,7 +1421,7 @@ class CharacterDB:
                         shutil.move(src_path, dest)
                         with self._lock:
                             self._conn.execute(
-                                "UPDATE ingested_logs SET archived_path = ? WHERE character_key = ? AND source_file = ?",
+                                "UPDATE ingested_logs SET archived_path = COALESCE(archived_path, ?) WHERE character_key = ? AND source_file = ?",
                                 (os.path.basename(dest), character_key, fn),
                             )
                             self._conn.commit()

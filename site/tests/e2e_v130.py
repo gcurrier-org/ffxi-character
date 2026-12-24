@@ -189,7 +189,7 @@ def main():
             page.wait_for_selector(".lineup-card .lr-svg", timeout=15000)
 
             footer_txt = page.locator("footer.foot").inner_text()
-            check("footer shows v1.3.1", "v1.3.1" in footer_txt, footer_txt)
+            check("footer shows v1.3.2", "v1.3.2" in footer_txt, footer_txt)
 
             cards = page.locator(".lineup-grid .lineup-card")
             card_cnt = cards.count()
