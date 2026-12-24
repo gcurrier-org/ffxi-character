@@ -98,7 +98,7 @@ initPage("battle_stats", async ({ main, char }) => {
 
   main.append(el("div", { class: "page-intro" },
     el("h2", { class: "page-title", text: "Battle Stats" }),
-    el("p", { class: "small", text: "Five questions about how your fights went, answered from the battle logs for " + char.name + " (saved by CharacterInfo with //ci log on, or by Windower's Logger plugin). Everything is worked out on this computer from the battle lines in those files." })));
+    el("p", { class: "small", text: "Combat analysis for " + char.name + " — fight intensity over time (Q1) and trust lineup synergy (Q2), stored in the local character database from CharacterInfo (//ci log on) or uploaded Windower Logger .log files." })));
 
   const status = el("p", { class: "small bs-status", id: "bs-status", "aria-live": "polite" });
   const results = el("div", { id: "bs-results" });
@@ -113,6 +113,23 @@ initPage("battle_stats", async ({ main, char }) => {
   const upBtn = el("button", { type: "button", class: "btn primary", id: "bs-upload", text: "Upload .log file" });
   upBtn.addEventListener("click", () => fileIn.click());
   fileIn.addEventListener("change", () => { const files = [...fileIn.files]; fileIn.value = ""; upload(files); });
+  const fmtBytes = (b) => {
+    const n = Number(b) || 0;
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+    return (n / (1024 * 1024)).toFixed(2) + " MB";
+  };
+  const archInfo = el("span", { class: "small bs-archive-info", id: "bs-archive-info", text: "Archived logs: checking…" });
+  const importBtn = el("button", { type: "button", class: "btn", id: "bs-import-logs", text: "Import pending logs" });
+  const clearArchBtn = el("button", { type: "button", class: "btn danger", id: "bs-clear-archive", text: "Clear archived logs", disabled: true });
+  const confirmText = el("span", { class: "small", id: "bs-archive-confirm-text" });
+  const confirmYes = el("button", { type: "button", class: "btn danger", id: "bs-confirm-clear", text: "Delete archived files" });
+  const confirmNo = el("button", { type: "button", class: "btn", id: "bs-cancel-clear", text: "Cancel" });
+  const confirmBar = el("div", { class: "bs-archive-confirm hidden", id: "bs-archive-confirm", role: "alertdialog", "aria-label": "Confirm clearing archived logs" },
+    confirmText, el("div", { class: "bs-archive-confirm-actions" }, confirmYes, confirmNo));
+  const archiveStrip = el("div", { class: "bs-archive-strip", id: "bs-archive-strip" },
+    archInfo, el("div", { class: "bs-archive-actions" }, importBtn, clearArchBtn));
+
   const controls = el("section", { class: "card bs-controls", id: "bs-controls" },
     el("div", { class: "bs-control-row" },
       el("label", { class: "bs-field" }, el("span", { text: "Log" }), selLog),
@@ -120,8 +137,61 @@ initPage("battle_stats", async ({ main, char }) => {
       el("label", { class: "bs-field" }, el("span", { text: "To" }), inTo),
       el("label", { class: "bs-field bs-field-wide" }, el("span", { text: "Encounter" }), selEnc),
       el("div", { class: "bs-field" }, el("span", { text: "Add logs" }), upBtn, fileIn)),
+    archiveStrip,
+    confirmBar,
     status);
   main.append(controls, msg, results);
+
+  function renderArchiveStrip(arch) {
+    const cnt = arch?.count || 0;
+    const bytes = arch?.totalBytes || 0;
+    archInfo.textContent = cnt
+      ? "Archived logs on disk (" + char.name + "-data/logs/archive): " + plural(cnt, "file") + " (" + fmtBytes(bytes) + ")"
+      : "Archived logs on disk: none (ingested logs are already stored in the database)";
+    clearArchBtn.disabled = cnt === 0;
+    if (cnt === 0) confirmBar.classList.add("hidden");
+  }
+
+  importBtn.addEventListener("click", async () => {
+    clearMsg();
+    importBtn.disabled = true;
+    try {
+      const r = await fetch("/api/ingest/import-logs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-FFXI-Site": "1" },
+        body: JSON.stringify({ character: key }),
+      });
+      if (!r.ok) { showMsg("warn", "Import failed.", "Server returned " + r.status + "."); return; }
+      const d = await r.json();
+      await refreshLogs();
+      showMsg("info", "Import complete.", plural(d.logs_imported || 0, "log") + " imported and " + plural(d.logs_archived || 0, "file") + " archived.");
+    } catch (e) { showMsg("warn", "Import failed.", "Could not reach the site."); }
+    finally { importBtn.disabled = false; }
+  });
+
+  clearArchBtn.addEventListener("click", () => {
+    const arch = logInfo.archive || { count: 0, totalBytes: 0 };
+    if (!arch.count) return;
+    confirmText.textContent = "Delete " + plural(arch.count, "archived .log file") + " (" + fmtBytes(arch.totalBytes) + ") from " + char.name + "-data/logs/archive? Battle stats in the database are kept.";
+    confirmBar.classList.remove("hidden");
+  });
+  confirmNo.addEventListener("click", () => confirmBar.classList.add("hidden"));
+  confirmYes.addEventListener("click", async () => {
+    clearMsg();
+    confirmYes.disabled = true;
+    try {
+      const r = await fetch("/api/logs/archive/clear?c=" + encodeURIComponent(key), {
+        method: "POST",
+        headers: { "X-FFXI-Site": "1" },
+      });
+      if (!r.ok) { showMsg("warn", "Could not clear archived logs.", "Server returned " + r.status + "."); return; }
+      const d = await r.json();
+      confirmBar.classList.add("hidden");
+      await refreshLogs();
+      showMsg("info", "Archived logs cleared.", "Removed " + plural(d.deleted || 0, "file") + " (" + fmtBytes(d.freedBytes || 0) + ") from disk. Database records were kept.");
+    } catch (e) { showMsg("warn", "Could not clear archived logs.", "Could not reach the site."); }
+    finally { confirmYes.disabled = false; }
+  });
 
   const showMsg = (kind, title, text) => msg.replaceChildren(callout(kind, title, text));
   const clearMsg = () => msg.replaceChildren();
@@ -162,6 +232,7 @@ initPage("battle_stats", async ({ main, char }) => {
 
   async function refreshLogs() {
     logInfo = await getJSON(api(key, "logs"));
+    renderArchiveStrip(logInfo.archive);
     fillLogSelect();
     await refresh();
   }
@@ -180,7 +251,7 @@ initPage("battle_stats", async ({ main, char }) => {
         el("ol", { class: "bs-steps" },
           el("li", { text: "In game, type //ci log on once (it stays on until you type //ci log off), then play a few fights. Update CharacterInfo and reload it with //lua reload characterinfo first if the command is unknown." }),
           el("li", { text: "The log " + char.name + "_YYYY.MM.DD.log appears in " + logInfo.folder + "; reload this page to see it. Already have Windower Logger .log files? Upload them here or drop them into the same folder." }),
-          el("li", { text: "This page then shows when your fights heated up, which trusts work best, which jobs hit hardest, who took the damage and which debuffs land.", })),
+          el("li", { text: "This page then shows when your fights heated up (Q1) and which trust lineups work best (Q2)." })),
         el("p", { class: "small", text: TIMESTAMP_TIP })));
     status.textContent = "No logs found.";
     selEnc.replaceChildren(el("option", { value: "all", text: "All fights" }));
@@ -219,7 +290,7 @@ initPage("battle_stats", async ({ main, char }) => {
       m(fmtInt(S.party_damage), "Damage dealt", "by your whole party"),
       m(fmtInt(S.enemy_damage), "Damage taken", "by your whole party"),
       m(S.enemies.length ? S.enemies[0].name : "—", "Most fought enemy", S.enemies.length ? plural(S.enemies[0].fights, "fight") : ""));
-    results.replaceChildren(metrics, q1Section(stats, curve0), q2Section(stats), q3Section(stats), q4Section(stats), q5Section(stats));
+    results.replaceChildren(metrics, q1Section(stats, curve0), q2Section(stats));
   }
   const m = (val, label, detail) => el("div", { class: "metric" }, el("div", { class: "metric-val", text: val }), el("div", { class: "metric-label", text: label }), el("div", { class: "metric-detail", text: detail }));
 
@@ -295,91 +366,11 @@ initPage("battle_stats", async ({ main, char }) => {
     return section("bs-q2", "2", "Which trust lineup works best" + (q2.main_job ? " for " + q2.main_job : "") + "?", ...kids);
   }
 
-  // ---- Q3
-  function q3Section(stats) {
-    const q3 = stats.q3;
-    const ov = q3Overview(q3);
-    const grid = el("div", { class: "grid cols-2 bs-q3-grid" });
-    for (const cat of q3.leaders) {
-      if (!cat.rank.length || cat.key === "other") continue;
-      const c = q3Leader(cat);
-      const top = cat.rank[0].per_fight;
-      grid.append(el("div", { class: "bs-cat", "data-cat": cat.key },
-        el("h4", {}, cat.label, el("span", { class: "bs-unit", text: " per fight" })), conclusion(c),
-        el("table", { class: "data bs-rank" }, el("tbody", {}, cat.rank.slice(0, 5).map((r) => el("tr", {},
-          el("td", { text: r.job }), el("td", { class: "bs-bar-cell" }, bar(r.per_fight, top, "gold")),
-          el("td", { class: "num nowrap", text: fmtInt(r.per_fight) }), el("td", { class: "num small nowrap", text: fmtPct(r.share) + " · " + fmtInt(r.total) + " total" })))))));
-    }
-    const jobs = q3.jobs.map((j) => ({ ...j }));
-    return section("bs-q3", "3", "Which job does each kind of damage best?",
-      el("p", { class: "small bs-ask", text: "Damage by type, grouped by job, ranked by damage per fight the job took part in." }),
-      conclusion(ov), grid,
-      el("details", { class: "bs-details" }, el("summary", { text: "All jobs in this selection" }),
-        dataTable([{ key: "job", label: "Job" }, { key: "members", label: "Who", render: (r) => r.members.join(", ") }, { key: "fights", label: "Fights", num: true },
-          { key: "total", label: "Total damage", num: true, render: (r) => fmtInt(r.total) }, { key: "per_fight", label: "Per fight", num: true, render: (r) => fmtInt(r.per_fight) }], jobs)),
-      q3.unattributed ? el("p", { class: "small", text: fmtInt(q3.unattributed) + " damage in this selection could not be tied to one party member (damage-over-time ticks and some added effects), so it is not in the job totals." }) : null);
-  }
-
-  // ---- Q4
-  function q4Section(stats) {
-    const q4 = stats.q4;
-    const c = q4Conclusion(q4);
-    const maxT = Math.max(1, ...q4.members.map((x) => x.taken));
-    const taken = dataTable([
-      { key: "name", label: "Member", render: (r) => r.name + (r.is_char ? " (you)" : "") },
-      { key: "share", label: "Share of damage taken", render: (r) => el("span", { class: "bs-bar-line" }, bar(r.taken, maxT, "red"), " ", fmtPct(r.share)), sort: (r) => r.taken },
-      { key: "taken", label: "Damage taken", num: true, render: (r) => fmtInt(r.taken) },
-      { key: "hits", label: "Hits taken", num: true },
-      { key: "faced", label: "Attacks faced", num: true },
-      { key: "avoid_pct", label: "Avoided", num: true, render: (r) => fmtPct(r.avoid_pct) },
-      { key: "max_hit", label: "Biggest hit", num: true, render: (r) => fmtInt(r.max_hit) },
-    ], q4.members, { initialSort: { key: "share", dir: -1 } });
-    const healers = dataTable([
-      { key: "name", label: "Healer" }, { key: "hp", label: "HP healed", num: true, render: (r) => fmtInt(r.hp) }, { key: "casts", label: "Casts", num: true },
-      { key: "avg", label: "Average heal", num: true, render: (r) => fmtInt(r.avg) },
-      { key: "targets", label: "Healed most", render: (r) => r.targets.slice(0, 3).map((t) => t.name + " " + fmtInt(t.hp)).join(", ") },
-    ], q4.healers, { empty: "No healing in this selection." });
-    const removals = dataTable([
-      { key: "name", label: "Who" }, { key: "n", label: "Removed", num: true },
-      { key: "spells", label: "With", render: (r) => r.spells.map((s) => s.name + " x" + s.n).join(", ") },
-      { key: "what", label: "What came off", render: (r) => r.what.map((s) => s.name + " x" + s.n).join(", ") },
-    ], q4.removers, { empty: "No status effects were removed in this selection." });
-    const danger = el("ul", { class: "bs-danger" },
-      ...q4.top_hits.map((h) => el("li", { text: fmtInt(h.amt) + " on " + h.victim + " — " + h.src + "'s " + h.move + " (" + h.fight + ")" })),
-      ...q4.bursts.map((b) => el("li", { text: fmtInt(b.amt) + " to " + b.victim + " across " + plural(b.hits, "hit") + " in a row (" + (b.src || "enemy") + ")" })),
-      ...q4.kos.map((k) => el("li", { class: "bs-ko", text: "Knocked out: " + k.victim + " by " + (k.by || "an enemy") + " (" + k.fight + ")" })));
-    return section("bs-q4", "4", "Who is taking the hits, and can healing keep up?",
-      el("p", { class: "small bs-ask", text: "Who drew the attacks, how much leaked to you, how hard the healers worked and where the danger was." }),
-      conclusion(c),
-      el("h4", { text: "Who took the damage" }), taken,
-      el("div", { class: "grid cols-2" }, el("div", {}, el("h4", { text: "Healing workload" }), healers), el("div", {}, el("h4", { text: "Status removal" }), removals)),
-      el("h4", { text: "Danger: heaviest hits, bursts and knock-outs" }), danger.children.length ? danger : el("p", { class: "empty", text: "No heavy hits recorded." }));
-  }
-
-  // ---- Q5
-  function q5Section(stats) {
-    const q5 = stats.q5;
-    const c = q5Conclusion(q5);
-    const rows = q5.spells.map((s) => ({ ...s, verdict: reliability(s.rate, s.n) }));
-    const tierChips = el("div", { class: "bs-chips" }, Object.entries(q5.tiers).map(([t, v]) => el("span", { class: "bs-chip" }, el("strong", { text: v.label }), " " + fmtPct(v.rate) + " landed (" + v.n + " casts)")));
-    const tbl = dataTable([
-      { key: "spell", label: "Spell" }, { key: "kind", label: "Type" }, { key: "n", label: "Casts", num: true },
-      { key: "rate", label: "Landed", render: (r) => el("span", { class: "bs-bar-line" }, bar(r.land, Math.max(r.n, 1), "green"), " ", fmtPct(r.rate)), sort: (r) => r.rate },
-      { key: "resist", label: "Resisted", num: true }, { key: "noeffect", label: "No effect", num: true },
-      { key: "verdict", label: "Verdict", render: (r) => badge(r.verdict.text, r.verdict.cls), sort: (r) => r.rate },
-      { key: "tiers", label: "By content", render: (r) => Object.entries(r.tiers).map(([t, v]) => TIER_LABEL[t] + " " + fmtPct(v.rate) + " (" + v.n + ")").join(" · ") },
-      { key: "worst", label: "Resisted most by", render: (r) => r.worst.map((w) => w.enemy + " (" + (w.resist + w.noeffect) + "/" + w.n + ")").join(", ") || "—" },
-    ], rows, { initialSort: { key: "n", dir: -1 }, empty: "No enfeebles or DoTs in this selection." });
-    return section("bs-q5", "5", "Which debuffs actually stick?",
-      el("p", { class: "small bs-ask", text: "How often each enfeeble and damage-over-time spell landed against enemies, split by the kind of content." }),
-      conclusion(c), tierChips.children.length ? tierChips : null, tbl,
-      el("p", { class: "small", text: "Verdict bands: reliable = landed 85% or more, mostly lands = 60–84%, often resisted = under 60%; fewer than 5 casts is too few to call." }));
-  }
-
   // ---- start
   try {
     logInfo = await getJSON(api(key, "logs"));
   } catch (e) { showMsg("warn", "Could not read the logs folder.", String(e.message || e)); return; }
+  renderArchiveStrip(logInfo.archive);
   fillLogSelect();
   await refresh();
 }, { autoRefresh: false });

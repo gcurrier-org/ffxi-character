@@ -28,6 +28,7 @@ from starlette.responses import Response
 from starlette.routing import Route
 
 import battle_stats
+import char_db
 import campaigns
 import refdb
 
@@ -72,7 +73,7 @@ MAGIC = {
 RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
 BAD_CHARS = set('/\\:*?"<>|')
 DATA_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
-SITE_VERSION = "0.10.1"
+SITE_VERSION = "1.0.0"
 MAX_NAME = 100
 MAX_PATH_DEPTH = 8
 MAX_REL_PATH = 200
@@ -455,13 +456,15 @@ def clean_note_path(raw, *, as_dir=False):
 class Handler:
     """One request. Methods return a Starlette Response via send_bytes/fail."""
 
-    def __init__(self, cfg, port, method, path, headers, body):
+    def __init__(self, cfg, port, method, path, headers, body, client_host="127.0.0.1"):
         self._cfg = cfg
         self.port = int(port)
         self.command = method
         self.path = path
         self.headers = headers
-        self.rfile = io.BytesIO(body if body is not None else b"")
+        self._raw_body = body if body is not None else b""
+        self.rfile = io.BytesIO(self._raw_body)
+        self.client_host = client_host
         self._result = None
         self.close_connection = False
         self._error_tb = None
@@ -553,6 +556,32 @@ class Handler:
             return False
         return True
 
+    def check_ingest(self):
+        """Localhost-only check for /api/ingest/* (LuaSocket sends no Origin; foreign Origin is rejected)."""
+        if self.client_host not in ("127.0.0.1", "::1", "localhost", None, "testclient"):
+            self.fail(403, "loopback only")
+            return False
+        if not self.host_ok():
+            self.fail(403, "bad host")
+            return False
+        if self.headers.get("Origin"):
+            if not self.origin_ok():
+                self.fail(403, "bad origin")
+                return False
+        return True
+
+    def get_char_db(self):
+        db = self.cfg.get("_char_db")
+        if db is None:
+            raw = self.cfg.get("characterDb") or ""
+            if raw:
+                p = raw if os.path.isabs(raw) else os.path.join(self.cfg["dataRoot"], raw)
+            else:
+                p = os.path.join(self.cfg["dataRoot"], "character_data.db")
+            db = char_db.CharacterDB(p)
+            self.cfg["_char_db"] = db
+        return db
+
     def characters(self):
         p = os.path.join(self.cfg["dataRoot"], "characters.json")
         try:
@@ -609,6 +638,10 @@ class Handler:
             return self.get_data(path[len("/data/"):])
         if path.startswith("/api/battle-stats/"):
             return self.get_battle(path[len("/api/battle-stats/"):], urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query))
+        if path == "/api/logs/archive":
+            return self.get_logs_archive(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query))
+        if path.startswith("/api/character/"):
+            return self.get_character_api(path[len("/api/character/"):])
         if path.startswith("/api/notes/"):
             return self.list_notes(path[len("/api/notes/"):])
         if path.startswith("/notes/"):
@@ -744,11 +777,29 @@ class Handler:
         mkdir = urllib.parse.parse_qs(parts.query).get("mkdir", ["0"])[0].lower() in ("1", "true", "yes")
         return self.put_note(raw[len("/api/notes/"):], mkdir=mkdir)
 
+    def do_POST(self):
+        raw = urllib.parse.urlsplit(self.path).path
+        if "\\" in raw or "%5c" in raw.lower() or "\x00" in raw or "%00" in raw:
+            return self.fail(400, "bad path")
+        if raw == "/api/ingest/snapshot":
+            return self.post_ingest_snapshot()
+        if raw == "/api/ingest/log-batch":
+            return self.post_ingest_log_batch()
+        if raw == "/api/ingest/import-logs":
+            return self.post_ingest_import_logs()
+        if raw == "/api/logs/archive/clear":
+            if not self.check_write():
+                return
+            return self.clear_logs_archive(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query))
+        self._not_allowed()
+
     def do_DELETE(self):
         if not self.check_write():
             return
         parts = urllib.parse.urlsplit(self.path)
         raw = parts.path
+        if raw == "/api/logs/archive":
+            return self.clear_logs_archive(urllib.parse.parse_qs(parts.query))
         if not raw.startswith("/api/notes/"):
             return self.fail(405, "method not allowed")
         qs = urllib.parse.parse_qs(parts.query)
@@ -763,7 +814,7 @@ class Handler:
     def _not_allowed(self):
         self.fail(405, "method not allowed")
 
-    do_POST = do_PATCH = do_OPTIONS = do_TRACE = do_CONNECT = _not_allowed
+    do_PATCH = do_OPTIONS = do_TRACE = do_CONNECT = _not_allowed
 
     # ------------------------------------------------------------ static
     def get_static(self, path):
@@ -853,14 +904,36 @@ class Handler:
         char = self.char_by_key(key)
         name = char.get("name") if isinstance(char.get("name"), str) else key
         store = self.battle_store()
-        entries = store.list_logs(ld) if ld else []
-        resolver = battle_stats.JobResolver(ddir)   # job_history.json per fight, else status.json mainJob.abbr; trusts come from ref/trusts.json
-        for e in entries:
-            e["date"] = battle_stats.log_date_from_name(e["name"]) or time.strftime("%Y-%m-%d", time.localtime(e["mtime"]))
+        db = self.get_char_db()
+        if ld and os.path.isdir(ld):
+            pending = [f for f in os.listdir(ld) if battle_stats.LOG_NAME_RE.match(f) and os.path.isfile(os.path.join(ld, f)) and not os.path.islink(os.path.join(ld, f))]
+            if pending:
+                db.import_character_dir(key.casefold(), ddir, ref=store.ref, char_info=char,
+                                        archive_logs=bool(self.cfg.get("archiveImportedLogs", True)))
+        entries = db.list_ingested_logs(key.casefold())
+        # Refresh status/job_history from disk if present/changed, else use DB snapshots
+        disk_res = battle_stats.JobResolver(ddir) if ddir else None
+        db_res = db.job_resolver(key.casefold())
+        has_disk_status = bool(ddir and os.path.isfile(os.path.join(ddir, "status.json")))
+        has_disk_jh = bool(ddir and os.path.isfile(os.path.join(ddir, "job_history.json")))
+        if ddir and (has_disk_status or has_disk_jh):
+            resolver = disk_res
+        elif ddir and not has_disk_status and not has_disk_jh and db_res.char_job is not None:
+            # Disk status.json was removed after startup; check if DB came from disk-import
+            st_snap = db.get_snapshot(key.casefold(), "status")
+            resolver = disk_res if (st_snap and st_snap.get("source") == "disk-import") else db_res
+        else:
+            resolver = db_res
         if what == "logs":
-            return self.send_json(200, {"logs": [{"name": e["name"], "size": e["size"], "date": e["date"],
-                                                   "timestamps": battle_stats.sniff_timestamps(e["path"])} for e in entries],
-                                        "charJob": resolver.char_job, "jobHistoryEntries": len(resolver.history), "folder": "%s-data/logs" % name, "maxBytes": int(self.cfg.get("maxLogBytes") or 0)})
+            arch = self._list_archive_files(key.casefold())
+            return self.send_json(200, {
+                "logs": [{"name": e["name"], "size": e["size"], "date": e["date"], "timestamps": e["timestamps"]} for e in entries],
+                "charJob": resolver.char_job,
+                "jobHistoryEntries": len(resolver.history),
+                "folder": "%s-data/logs" % name,
+                "maxBytes": int(self.cfg.get("maxLogBytes") or 0),
+                "archive": {"count": arch["count"], "totalBytes": arch["totalBytes"]},
+            })
 
         def one(qname, limit=200):
             v = qs.get(qname, [""])[0]
@@ -881,16 +954,12 @@ class Handler:
             if len(want) > 60 or any(not battle_stats.LOG_NAME_RE.match(n) for n in want):
                 return self.fail(400, "bad log name")
         picked = [e for e in entries if (want is None or e["name"] in want)
-                  and (not frm or e["date"] >= frm) and (not to or e["date"] <= to)]
-        picked.sort(key=lambda e: (e["date"], e["name"].lower()))
+                  and (not frm or (e["date"] or "") >= frm) and (not to or (e["date"] or "") <= to)]
         if len(picked) > 60:
             return self.fail(400, "too many logs selected")
-        parsed = []
-        for e in picked:
-            try:
-                parsed.append(store.parse(e, name, resolver))
-            except (OSError, ValueError):
-                continue
+        parsed = db.get_parsed_logs(key.casefold(), ref=store.ref, names=[e["name"] for e in picked], date_from=frm or None, date_to=to or None)
+        for lg in parsed:
+            resolver.assign(lg)
         if what == "curve":
             return self.send_json(200, battle_stats.build_curve(parsed, name, store.ref, enc, fight))
         return self.send_json(200, battle_stats.build_stats(parsed, name, store.ref, enc))
@@ -944,17 +1013,241 @@ class Handler:
                     remaining -= len(chunk)
             if remaining:
                 return self.fail(400, "incomplete upload")
-            stored = self._finalize(part, ld, fname)
+            existing_names = {e["name"].lower() for e in self.get_char_db().list_ingested_logs(key.casefold())}
+            arch_dir_chk = os.path.join(ld, "archive")
+            if os.path.isdir(arch_dir_chk):
+                existing_names.update(n.lower() for n in os.listdir(arch_dir_chk))
+            cand_fname = fname
+            if cand_fname.lower() in existing_names:
+                stem, ext = os.path.splitext(fname)
+                n_idx = 2
+                while ("%s (%d)%s" % (stem, n_idx, ext)).lower() in existing_names or os.path.exists(os.path.join(ld, "%s (%d)%s" % (stem, n_idx, ext))):
+                    n_idx += 1
+                cand_fname = "%s (%d)%s" % (stem, n_idx, ext)
+            stored = self._finalize(part, ld, cand_fname)
             if stored is None:
                 return self.fail(500, "could not store file")
             ok = True
-            return self.send_json(201, {"name": stored})
+            stored_path = os.path.join(ld, stored)
+            with open(stored_path, "rb") as _fh:
+                raw_bytes = _fh.read()
+            has_ts = battle_stats.sniff_timestamps(stored_path)
+            store = self.battle_store()
+            db = self.get_char_db()
+            char = self.char_by_key(key)
+            cname = char.get("name") if isinstance(char, dict) and isinstance(char.get("name"), str) else key
+            text = battle_stats.decode_log(raw_bytes)
+            fdate = battle_stats.log_date_from_name(stored) or time.strftime("%Y-%m-%d", time.localtime())
+            db.ingest_log_lines(key.casefold(), stored, text.splitlines(), ref=store.ref, log_date=fdate,
+                                char_name=cname, rebuild=True, base_line_no=1, size_bytes=len(raw_bytes))
+            archived = False
+            if self.cfg.get("archiveImportedLogs", True):
+                arch_dir = os.path.join(ld, "archive")
+                os.makedirs(arch_dir, exist_ok=True)
+                arch_dest = char_db._archive_dest_path(arch_dir, stored)
+                os.replace(stored_path, arch_dest)
+                archived = True
+            return self.send_json(201, {"name": stored, "size": len(raw_bytes), "timestamps": has_ts, "archived": archived})
         finally:
             if not ok and os.path.exists(part):
                 try:
                     os.remove(part)
                 except OSError:
                     pass
+
+    # -------------------------------------------------------- ingest + archive + character DB APIs
+    def _parse_json_body(self, limit=None):
+        max_b = int(limit or self.cfg.get("maxIngestBytes") or 8 * 1024 * 1024)
+        if len(self._raw_body) > max_b:
+            self.fail(413, "payload too large")
+            return None
+        try:
+            doc = json.loads(self._raw_body.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            self.fail(400, "invalid json")
+            return None
+        if not isinstance(doc, dict):
+            self.fail(400, "json object required")
+            return None
+        return doc
+
+    def post_ingest_snapshot(self):
+        if not self.check_ingest():
+            return
+        doc = self._parse_json_body()
+        if doc is None:
+            return
+        ckey = str(doc.get("character") or "").strip().lower()
+        sec = str(doc.get("section") or "").strip()
+        payload = doc.get("payload")
+        if not char_db.valid_character_key(ckey):
+            return self.fail(400, "bad character key")
+        if not char_db.valid_section_name(sec):
+            return self.fail(400, "bad section name")
+        if not isinstance(payload, (dict, list)):
+            return self.fail(400, "payload must be object or array")
+        db = self.get_char_db()
+        res = db.upsert_snapshot(
+            ckey, sec, payload,
+            captured_at=doc.get("capturedAt") if isinstance(doc.get("capturedAt"), str) else None,
+            source=doc.get("source") if isinstance(doc.get("source"), str) else "http-ingest",
+            char_name=doc.get("name") if isinstance(doc.get("name"), str) else None,
+        )
+        return self.send_json(200, {"ok": True, "character": ckey, "section": sec, "changed": res["changed"], "sha256": res["sha256"]})
+
+    def post_ingest_log_batch(self):
+        if not self.check_ingest():
+            return
+        doc = self._parse_json_body()
+        if doc is None:
+            return
+        ckey = str(doc.get("character") or "").strip().lower()
+        if not char_db.valid_character_key(ckey):
+            return self.fail(400, "bad character key")
+        lines = doc.get("lines")
+        if not isinstance(lines, list) or len(lines) > 20000:
+            return self.fail(400, "lines must be array (max 20000)")
+        date_str = doc.get("date") if isinstance(doc.get("date"), str) and re.match(r"^\d{4}-\d{2}-\d{2}$", doc.get("date")) else time.strftime("%Y-%m-%d", time.localtime())
+        cname = doc.get("name") if isinstance(doc.get("name"), str) and doc.get("name") else ckey
+        fname = doc.get("file") if isinstance(doc.get("file"), str) and doc.get("file") else ("%s_%s.log" % (cname, date_str.replace("-", ".")))
+        if not battle_stats.LOG_NAME_RE.match(fname) or ".." in fname:
+            return self.fail(400, "bad log filename")
+        store = self.battle_store()
+        db = self.get_char_db()
+        res = db.ingest_log_lines(
+            ckey, fname, lines, ref=store.ref, log_date=date_str,
+            char_name=cname, rebuild=bool(doc.get("rebuild", True)),
+        )
+        return self.send_json(200, {"ok": True, "character": ckey, "file": fname, **res})
+
+    def post_ingest_import_logs(self):
+        if self.headers.get("Origin"):
+            if not self.check_write():
+                return
+        else:
+            if not self.check_ingest():
+                return
+        doc = {}
+        if self._raw_body:
+            doc = self._parse_json_body()
+            if doc is None:
+                return
+        store = self.battle_store()
+        db = self.get_char_db()
+        ckey = str(doc.get("character") or "").strip().lower() if isinstance(doc, dict) else ""
+        if ckey:
+            char = self.char_by_key(ckey)
+            ddir = self.data_dir(char.get("dataDir")) if char else None
+            if not ddir:
+                return self.fail(404, "unknown character")
+            res = db.import_character_dir(ckey, ddir, ref=store.ref, char_info=char, archive_logs=True)
+            return self.send_json(200, {"ok": True, "characters": 1, **res})
+        res = db.import_data_root(self.cfg["dataRoot"], ref=store.ref, archive_logs=True)
+        return self.send_json(200, {"ok": True, **res})
+
+    def _archive_dir_for(self, key):
+        char = self.char_by_key(key)
+        if not char:
+            return None, None
+        ddir = self.data_dir(char.get("dataDir"))
+        if not ddir:
+            return None, None
+        ld = os.path.join(ddir, "logs")
+        arch = os.path.join(ld, "archive")
+        if not os.path.isdir(arch) or os.path.islink(arch) or os.path.islink(ld):
+            return None, char
+        real_arch = os.path.realpath(arch)
+        real_ld = os.path.realpath(ld)
+        if not within(ddir, real_ld) or not within(real_ld, real_arch) or real_arch == real_ld:
+            return None, char
+        return real_arch, char
+
+    def _list_archive_files(self, ckey=None):
+        chars = [self.char_by_key(ckey)] if ckey else self.characters()
+        chars = [c for c in chars if isinstance(c, dict) and c.get("key")]
+        files = []
+        total_bytes = 0
+        for c in chars:
+            k = str(c["key"]).casefold()
+            arch, _ = self._archive_dir_for(k)
+            if not arch:
+                continue
+            for fn in sorted(os.listdir(arch)):
+                if not battle_stats.LOG_NAME_RE.match(fn):
+                    continue
+                p = os.path.join(arch, fn)
+                if os.path.islink(p) or not os.path.isfile(p):
+                    continue
+                rp = os.path.realpath(p)
+                if not within(arch, rp) or os.path.dirname(rp) != arch:
+                    continue
+                try:
+                    st = os.stat(rp)
+                except OSError:
+                    continue
+                files.append({"character": k, "name": fn, "size": st.st_size, "mtime": int(st.st_mtime)})
+                total_bytes += st.st_size
+        return {"files": files, "count": len(files), "totalBytes": total_bytes}
+
+    def get_logs_archive(self, qs):
+        ckey = (qs.get("c") or [""])[0].strip().lower() or None
+        if ckey and not char_db.valid_character_key(ckey):
+            return self.fail(400, "bad character key")
+        return self.send_json(200, self._list_archive_files(ckey), {"Cache-Control": "no-store"})
+
+    def clear_logs_archive(self, qs):
+        ckey = (qs.get("c") or [""])[0].strip().lower() or None
+        if not ckey and self._raw_body:
+            doc = self._parse_json_body()
+            if doc is None:
+                return
+            ckey = str(doc.get("character") or "").strip().lower() or None
+        if ckey and not char_db.valid_character_key(ckey):
+            return self.fail(400, "bad character key")
+        chars = [self.char_by_key(ckey)] if ckey else self.characters()
+        chars = [c for c in chars if isinstance(c, dict) and c.get("key")]
+        deleted = 0
+        freed = 0
+        for c in chars:
+            k = str(c["key"]).casefold()
+            arch, _ = self._archive_dir_for(k)
+            if not arch:
+                continue
+            for fn in sorted(os.listdir(arch)):
+                if not battle_stats.LOG_NAME_RE.match(fn):
+                    continue
+                p = os.path.join(arch, fn)
+                if os.path.islink(p) or not os.path.isfile(p):
+                    continue
+                rp = os.path.realpath(p)
+                if not within(arch, rp) or os.path.dirname(rp) != arch:
+                    continue
+                try:
+                    sz = os.path.getsize(rp)
+                    os.unlink(rp)
+                    deleted += 1
+                    freed += sz
+                except OSError:
+                    continue
+        return self.send_json(200, {"ok": True, "deleted": deleted, "freedBytes": freed})
+
+    def get_character_api(self, rest):
+        """GET /api/character/<key>/sections or GET /api/character/<key>/<section> (DB-backed)."""
+        parts = rest.split("/")
+        if len(parts) != 2:
+            return self.fail(404, "not found")
+        key, sec = parts[0].strip().lower(), parts[1].strip()
+        if not char_db.valid_character_key(key):
+            return self.fail(404, "not found")
+        db = self.get_char_db()
+        if sec == "sections":
+            return self.send_json(200, {"character": key, "sections": db.list_snapshots(key)}, {"Cache-Control": "no-store"})
+        if not char_db.valid_section_name(sec):
+            return self.fail(404, "not found")
+        snap = db.get_snapshot(key, sec)
+        if not snap:
+            return self.fail(404, "not found")
+        return self.send_json(200, snap["payload"], {"Cache-Control": "no-store"})
 
     # ------------------------------------------------------------ notes
     def notes_dir(self, key, create=False):
@@ -1440,6 +1733,16 @@ async def _asgi_app(scope, receive, send):
     # The old stdlib server inspected Content-Length / Transfer-Encoding
     # before reading the body. Do the same so a declared 1 GB upload is
     # refused with 413 instead of hanging, and chunked PUTs get 411.
+    if method == "POST":
+        cl = hdrs.get("Content-Length")
+        if cl is not None and str(cl).isdigit():
+            limit = int(cfg.get("maxIngestBytes") or 8 * 1024 * 1024)
+            if int(cl) > limit:
+                early = Handler(cfg, port, method, path, hdrs, b"")
+                early.fail(413, "payload too large")
+                sys.stderr.write("%s %s %s\n" % (method, raw_path, early._result.status_code))
+                await early._result(scope, receive, send)
+                return
     if method == "PUT":
         if hdrs.get("Transfer-Encoding"):
             early = Handler(cfg, port, method, path, hdrs, b"")
@@ -1467,7 +1770,9 @@ async def _asgi_app(scope, receive, send):
         body += event.get("body") or b""
         if not event.get("more_body"):
             break
-    h = Handler(cfg, port, method, path, hdrs, body)
+    client = scope.get("client")
+    client_host = client[0] if isinstance(client, (list, tuple)) and client else "127.0.0.1"
+    h = Handler(cfg, port, method, path, hdrs, body, client_host=client_host)
     try:
         if method == "HEAD":
             h.do_HEAD()
@@ -1477,7 +1782,9 @@ async def _asgi_app(scope, receive, send):
             h.do_PUT()
         elif method == "DELETE":
             h.do_DELETE()
-        elif method in ("POST", "PATCH", "OPTIONS", "TRACE", "CONNECT"):
+        elif method == "POST":
+            h.do_POST()
+        elif method in ("PATCH", "OPTIONS", "TRACE", "CONNECT"):
             h._not_allowed()
         else:
             h._not_allowed()
@@ -1513,6 +1820,16 @@ def make_app(cfg):
     setup_request_logger(cfg)
     log_startup(cfg)
     cfg["_versions"] = VersionTracker(float(cfg.get("refreshSettleSeconds", REFRESH_SETTLE_SECONDS)))
+    raw_cdb = cfg.get("characterDb") or ""
+    cdb_path = raw_cdb if (raw_cdb and os.path.isabs(raw_cdb)) else (os.path.join(cfg["dataRoot"], raw_cdb) if raw_cdb else os.path.join(cfg["dataRoot"], "character_data.db"))
+    cfg["_char_db"] = char_db.CharacterDB(cdb_path)
+    if cfg.get("autoImportOnStartup", True):
+        try:
+            ref = battle_stats.load_ref(cfg["webRoot"])
+            cfg["_battle"] = battle_stats.LogStore(ref=ref)
+            cfg["_char_db"].import_data_root(cfg["dataRoot"], ref=ref, archive_logs=bool(cfg.get("archiveImportedLogs", True)))
+        except Exception:
+            pass
     # The campaign ticker's data is separate from the data auto-refresh above: its own cache file and, once started, its own
     # background thread. Making the app only loads the cache; main() starts the thread.
     cfg["_campaigns"] = campaigns.CampaignService.from_config(cfg, SITE_VERSION)
@@ -1584,6 +1901,7 @@ def _arg_parser():
     parser.add_argument("--config", default=None, help="Path to config.json (default site/server/config.json; or FFXI_SITE_CONFIG).")
     parser.add_argument("--data-root", default=None, help="Folder that holds characters.json (overrides config dataRoot).")
     parser.add_argument("--web-root", default=None, help="Folder that holds the site pages (overrides config webRoot).")
+    parser.add_argument("--char-db", default=None, help="Path to shared character SQLite DB (default <dataRoot>/character_data.db).")
     parser.add_argument("--no-browser", action="store_true", help="Do not open the browser after start.")
     parser.add_argument("--version", action="version", version="%(prog)s " + SITE_VERSION)
     return parser
@@ -1631,6 +1949,8 @@ def main(argv=None):
     cfg = load_config(cfg_path)
     if args.data_root:
         cfg["dataRoot"] = os.path.realpath(args.data_root)
+    if args.char_db:
+        cfg["characterDb"] = os.path.abspath(args.char_db)
     if args.web_root:
         cfg["webRoot"] = os.path.realpath(args.web_root)
         if not load_config_has(cfg_path, "travelRefDir"):

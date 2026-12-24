@@ -82,7 +82,7 @@ os.execute('rm -rf "' .. tmpdir .. '"')
 
 -- characterinfo.lua hooks -------------------------------------------------------------------------------------
 local src = assert(io.open(root .. '/characterinfo/characterinfo.lua')):read('*a')
-check('characterinfo.lua: version 0.4.0', src:find("_addon.version = '0%.4%.0'") ~= nil)
+check('characterinfo.lua: version 0.4.0+', src:find("_addon.version = '0%.[45]%.%d+'") ~= nil)
 check('characterinfo.lua: loads ci_jobhistory', src:find("require%('ci_jobhistory'%)") ~= nil)
 check('characterinfo.lua: records a login entry when the login window ends', src:find("ensure_dirs%(%)%s*\n%s*record_jobs%('login'%)") ~= nil)
 check('characterinfo.lua: records a job_change entry in the job change handler', src:match("register_event%('job change'.-record_jobs%('job_change'") ~= nil)

@@ -33,6 +33,8 @@ end
 
 function M.file_name(name, t) return name .. '_' .. os.date('%Y.%m.%d', t) .. '.log' end
 function M.stamp(t) return os.date('[%H:%M:%S] ', t) end
+function M.date_iso(t) return os.date('%Y-%m-%d', t) end
+function M.zone_marker(name, id) return '[CharacterInfo] zone: ' .. tostring(name) .. (id and (' (' .. tostring(id) .. ')') or '') end
 
 -- env: enabled() -> bool | character() -> {name, dir} or nil (not logged in, or the login window is still open) | now() -> seconds
 --      mkdirs(path) -> bool | append(path, data) -> ok, err | warn(msg)
@@ -56,15 +58,25 @@ function M.new(env)
         if not env.mkdirs(dir) then warn_once('mkdir ' .. dir, 'chat log: cannot create ' .. dir:gsub('/', '\\') .. ' (logging skipped)'); return end
         made[dir] = true
       end
-      local stamp, buf = M.stamp(t), {}
-      for i, line in ipairs(lines) do buf[i] = stamp .. line .. '\n' end
-      local path = dir .. '/' .. M.file_name(ch.name, t)
+      local stamp, buf, stamped = M.stamp(t), {}, {}
+      for i, line in ipairs(lines) do
+        local sline = stamp .. line
+        stamped[i] = sline
+        buf[i] = sline .. '\n'
+      end
+      local fname = M.file_name(ch.name, t)
+      local path = dir .. '/' .. fname
       local w, werr = env.append(path, table.concat(buf))
       if not w then warn_once('append ' .. path, 'chat log: cannot write ' .. path:gsub('/', '\\') .. ' (' .. tostring(werr) .. ')'); return end
       L.written = L.written + #lines
       L.last = path
+      if env.on_lines then env.on_lines(ch, fname, M.date_iso(t), stamped) end
     end)
     if not ok then warn_once('error', 'chat log error: ' .. tostring(err)) end
+  end
+  function L.emit_zone(zone_name, zone_id)
+    if not zone_name or zone_name == '' then return end
+    L.handle(M.zone_marker(zone_name, zone_id), nil, 0, 0, false)
   end
   return L
 end

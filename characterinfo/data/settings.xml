@@ -14,6 +14,9 @@
         <chat_log>false</chat_log>
         <currency_request_minutes>30</currency_request_minutes>
         <debug>false</debug>
+        <ingest_enabled>true</ingest_enabled>
+        <ingest_timeout>0.2</ingest_timeout>
+        <ingest_url>http://127.0.0.1:8765</ingest_url>
         <job_change_delay_seconds>4</job_change_delay_seconds>
         <login_delay>15</login_delay>
         <maw_inference>true</maw_inference>

@@ -243,17 +243,17 @@ class TestAggregation(unittest.TestCase):
         tiers = {t["tier"]: t for t in d["q2"]["tiers"]}
         self.assertEqual(set(tiers), {"field", "nm", "bf"})
         lu = tiers["field"]["lineups"]
-        self.assertEqual(lu[0]["fights"], 1)
-        self.assertIn("Valaineral", lu[0]["trusts"] + lu[1]["trusts"])
+        self.assertEqual(lu[0]["fights"], 2)
+        self.assertIn("Valaineral", [t for row in lu for t in row["trusts"]])
         self.assertEqual(d["q2"]["metric"], "battle events per kill")
 
     def test_q3_damage_by_job(self):
         d, _ = build()
         jobs = {j["job"]: j for j in d["q3"]["jobs"]}
         self.assertIn("RDM", jobs)      # the character, job from the caller
-        self.assertIn("BLM", jobs)      # Shantotto, from the reference data
+        self.assertIn("BLM (Trust)", jobs)      # Shantotto, separated from player jobs
         lead = {c["key"]: c for c in d["q3"]["leaders"]}
-        self.assertEqual(lead["nuke"]["rank"][0]["job"], "BLM")
+        self.assertEqual(lead["nuke"]["rank"][0]["job"], "BLM (Trust)")
         self.assertEqual(lead["nuke"]["rank"][0]["total"], 2000)
         self.assertEqual(lead["ws"]["rank"][0]["job"], "RDM")
         self.assertEqual(lead["sc"]["rank"][0]["total"], 500)
@@ -605,7 +605,7 @@ class TestRealLog(unittest.TestCase):
         self.assertEqual(s["party_damage"], 730660)
         self.assertEqual(s["enemy_damage"], 72889)
         self.assertEqual(s["kills"], 44)
-        self.assertEqual(s["fights"], 40)
+        self.assertEqual(s["fights"], 44)
         self.assertEqual(self.d["q4"]["total_healed"], 73803)
 
     def test_enemies_and_party(self):
@@ -798,7 +798,7 @@ class Api(unittest.TestCase):
         self.assertIsNone(d["q3"]["main_job"])
         jobs = {j["job"] for j in d["q3"]["jobs"]}
         self.assertIn("Unknown", jobs)
-        self.assertIn("BLM", jobs)   # the trust still gets its reference job
+        self.assertIn("BLM (Trust)", jobs)   # the trust still gets its reference job
         self.assertIsNone(self.get("/api/battle-stats/testchar/logs")[1]["charJob"])
 
     def test_old_jobs_sidecar_file_is_ignored(self):
@@ -868,7 +868,10 @@ class Api(unittest.TestCase):
         self.assertIn("Upload_Test_2026.12.22 (2).log", names)
         self.assertEqual({x["date"] for x in d["logs"] if x["name"].startswith("Upload_Test")}, {"2026-12-22"})
         for n in ("Upload_Test_2026.12.22.log", "Upload_Test_2026.12.22 (2).log"):
-            os.remove(os.path.join(self.ddir, "logs", n))
+            for sub in ("logs", os.path.join("logs", "archive")):
+                p = os.path.join(self.ddir, sub, n)
+                if os.path.exists(p):
+                    os.remove(p)
 
     def test_upload_refusals(self):
         ok = b"Testchar hits Omega for 1 points of damage.\n"
@@ -894,7 +897,7 @@ class Api(unittest.TestCase):
         for m in ("POST", "DELETE"):
             r, _ = self.req(m, "/api/battle-stats/testchar/logs/Testchar_2026.12.19.log", b"", {"X-FFXI-Site": "1", "Origin": "http://127.0.0.1:%d" % self.port})
             self.assertIn(r.status, (405, 403))
-        self.assertTrue(os.path.isfile(os.path.join(self.ddir, "logs", "Testchar_2026.12.19.log")))
+        self.assertTrue(os.path.isfile(os.path.join(self.ddir, "logs", "Testchar_2026.12.19.log")) or os.path.isfile(os.path.join(self.ddir, "logs", "archive", "Testchar_2026.12.19.log")))
 
     def test_symlinked_logs_dir_is_refused(self):
         tmp = tempfile.mkdtemp(prefix="ffxisite-bs-link-")

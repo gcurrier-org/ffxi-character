@@ -1,0 +1,1165 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
+"""Shared mutable SQLite database for FFXI Character Info (v1.0.0).
+
+Separate from the static read-only ref.db. Stores:
+  - characters registry
+  - section_snapshots (current per-character JSON sections, incl. bag:<name>)
+  - section_history (append-only history when payload sha256 changes)
+  - ingested_logs (imported/live log file index)
+  - log_events (ALL timestamped log lines, never dropping non-battle lines, idempotent dedup)
+  - fights, fight_participants, fight_enemies (derived combat tables, deterministically rebuildable)
+
+Read-only toward the game. Parameterized queries only. WAL mode with busy_timeout.
+"""
+import base64
+import collections
+import datetime
+import hashlib
+import json
+import os
+import re
+import shutil
+import sqlite3
+import threading
+
+import battle_stats
+
+SCHEMA_VERSION = 1
+
+SECTION_NAMES = {
+    "abilities", "alter_ego_points", "celestite", "currencies", "equipment",
+    "job_history", "job_points", "key_items", "manifest", "merits",
+    "missions", "profile_stats", "quests", "skills", "spells",
+    "status", "travel", "trusts", "weaponskills",
+}
+BAG_SECTION_RE = re.compile(r"^bag:[a-z0-9_]{1,32}$")
+CHAR_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
+
+# Non-battle and battle event classification patterns for log_events
+_RE_CP = re.compile(r"gains (\d[\d,]*) capacity points?\b", re.I)
+_RE_LP = re.compile(r"gains (\d[\d,]*) limit points?\b", re.I)
+_RE_EXP = re.compile(r"gains (\d[\d,]*) experience points?\b", re.I)
+_RE_MERIT = re.compile(r"merit point", re.I)
+_RE_JP = re.compile(r"job point", re.I)
+_RE_SPARKS = re.compile(r"(\d[\d,]*) sparks of eminence", re.I)
+_RE_ACCOLADES = re.compile(r"(\d[\d,]*) unity accolades", re.I)
+_RE_DROP = re.compile(r"(?:finds|obtains) (?:a |an |the )?(.+?)\.", re.I)
+_RE_RING = re.compile(r"(?:Capacity|Trizek|Facility|Echad|Empress|Emperor|Chariot|Caliber|Endorsement|Vocation) Ring", re.I)
+_RE_ROE = re.compile(r"Records of Eminence:", re.I)
+_RE_CHAT = re.compile(r"^(?:\[[^\]]+\]|\([^)]+\)|<[^>]+>|\{[^}]+\}|.+\s+(?:says|tells|shouts|yells):)")
+
+
+def _utc_now():
+    return datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()
+
+
+def _sha256_bytes(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def _sha256_text(text):
+    return hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()
+
+
+def valid_character_key(key):
+    return isinstance(key, str) and bool(CHAR_KEY_RE.match(key))
+
+
+def valid_section_name(sec):
+    return isinstance(sec, str) and (sec in SECTION_NAMES or bool(BAG_SECTION_RE.match(sec)))
+
+
+def _int_val(s):
+    try:
+        return int(str(s).replace(",", ""))
+    except (ValueError, TypeError):
+        return None
+
+
+def classify_log_line(raw_line, char_name=None, ref=None):
+    """Classify any single log line (with optional [HH:MM:SS] prefix) into a structured log_events record.
+    Never drops a line: unrecognised lines get event_type='other'."""
+    ts_str = None
+    body = raw_line
+    m = battle_stats.TS_RE.match(raw_line)
+    if m:
+        ts_str = "%s:%s:%s" % (m.group(1), m.group(2), m.group(3))
+        body = raw_line[m.end():]
+    segs = body.split("\x07")
+    a = segs[0].strip()
+    b = segs[1].strip() if len(segs) > 1 else ""
+    out = {
+        "ts_hms": ts_str,
+        "event_type": "other",
+        "actor": None,
+        "target": None,
+        "ability_or_spell": None,
+        "value": None,
+        "zone": None,
+        "meta": {},
+    }
+    if not a:
+        return out
+
+    # Zone markers
+    mz = battle_stats.P_AREA.match(a) or battle_stats.P_CI_ZONE.match(a)
+    if mz:
+        out["event_type"] = "zone"
+        out["zone"] = mz.group(1)
+        return out
+    mbf = battle_stats.P_BF_ENTER.match(a)
+    if mbf:
+        out["event_type"] = "zone"
+        out["zone"] = battle_stats.clean_bf_name(mbf.group(1))
+        out["meta"]["battlefield"] = True
+        return out
+    if battle_stats.P_BF_CLEAR.match(a):
+        out["event_type"] = "zone"
+        out["meta"]["battlefield_clear"] = True
+        return out
+
+    # Defeats (direct + DoT falls to the ground)
+    md = battle_stats.P_DEFEATS.match(a)
+    if md:
+        out["event_type"] = "defeat"
+        out["actor"] = battle_stats.THE_RE.sub("", md.group(1)).strip()
+        out["target"] = battle_stats.THE_RE.sub("", md.group(2)).strip()
+        return out
+    mf = battle_stats.P_FALLS.match(a)
+    if mf:
+        out["event_type"] = "defeat"
+        out["target"] = battle_stats.THE_RE.sub("", mf.group(1)).strip()
+        out["meta"]["dot_or_ko"] = True
+        return out
+
+    # Combat damage / WS / spells / cures / enfeebles / buffs
+    mh = battle_stats.P_HIT.match(a)
+    if mh:
+        out["event_type"] = "damage"
+        out["actor"] = battle_stats.THE_RE.sub("", mh.group(1)).strip()
+        out["target"] = battle_stats.THE_RE.sub("", mh.group(2)).strip()
+        out["value"] = int(mh.group(3))
+        return out
+    mr = battle_stats.P_RANGED_HIT.match(a)
+    if mr:
+        out["event_type"] = "damage"
+        out["actor"] = battle_stats.THE_RE.sub("", mr.group(1)).strip()
+        out["target"] = battle_stats.THE_RE.sub("", mr.group(2)).strip()
+        out["value"] = int(mr.group(3))
+        out["meta"]["sub"] = "ranged"
+        return out
+    mc = battle_stats.P_CRIT.match(a) or battle_stats.P_RANGED_CRIT.match(a)
+    if mc:
+        out["event_type"] = "damage"
+        out["actor"] = battle_stats.THE_RE.sub("", mc.group(1)).strip()
+        out["meta"]["crit"] = True
+        if b:
+            mt = battle_stats.P_TAKES.match(b)
+            if mt:
+                out["target"] = battle_stats.THE_RE.sub("", mt.group(1)).strip()
+                out["value"] = int(mt.group(2))
+        return out
+    mu = battle_stats.P_USES.match(a)
+    if mu:
+        nm = mu.group(2)
+        ws_set = (ref or {}).get("ws") or set()
+        out["event_type"] = "ws" if nm.lower() in ws_set else "damage"
+        out["actor"] = battle_stats.THE_RE.sub("", mu.group(1)).strip()
+        out["ability_or_spell"] = nm
+        if mu.group(3):
+            out["target"] = battle_stats.THE_RE.sub("", mu.group(3)).strip()
+        if b:
+            mt = battle_stats.P_TAKES.match(b)
+            mrec = battle_stats.P_RECOVERS.match(b)
+            if mt:
+                out["target"] = battle_stats.THE_RE.sub("", mt.group(1)).strip()
+                out["value"] = int(mt.group(2))
+            elif mrec:
+                out["event_type"] = "cure"
+                out["target"] = battle_stats.THE_RE.sub("", mrec.group(1)).strip()
+                out["value"] = int(mrec.group(2))
+        return out
+    mcast = battle_stats.P_CASTS.match(a)
+    if mcast:
+        out["event_type"] = "spell"
+        out["actor"] = battle_stats.THE_RE.sub("", mcast.group(1)).strip()
+        out["ability_or_spell"] = mcast.group(2)
+        if b:
+            mrec = battle_stats.P_RECOVERS.match(b)
+            mt = battle_stats.P_TAKES.match(b)
+            mg = battle_stats.P_GAINS.match(b)
+            ma = battle_stats.P_AFFLICT.match(b)
+            mres = battle_stats.P_RESISTS.match(b)
+            if mrec:
+                out["event_type"] = "cure"
+                out["target"] = battle_stats.THE_RE.sub("", mrec.group(1)).strip()
+                out["value"] = int(mrec.group(2))
+            elif mt:
+                out["target"] = battle_stats.THE_RE.sub("", mt.group(1)).strip()
+                out["value"] = int(mt.group(2))
+            elif mg:
+                out["event_type"] = "buff"
+                out["target"] = battle_stats.THE_RE.sub("", mg.group(1)).strip()
+            elif ma or mres:
+                out["event_type"] = "enfeeble"
+                out["target"] = battle_stats.THE_RE.sub("", (ma or mres).group(1)).strip()
+        return out
+    mt = battle_stats.P_TAKES.match(a)
+    if mt:
+        out["event_type"] = "damage"
+        out["target"] = battle_stats.THE_RE.sub("", mt.group(1)).strip()
+        out["value"] = int(mt.group(2))
+        return out
+    mrec = battle_stats.P_RECOVERS.match(a)
+    if mrec:
+        out["event_type"] = "cure"
+        out["target"] = battle_stats.THE_RE.sub("", mrec.group(1)).strip()
+        out["value"] = int(mrec.group(2))
+        return out
+    madd = battle_stats.P_ADDL.match(a)
+    if madd:
+        out["event_type"] = "damage"
+        out["target"] = battle_stats.THE_RE.sub("", madd.group(1)).strip()
+        out["value"] = int(madd.group(2))
+        out["meta"]["sub"] = "addl"
+        return out
+    msc = battle_stats.P_SC.match(a)
+    if msc:
+        out["event_type"] = "ws"
+        out["ability_or_spell"] = msc.group(1)
+        out["meta"]["sub"] = "sc"
+        if b:
+            mt2 = battle_stats.P_TAKES.match(b)
+            if mt2:
+                out["target"] = battle_stats.THE_RE.sub("", mt2.group(1)).strip()
+                out["value"] = int(mt2.group(2))
+        return out
+    if battle_stats.P_GAINS.match(a):
+        mg = battle_stats.P_GAINS.match(a)
+        out["event_type"] = "buff"
+        out["target"] = battle_stats.THE_RE.sub("", mg.group(1)).strip()
+        out["ability_or_spell"] = mg.group(2)
+        return out
+    if battle_stats.P_AFFLICT.match(a) or battle_stats.P_RESISTS.match(a) or battle_stats.P_NOEFFECT.match(a):
+        out["event_type"] = "enfeeble"
+        return out
+
+    # Progression, currencies, drops, RoE, rings, chat
+    if _RE_ROE.search(a):
+        out["event_type"] = "roe"
+        return out
+    mcp = _RE_CP.search(a)
+    if mcp:
+        out["event_type"] = "cp"
+        out["value"] = _int_val(mcp.group(1))
+        return out
+    mlp = _RE_LP.search(a)
+    if mlp:
+        out["event_type"] = "lp"
+        out["value"] = _int_val(mlp.group(1))
+        return out
+    msp = _RE_SPARKS.search(a)
+    if msp:
+        out["event_type"] = "sparks"
+        out["value"] = _int_val(msp.group(1))
+        return out
+    macc = _RE_ACCOLADES.search(a)
+    if macc:
+        out["event_type"] = "accolades"
+        out["value"] = _int_val(macc.group(1))
+        return out
+    if _RE_JP.search(a):
+        out["event_type"] = "jp"
+        return out
+    if _RE_MERIT.search(a):
+        out["event_type"] = "merit"
+        return out
+    if _RE_RING.search(a):
+        out["event_type"] = "ring"
+        return out
+    mdr = _RE_DROP.search(a)
+    if mdr:
+        out["event_type"] = "drop"
+        out["ability_or_spell"] = mdr.group(1).strip()
+        return out
+    if _RE_CHAT.match(a):
+        out["event_type"] = "chat"
+        return out
+    return out
+
+
+def _archive_dest_path(archive_dir, filename):
+    """Pick a collision-free destination path inside archive_dir (never overwrites)."""
+    dest = os.path.join(archive_dir, filename)
+    if not os.path.exists(dest):
+        return dest
+    stem, ext = os.path.splitext(filename)
+    n = 2
+    while True:
+        cand = os.path.join(archive_dir, "%s (%d)%s" % (stem, n, ext))
+        if not os.path.exists(cand):
+            return cand
+        n += 1
+
+
+class _DbJobResolver:
+    """JobResolver backed by section_snapshots in SQLite (with optional disk fallback)."""
+
+    def __init__(self, status_payload, job_history_payload):
+        self.char_job = None
+        if isinstance(status_payload, dict):
+            mj = status_payload.get("mainJob")
+            if isinstance(mj, dict) and isinstance(mj.get("abbr"), str) and mj["abbr"]:
+                self.char_job = mj["abbr"]
+        self.history = []
+        if isinstance(job_history_payload, dict) and isinstance(job_history_payload.get("entries"), list):
+            for e in job_history_payload["entries"]:
+                if not isinstance(e, dict):
+                    continue
+                raw_at = e.get("timestamp") or e.get("at")
+                ts = None
+                if isinstance(raw_at, str) and len(raw_at) >= 19:
+                    try:
+                        ts = datetime.datetime.strptime(raw_at[:19], "%Y-%m-%dT%H:%M:%S").timestamp()
+                    except ValueError:
+                        ts = None
+                mj_raw = e.get("mainJob")
+                mj = mj_raw.get("abbr") if isinstance(mj_raw, dict) else e.get("main")
+                if ts is not None and isinstance(mj, str) and mj:
+                    self.history.append((ts, mj))
+            self.history.sort(key=lambda x: x[0])
+
+    def job_at(self, date_str, start_ts):
+        if self.history and date_str and start_ts is not None:
+            try:
+                y, m, d = (int(p) for p in date_str.split("-"))
+                dt = datetime.datetime(y, m, d) + datetime.timedelta(seconds=int(start_ts))
+                t = dt.timestamp()
+            except (ValueError, OverflowError, OSError):
+                t = None
+            if t is not None:
+                found = None
+                for hts, job in self.history:
+                    if hts <= t:
+                        found = job
+                    else:
+                        break
+                if found:
+                    return found
+        return self.char_job
+
+    def assign(self, parsed):
+        parsed["job"] = self.char_job
+        for f in parsed["fights"]:
+            f["job"] = self.job_at(parsed.get("date"), f.get("start_ts"))
+
+
+class CharacterDB:
+    """Thread-safe shared SQLite store for all characters, snapshots, log_events, and derived fights."""
+
+    def __init__(self, db_path):
+        self.path = os.path.abspath(db_path)
+        self._lock = threading.RLock()
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        self._conn = sqlite3.connect(self.path, check_same_thread=False, timeout=10.0)
+        self._conn.row_factory = sqlite3.Row
+        with self._lock:
+            self._conn.execute("PRAGMA journal_mode=WAL")
+            self._conn.execute("PRAGMA busy_timeout=5000")
+            self._conn.execute("PRAGMA foreign_keys=ON")
+            self._migrate()
+
+    def close(self):
+        with self._lock:
+            if self._conn is not None:
+                self._conn.close()
+                self._conn = None
+
+    def _migrate(self):
+        c = self._conn
+        c.execute(
+            "CREATE TABLE IF NOT EXISTS schema_version ("
+            "  version INTEGER PRIMARY KEY,"
+            "  applied_at TEXT NOT NULL"
+            ")"
+        )
+        row = c.execute("SELECT MAX(version) AS v FROM schema_version").fetchone()
+        cur = int(row["v"]) if row and row["v"] is not None else 0
+        if cur < 1:
+            c.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS characters (
+                    character_key TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    server TEXT,
+                    folder_name TEXT,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    meta_json TEXT NOT NULL DEFAULT '{}'
+                );
+
+                CREATE TABLE IF NOT EXISTS section_snapshots (
+                    character_key TEXT NOT NULL,
+                    section TEXT NOT NULL,
+                    captured_at TEXT,
+                    source TEXT,
+                    sha256 TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    PRIMARY KEY (character_key, section),
+                    FOREIGN KEY (character_key) REFERENCES characters(character_key) ON DELETE CASCADE
+                );
+
+                CREATE TABLE IF NOT EXISTS section_history (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    character_key TEXT NOT NULL,
+                    section TEXT NOT NULL,
+                    captured_at TEXT,
+                    source TEXT,
+                    sha256 TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    recorded_at TEXT NOT NULL,
+                    FOREIGN KEY (character_key) REFERENCES characters(character_key) ON DELETE CASCADE
+                );
+                CREATE INDEX IF NOT EXISTS idx_section_history_char_sec
+                    ON section_history (character_key, section, id);
+
+                CREATE TABLE IF NOT EXISTS ingested_logs (
+                    character_key TEXT NOT NULL,
+                    source_file TEXT NOT NULL,
+                    log_date TEXT,
+                    sha256 TEXT NOT NULL,
+                    line_count INTEGER NOT NULL DEFAULT 0,
+                    has_ts INTEGER NOT NULL DEFAULT 0,
+                    size_bytes INTEGER NOT NULL DEFAULT 0,
+                    archived_path TEXT,
+                    ingested_at TEXT NOT NULL,
+                    PRIMARY KEY (character_key, source_file),
+                    FOREIGN KEY (character_key) REFERENCES characters(character_key) ON DELETE CASCADE
+                );
+
+                CREATE TABLE IF NOT EXISTS log_events (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    character_key TEXT NOT NULL,
+                    event_ts TEXT,
+                    event_date TEXT,
+                    source_file TEXT NOT NULL,
+                    line_no INTEGER NOT NULL,
+                    dedup_hash TEXT NOT NULL UNIQUE,
+                    zone TEXT,
+                    main_job TEXT,
+                    sub_job TEXT,
+                    event_type TEXT NOT NULL,
+                    actor TEXT,
+                    target TEXT,
+                    ability_or_spell TEXT,
+                    value INTEGER,
+                    meta_json TEXT NOT NULL DEFAULT '{}',
+                    raw_text TEXT NOT NULL,
+                    FOREIGN KEY (character_key) REFERENCES characters(character_key) ON DELETE CASCADE
+                );
+                CREATE INDEX IF NOT EXISTS idx_log_events_char_file
+                    ON log_events (character_key, source_file, line_no, id);
+                CREATE INDEX IF NOT EXISTS idx_log_events_char_type
+                    ON log_events (character_key, event_type, event_date);
+
+                CREATE TABLE IF NOT EXISTS fights (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    character_key TEXT NOT NULL,
+                    source_file TEXT NOT NULL,
+                    fight_no INTEGER NOT NULL,
+                    log_date TEXT,
+                    area TEXT,
+                    bf TEXT,
+                    label TEXT NOT NULL,
+                    tier TEXT NOT NULL,
+                    kills INTEGER NOT NULL DEFAULT 0,
+                    party_dmg INTEGER NOT NULL DEFAULT 0,
+                    enemy_dmg INTEGER NOT NULL DEFAULT 0,
+                    combat_events INTEGER NOT NULL DEFAULT 0,
+                    start_ts INTEGER,
+                    end_ts INTEGER,
+                    char_job TEXT,
+                    trusts_json TEXT NOT NULL DEFAULT '[]',
+                    enemies_json TEXT NOT NULL DEFAULT '[]',
+                    parsed_json TEXT NOT NULL DEFAULT '{}',
+                    UNIQUE (character_key, source_file, fight_no),
+                    FOREIGN KEY (character_key) REFERENCES characters(character_key) ON DELETE CASCADE
+                );
+                CREATE INDEX IF NOT EXISTS idx_fights_char_file
+                    ON fights (character_key, source_file, fight_no);
+
+                CREATE TABLE IF NOT EXISTS fight_participants (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    fight_id INTEGER NOT NULL,
+                    character_key TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    is_char INTEGER NOT NULL DEFAULT 0,
+                    job TEXT,
+                    role TEXT,
+                    dmg INTEGER NOT NULL DEFAULT 0,
+                    taken INTEGER NOT NULL DEFAULT 0,
+                    healed INTEGER NOT NULL DEFAULT 0,
+                    ws INTEGER NOT NULL DEFAULT 0,
+                    sc INTEGER NOT NULL DEFAULT 0,
+                    mb INTEGER NOT NULL DEFAULT 0,
+                    deaths INTEGER NOT NULL DEFAULT 0,
+                    FOREIGN KEY (fight_id) REFERENCES fights(id) ON DELETE CASCADE
+                );
+                CREATE INDEX IF NOT EXISTS idx_fight_participants_fight
+                    ON fight_participants (fight_id);
+
+                CREATE TABLE IF NOT EXISTS fight_enemies (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    fight_id INTEGER NOT NULL,
+                    character_key TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    kills INTEGER NOT NULL DEFAULT 0,
+                    dmg_dealt INTEGER NOT NULL DEFAULT 0,
+                    dmg_taken INTEGER NOT NULL DEFAULT 0,
+                    FOREIGN KEY (fight_id) REFERENCES fights(id) ON DELETE CASCADE
+                );
+                CREATE INDEX IF NOT EXISTS idx_fight_enemies_fight
+                    ON fight_enemies (fight_id);
+                """
+            )
+            c.execute(
+                "INSERT INTO schema_version (version, applied_at) VALUES (?, ?)",
+                (1, _utc_now()),
+            )
+            c.commit()
+
+    def schema_version(self):
+        with self._lock:
+            row = self._conn.execute("SELECT MAX(version) AS v FROM schema_version").fetchone()
+            return int(row["v"]) if row and row["v"] is not None else 0
+
+    # -------------------------------------------------------------- characters
+    def upsert_character(self, character_key, name=None, server=None, folder_name=None, meta=None):
+        if not valid_character_key(character_key):
+            raise ValueError("invalid character_key")
+        now = _utc_now()
+        nm = name or character_key
+        meta_s = json.dumps(meta or {}, sort_keys=True)
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT character_key, name, server, folder_name, meta_json FROM characters WHERE character_key = ?",
+                (character_key,),
+            ).fetchone()
+            if row is None:
+                self._conn.execute(
+                    "INSERT INTO characters (character_key, name, server, folder_name, created_at, updated_at, meta_json) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (character_key, nm, server, folder_name, now, now, meta_s),
+                )
+            else:
+                self._conn.execute(
+                    "UPDATE characters SET name = ?, server = COALESCE(?, server), "
+                    "folder_name = COALESCE(?, folder_name), updated_at = ?, meta_json = ? "
+                    "WHERE character_key = ?",
+                    (name or row["name"], server, folder_name, now, meta_s if meta is not None else row["meta_json"], character_key),
+                )
+            self._conn.commit()
+
+    def list_characters(self):
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT character_key, name, server, folder_name, created_at, updated_at, meta_json "
+                "FROM characters ORDER BY name COLLATE NOCASE"
+            ).fetchall()
+            out = []
+            for r in rows:
+                out.append({
+                    "key": r["character_key"],
+                    "name": r["name"],
+                    "server": r["server"],
+                    "folder_name": r["folder_name"],
+                    "created_at": r["created_at"],
+                    "updated_at": r["updated_at"],
+                    "meta": json.loads(r["meta_json"] or "{}"),
+                })
+            return out
+
+    def get_character(self, character_key):
+        with self._lock:
+            r = self._conn.execute(
+                "SELECT character_key, name, server, folder_name, created_at, updated_at, meta_json "
+                "FROM characters WHERE character_key = ?",
+                (character_key,),
+            ).fetchone()
+            if not r:
+                return None
+            return {
+                "key": r["character_key"],
+                "name": r["name"],
+                "server": r["server"],
+                "folder_name": r["folder_name"],
+                "created_at": r["created_at"],
+                "updated_at": r["updated_at"],
+                "meta": json.loads(r["meta_json"] or "{}"),
+            }
+
+    # -------------------------------------------------------------- snapshots
+    def upsert_snapshot(self, character_key, section, payload, captured_at=None, source=None, char_name=None):
+        if not valid_character_key(character_key):
+            raise ValueError("invalid character_key")
+        if not valid_section_name(section):
+            raise ValueError("invalid section")
+        if not isinstance(payload, (dict, list)):
+            raise ValueError("payload must be JSON object or array")
+        payload_json = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+        sha = _sha256_text(payload_json)
+        now = _utc_now()
+        cap = captured_at
+        if not cap and isinstance(payload, dict):
+            cap = payload.get("updatedAt") or payload.get("capturedAt")
+        src = source or (payload.get("source") if isinstance(payload, dict) else None)
+        with self._lock:
+            if not self.get_character(character_key):
+                self.upsert_character(character_key, name=char_name or character_key)
+            prev = self._conn.execute(
+                "SELECT sha256 FROM section_snapshots WHERE character_key = ? AND section = ?",
+                (character_key, section),
+            ).fetchone()
+            changed = (prev is None) or (prev["sha256"] != sha)
+            self._conn.execute(
+                "INSERT INTO section_snapshots (character_key, section, captured_at, source, sha256, payload_json, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?) "
+                "ON CONFLICT(character_key, section) DO UPDATE SET "
+                "captured_at = excluded.captured_at, source = excluded.source, "
+                "sha256 = excluded.sha256, payload_json = excluded.payload_json, updated_at = excluded.updated_at",
+                (character_key, section, cap, src, sha, payload_json, now),
+            )
+            if changed:
+                self._conn.execute(
+                    "INSERT INTO section_history (character_key, section, captured_at, source, sha256, payload_json, recorded_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (character_key, section, cap, src, sha, payload_json, now),
+                )
+            self._conn.commit()
+            return {"changed": changed, "sha256": sha}
+
+    def get_snapshot(self, character_key, section):
+        with self._lock:
+            r = self._conn.execute(
+                "SELECT payload_json, captured_at, source, sha256, updated_at "
+                "FROM section_snapshots WHERE character_key = ? AND section = ?",
+                (character_key, section),
+            ).fetchone()
+            if not r:
+                return None
+            return {
+                "section": section,
+                "payload": json.loads(r["payload_json"]),
+                "captured_at": r["captured_at"],
+                "source": r["source"],
+                "sha256": r["sha256"],
+                "updated_at": r["updated_at"],
+            }
+
+    def get_snapshot_payload(self, character_key, section):
+        s = self.get_snapshot(character_key, section)
+        return s["payload"] if s else None
+
+    def list_snapshots(self, character_key):
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT section, captured_at, source, sha256, updated_at "
+                "FROM section_snapshots WHERE character_key = ? ORDER BY section",
+                (character_key,),
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    def job_resolver(self, character_key):
+        return _DbJobResolver(
+            self.get_snapshot_payload(character_key, "status"),
+            self.get_snapshot_payload(character_key, "job_history"),
+        )
+
+    # -------------------------------------------------------------- log_events + fights
+    def ingest_log_lines(self, character_key, source_file, lines, ref=None, log_date=None,
+                         char_name=None, rebuild=True, base_line_no=1, size_bytes=None):
+        """Idempotently insert raw log lines into log_events and optionally rebuild derived fights.
+        lines: list of str (decoded UTF-8 lines) OR dicts {line_no?, text?, text_b64?}.
+        Returns {inserted, skipped, total, fights}."""
+        if not valid_character_key(character_key):
+            raise ValueError("invalid character_key")
+        if not source_file or "/" in source_file or "\\" in source_file or ".." in source_file:
+            raise ValueError("invalid source_file")
+        date_str = log_date or battle_stats.log_date_from_name(source_file) or datetime.date.today().isoformat()
+        with self._lock:
+            ch = self.get_character(character_key)
+            if not ch:
+                self.upsert_character(character_key, name=char_name or character_key)
+                ch = self.get_character(character_key)
+            cname = char_name or ch["name"]
+            status_p = self.get_snapshot_payload(character_key, "status") or {}
+            mj = (status_p.get("mainJob") or {}).get("abbr") if isinstance(status_p, dict) else None
+            sj = (status_p.get("subJob") or {}).get("abbr") if isinstance(status_p, dict) else None
+
+            # Determine next line_no for append batches when line_no is not explicitly supplied
+            row_max = self._conn.execute(
+                "SELECT COALESCE(MAX(line_no), 0) AS mx FROM log_events WHERE character_key = ? AND source_file = ?",
+                (character_key, source_file),
+            ).fetchone()
+            next_ln = max(int(row_max["mx"]) + 1, int(base_line_no))
+
+            cur_zone = None
+            last_z = self._conn.execute(
+                "SELECT zone FROM log_events WHERE character_key = ? AND source_file = ? AND zone IS NOT NULL "
+                "ORDER BY line_no DESC, id DESC LIMIT 1",
+                (character_key, source_file),
+            ).fetchone()
+            if last_z:
+                cur_zone = last_z["zone"]
+
+            inserted = 0
+            skipped = 0
+            has_ts_any = False
+            occ_counts = collections.Counter()
+
+            rows_to_insert = []
+            for idx, item in enumerate(lines):
+                if isinstance(item, dict):
+                    if item.get("text_b64") is not None:
+                        raw_bytes = base64.b64decode(item["text_b64"])
+                        raw_text = battle_stats.decode_log(raw_bytes)
+                    else:
+                        raw_text = str(item.get("text", ""))
+                    ln = item.get("line_no")
+                    explicit_ln = isinstance(ln, int) and ln > 0
+                else:
+                    raw_text = str(item)
+                    explicit_ln = True
+                    ln = base_line_no + idx
+
+                raw_text = raw_text.rstrip("\r\n")
+                if not raw_text:
+                    continue
+
+                if explicit_ln:
+                    dedup_key = "%s\0%s\0%d\0%s" % (character_key, source_file, ln, raw_text)
+                    use_ln = ln
+                else:
+                    occ_counts[raw_text] += 1
+                    dedup_key = "%s\0%s\0live\0%s\0%d" % (character_key, source_file, raw_text, occ_counts[raw_text])
+                    use_ln = next_ln
+                    next_ln += 1
+
+                dh = _sha256_text(dedup_key)
+                info = classify_log_line(raw_text, cname, ref)
+                if info["zone"]:
+                    cur_zone = info["zone"]
+                if info["ts_hms"]:
+                    has_ts_any = True
+                    event_ts = "%sT%s" % (date_str, info["ts_hms"])
+                else:
+                    event_ts = None
+
+                rows_to_insert.append((
+                    character_key, event_ts, date_str, source_file, use_ln, dh,
+                    cur_zone, mj, sj, info["event_type"], info["actor"], info["target"],
+                    info["ability_or_spell"], info["value"],
+                    json.dumps(info["meta"], sort_keys=True) if info["meta"] else "{}",
+                    raw_text,
+                ))
+
+            for r in rows_to_insert:
+                cur = self._conn.execute(
+                    "INSERT OR IGNORE INTO log_events "
+                    "(character_key, event_ts, event_date, source_file, line_no, dedup_hash, "
+                    " zone, main_job, sub_job, event_type, actor, target, ability_or_spell, value, meta_json, raw_text) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    r,
+                )
+                if cur.rowcount > 0:
+                    inserted += 1
+                else:
+                    skipped += 1
+
+            # Update ingested_logs summary
+            tot_row = self._conn.execute(
+                "SELECT COUNT(*) AS n, SUM(CASE WHEN event_ts IS NOT NULL THEN 1 ELSE 0 END) AS hts "
+                "FROM log_events WHERE character_key = ? AND source_file = ?",
+                (character_key, source_file),
+            ).fetchone()
+            total_lines = int(tot_row["n"])
+            has_ts_flag = 1 if (has_ts_any or int(tot_row["hts"] or 0) > 0) else 0
+            fhash = _sha256_text("%s:%d:%s" % (source_file, total_lines, date_str))
+            self._conn.execute(
+                "INSERT INTO ingested_logs (character_key, source_file, log_date, sha256, line_count, has_ts, size_bytes, ingested_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
+                "ON CONFLICT(character_key, source_file) DO UPDATE SET "
+                "log_date = COALESCE(excluded.log_date, ingested_logs.log_date), "
+                "sha256 = excluded.sha256, line_count = excluded.line_count, "
+                "has_ts = MAX(ingested_logs.has_ts, excluded.has_ts), "
+                "size_bytes = CASE WHEN excluded.size_bytes > 0 THEN excluded.size_bytes ELSE ingested_logs.size_bytes END, "
+                "ingested_at = excluded.ingested_at",
+                (character_key, source_file, date_str, fhash, total_lines, has_ts_flag, int(size_bytes or 0), _utc_now()),
+            )
+
+            fights_count = 0
+            if rebuild and (inserted > 0 or self._fights_missing(character_key, source_file)):
+                fights_count = self._rebuild_fights_locked(character_key, source_file, cname, date_str, ref)
+            else:
+                fc = self._conn.execute(
+                    "SELECT COUNT(*) AS n FROM fights WHERE character_key = ? AND source_file = ?",
+                    (character_key, source_file),
+                ).fetchone()
+                fights_count = int(fc["n"])
+            self._conn.commit()
+            return {"inserted": inserted, "skipped": skipped, "total": total_lines, "fights": fights_count}
+
+    def _fights_missing(self, character_key, source_file):
+        r = self._conn.execute(
+            "SELECT COUNT(*) AS n FROM fights WHERE character_key = ? AND source_file = ?",
+            (character_key, source_file),
+        ).fetchone()
+        return int(r["n"]) == 0
+
+    def rebuild_fights(self, character_key, source_file, ref=None, char_name=None):
+        """Deterministically rebuild derived fights, fight_participants, fight_enemies from log_events."""
+        with self._lock:
+            ch = self.get_character(character_key)
+            cname = char_name or (ch["name"] if ch else character_key)
+            lr = self._conn.execute(
+                "SELECT log_date FROM ingested_logs WHERE character_key = ? AND source_file = ?",
+                (character_key, source_file),
+            ).fetchone()
+            date_str = (lr["log_date"] if lr else None) or battle_stats.log_date_from_name(source_file)
+            n = self._rebuild_fights_locked(character_key, source_file, cname, date_str, ref)
+            self._conn.commit()
+            return n
+
+    def _rebuild_fights_locked(self, character_key, source_file, char_name, date_str, ref):
+        rows = self._conn.execute(
+            "SELECT raw_text FROM log_events WHERE character_key = ? AND source_file = ? "
+            "ORDER BY line_no ASC, id ASC",
+            (character_key, source_file),
+        ).fetchall()
+        text = "\n".join(r["raw_text"] for r in rows)
+        parsed = battle_stats.parse_log(text, char_name, ref, file_name=source_file, file_date=date_str)
+        resolver = self.job_resolver(character_key)
+        parsed["job"] = resolver.char_job
+
+        # Group events by fight id
+        ev_by_fight = collections.defaultdict(list)
+        for e in parsed["events"]:
+            ev_by_fight[e["f"]].append(e)
+
+        # Delete existing derived rows for this (character_key, source_file)
+        self._conn.execute(
+            "DELETE FROM fights WHERE character_key = ? AND source_file = ?",
+            (character_key, source_file),
+        )
+
+        ck = battle_stats.pkey(char_name)
+        for f in parsed["fights"]:
+            fjob = resolver.job_at(parsed.get("date"), f.get("start_ts"))
+            f["job"] = fjob
+            fevs = ev_by_fight.get(f["id"], [])
+            # Store compact fight-level parsed payload so build_stats/build_curve can read directly from DB
+            blob = {
+                "events": fevs,
+                "areas": parsed["areas"],
+                "party": parsed["party"],
+                "foes": parsed["foes"],
+                "article": parsed["article"],
+                "summoned": parsed["summoned"],
+                "has_ts": parsed["has_ts"],
+                "lines": parsed["lines"],
+            }
+            cur = self._conn.execute(
+                "INSERT INTO fights "
+                "(character_key, source_file, fight_no, log_date, area, bf, label, tier, kills, "
+                " party_dmg, enemy_dmg, combat_events, start_ts, end_ts, char_job, trusts_json, enemies_json, parsed_json) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    character_key, source_file, f["id"], parsed.get("date"),
+                    f.get("area"), f.get("bf"), f["label"], f["tier"],
+                    int(f["kills"]), int(f["party_dmg"]), int(f["enemy_dmg"]), int(f["combat_events"]),
+                    f.get("start_ts"), f.get("end_ts"), fjob,
+                    json.dumps(f.get("trusts") or []),
+                    json.dumps(f.get("enemies") or []),
+                    json.dumps(blob, separators=(",", ":")),
+                ),
+            )
+            fight_id = cur.lastrowid
+
+            # Populate fight_participants (character + trusts, strictly separated by is_char)
+            mstats = battle_stats._member_stats(fevs, ref)
+            seen_names = set()
+            for actor_name, m in mstats.items():
+                is_char = 1 if battle_stats.pkey(actor_name) == ck else 0
+                dnm = battle_stats.dname(actor_name, ref)
+                seen_names.add(dnm)
+                tref = None if is_char else battle_stats._trust_of(actor_name, ref, parsed.get("summoned"))
+                job = fjob if is_char else (tref["job"] if tref else None)
+                role = None if is_char else (tref["role"] if tref else None)
+                self._conn.execute(
+                    "INSERT INTO fight_participants "
+                    "(fight_id, character_key, name, is_char, job, role, dmg, taken, healed, ws, sc, mb, deaths) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        fight_id, character_key, dnm, is_char, job, role,
+                        int(m["dmg"]), int(m["taken"]), int(m["healed"]),
+                        int(m["ws"]), int(m["sc"]), int(m["mb"]), int(m["ko"]),
+                    ),
+                )
+            # Also record carried-forward trusts that had 0 combat events in this short kill
+            for tname in (f.get("trusts") or []):
+                if tname not in seen_names:
+                    tref = battle_stats._trust_of(tname, ref, parsed.get("summoned"))
+                    self._conn.execute(
+                        "INSERT INTO fight_participants "
+                        "(fight_id, character_key, name, is_char, job, role, dmg, taken, healed, ws, sc, mb, deaths) "
+                        "VALUES (?, ?, ?, 0, ?, ?, 0, 0, 0, 0, 0, 0, 0)",
+                        (fight_id, character_key, tname, tref["job"] if tref else None, tref["role"] if tref else None),
+                    )
+
+            # Populate fight_enemies
+            ekills = collections.Counter(e["e"] for e in fevs if e["k"] == "defeat" and e.get("e"))
+            edmg_taken = collections.Counter()
+            edmg_dealt = collections.Counter()
+            for e in fevs:
+                if e["k"] == "dmg" and e.get("e"):
+                    edmg_taken[e["e"]] += e["amt"]
+                elif e["k"] == "hit" and e.get("e"):
+                    edmg_dealt[e["e"]] += e["amt"]
+            for ename in (f.get("enemies") or []):
+                self._conn.execute(
+                    "INSERT INTO fight_enemies (fight_id, character_key, name, kills, dmg_dealt, dmg_taken) "
+                    "VALUES (?, ?, ?, ?, ?, ?)",
+                    (fight_id, character_key, ename, int(ekills[ename]), int(edmg_dealt[ename]), int(edmg_taken[ename])),
+                )
+        return len(parsed["fights"])
+
+    # -------------------------------------------------------------- DB-backed reads
+    def list_ingested_logs(self, character_key):
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT source_file, log_date, line_count, has_ts, size_bytes, archived_path, ingested_at "
+                "FROM ingested_logs WHERE character_key = ? ORDER BY log_date DESC, source_file DESC",
+                (character_key,),
+            ).fetchall()
+            return [
+                {
+                    "name": r["source_file"],
+                    "date": r["log_date"],
+                    "lines": int(r["line_count"]),
+                    "timestamps": bool(r["has_ts"]),
+                    "size": int(r["size_bytes"]),
+                    "archived_path": r["archived_path"],
+                    "ingested_at": r["ingested_at"],
+                }
+                for r in rows
+            ]
+
+    def get_parsed_logs(self, character_key, ref=None, names=None, date_from=None, date_to=None):
+        """Reconstruct battle_stats.parse_log-compatible dicts directly from SQLite (no raw .log file reads)."""
+        with self._lock:
+            ch = self.get_character(character_key)
+            cname = ch["name"] if ch else character_key
+            resolver = self.job_resolver(character_key)
+            sql = "SELECT source_file, log_date, line_count, has_ts FROM ingested_logs WHERE character_key = ?"
+            params = [character_key]
+            if date_from:
+                sql += " AND log_date >= ?"
+                params.append(date_from)
+            if date_to:
+                sql += " AND log_date <= ?"
+                params.append(date_to)
+            sql += " ORDER BY log_date ASC, LOWER(source_file) ASC"
+            log_rows = self._conn.execute(sql, params).fetchall()
+            if names is not None:
+                want = set(names)
+                log_rows = [r for r in log_rows if r["source_file"] in want]
+
+            out = []
+            for lr in log_rows:
+                sf = lr["source_file"]
+                frows = self._conn.execute(
+                    "SELECT fight_no, log_date, area, bf, label, tier, kills, party_dmg, enemy_dmg, "
+                    "       combat_events, start_ts, end_ts, char_job, trusts_json, enemies_json, parsed_json "
+                    "FROM fights WHERE character_key = ? AND source_file = ? ORDER BY fight_no ASC",
+                    (character_key, sf),
+                ).fetchall()
+                fights = []
+                events = []
+                areas = []
+                party = set()
+                foes = set()
+                article = {}
+                summoned = set()
+                has_ts = bool(lr["has_ts"])
+                line_count = int(lr["line_count"])
+                for fr in frows:
+                    blob = json.loads(fr["parsed_json"] or "{}")
+                    if not areas and blob.get("areas"):
+                        areas = blob["areas"]
+                    party.update(blob.get("party") or [])
+                    foes.update(blob.get("foes") or [])
+                    for k, v in (blob.get("article") or {}).items():
+                        article[k] = v
+                    summoned.update(blob.get("summoned") or [])
+                    events.extend(blob.get("events") or [])
+                    fights.append({
+                        "id": int(fr["fight_no"]),
+                        "area": fr["area"],
+                        "bf": fr["bf"],
+                        "label": fr["label"],
+                        "enemies": json.loads(fr["enemies_json"] or "[]"),
+                        "tier": fr["tier"],
+                        "kills": int(fr["kills"]),
+                        "party_dmg": int(fr["party_dmg"]),
+                        "enemy_dmg": int(fr["enemy_dmg"]),
+                        "combat_events": int(fr["combat_events"]),
+                        "start_ts": fr["start_ts"],
+                        "end_ts": fr["end_ts"],
+                        "job": fr["char_job"] or resolver.char_job,
+                        "trusts": json.loads(fr["trusts_json"] or "[]"),
+                    })
+                out.append({
+                    "name": sf,
+                    "date": lr["log_date"],
+                    "has_ts": has_ts,
+                    "lines": line_count,
+                    "events": events,
+                    "fights": fights,
+                    "areas": areas,
+                    "party": sorted(party),
+                    "foes": sorted(foes),
+                    "article": article,
+                    "char": cname,
+                    "summoned": sorted(summoned),
+                    "job": resolver.char_job,
+                })
+            return out
+
+    # -------------------------------------------------------------- disk import + archiving
+    def import_character_dir(self, character_key, data_dir, ref=None, char_info=None, archive_logs=True):
+        """Idempotently import all *.json, bags/*.json, and logs/*.log from a character's data dir.
+        Once a .log file is fully committed into SQLite with 0 errors and archive_logs=True,
+        moves it into <data_dir>/logs/archive/ (never overwrites, never deletes)."""
+        if not valid_character_key(character_key) or not os.path.isdir(data_dir):
+            return {"snapshots": 0, "logs_imported": 0, "logs_archived": 0, "errors": []}
+
+        cinfo = char_info if isinstance(char_info, dict) else {}
+        cname = cinfo.get("name") or character_key
+        self.upsert_character(
+            character_key,
+            name=cname,
+            server=cinfo.get("server"),
+            folder_name=os.path.basename(data_dir),
+            meta={k: v for k, v in cinfo.items() if k not in ("key", "name", "server")},
+        )
+
+        snaps = 0
+        errors = []
+        # 1. Import top-level section JSONs
+        for sec in sorted(SECTION_NAMES):
+            p = os.path.join(data_dir, sec + ".json")
+            if not os.path.isfile(p):
+                continue
+            try:
+                with open(p, "r", encoding="utf-8") as fh:
+                    payload = json.load(fh)
+                self.upsert_snapshot(character_key, sec, payload, source="disk-import", char_name=cname)
+                snaps += 1
+            except (OSError, ValueError) as exc:
+                errors.append("%s.json: %s" % (sec, exc))
+
+        # 2. Import bags/*.json as bag:<name>
+        bags_dir = os.path.join(data_dir, "bags")
+        if os.path.isdir(bags_dir):
+            for fn in sorted(os.listdir(bags_dir)):
+                if not fn.endswith(".json"):
+                    continue
+                bname = fn[:-5].lower()
+                sec = "bag:" + bname
+                if not valid_section_name(sec):
+                    continue
+                p = os.path.join(bags_dir, fn)
+                if not os.path.isfile(p):
+                    continue
+                try:
+                    with open(p, "r", encoding="utf-8") as fh:
+                        payload = json.load(fh)
+                    self.upsert_snapshot(character_key, sec, payload, source="disk-import", char_name=cname)
+                    snaps += 1
+                except (OSError, ValueError) as exc:
+                    errors.append("bags/%s: %s" % (fn, exc))
+
+        # 3. Import logs/*.log (strictly top-level logs/, NOT logs/archive/)
+        logs_dir = os.path.join(data_dir, "logs")
+        logs_imported = 0
+        logs_archived = 0
+        if os.path.isdir(logs_dir):
+            archive_dir = os.path.join(logs_dir, "archive")
+            for fn in sorted(os.listdir(logs_dir)):
+                if not battle_stats.LOG_NAME_RE.match(fn):
+                    continue
+                src_path = os.path.join(logs_dir, fn)
+                if not os.path.isfile(src_path) or os.path.islink(src_path):
+                    continue
+                try:
+                    with open(src_path, "rb") as _fh:
+                        raw_bytes = _fh.read()
+                    text = battle_stats.decode_log(raw_bytes)
+                    lines = text.splitlines()
+                    fdate = battle_stats.log_date_from_name(fn) or datetime.date.fromtimestamp(os.path.getmtime(src_path)).isoformat()
+                    self.ingest_log_lines(
+                        character_key, fn, lines, ref=ref, log_date=fdate,
+                        char_name=cname, rebuild=True, base_line_no=1, size_bytes=len(raw_bytes),
+                    )
+                    logs_imported += 1
+                    if archive_logs:
+                        os.makedirs(archive_dir, exist_ok=True)
+                        dest = _archive_dest_path(archive_dir, fn)
+                        shutil.move(src_path, dest)
+                        with self._lock:
+                            self._conn.execute(
+                                "UPDATE ingested_logs SET archived_path = ? WHERE character_key = ? AND source_file = ?",
+                                (os.path.basename(dest), character_key, fn),
+                            )
+                            self._conn.commit()
+                        logs_archived += 1
+                except (OSError, ValueError, sqlite3.Error) as exc:
+                    errors.append("logs/%s: %s" % (fn, exc))
+
+        return {"snapshots": snaps, "logs_imported": logs_imported, "logs_archived": logs_archived, "errors": errors}
+
+    def import_data_root(self, data_root, ref=None, archive_logs=True):
+        """Auto-import every character listed in <data_root>/characters.json."""
+        idx_path = os.path.join(data_root, "characters.json")
+        if not os.path.isfile(idx_path):
+            return {"characters": 0, "snapshots": 0, "logs_imported": 0, "logs_archived": 0, "errors": []}
+        try:
+            with open(idx_path, "r", encoding="utf-8") as _fh:
+                idx = json.load(_fh)
+        except (OSError, ValueError):
+            return {"characters": 0, "snapshots": 0, "logs_imported": 0, "logs_archived": 0, "errors": ["bad characters.json"]}
+        chars = idx.get("characters") if isinstance(idx, dict) else None
+        if not isinstance(chars, list):
+            return {"characters": 0, "snapshots": 0, "logs_imported": 0, "logs_archived": 0, "errors": []}
+        tot = {"characters": 0, "snapshots": 0, "logs_imported": 0, "logs_archived": 0, "errors": []}
+        real_root = os.path.realpath(data_root)
+        for c in chars:
+            if not isinstance(c, dict):
+                continue
+            key = c.get("key")
+            rel = c.get("dataDir")
+            if not valid_character_key(key) or not isinstance(rel, str):
+                continue
+            ddir = os.path.realpath(os.path.join(real_root, rel))
+            if not (ddir == real_root or ddir.startswith(real_root + os.sep)) or not os.path.isdir(ddir):
+                continue
+            res = self.import_character_dir(key, ddir, ref=ref, char_info=c, archive_logs=archive_logs)
+            tot["characters"] += 1
+            tot["snapshots"] += res["snapshots"]
+            tot["logs_imported"] += res["logs_imported"]
+            tot["logs_archived"] += res["logs_archived"]
+            tot["errors"].extend(res["errors"])
+        return tot

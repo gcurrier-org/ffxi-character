@@ -17,5 +17,9 @@
   ],
   "checkMagicBytes": true,
   "campaignTicker": true,
-  "campaignRegion": "eu"
+  "campaignRegion": "eu",
+  "characterDb": "",
+  "autoImportOnStartup": true,
+  "archiveImportedLogs": true,
+  "maxIngestBytes": 8388608
 }

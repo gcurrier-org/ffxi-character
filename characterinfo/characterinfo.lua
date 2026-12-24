@@ -18,7 +18,7 @@ and it never exports the server id, account data or the character's entity id.
 ]]
 _addon.name = 'CharacterInfo'
 _addon.author = 'FFXI Character Info contributors'
-_addon.version = '0.4.0'
+_addon.version = '0.5.0'
 _addon.commands = {'ci', 'characterinfo'}
 
 ---------------------------------------------------------------- debug trace (data/trace.log, only with debug = true)
@@ -151,6 +151,7 @@ local S = require('ci_store')
 crumb('require ci_store done')
 local JH = require('ci_jobhistory')
 local JL = require('ci_logger')
+local ING = require('ci_ingest')
 
 ---------------------------------------------------------------- settings
 local SECTION_ORDER = {'status', 'profile_stats', 'skills', 'equipment', 'merits', 'job_points', 'currencies',
@@ -173,7 +174,10 @@ local defaults = {
   announce_auto_updates = false,          -- true: one summary line after automatic updates too
   auto_checkparam = true,                 -- send /checkparam <me> once after the login delay and after a job change (debounced); result lines hidden from chat
   login_delay = 15,                       -- seconds after login / load while logged in before ANY active work (dirs, writes, flushes, requests); packets are buffered meanwhile
-  chat_log = JL.DEFAULT,                  -- 0.4.0: //ci log on|off. Saves every chat/battle line to <Name>-data/logs/<Name>_YYYY.MM.DD.log (Battle Stats reads it). Off until enabled.
+  chat_log = JL.DEFAULT,
+  ingest_enabled = ING.DEFAULT_ENABLED,
+  ingest_url = ING.DEFAULT_URL,
+  ingest_timeout = ING.DEFAULT_TIMEOUT,                  -- 0.4.0: //ci log on|off. Saves every chat/battle line to <Name>-data/logs/<Name>_YYYY.MM.DD.log (Battle Stats reads it). Off until enabled.
   debug = false,
   sections = {bags = true},
 }
@@ -439,12 +443,20 @@ local function build_ctx(trigger)
     end}
 end
 local function encode(doc) return J.encode(doc, settings.pretty_print and '  ' or nil) end
+local ingest = ING.new({
+  enabled = function() return settings.ingest_enabled ~= false end,
+  url = function() return settings.ingest_url or ING.DEFAULT_URL end,
+  timeout = function() return tonumber(settings.ingest_timeout) or ING.DEFAULT_TIMEOUT end,
+  now = os.clock,
+  encode_json = function(doc) return J.encode(doc) end,
+})
 local function write_doc(rel, key, doc, status)
   local body = encode(doc)
   local path = ch.dir .. '/' .. rel
   local ok, err = IO.write_atomic(path, body)
   if not ok then chat('write failed: ' .. rel .. ' (' .. tostring(err) .. ')', 123); return false end
   ch.manifest[key] = {path = rel, updatedAt = doc.updatedAt, status = status or 'ok'}
+  if ch and ch.key then ingest.push_snapshot(ch.key, ch.name, key, doc, doc.updatedAt) end
   return true
 end
 
@@ -1143,6 +1155,7 @@ end
 local chat_logger = JL.new({
   enabled = function() return settings.chat_log == true end,
   character = function() if active and ch then return {name = ch.name, dir = ch.dir} end return nil end,   -- follows the logged-in character; idle during the login window
+  on_lines = function(c, fname, date_iso, stamped) ingest.queue_log_lines((ch and ch.key) or c.name:lower(), c.name, fname, date_iso, stamped) end,
   now = os.time,
   mkdirs = function(p) return mkdirs(p) end,
   append = function(path, data)
@@ -1171,13 +1184,18 @@ windower.register_event('login', function(name)
   init_char(name)
   begin_window('login')
 end)
-windower.register_event('logout', function() bag_loaded = {}; active = false; live_seen = {p08e = false, p08f = false}; zoning = false; cp.open = false; cp.auto_token = cp.auto_token + 1; window_token = window_token + 1; save_cache(); ch = nil; zone_wait = nil end)
-windower.register_event('unload', function() save_cache() end)
+windower.register_event('logout', function() bag_loaded = {}; ingest.flush_logs(true); active = false; live_seen = {p08e = false, p08f = false}; zoning = false; cp.open = false; cp.auto_token = cp.auto_token + 1; window_token = window_token + 1; save_cache(); ch = nil; zone_wait = nil end)
+windower.register_event('unload', function() ingest.flush_logs(true); save_cache() end)
 windower.register_event('zone change', function(new_id, old_id)
   crumb('zone change handler body ' .. tostring(old_id) .. '->' .. tostring(new_id))
   zoning = false
   if not ensure_char() then return end
   infer_maw(new_id, old_id)
+  if settings.chat_log == true then
+    local z = res.zones[new_id]
+    chat_logger.emit_zone(z and z.en or ('Zone ' .. tostring(new_id)), new_id)
+    ingest.flush_logs(true)
+  end
   if not settings.auto_update_zone then if ch.state.travel and ch.state.travel.maws then mark({'travel'}); schedule_flush(2, 'zone') end return end
   zone_seq = zone_seq + 1
   zone_wait = {seq = zone_seq, got056 = false}
@@ -1438,6 +1456,12 @@ windower.register_event('addon command', function(cmd, ...)
       local info = {written = chat_logger.written}
       if ch then info.folder = (ch.dir .. '/logs'):gsub('/', '\\'); info.file = JL.file_name(ch.name, os.time()) end
       for _, line in ipairs(JL.command(settings, args[1], config.save, info)) do chat(line) end
+      if args[1] and args[1]:lower() == 'on' and active and ch then
+        local wi = windower.ffxi.get_info()
+        local zid = wi and wi.zone
+        local z = zid and res.zones[zid]
+        if z and z.en then chat_logger.emit_zone(z.en, zid); ingest.flush_logs(true) end
+      end
     elseif cmd == 'set' then cmd_set(args[1], table.concat(args, ' ', 2))
     elseif cmd == 'settings' then cmd_settings()
     elseif cmd == 'path' then chat('output root: ' .. output_root()); if ensure_char() then chat('data folder: ' .. ch.dir) end
