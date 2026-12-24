@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
 # SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
-"""Shared mutable SQLite database for FFXI Character Info (v1.0.0).
+"""Per-character mutable SQLite databases for FFXI Character Info (one <Name>-data/<Name>.db per character since site v1.1.0).
 
 Separate from the static read-only ref.db. Stores:
   - characters registry

@@ -42,6 +42,94 @@ def free_port():
         return s.getsockname()[1]
 
 
+def _layers(pg, selector):
+    return pg.locator(selector).evaluate_all(
+        "els => els.map(e => ({stat: e.dataset.stat, base: +e.dataset.pureBase, merit: +e.dataset.merit, added: +e.dataset.added, total: +e.dataset.total, text: (e.querySelector('.radar-axis-val, .attr-sub-lbl') || {}).textContent}))")
+
+
+def _check_layers(check, where, rows, expect_merits):
+    check(f"{where}: 7 attribute rows with layer data", len(rows) == 7, str(rows))
+    ok_sum = all(r["base"] >= 0 and r["base"] + r["merit"] + r["added"] == r["total"] for r in rows)
+    check(f"{where}: pureBase + merit + added === total for every attribute", ok_sum, str(rows))
+    if expect_merits:
+        check(f"{where}: merit layer present for at least one attribute", any(r["merit"] > 0 for r in rows), str(rows))
+    else:
+        check(f"{where}: merits absent -> merit layer 0 and pureBase = packet base", all(r["merit"] == 0 for r in rows), str(rows))
+    def brk(r):
+        add = ("+" if r["added"] >= 0 else "") + str(r["added"])
+        return f'{r["base"]}+{r["merit"]}{add}' if r["merit"] > 0 else f'{r["base"]}{add}'
+    ok_txt = all((r["text"] == f'{r["total"]} ({brk(r)})') if where.startswith("index") else (r["text"] == brk(r)) for r in rows)
+    check(f"{where}: labels show the layer breakdown", ok_txt, str([r["text"] for r in rows]))
+
+
+def fallback_without_merits():
+    """Start a second server on a copy of the fixtures with the merits section removed."""
+    tmp = tempfile.mkdtemp(prefix="ffxi-e2e-v111-nomerits-")
+    proc = None
+    try:
+        droot = os.path.join(tmp, "data")
+        shutil.copytree(FIX, droot)
+        for sub in os.listdir(droot):
+            mp = os.path.join(droot, sub, "merits.json")
+            if os.path.isfile(mp):
+                os.remove(mp)
+            man = os.path.join(droot, sub, "manifest.json")
+            if os.path.isfile(man):
+                m = json.load(open(man, encoding="utf-8"))
+                if isinstance(m.get("files"), list):
+                    m["files"] = [f for f in m["files"] if f.get("key") != "merits"]
+                elif isinstance(m.get("files"), dict):
+                    m["files"].pop("merits", None)
+                json.dump(m, open(man, "w", encoding="utf-8"))
+        port = free_port()
+        cfg_p = os.path.join(tmp, "cfg.json")
+        json.dump({"host": "127.0.0.1", "port": port, "dataRoot": droot, "webRoot": WEB,
+                   "campaignTicker": False, "autoImportOnStartup": True, "archiveImportedLogs": False}, open(cfg_p, "w", encoding="utf-8"))
+        proc = subprocess.Popen([sys.executable, os.path.join(SITE, "server", "server.py"), "--config", cfg_p, "--no-browser"],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        deadline = time.time() + 15
+        while time.time() < deadline:
+            try:
+                with socket.create_connection(("127.0.0.1", port), timeout=0.3):
+                    break
+            except OSError:
+                time.sleep(0.15)
+        import urllib.request
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/api/character/testchar/merits", timeout=5).read()
+            merits_status = 200
+        except Exception as e:
+            merits_status = getattr(e, "code", None)
+        check("fallback: merits section absent from DB API", merits_status == 404, str(merits_status))
+        errors, data_reqs = [], []
+        with sync_playwright() as p:
+            kw = {"executable_path": "/usr/bin/google-chrome", "args": ["--no-sandbox"]} if os.path.exists("/usr/bin/google-chrome") else {}
+            br = p.chromium.launch(**kw)
+            pg = br.new_context(viewport={"width": 1280, "height": 900}).new_page()
+            pg.on("console", lambda m: errors.append("console:" + m.text) if m.type == "error" else None)
+            pg.on("pageerror", lambda e: errors.append("pageerror:" + str(e)))
+            pg.on("request", lambda r: data_reqs.append(r.url) if "/data/" in r.url else None)
+            pg.goto(f"http://127.0.0.1:{port}/index.html", wait_until="load")
+            pg.wait_for_selector("svg.radar-svg", timeout=15000)
+            check("fallback index: 3 radar layers still rendered", pg.locator("svg.radar-svg polygon[data-layer]").count() == 3)
+            _check_layers(check, "index fallback", _layers(pg, "svg.radar-svg g.radar-lbl-group"), False)
+            pg.goto(f"http://127.0.0.1:{port}/stats.html?c=testchar", wait_until="load")
+            pg.wait_for_selector("g.attr-col", timeout=15000)
+            check("fallback stats: no merit segments drawn", pg.locator("rect.attr-bar-merits").count() == 0)
+            _check_layers(check, "stats fallback", _layers(pg, "g.attr-col"), False)
+            check("fallback: ZERO /data/* requests", len(data_reqs) == 0, str(data_reqs))
+            check("fallback: ZERO console/page errors (missing merits handled gracefully)", len(errors) == 0, "; ".join(errors[:5]))
+            br.close()
+    finally:
+        if proc:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--legacy-db", default=None, help="Optional path to legacy character_data.db to migrate & test")
@@ -121,6 +209,11 @@ def main():
             pg.wait_for_selector("svg.radar-svg", timeout=15000)
             check("index: 7-axis Attribute radar SVG rendered", pg.locator("svg.radar-svg polygon.radar-poly-total").count() == 1 and pg.locator("svg.radar-svg polygon.radar-poly-base").count() == 1)
             check("index: 7 vertex labels rendered", pg.locator("svg.radar-svg text.radar-axis-name").count() == 7)
+            check("index: radar has 3 layers (job base, merits, gear / effects)",
+                  pg.locator("svg.radar-svg polygon[data-layer]").evaluate_all("els => els.map(e => e.getAttribute('data-layer'))") == ["gear", "merits", "base"])
+            leg = pg.locator(".radar-legend").inner_text()
+            check("index: radar legend lists Job base, Merits, Gear / effects", all(t in leg for t in ("Job base", "Merits", "Gear / effects")), leg)
+            _check_layers(check, "index radar", _layers(pg, "svg.radar-svg g.radar-lbl-group"), True)
             if shots:
                 pg.screenshot(path=os.path.join(shots, "01-index-radar-chart.png"), full_page=True)
 
@@ -132,6 +225,13 @@ def main():
             check("stats: exact 6-tab order", tab_labels == expected_tabs, str(tab_labels))
             check("stats: 2x2 grid has 4 chart cards", pg.locator(".stats-charts-2x2 .skills-chart-card").count() == 4)
             check("stats: no 'undefined' text in any SVG", "undefined" not in pg.locator("main").inner_text())
+            check("stats: Attributes bars have merit segments", pg.locator("rect.attr-bar-merits").count() >= 1)
+            leg2 = pg.locator(".attr-chart-card .chart-legend").inner_text()
+            check("stats: Attributes legend lists Job base, Merits, Gear / effects", all(t in leg2 for t in ("Job base", "Merits", "Gear / effects")), leg2)
+            _check_layers(check, "stats attributes", _layers(pg, "g.attr-col"), True)
+            check("stats: Character Stats redraws on merits changes (TAB_DEPS.overview includes merits)",
+                  '"merits"' in (pg.evaluate("async () => (await (await fetch('js/pages/stats.js')).text())") or "").split('"trust-ascension"')[0])
+            check("footer shows v1.1.1 and SQLite wording", "v1.1.1" in pg.locator("footer.foot").inner_text() and "local SQLite database view" in pg.locator("footer.foot").inner_text())
             if shots:
                 pg.screenshot(path=os.path.join(shots, "02-stats-character-stats-2x2.png"), full_page=True)
 
@@ -187,6 +287,7 @@ def main():
                 proc.kill()
         shutil.rmtree(tmp, ignore_errors=True)
 
+    fallback_without_merits()
     print(f"e2e_v110: {passed}/{passed + failed} passed")
     sys.exit(1 if failed else 0)
 

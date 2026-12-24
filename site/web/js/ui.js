@@ -10,7 +10,7 @@ import { mountChangesBadge } from "./lib/changes-ui.js";
 import { mountTicker, fetchCampaigns } from "./lib/ticker-ui.js";
 import { TICKER_PAGES } from "./lib/ticker.js";
 
-export const SITE_VERSION = "1.1.0";
+export const SITE_VERSION = "1.1.1";
 
 export function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
@@ -127,7 +127,7 @@ function header(page, char, manifest, note = "") {
 }
 
 export function footer() {
-  return el("footer", { class: "foot" }, `FFXI Character Info v${SITE_VERSION} · local only (127.0.0.1) · read-only view of CharacterInfo files · `,
+  return el("footer", { class: "foot" }, `FFXI Character Info v${SITE_VERSION} · local only (127.0.0.1) · local SQLite database view of CharacterInfo data · `,
     "fan-made; not affiliated with the game's publisher.");
 }
 

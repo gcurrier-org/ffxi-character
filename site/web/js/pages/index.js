@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 import { el, initPage, ageBadge, badge, callout, card, srcLine, SITE_VERSION } from "../ui.js";
 import { fetchJSON } from "../lib/data.js";
-import { attributeRows } from "../lib/joins.js";
+import { attributeLayers, layerBreakdown, layerTooltip } from "../lib/attrs.js";
 import { fmtTime, fmtNum } from "../lib/format.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -15,16 +15,17 @@ function svgEl(tag, attrs = {}, ...kids) {
 
 /**
  * 7-axis inline SVG Attribute radar chart (STR, DEX, VIT, AGI, INT, MND, CHR).
- * Two overlaid polygons: job-base vs base + gear/effect modifiers, auto-scaled in 50-point rings.
+ * Three overlaid layers (inner -> outer): job base, job base + merits, and total with gear / effects.
+ * Auto-scaled in 50-point rings. Merits are included in attributes.<stat>.base by the game (see lib/attrs.js).
  */
-export function buildAttributeRadarSvg(profileData) {
-  const rows = attributeRows(profileData);
+export function buildAttributeRadarSvg(profileData, meritsData = null) {
+  const rows = attributeLayers(profileData, meritsData);
   const maxVal = Math.max(50, ...rows.map((r) => Number(r.total) || 0));
   const maxRing = Math.max(100, Math.ceil(maxVal / 50) * 50);
   const ringCount = Math.round(maxRing / 50);
 
-  const W = 440, H = 370;
-  const cx = 220, cy = 186, R = 128;
+  const W = 460, H = 380;
+  const cx = 230, cy = 190, R = 128;
   const n = rows.length; // 7
   const angleOf = (i) => (-Math.PI / 2) + (i * 2 * Math.PI) / n;
   const pt = (i, val) => {
@@ -32,12 +33,13 @@ export function buildAttributeRadarSvg(profileData) {
     const a = angleOf(i);
     return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
   };
+  const poly = (field) => rows.map((r, i) => pt(i, Number(r[field]) || 0).map((v) => v.toFixed(1)).join(",")).join(" ");
 
   const svg = svgEl("svg", {
     class: "radar-svg",
     viewBox: `0 0 ${W} ${H}`,
     role: "img",
-    "aria-label": "7-axis attribute radar chart (job base vs base plus gear and effects)",
+    "aria-label": "7-axis attribute radar chart with three layers: job base, merits, and gear / effects",
   });
 
   // Concentric 50-point heptagon rings
@@ -63,36 +65,36 @@ export function buildAttributeRadarSvg(profileData) {
     svg.append(svgEl("line", { class: "radar-spoke", x1: cx, y1: cy, x2: x2.toFixed(1), y2: y2.toFixed(1) }));
   });
 
-  // Total (base + gear/effects) polygon
-  const totalPts = rows.map((r, i) => pt(i, Number(r.total) || 0).map((v) => v.toFixed(1)).join(",")).join(" ");
-  svg.append(svgEl("polygon", { class: "radar-poly-total", points: totalPts }));
-
-  // Job-base polygon
-  const basePts = rows.map((r, i) => pt(i, Number(r.base) || 0).map((v) => v.toFixed(1)).join(",")).join(" ");
-  svg.append(svgEl("polygon", { class: "radar-poly-base", points: basePts }));
+  // Layers outer -> inner: total with gear / effects, job base + merits, job base
+  svg.append(svgEl("polygon", { class: "radar-poly-total", points: poly("total"), "data-layer": "gear" }));
+  svg.append(svgEl("polygon", { class: "radar-poly-merits", points: poly("withMerits"), "data-layer": "merits" }));
+  svg.append(svgEl("polygon", { class: "radar-poly-base", points: poly("pureBase"), "data-layer": "base" }));
 
   // Vertex dots, tooltips, and labels
   rows.forEach((r, i) => {
-    const base = Number(r.base) || 0;
-    const added = Number(r.added) || 0;
-    const total = Number(r.total) || 0;
-    const tipText = `${r.label}: Base ${base} ${added >= 0 ? "+" : ""}${added} = ${total}`;
-
-    const [bx, by] = pt(i, base);
-    svg.append(svgEl("circle", { class: "radar-dot-base", cx: bx.toFixed(1), cy: by.toFixed(1), r: 3.5 },
-      svgEl("title", {}, document.createTextNode(tipText))));
-
-    const [tx, ty] = pt(i, total);
-    svg.append(svgEl("circle", { class: "radar-dot-total", cx: tx.toFixed(1), cy: ty.toFixed(1), r: 4.5 },
-      svgEl("title", {}, document.createTextNode(tipText))));
+    const tipText = layerTooltip(r);
+    const dot = (field, cls, rad) => {
+      const [x, y] = pt(i, Number(r[field]) || 0);
+      return svgEl("circle", { class: cls, cx: x.toFixed(1), cy: y.toFixed(1), r: rad },
+        svgEl("title", {}, document.createTextNode(tipText)));
+    };
+    svg.append(dot("total", "radar-dot-total", 4.5));
+    if (r.meritShown > 0) svg.append(dot("withMerits", "radar-dot-merits", 3.5));
+    svg.append(dot("pureBase", "radar-dot-base", 3.5));
 
     // Outer vertex label
     const a = angleOf(i);
     const lx = cx + (R + 28) * Math.cos(a);
     const ly = cy + (R + 24) * Math.sin(a);
     const anchor = Math.abs(Math.cos(a)) < 0.2 ? "middle" : (Math.cos(a) > 0 ? "start" : "end");
-    const gLbl = svgEl("g", { class: "radar-lbl-group" },
-      svgEl("title", {}, document.createTextNode(tipText)));
+    const gLbl = svgEl("g", {
+      class: "radar-lbl-group",
+      "data-stat": r.key,
+      "data-pure-base": r.pureBase,
+      "data-merit": r.meritShown,
+      "data-added": r.added,
+      "data-total": r.total,
+    }, svgEl("title", {}, document.createTextNode(tipText)));
     gLbl.append(svgEl("text", {
       class: "radar-axis-name",
       x: lx.toFixed(1),
@@ -104,7 +106,7 @@ export function buildAttributeRadarSvg(profileData) {
       x: lx.toFixed(1),
       y: (ly + 12).toFixed(1),
       "text-anchor": anchor,
-    }, document.createTextNode(`${total} (${base}${added >= 0 ? "+" : ""}${added})`)));
+    }, document.createTextNode(`${r.total} (${layerBreakdown(r)})`)));
     svg.append(gLbl);
   });
 
@@ -122,6 +124,16 @@ initPage("index", async ({ main, characters, index, char }) => {
       profileData = await fetchJSON(`/api/character/${encodeURIComponent(active.key)}/profile_stats`);
     } catch (e) {
       profileData = null;
+    }
+    // Merits section (DB API): attribute merits are baked into attributes.<stat>.base, so they form their own layer.
+    let meritsData = null;
+    try {
+      // Ask the sections list first so a character without a merits snapshot does not trigger a 404.
+      const secs = await fetchJSON(`/api/character/${encodeURIComponent(active.key)}/sections`);
+      const hasMerits = (secs?.files || []).some((f) => f && f.key === "merits" && (!f.status || f.status === "ok"));
+      if (hasMerits) meritsData = await fetchJSON(`/api/character/${encodeURIComponent(active.key)}/merits`);
+    } catch (e) {
+      meritsData = null;
     }
 
     const jobs = [
@@ -149,10 +161,13 @@ initPage("index", async ({ main, characters, index, char }) => {
 
     let radarPanel;
     if (profileData && profileData.attributes) {
-      const { svg, maxRing } = buildAttributeRadarSvg(profileData);
+      const { svg, maxRing, rows } = buildAttributeRadarSvg(profileData, meritsData);
+      const anyMerit = rows.some((r) => r.meritShown > 0);
       const legend = el("div", { class: "radar-legend" },
         el("span", { class: "radar-leg-item" }, el("span", { class: "radar-swatch radar-swatch-base" }), "Job base"),
-        el("span", { class: "radar-leg-item" }, el("span", { class: "radar-swatch radar-swatch-total" }), "Base + gear / effects"),
+        el("span", { class: "radar-leg-item" }, el("span", { class: "radar-swatch radar-swatch-merits" }), "Merits"),
+        el("span", { class: "radar-leg-item" }, el("span", { class: "radar-swatch radar-swatch-total" }), "Gear / effects"),
+        el("span", { class: "small radar-leg-note", text: meritsData ? (anyMerit ? "Labels: total (job base+merits+gear / effects)" : "Labels: total (job base+gear / effects)") : "Merits not captured: job base includes any merit points" }),
         el("span", { class: "small radar-leg-scale", text: `Scale 0–${fmtNum(maxRing)} (50-pt rings)` }));
       radarPanel = card("Attribute Radar", srcLine(profileData.source || "packet 0x061", profileData.capturedAt || active.updatedAt),
         el("div", { class: "radar-wrap" }, svg), legend);

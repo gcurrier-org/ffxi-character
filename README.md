@@ -11,7 +11,7 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 **Guides:** [Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Addon](https://github.com/gcurrier-org/ffxi-character/wiki/Addon-Installation), and [Usage](https://github.com/gcurrier-org/ffxi-character/wiki/Site-Usage). Full docs are on the [wiki](https://github.com/gcurrier-org/ffxi-character/wiki).
 
-Current versions: site **1.1.0**, CharacterInfo addon **0.5.0**.
+Current versions: site **1.1.1**, CharacterInfo addon **0.5.0**.
 
 Install the addon once, play, then start the site. The addon writes `characters.json` and a `<Name>-data\` folder into `FFXI-Character` (by default a folder beside Windower4) and pushes each write to the site server on
 `127.0.0.1:8765`; the site stores those files and pushes in each character's SQLite database.
@@ -134,6 +134,13 @@ published by the Free Software Foundation. It is distributed in the hope that it
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
 
 **Code signing policy:** [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md).
+
+## What's new in v1.1.1
+
+*Site-only patch release (`1.1.0` → `1.1.1`). The Windower `CharacterInfo` addon stays at `0.5.0`.*
+
+- **3-layer attribute breakdown:** In the game's profile packet (`0x061`), points from attribute merits are included in `attributes.<stat>.base`. The Characters page Attribute radar chart and the Stats → Character Stats Attributes stacked column chart now split each attribute into **Job base**, **Merits**, and **Gear / effects** (three layers / stacked segments, shared helper `site/web/js/lib/attrs.js`). `Job base + Merits + Gear / effects` always equals the displayed total; if the merits section is missing, the merit layer is 0.
+- **Wording cleanup:** The page footer now says "local SQLite database view of CharacterInfo data"; the `char_db.py` module docstring and the `--data-root` / `--char-db` `--help` texts describe the per-character databases.
 
 ## What's new in v1.1.0
 
