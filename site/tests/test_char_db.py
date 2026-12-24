@@ -1,0 +1,261 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
+"""Tests for v1.0.0 shared SQLite DB (char_db.py), HTTP ingest API, log archiving,
+Clear archived logs security, and Dec 23 Battle Stats fixes."""
+import base64
+import json
+import os
+import shutil
+import sqlite3
+import sys
+import tempfile
+import unittest
+
+SITE = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(SITE, "server"))
+
+import battle_stats  # noqa: E402
+import char_db  # noqa: E402
+import server  # noqa: E402
+import http.client  # noqa: E402
+import socket  # noqa: E402
+import threading  # noqa: E402
+import time  # noqa: E402
+import uvicorn  # noqa: E402
+
+WEB = os.path.join(SITE, "web")
+REF = battle_stats.load_ref(WEB)
+
+
+class TestCharDBUnit(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="ffxi-chardb-")
+        self.db_path = os.path.join(self.tmp, "character_data.db")
+        self.db = char_db.CharacterDB(self.db_path)
+
+    def tearDown(self):
+        self.db.close()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_schema_wal_and_migrations(self):
+        self.assertEqual(self.db.schema_version(), 1)
+        mode = self.db._conn.execute("PRAGMA journal_mode").fetchone()[0]
+        self.assertEqual(mode.lower(), "wal")
+        fk = self.db._conn.execute("PRAGMA foreign_keys").fetchone()[0]
+        self.assertEqual(fk, 1)
+        tables = {r[0] for r in self.db._conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+        for req in ("schema_version", "characters", "section_snapshots", "section_history",
+                    "ingested_logs", "log_events", "fights", "fight_participants", "fight_enemies"):
+            self.assertIn(req, tables)
+
+    def test_snapshots_history_and_multi_character_isolation(self):
+        r1 = self.db.upsert_snapshot("scratcht", "status", {"mainJob": {"abbr": "RDM", "level": 99}}, char_name="Scratcht")
+        self.assertTrue(r1["changed"])
+        r2 = self.db.upsert_snapshot("scratcht", "status", {"mainJob": {"abbr": "RDM", "level": 99}}, char_name="Scratcht")
+        self.assertFalse(r2["changed"])
+        r3 = self.db.upsert_snapshot("scratcht", "status", {"mainJob": {"abbr": "WHM", "level": 62}}, char_name="Scratcht")
+        self.assertTrue(r3["changed"])
+        hist_n = self.db._conn.execute("SELECT COUNT(*) FROM section_history WHERE character_key='scratcht' AND section='status'").fetchone()[0]
+        self.assertEqual(hist_n, 2)
+
+        # Bag section and second character isolation
+        self.db.upsert_snapshot("scratcht", "bag:wardrobe", {"items": [{"id": 1}]}, char_name="Scratcht")
+        self.db.upsert_snapshot("altchar", "status", {"mainJob": {"abbr": "WAR", "level": 50}}, char_name="Altchar")
+        self.assertEqual(self.db.get_snapshot_payload("scratcht", "status")["mainJob"]["abbr"], "WHM")
+        self.assertEqual(self.db.get_snapshot_payload("altchar", "status")["mainJob"]["abbr"], "WAR")
+        self.assertIsNone(self.db.get_snapshot_payload("altchar", "bag:wardrobe"))
+
+    def test_all_log_lines_stored_and_idempotent_dedup(self):
+        lines = [
+            "[22:28:51] [CharacterInfo] zone: Escha - Ru'Aun (289)",
+            "[22:28:55] Scratcht hits the Eschan Il'aern for 1500 points of damage.",
+            "[22:28:56] Scratcht hits the Eschan Il'aern for 1500 points of damage.",
+            "[22:29:00] The Eschan Il'aern falls to the ground.",
+            "[22:29:01] Scratcht gains 3,567 capacity points.",
+            "[22:29:02] Records of Eminence: Gain Experience progress: 5000/5000.",
+            "[22:29:03] Scratcht finds a Eschan Stone.",
+            "[22:29:04] (Party) Hello there!",
+        ]
+        res1 = self.db.ingest_log_lines("scratcht", "Scratcht_2026.12.23.log", lines, ref=REF, char_name="Scratcht")
+        self.assertEqual(res1["inserted"], 8)
+        self.assertEqual(res1["skipped"], 0)
+        self.assertEqual(res1["fights"], 1)
+
+        # Re-ingesting identical lines is 100% idempotent (0 duplicates)
+        res2 = self.db.ingest_log_lines("scratcht", "Scratcht_2026.12.23.log", lines, ref=REF, char_name="Scratcht")
+        self.assertEqual(res2["inserted"], 0)
+        self.assertEqual(res2["skipped"], 8)
+
+        types = dict(self.db._conn.execute("SELECT event_type, COUNT(*) FROM log_events GROUP BY event_type").fetchall())
+        self.assertEqual(types.get("zone"), 1)
+        self.assertEqual(types.get("damage"), 2)
+        self.assertEqual(types.get("defeat"), 1)
+        self.assertEqual(types.get("cp"), 1)
+        self.assertEqual(types.get("roe"), 1)
+        self.assertEqual(types.get("drop"), 1)
+
+        # Verify zone marker was parsed into fights
+        parsed = self.db.get_parsed_logs("scratcht", ref=REF)
+        self.assertEqual(parsed[0]["fights"][0]["area"], "Escha - Ru'Aun")
+        self.assertEqual(parsed[0]["fights"][0]["kills"], 1)
+
+    def test_four_dec23_quirks_fixed_in_parser_and_db(self):
+        # 1) DoT defeat ('falls to the ground.'), 2) pet despawn ('s Spirit) does not merge consecutive chain kills,
+        # 3) active trust lineup carried across short kills, 4) Koru-Moru separated from Scratcht's RDM job row.
+        self.db.upsert_snapshot("scratcht", "status", {"mainJob": {"abbr": "RDM", "level": 99}}, char_name="Scratcht")
+        lines = [
+            "[22:28:50] [CharacterInfo] zone: Escha - Ru'Aun (289)",
+            "[22:28:51] Scratcht hits the Eschan Il'aern for 5000 points of damage.",
+            "[22:28:52] SemihLafihna's ranged attack strikes true, pummeling the Eschan Il'aern for 3000 points of damage!",
+            "[22:28:53] Valaineral hits the Eschan Il'aern for 1200 points of damage.",
+            "[22:28:54] Qultada hits the Eschan Il'aern for 1100 points of damage.",
+            "[22:28:55] Koru-Moru casts Dia III.\x07The Eschan Il'aern takes 67 points of damage.",
+            "[22:28:56] The Eschan Il'aern's Spirit hits Valaineral for 40 points of damage.",
+            "[22:28:57] Apururu casts Cure IV.\x07Valaineral recovers 400 HP.",
+            "[22:28:58] Scratcht defeats the Eschan Il'aern.",
+            # Short 2nd kill (5s): Apururu doesn't need to cast Cure, mob dies to DoT ('falls to the ground.')
+            "[22:29:05] Scratcht casts Bio III.\x07The Eschan Il'aern takes 100 points of damage.",
+            "[22:29:07] Scratcht hits the Eschan Il'aern for 9000 points of damage.",
+            "[22:29:10] The Eschan Il'aern falls to the ground.",
+        ]
+        self.db.ingest_log_lines("scratcht", "Scratcht_2026.12.23.log", lines, ref=REF, char_name="Scratcht")
+        parsed = self.db.get_parsed_logs("scratcht", ref=REF)
+        fights = parsed[0]["fights"]
+        # Must be 2 separate fights (pet despawn did not merge them) and 2 kills (DoT defeat counted!)
+        self.assertEqual(len(fights), 2)
+        self.assertEqual(sum(f["kills"] for f in fights), 2)
+        # Both fights carry the full 5-trust lineup including Apururu
+        self.assertEqual(fights[0]["trusts"], ["Apururu", "Koru-Moru", "Qultada", "Semih Lafihna", "Valaineral"])
+        self.assertEqual(fights[1]["trusts"], ["Apururu", "Koru-Moru", "Qultada", "Semih Lafihna", "Valaineral"])
+        # Koru-Moru is separated as 'RDM (Trust)', NOT grouped with Scratcht under 'RDM'
+        st = battle_stats.build_stats(parsed, "Scratcht", REF)
+        jobs = {j["job"]: j for j in st["q3"]["jobs"]}
+        self.assertIn("RDM", jobs)
+        self.assertEqual(jobs["RDM"]["members"], ["Scratcht"])
+        self.assertIn("RDM (Trust)", jobs)
+        self.assertEqual(jobs["RDM (Trust)"]["members"], ["Koru-Moru"])
+
+
+class TestIngestAndArchiveHTTP(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="ffxi-ingest-api-")
+        self.droot = os.path.join(self.tmp, "FFXI-Character")
+        self.ddir = os.path.join(self.droot, "Scratcht-data")
+        os.makedirs(os.path.join(self.ddir, "logs"), exist_ok=True)
+        os.makedirs(os.path.join(self.ddir, "bags"), exist_ok=True)
+        with open(os.path.join(self.droot, "characters.json"), "w", encoding="utf-8") as fh:
+            json.dump({"characters": [{"key": "scratcht", "name": "Scratcht", "dataDir": "Scratcht-data"}]}, fh)
+        with open(os.path.join(self.ddir, "status.json"), "w", encoding="utf-8") as fh:
+            json.dump({"mainJob": {"abbr": "RDM", "level": 99}, "subJob": {"abbr": "WHM", "level": 49}}, fh)
+        with open(os.path.join(self.ddir, "logs", "Scratcht_2026.12.23.log"), "w", encoding="utf-8") as fh:
+            fh.write("[22:28:51] Scratcht hits the Eschan Il'aern for 5000 points of damage.\n[22:28:55] The Eschan Il'aern falls to the ground.\n")
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            self.port = s.getsockname()[1]
+        self.cfg = {
+            "host": "127.0.0.1", "port": self.port, "dataRoot": self.droot, "webRoot": WEB,
+            "maxUploadBytes": 1024 * 1024, "maxLogBytes": 1024 * 1024, "maxIngestBytes": 64 * 1024,
+            "allowedNoteExtensions": [".md"], "checkMagicBytes": True, "campaignTicker": False,
+        }
+        self.app = server.make_app(self.cfg)
+        self._uv = uvicorn.Server(uvicorn.Config(self.app, host="127.0.0.1", port=self.port, log_level="critical", access_log=False))
+        self._th = threading.Thread(target=self._uv.run, daemon=True)
+        self._th.start()
+        deadline = time.time() + 10
+        while time.time() < deadline:
+            try:
+                with socket.create_connection(("127.0.0.1", self.port), timeout=0.2):
+                    break
+            except OSError:
+                time.sleep(0.05)
+        self.host_hdr = {"Host": "127.0.0.1:%d" % self.port}
+        self.site_hdr = {"Host": "127.0.0.1:%d" % self.port, "Origin": "http://127.0.0.1:%d" % self.port, "X-FFXI-Site": "1"}
+
+    def _req(self, method, path, headers=None, json_body=None, raw_body=None):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        hdrs = dict(headers or self.host_hdr)
+        body = b""
+        if json_body is not None:
+            body = json.dumps(json_body).encode("utf-8")
+            hdrs.setdefault("Content-Type", "application/json")
+        elif raw_body is not None:
+            body = raw_body
+        hdrs.setdefault("Content-Length", str(len(body)))
+        conn.request(method, path, body=body, headers=hdrs)
+        resp = conn.getresponse()
+        data = resp.read()
+        conn.close()
+        return resp.status, (json.loads(data.decode("utf-8")) if data else {})
+
+    def tearDown(self):
+        self._uv.should_exit = True
+        self._th.join(timeout=5)
+        if "_char_db" in self.cfg:
+            self.cfg["_char_db"].close()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_startup_auto_import_and_archive(self):
+        # Log was imported and moved to logs/archive/ on startup
+        self.assertFalse(os.path.exists(os.path.join(self.ddir, "logs", "Scratcht_2026.12.23.log")))
+        self.assertTrue(os.path.isfile(os.path.join(self.ddir, "logs", "archive", "Scratcht_2026.12.23.log")))
+        st, d = self._req("GET", "/api/logs/archive?c=scratcht", self.host_hdr)
+        self.assertEqual(st, 200)
+        self.assertEqual(d["count"], 1)
+        self.assertEqual(d["files"][0]["name"], "Scratcht_2026.12.23.log")
+
+    def test_ingest_snapshot_and_log_batch_and_security(self):
+        # Snapshot push without Origin (LuaSocket style) succeeds on loopback
+        st, d = self._req("POST", "/api/ingest/snapshot", self.host_hdr, json_body={
+            "character": "scratcht", "name": "Scratcht", "section": "skills",
+            "payload": {"skills": [{"id": 1, "name": "Hand-to-Hand", "level": 100}]},
+        })
+        self.assertEqual(st, 200)
+        self.assertTrue(d["ok"])
+
+        st2, d2 = self._req("GET", "/api/character/scratcht/skills", self.host_hdr)
+        self.assertEqual(st2, 200)
+        self.assertEqual(d2["skills"][0]["level"], 100)
+
+        sjis_line = "[22:30:00] Entering the battlefield for \u2605One to Be Feared!".encode("cp932")
+        st3, d3 = self._req("POST", "/api/ingest/log-batch", self.host_hdr, json_body={
+            "character": "scratcht", "name": "Scratcht", "file": "Scratcht_2026.12.24.log", "date": "2026-12-24",
+            "lines": [
+                {"text_b64": base64.b64encode(sjis_line).decode("ascii")},
+                {"text": "[22:30:05] Scratcht hits Ultima for 2500 points of damage."},
+            ],
+        })
+        self.assertEqual(st3, 200)
+        self.assertEqual(d3["inserted"], 2)
+
+        st_bad, _ = self._req("POST", "/api/ingest/snapshot", {"Host": "127.0.0.1:%d" % self.port, "Origin": "https://evil.example"}, json_body={
+            "character": "scratcht", "section": "status", "payload": {},
+        })
+        self.assertEqual(st_bad, 403)
+
+        st_big, _ = self._req("POST", "/api/ingest/snapshot", self.host_hdr, raw_body=b"x" * (100 * 1024))
+        self.assertEqual(st_big, 413)
+
+    def test_clear_archive_requires_site_header_and_blocks_symlinks(self):
+        # Missing X-FFXI-Site -> 403
+        st_no, _ = self._req("POST", "/api/logs/archive/clear?c=scratcht", {"Host": "127.0.0.1:%d" % self.port, "Origin": "http://127.0.0.1:%d" % self.port})
+        self.assertEqual(st_no, 403)
+
+        outside = os.path.join(self.tmp, "keep_me.log")
+        with open(outside, "w", encoding="utf-8") as fh:
+            fh.write("do not delete")
+        sym = os.path.join(self.ddir, "logs", "archive", "Symlink_2026.12.23.log")
+        os.symlink(outside, sym)
+
+        st_ok, d_ok = self._req("POST", "/api/logs/archive/clear?c=scratcht", self.site_hdr)
+        self.assertEqual(st_ok, 200)
+        self.assertEqual(d_ok["deleted"], 1)
+        self.assertTrue(os.path.isfile(outside))
+        self.assertFalse(os.path.exists(os.path.join(self.ddir, "logs", "archive", "Scratcht_2026.12.23.log")))
+
+        st_bs, d_bs = self._req("GET", "/api/battle-stats/scratcht/stats", self.host_hdr)
+        self.assertEqual(st_bs, 200)
+        self.assertEqual(d_bs["summary"]["kills"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

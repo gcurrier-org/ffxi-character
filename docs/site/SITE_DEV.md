@@ -189,3 +189,15 @@ Windower `res\` folder via `FFXI_RES_DIR`; otherwise those tests are skipped.
 - CharacterInfo `0.3.0` adds passive read-only decoders `p08e` (Alter Ego Points, incoming `0x08E`, 104 bytes; raw level byte at `0x08 + id` is the exact menu level with no +1 offset) and `p08f` (Celestite state, incoming `0x08F`, 176 bytes) writing `alter_ego_points.json` and `celestite.json`.
 - `web/js/lib/ascension.js` holds pure formatting and summary helpers; `web/js/pages/trusts.js` renders the `#trust-ascension` section (with in-place refresh on `alter_ego_points.json` / `celestite.json` changes), `web/js/pages/stats.js` renders the compact summary card on Overview, and `web/js/lib/changes.js` tracks changes in both files.
 - Tests: `tools/addon-tests/test_aep_celestite.lua`, `site/tests/test_addon_aep.py`, `site/tests/ascension.test.mjs`, and `site/tests/e2e_ascension.py`.
+
+## Shared Character SQLite DB & Local HTTP Ingest (v1.0.0)
+
+- `site/server/char_db.py` manages `character_data.db` (default `<dataRoot>/character_data.db`, configurable via `characterDb` in `config.json` or `--char-db`), strictly separate from the static read-only `web/ref/ref.db`.
+- WAL mode, `busy_timeout=5000`, `foreign_keys=ON`, parameterized queries, `schema_version` migrations (currently v1).
+- Tables: `characters`, `section_snapshots`, `section_history`, `ingested_logs`, `log_events` (all log lines, idempotent `dedup_hash`), `fights`, `fight_participants`, `fight_enemies`.
+- Localhost-only endpoints:
+  - `POST /api/ingest/snapshot` (loopback, Host/Origin validated, no browser `Origin` required for LuaSocket)
+  - `POST /api/ingest/log-batch` (UTF-8 or base64 CP932/Shift-JIS lines, idempotent dedup + incremental fight rebuild)
+  - `POST /api/ingest/import-logs` (imports `*.json`, `bags/*.json`, `logs/*.log`; moves committed `.log` files into `logs/archive/` without overwriting)
+  - `GET /api/logs/archive`, `POST /api/logs/archive/clear`, `DELETE /api/logs/archive` (destructive clear requires `X-FFXI-Site: 1`, refuses symlinks/traversal, deletes only `.log` files strictly inside `logs/archive/`)
+  - `GET /api/character/<key>/sections`, `GET /api/character/<key>/<section>` (DB-backed snapshot reads)

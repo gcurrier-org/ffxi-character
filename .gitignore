@@ -49,3 +49,11 @@ desktop.ini
 .DS_Store
 /site/web/ref/ref.db
 /site/web/ref/.ref-*.db.part
+
+# Shared mutable character SQLite DB (never commit)
+character_data.db
+character_data.db-wal
+character_data.db-shm
+/site/data/*.db
+/site/data/*.db-wal
+/site/data/*.db-shm

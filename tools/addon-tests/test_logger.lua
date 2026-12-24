@@ -158,7 +158,7 @@ for _, f in ipairs({'test_logger.lua', 'test_job_history.lua'}) do
   local s = read_file(here .. '/' .. f); if not s or s:sub(1, 3) == '\239\187\191' then bom = false end
 end
 check('Lua files are UTF-8 without a BOM', bom)
-check('characterinfo.lua: version is still 0.4.0', src:find("_addon.version = '0.4.0'", 1, true) ~= nil)
+check('characterinfo.lua: version is 0.5.0', src:find("_addon.version = '0.5.0'", 1, true) ~= nil)
 
 sh('rm -rf "' .. tmp .. '"')
 print(string.format('addon logger tests: %d/%d passed', n - fails, n))

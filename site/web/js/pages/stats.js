@@ -87,14 +87,14 @@ initPage("stats", async ({ main, data, char, onUpdate }) => {
     overview.append(aepCard);
   }
 
-  // ---- skills
+  // ---- skills (stacked full-width vertical column bar graphs, BG-Wiki verified caps)
   const skillsBody = (T.skills = el("div"));
   if (skills.data) {
-    const g = el("div", { class: "grid cols-3" });
+    const stack = el("div", { class: "skills-charts" });
     for (const grp of skillsByCategory(skills.data, enums)) {
-      g.append(card(grp.category, null, dataTable([{ key: "name", label: "Skill" }, { key: "level", label: "Level", num: true }], grp.list)));
+      stack.append(skillChartCard(grp));
     }
-    skillsBody.append(el("p", {}, srcLine(skills.data.source, skills.entry?.updatedAt)), g);
+    skillsBody.append(el("p", {}, srcLine(skills.data.source, skills.entry?.updatedAt)), stack);
   } else skillsBody.append(missing(skills, "Skills"));
 
   // ---- equipment
@@ -276,4 +276,131 @@ function notSentList(p, magic) {
 
 function metric(val, label, detail) {
   return el("div", { class: "metric" }, el("div", { class: "metric-val", text: String(val) }), el("div", { class: "metric-label", text: label }), el("div", { class: "metric-detail", text: detail || "" }));
+}
+
+// ---- Skills vertical column bar graphs (CSP-safe SVG, zero inline styles)
+// Theoretical base caps verified from BG-Wiki (Combat_skills & Crafting):
+//   Combat / Magic / Puppet: Lv 99 A+ base cap = 424 (natural base skill, excluding merits & gear; auto-extends if Master Levels > 424).
+//   Crafting (Synthesis):    Expert rank cap  = 110 (sub-crafts cap at 70 beyond 40 shared points; Synergy caps at 80; Fishing caps at 110).
+const SVG_NS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs, ...kids) {
+  const n = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null) n.setAttribute(k, String(v));
+  for (const k of kids) if (k != null) n.append(k);
+  return n;
+}
+
+function skillCapMeta(category, list) {
+  const maxVal = list.reduce((m, s) => Math.max(m, Number(s.level) || 0), 0);
+  const isCraft = /craft|synth/i.test(category);
+  if (isCraft) {
+    const yMax = Math.max(110, maxVal);
+    return {
+      yMax,
+      ticks: [0, 30, 70, 110],
+      refLine: { val: 70, label: "70 sub-craft cap" },
+      capText: "Y-axis: 0–110 (BG-Wiki Expert cap; sub-crafts cap at 70 beyond 40 shared pts · Synergy 80)",
+      barClass: "sk-bar sk-bar-craft",
+    };
+  }
+  const yMax = maxVal > 424 ? Math.ceil(maxVal / 50) * 50 : 424;
+  const ticks = yMax > 424
+    ? (yMax - 424 >= 75 ? [0, 100, 200, 300, 424, yMax] : [0, 150, 300, yMax])
+    : [0, 100, 200, 300, 424];
+  const isMagic = /magic/i.test(category);
+  return {
+    yMax,
+    ticks,
+    refLine: yMax > 424 ? { val: 424, label: "424 Lv 99 A+ base cap" } : null,
+    capText: "Y-axis: 0–" + yMax + " (BG-Wiki Lv 99 A+ base cap: 424; Windower values incl. gear/merits)",
+    barClass: isMagic ? "sk-bar sk-bar-magic" : "sk-bar sk-bar-combat",
+  };
+}
+
+function shortSkillLabel(name) {
+  return String(name || "")
+    .replace(" Magic", "")
+    .replace(" Instrument", " Inst.")
+    .replace("Hand-to-Hand", "H2H")
+    .replace("Great Sword", "G. Sword")
+    .replace("Great Axe", "G. Axe")
+    .replace("Great Katana", "G. Katana")
+    .replace("Marksmanship", "Marksman");
+}
+
+function skillChartCard(grp) {
+  const list = grp.list || [];
+  const meta = skillCapMeta(grp.category, list);
+  const W = 960;
+  const H = 290;
+  const pad = { top: 26, right: 20, bottom: 102, left: 48 };
+  const iw = W - pad.left - pad.right;
+  const ih = H - pad.top - pad.bottom;
+  const base = pad.top + ih;
+  const yOf = (v) => base - (Math.max(0, Math.min(meta.yMax, v)) / meta.yMax) * ih;
+
+  const s = svgEl("svg", {
+    class: "skills-chart-svg",
+    viewBox: "0 0 " + W + " " + H,
+    role: "img",
+    "aria-label": grp.category + " skills column bar chart (0 to " + meta.yMax + ")",
+  });
+
+  for (const tv of meta.ticks) {
+    const yy = yOf(tv);
+    s.append(
+      svgEl("line", { class: tv === meta.yMax ? "sk-grid sk-grid-max" : "sk-grid", x1: pad.left, x2: W - pad.right, y1: yy, y2: yy }),
+      svgEl("text", { class: "sk-axis sk-axis-y", x: pad.left - 8, y: yy + 3.5, "text-anchor": "end" }, document.createTextNode(String(tv)))
+    );
+  }
+  if (meta.refLine) {
+    const ry = yOf(meta.refLine.val);
+    s.append(svgEl("line", { class: "sk-cap-line", x1: pad.left, x2: W - pad.right, y1: ry, y2: ry }));
+  }
+  s.append(svgEl("line", { class: "sk-axisline", x1: pad.left, x2: W - pad.right, y1: base, y2: base }));
+
+  const n = Math.max(list.length, 1);
+  const slot = iw / n;
+  const bw = Math.max(10, Math.min(44, slot * 0.64));
+  list.forEach((sk, i) => {
+    const val = Number(sk.level) || 0;
+    const cx = pad.left + (i + 0.5) * slot;
+    const x = cx - bw / 2;
+    const h = val > 0 ? Math.max(2, (Math.min(meta.yMax, val) / meta.yMax) * ih) : 0;
+    const y = base - h;
+    const tipParts = [sk.name + ": " + val + " / " + meta.yMax];
+    if (sk.rankName) tipParts.push("Rank: " + sk.rankName);
+    if (sk.capped) tipParts.push("Capped");
+    const tip = svgEl("title", {}, document.createTextNode(tipParts.join(" · ")));
+
+    const gBar = svgEl("g", { class: "sk-col" }, tip);
+    if (h > 0) {
+      gBar.append(svgEl("rect", { class: meta.barClass, x, y, width: bw, height: h, rx: 2 }));
+    } else {
+      gBar.append(svgEl("rect", { class: "sk-bar-zero", x, y: base - 1.5, width: bw, height: 1.5 }));
+    }
+    gBar.append(svgEl("text", {
+      class: val > 0 ? "sk-bar-val" : "sk-bar-val sk-bar-val-zero",
+      x: cx,
+      y: Math.max(pad.top - 6, y - 5),
+      "text-anchor": "middle",
+    }, document.createTextNode(String(val))));
+
+    const lbl = shortSkillLabel(sk.name);
+    gBar.append(svgEl("text", {
+      class: "sk-axis sk-axis-x",
+      x: cx,
+      y: base + 14,
+      "text-anchor": "end",
+      transform: "rotate(-36 " + cx.toFixed(1) + " " + (base + 14) + ")",
+    }, document.createTextNode(lbl)));
+
+    s.append(gBar);
+  });
+
+  const c = card(grp.category + " Skills", el("span", { class: "src sk-cap-note", text: meta.capText }),
+    el("div", { class: "skills-chart-wrap" }, s));
+  c.classList.add("skills-chart-card");
+  c.dataset.skillCategory = grp.category;
+  return c;
 }

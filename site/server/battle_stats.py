@@ -157,6 +157,7 @@ P_CASTS = R(r"^(.+?) casts (.+?)\.$")
 P_START = R(r"^(.+?) starts casting (.+?)(?: on (.+?))?\.$")
 P_INTERRUPT = R(r"^(.+?)'s casting is interrupted\.$")
 P_DEFEATS = R(r"^(.+?) defeats (.+?)\.$")
+P_FALLS = R(r"^(.+?) falls to the ground\.$")
 P_NOEFFECT = R(r"^(.+?)'s (.+?) has no effect on (.+?)\.$")
 P_TAKES = R(r"^(?:Magic Burst! )?(.+?) takes (\d+) points? of damage\.$")
 P_MBTAKES = R(r"^Magic Burst! (.+?) takes (\d+) points? of damage\.$")
@@ -167,6 +168,7 @@ P_REMOVES = R(r"^(.+?) successfully removes (.+?)'s (.+?)\.$")
 P_DISAPPEAR = R(r"^(.+?)'s (.+?) effect disappears!$")
 P_AFFLICT = R(r"^(.+?) (?:is|are) ((?!no longer)[a-zA-Z' -]+?)\.$")
 P_AREA = R(r"^=== Area: (.+?) ===$")
+P_CI_ZONE = R(r"^\[CharacterInfo\] zone: (.+?)(?: \(\d+\))?$")
 P_BF_ENTER = R(r"^Entering the battlefield for (.+?)!$")
 P_BF_CLEAR = R(r"^Battlefield clear time: ")
 P_BANTER = R(r"^\((.+?)\) ")
@@ -361,9 +363,16 @@ def parse_log(text, char, ref=None, file_name="", file_date=None):
         if f is not None:
             f["closed"] = True
 
+    def _clear_defeated(foe):
+        state["last_seen"].pop(foe, None)
+        pet_prefix = foe + "'s "
+        for k in [k for k in state["last_seen"] if k.startswith(pet_prefix)]:
+            state["last_seen"].pop(k, None)
+
     def engaged_others(foe):
         n = len(ev)
-        return any(k != foe and n - i <= ENGAGED_WINDOW for k, i in state["last_seen"].items())
+        pet_prefix = foe + "'s "
+        return any(k != foe and not k.startswith(pet_prefix) and n - i <= ENGAGED_WINDOW for k, i in state["last_seen"].items())
 
     prev_ts = None
     for idx, a_line in enumerate(body):
@@ -387,7 +396,7 @@ def parse_log(text, char, ref=None, file_name="", file_date=None):
             c = state["ctxs"].get(kind)
             return c[0] if c and ln - c[1] <= 4 else None
 
-        m = P_AREA.match(a)
+        m = P_AREA.match(a) or P_CI_ZONE.match(a)
         if m:
             close_fight()
             state["area"], state["bf"] = m.group(1), None
@@ -608,11 +617,23 @@ def parse_log(text, char, ref=None, file_name="", file_date=None):
             if party(x) and not party(y):
                 st.foes.add(y)
                 add("defeat", ts, ln, a=x, e=y)
+                _clear_defeated(y)
                 if state["bf"] is None and not engaged_others(y):
                     close_fight()
-                state["last_seen"].pop(y, None)
             elif party(y) and not party(x):
                 add("ko", ts, ln, v=y, src=x, e=x)
+            continue
+        m = P_FALLS.match(a)
+        if m:
+            y = _nm(m.group(1), st)[0]
+            if party(y):
+                add("ko", ts, ln, v=y, src=None, e=None)
+            else:
+                st.foes.add(y)
+                add("defeat", ts, ln, a=state["dot_by"].get(y), e=y, sub="dot")
+                _clear_defeated(y)
+                if state["bf"] is None and not engaged_others(y):
+                    close_fight()
             continue
         # ---- standalone lines (continuations of the line above)
         m = P_RECOVERS.match(a)
@@ -767,11 +788,45 @@ def _finish_fights(st, ev, has_ts):
         pdmg = sum(e["amt"] for e in evs if e["k"] == "dmg")
         edmg = sum(e["amt"] for e in evs if e["k"] == "hit")
         label = f["bf"] or f["area"] or "Zone not recorded in the log"
+        ck = pkey(st.char)
+        pres = _present(evs, st.char)
+        seen_trusts = {dname(n, ref) for n, c in pres.items() if pkey(n) != ck and c >= 1 and _trust_of(n, ref, st.summoned) is not None}
+        direct_trusts = {dname(n, ref) for n, c in pres.items() if pkey(n) != ck and c >= MIN_PRESENT}
         out.append({
-            "id": f["id"], "area": f["area"], "bf": f["bf"], "label": label, "enemies": enemies, "tier": tier,
+            "id": f["id"], "area": f["area"], "area_n": f["area_n"], "bf": f["bf"], "label": label, "enemies": enemies, "tier": tier,
             "kills": kills, "party_dmg": pdmg, "enemy_dmg": edmg, "combat_events": len(combat),
             "start_ts": min(tss) if tss else None, "end_ts": max(tss) if tss else None,
+            "_seen_trusts": seen_trusts | direct_trusts,
+            "_direct_trusts": direct_trusts,
         })
+    # Carry active party/trust lineup across consecutive chain kills within the same session/zone
+    # (resets on zone/bf change, >10 min gap, or trust swap exceeding 5 active trusts).
+    seg_indices = []
+    seg_trusts = set()
+    prev_key = None
+    prev_end = None
+    for idx, f in enumerate(out):
+        key = (f["area_n"], f["bf"])
+        seen = f["_seen_trusts"]
+        gap_break = (prev_end is not None and f["start_ts"] is not None and (f["start_ts"] - prev_end) > 600)
+        swap_break = bool(seg_trusts and seen and len(seg_trusts | seen) > 5)
+        if key != prev_key or gap_break or swap_break:
+            for si in seg_indices:
+                out[si]["trusts"] = sorted(seg_trusts) if seg_trusts else sorted(out[si]["_direct_trusts"])
+            seg_indices = [idx]
+            seg_trusts = set(seen)
+        else:
+            seg_indices.append(idx)
+            seg_trusts |= seen
+        prev_key = key
+        if f["end_ts"] is not None:
+            prev_end = f["end_ts"]
+    for si in seg_indices:
+        out[si]["trusts"] = sorted(seg_trusts) if seg_trusts else sorted(out[si]["_direct_trusts"])
+    for f in out:
+        f.pop("_seen_trusts", None)
+        f.pop("_direct_trusts", None)
+        f.pop("area_n", None)
     return out
 
 
@@ -1110,8 +1165,11 @@ def _q2(fl, evs, char, ref):
     ck = pkey(char)
     for lg, f in fl:
         evf = byf.get(f["uid"], [])
-        pres = _present(evf, char)
-        trusts = sorted({dname(n, ref) for n, c in pres.items() if pkey(n) != ck and c >= MIN_PRESENT})
+        if isinstance(f.get("trusts"), list):
+            trusts = sorted(set(f["trusts"]))
+        else:
+            pres = _present(evf, char)
+            trusts = sorted({dname(n, ref) for n, c in pres.items() if pkey(n) != ck and c >= MIN_PRESENT})
         kills = max(f["kills"], 0)
         taken = f["enemy_dmg"]
         dur = (f["end_ts"] - f["start_ts"]) if (f["start_ts"] is not None and f["end_ts"] is not None) else None
@@ -1220,7 +1278,8 @@ def _q3(fl, evs, char, ref):
         if not a:
             unattrib += e["amt"]
             continue
-        job = _job_of(a, lg, f, char, ref) or "Unknown"
+        base_job = _job_of(a, lg, f, char, ref) or "Unknown"
+        job = base_job if pkey(a) == pkey(char) else (f"{base_job} (Trust)" if base_job != "Unknown" else "Unknown")
         J = jobs.setdefault(job, {"job": job, "members": collections.Counter(), "cats": collections.defaultdict(lambda: {"total": 0, "n": 0, "max": 0}), "total": 0})
         c = J["cats"][_cat_of(e)]
         c["total"] += e["amt"]

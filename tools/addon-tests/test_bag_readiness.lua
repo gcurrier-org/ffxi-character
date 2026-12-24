@@ -77,7 +77,7 @@ check('genuinely empty loaded bag -> used 0, items []', e and e.used == 0 and #e
 
 -- 4. source checks
 local f = io.open(root .. '/characterinfo/characterinfo.lua'); local src = f:read('*a'); f:close()
-check('characterinfo.lua: version 0.3.1 or later (0.4.0 includes the fix)', src:find("_addon.version = '0%.[34]%.%d+'") ~= nil)
+check('characterinfo.lua: version 0.3.1 or later (0.4.0 includes the fix)', src:find("_addon.version = '0%.[345]%.%d+'") ~= nil)
 check('characterinfo.lua: 0x01D handled in incoming chunk via D.p01d', src:find('elseif id == 0x01D then', 1, true) and src:find('D.p01d(', 1, true))
 local injects = 0; for _ in src:gmatch('packets%.inject%(') do injects = injects + 1 end
 check('characterinfo.lua: no new outgoing packets (only the 3 existing menu requests)', injects == 3, injects)

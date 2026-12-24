@@ -1,4 +1,4 @@
-# CharacterInfo 0.4.0 (Windower 4 addon)
+# CharacterInfo 0.5.0 (Windower 4 addon)
 
 Writes one character's data as JSON files for the FFXI-Character site, following **CharacterInfo data spec v0.2**
 (`schemaVersion "0.2"`; schemas in `spec/schemas/`). It is meant to replace fullstatdump, fullcurrdump,
@@ -46,6 +46,7 @@ Status: **built and tested offline only (2026-11-28). Installed on PC1 as a new 
   the client already shows. The log is not a manifest section and is never rewritten or deleted by the addon, it is append-only; it grows over
   time, so delete old files when you like. `//ci log on|off` is remembered in `settings.xml` (`chat_log`). The log holds chat as shown (tells, linkshell and party talk
   included), so keep the folder private.
+* **Localhost HTTP ingest & zone markers (since 0.5.0, `characterinfo/ci_ingest.lua`).** After each atomic section/bag write, the addon pushes the snapshot to `POST http://127.0.0.1:8765/api/ingest/snapshot` (configurable via `ingest_url`, `ingest_enabled`, `ingest_timeout` in `settings.xml`). While `//ci log on` is active, it emits `[HH:MM:SS] [CharacterInfo] zone: <Zone Name> (<id>)` on enable and on zone changes, and flushes batched base64-encoded log lines (50 lines or 5 s) to `POST /api/ingest/log-batch` using Windower 4's bundled `socket.http` + `ltn12`. To guarantee the game thread never stalls, socket timeout is `0.2 s` and any failure activates a `30 s` circuit-breaker backoff while disk files remain the durable spool.
 * Every write is atomic: `<file>.tmp` is written and read back, `<file>` is renamed to `.old`, `.tmp` is renamed to
   `<file>`, and `.old` is removed. On load, `recover()` finishes or rolls back an interrupted swap for every file it owns.
 * `skills.json` (since 0.2.4): each crafting skill (ids 48–57, Fishing to Synergy) can also carry `rank` (0–10, the
