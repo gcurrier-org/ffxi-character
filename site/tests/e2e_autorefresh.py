@@ -235,15 +235,15 @@ def main():
             check("autorefresh: spells.json back: the Unlearned sub-tab you were on returns with it", nb == 1)
 
             # ---------------------------------------------------------------- G. character switching
-            pg.goto(f"{base}/stats.html?c=otherchar#skills", wait_until="networkidle")
-            pg.wait_for_selector("[role=tab][data-tab=skills][aria-selected=true]")
+            pg.goto(f"{base}/stats.html?c=otherchar#equipment", wait_until="networkidle")
+            pg.wait_for_selector("[role=tab][data-tab=equipment][aria-selected=true]")
             check("autorefresh: other character page opened", "otherchar" in pg.url)
             n0 = len(navs)
             burst(test_dd, ids=[144])
             check("autorefresh: the selected character's page ignores the first character's data", quiet(8) == 0)
             nb = reloaded(lambda: burst(other_dd, ids=[144]))
             check("autorefresh: the selected character's own data change updates it", nb == 1 and "otherchar" in pg.url
-                  and pg.locator("[role=tab][data-tab=skills][aria-selected=true]").count() == 1)
+                  and pg.locator("[role=tab][data-tab=equipment][aria-selected=true]").count() == 1)
 
             # ---------------------------------------------------------------- H. pages that opt out
             pg.goto(f"{base}/notes.html?c=testchar", wait_until="networkidle")

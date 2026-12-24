@@ -10,14 +10,14 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 **Guides:** [Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Addon](https://github.com/gcurrier-org/ffxi-character/wiki/Addon-Installation), and [Usage](https://github.com/gcurrier-org/ffxi-character/wiki/Site-Usage). Full docs are on the [wiki](https://github.com/gcurrier-org/ffxi-character/wiki).
 
-Current versions: site **1.0.0**, CharacterInfo addon **0.5.0**.
+Current versions: site **1.1.0**, CharacterInfo addon **0.5.0**.
 
 Install the addon once, play, then start the site. The addon writes `characters.json` and a `<Name>-data\` folder into `FFXI-Character` (by default a folder beside Windower4); the site reads them.
 
 **Database-backed redesign, HTTP ingest, log archiving & Skills column charts (site 1.0.0, addon 0.5.0):**
-- **Shared SQLite database (`character_data.db`):** Separate from static `web/ref/ref.db`. Stores character registry, current section snapshots (`section_snapshots`) + append-only change history (`section_history`, including all 18 `bag:<name>` bags), **every** log line (`log_events`, never dropping non-battle lines), and deterministically rebuildable derived combat tables (`fights`, `fight_participants`, `fight_enemies`). Runs in WAL mode with versioned migrations (`schema_version`). Configurable via `characterDb` in `config.json` or `--char-db`.
+- **Shared SQLite database (`<Name>-data/<Name>.db`):** Separate from static `web/ref/ref.db`. Stores character registry, current section snapshots (`section_snapshots`) + append-only change history (`section_history`, including all 18 `bag:<name>` bags), **every** log line (`log_events`, never dropping non-battle lines), and deterministically rebuildable derived combat tables (`fights`, `fight_participants`, `fight_enemies`). Runs in WAL mode with versioned migrations (`schema_version`). Configurable via `characterDb` in `config.json` or `--char-db`.
 - **Localhost HTTP ingest & log archiving:** `CharacterInfo 0.5.0` (`ci_ingest.lua`) pushes section snapshots (`POST /api/ingest/snapshot`) and batched base64-safe log lines (`POST /api/ingest/log-batch`) to `http://127.0.0.1:8765` using Windower 4's bundled LuaSocket with a short timeout (`0.2 s`), log batching (50 lines / 5 s), a 30 s circuit-breaker backoff when the server is offline, and full atomic disk spool fallback. It also emits `[CharacterInfo] zone: <Zone> (<id>)` markers on `//ci log on` and zone changes. On startup (or via **Import pending logs**), existing `<Name>-data/*.json` and `logs/*.log` files are imported idempotently into SQLite and successfully committed `.log` files are moved into `<Name>-data/logs/archive/` (never auto-deleted). An explicit **Clear archived logs** button (with confirmation) deletes only `.log` files inside `logs/archive/` while keeping all database records intact.
-- **Battle Stats v1.0.0:** Focused on **Q1** (fight intensity curve) and **Q2** (trust lineup synergy); Q3–Q5 removed from display. Fixes DoT defeats (`"<target> falls to the ground."`), pet-despawn chain-kill grouping (e.g. `Eschan Il'aern's Spirit`), active trust lineup continuity across short kills, and separation of trusts from the player's own job row.
+- **Battle Stats v1.1.0:** Focused on **Q1** (fight intensity curve) and **Q2** (trust lineup synergy); Q3–Q5 removed from display. Fixes DoT defeats (`"<target> falls to the ground."`), pet-despawn chain-kill grouping (e.g. `Eschan Il'aern's Spirit`), active trust lineup continuity across short kills, and separation of trusts from the player's own job row.
 - **Stats → Skills column bar graphs:** Combat, Magic, and Crafting skills now render as stacked full-width vertical column bar graphs with numeric labels above every bar and BG-Wiki verified Y-axis reference caps (`424` Lv 99 A+ base cap for Combat/Magic, `110` Expert cap with `70` sub-craft cap reference line for Crafting).
 
 **After an addon update:** the Characters page shows the new addon version only once the addon has been reloaded in game
@@ -132,3 +132,19 @@ published by the Free Software Foundation. It is distributed in the hope that it
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
 
 **Code signing policy:** [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md).
+
+## What's new in v1.1.0
+
+*Site-only minor release (`1.0.0` → `1.1.0`). The Windower `CharacterInfo` addon stays at `0.5.0`.*
+
+- **One SQLite database per character:** Each character's snapshots, history, ingested logs, and battle stats live in `<Name>-data/<Name>.db` (WAL mode, `foreign_keys=ON`, gitignored). On first startup, any legacy `character_data.db` is automatically migrated into per-character DBs with transactional row-count verification while leaving `character_data.db` untouched as a backup.
+- **DB-only display reads:** All frontend pages read strictly from `GET /api/characters`, `GET /api/character/<key>/sections`, and `GET /api/character/<key>/<section>` (zero `/data/*` browser requests), and `GET /api/version/<key>` polls SQLite revisions instead of disk `manifest.json` mtimes.
+- **Notes & static reference data stay outside SQLite:** Notes remain plain files under `<Name>-data/notes/` served via `/api/notes/<key>/...`. Static game reference data stays read-only under `site/web/ref/` (including new `merit_points.json`, generated offline from Windower `res/merit_points.lua`).
+- **Characters page radar chart:** Displays the active (most-recently-updated) character alongside a 7-axis inline SVG Attribute radar chart (`STR`–`CHR`, overlaid job-base vs. base + gear/effects in 50-point rings). A compact switcher appears only when more than one character DB exists.
+- **Stats page remodel (6 tabs):**
+  1. **Character Stats:** Status summary strip + responsive 2×2 grid of vertical SVG column bar charts (**Attributes** stacked base + gear/effects, **Combat Skills** `0–600`, **Magic Skills** `0–450`, **Crafting Skills** `0–110`). Legacy Combat / `/checkparam` card and compact AEP summary card removed from display (raw fields remain in SQLite).
+  2. **Trust Ascension:** Moved off the Trusts page into its own Stats tab with an 11-bar **Alter Ego Points** vertical column chart (`0–60`), upgrade detail table, and **Registered Celestite** owned list + 6 combat-type sets.
+  3. **Spells** (unchanged)
+  4. **Equipment** (unchanged)
+  5. **Merits & JP:** Category-grouped color-coded **Merit Points** vertical column chart (`0–15`, Job Group 1 & 2 filtered dynamically to `status.mainJob`, with `Invested only` / `Show all` toggle) + current main job's 10-category **Job Points** column chart (`0–20`).
+  6. **Currencies** (unchanged)

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
-// Data loading for CharacterInfo JSON (website.md v0.3 §1 "Data loading", §5).
+// Data loading for CharacterInfo (DB-backed /api/character/<key>/* in v1.1.0).
 // Pure module: no DOM. fetch/sleep can be injected for tests.
 import { sectionSig, manifestChanges } from "./partial.js";
 
@@ -56,7 +56,7 @@ export function selectCharacter(characters, urlKey, storedKey) {
 }
 
 export class CharacterData {
-  constructor(character, { base = "/data/", fetchImpl, sleep } = {}) {
+  constructor(character, { base = "/api/character/", fetchImpl, sleep } = {}) {
     this.c = character;
     this.base = base;
     this.opts = { fetchImpl, sleep };
@@ -65,10 +65,21 @@ export class CharacterData {
     this.used = new Set();       // section keys this page has read (a later refresh re-reads only these)
     this.prefixes = new Set();   // entries(prefix) lookups, e.g. "bag." (a bag appearing or going away counts as a change)
   }
+  _isApiBase() {
+    return typeof this.base === "string" && this.base.startsWith("/api/character");
+  }
   url(rel) {
+    if (this._isApiBase()) {
+      const prefix = this.base.endsWith("/") ? this.base : this.base + "/";
+      return prefix + encodeURIComponent(this.c.key) + "/" + rel;
+    }
     return this.base + this.c.dataDir + "/" + rel;
   }
   async loadManifest() {
+    if (this._isApiBase()) {
+      this.manifest = await fetchJSON(this.url("sections"), this.opts);
+      return this.manifest;
+    }
     const rel = typeof this.c.manifest === "string" && this.c.manifest.startsWith(this.c.dataDir + "/")
       ? this.c.manifest.slice(this.c.dataDir.length + 1) : "manifest.json";
     this.manifest = await fetchJSON(this.url(rel), this.opts);
@@ -79,18 +90,19 @@ export class CharacterData {
   }
   entries(prefix) {
     this.prefixes.add(prefix);
-    return (this.manifest?.files || []).filter((f) => typeof f.key === "string" && f.key.startsWith(prefix) && !isIgnoredPath(f.path));
+    return (this.manifest?.files || []).filter((f) => typeof f.key === "string" && f.key.startsWith(prefix) && (!f.path || !isIgnoredPath(f.path)));
   }
-  /** Returns {entry, data, error}. data null when the manifest has no such file or it failed twice. */
+  /** Returns {entry, data, error}. data null when the manifest has no such section or it failed twice. */
   async section(key) {
     this.used.add(key);
     if (this.cache.has(key)) return this.cache.get(key);
     const entry = this.entry(key);
     let out;
-    if (!entry || isIgnoredPath(entry.path)) out = { entry, data: null, error: entry ? "ignored" : "missing" };
+    if (!entry || (entry.path && isIgnoredPath(entry.path))) out = { entry, data: null, error: entry ? "ignored" : "missing" };
     else {
       try {
-        out = { entry, data: await fetchJSON(this.url(entry.path), this.opts), error: null };
+        const target = this._isApiBase() ? this.url(encodeURIComponent(key)) : this.url(entry.path);
+        out = { entry, data: await fetchJSON(target, this.opts), error: null };
       } catch (e) {
         out = { entry, data: null, error: e.kind || "error" };
       }
@@ -98,19 +110,12 @@ export class CharacterData {
     this.cache.set(key, out);
     return out;
   }
-  /**
-   * After the data version moved: read the manifest again, then re-read only the sections this page has used and compare them
-   * with what it drew from. -> { changed: Set of used keys whose content, status or presence changed, manifestKeys: Set of every
-   * manifest key that moved }, or null when the manifest could not be read (keep the old data; the next version tries again).
-   * Sections the page has not read yet are simply dropped from the cache, so a tab drawn later reads the new file.
-   */
   async refresh() {
     const oldManifest = this.manifest, oldCache = this.cache;
     try { await this.loadManifest(); } catch (e) { this.manifest = oldManifest; return null; }
     const manifestKeys = manifestChanges(oldManifest, this.manifest);
     this.cache = new Map();
     const changed = new Set();
-    // a file under a watched prefix that appeared or went away (e.g. a new bag), even if the page never read it
     const has = (m, k) => (m?.files || []).some((f) => f?.key === k);
     for (const f of [...(oldManifest?.files || []), ...(this.manifest?.files || [])]) {
       const k = f?.key;

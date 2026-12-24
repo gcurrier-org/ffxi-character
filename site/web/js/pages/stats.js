@@ -4,192 +4,857 @@ import { el, initPage, card, srcLine, callout, badge, na, statusBadge } from "..
 import { loadRef } from "../lib/data.js";
 import { normalizeState } from "../lib/state.js";
 import { fmtNum, fmtTime, age } from "../lib/format.js";
-import { attributeRows, combatRows, gearChangedSince, notSentRows, magicSkills, RESISTS, skillsByCategory, currencyGroups, enchantmentBadge, joinSpells } from "../lib/joins.js";
+import { attributeRows, skillsByCategory, currencyGroups, enchantmentBadge, joinSpells } from "../lib/joins.js";
 import { dataTable } from "../table.js";
-import { summarizeAep } from "../lib/ascension.js";
+import { summarizeAep, summarizeCelestite } from "../lib/ascension.js";
 import { makeTabs, mountTabs } from "../tabs.js";
 
 const pretty = (k) => k.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 
-const KEYS = ["status", "profile_stats", "skills", "equipment", "merits", "job_points", "currencies", "spells", "alter_ego_points"];
-// which files each tab is drawn from (a partial refresh redraws only the tabs whose files changed)
+const KEYS = [
+  "status", "profile_stats", "skills", "equipment",
+  "merits", "job_points", "currencies", "spells",
+  "alter_ego_points", "celestite",
+];
+
+// Which sections each tab is drawn from (partial refresh redraws only affected tabs)
 const TAB_DEPS = {
-  overview: ["status", "profile_stats", "skills", "equipment", "alter_ego_points"], spells: ["spells", "status"], skills: ["skills"],
-  equipment: ["equipment"], merits: ["merits", "job_points", "status"], currencies: ["currencies"],
+  overview: ["status", "profile_stats", "skills"],
+  "trust-ascension": ["alter_ego_points", "celestite"],
+  spells: ["spells", "status"],
+  equipment: ["equipment"],
+  merits: ["merits", "job_points", "status"],
+  currencies: ["currencies"],
 };
 
+const TAB_LABELS = {
+  overview: "Character Stats",
+  "trust-ascension": "Trust Ascension",
+  spells: "Spells",
+  equipment: "Equipment",
+  merits: "Merits & JP",
+  currencies: "Currencies",
+};
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs, ...kids) {
+  const n = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null) n.setAttribute(k, String(v));
+  for (const k of kids) if (k != null) n.append(k);
+  return n;
+}
+
 initPage("stats", async ({ main, data, char, onUpdate }) => {
-  let [status, profile, skills, equipment, merits, jp, currencies, spells, aep] = await Promise.all(KEYS.map((k) => data.section(k)));
-  let enums = null;
-  try { enums = await loadRef("enums"); } catch (e) { main.append(callout("warn", "This install is incomplete.", "Re-extract the release zip into the site folder so the reference files are present. Names fall back to the addon's own.")); }
-  const missing = (sec, what) => el("p", { class: "empty", text: sec.error === "missing" ? `${what} has not been captured yet.` : `${what} could not be read (${sec.error}). Reload in a moment.` });
-  const fileStatus = (sec) => (sec.entry?.status && sec.entry.status !== "ok" ? statusBadge(sec.entry.status) : null);
-
-  const bodies = () => {
-  const T = {}; // tab bodies
-  const overview = (T.overview = el("div"));
-  // ---- header card
-  const s = status.data;
-  if (s) {
-    const job = (j) => (j ? `${j.abbr} ${j.level ?? "?"}` : "—");
-    overview.append(el("div", { class: "metrics compact" },
-      metric(`${job(s.mainJob)} / ${job(s.subJob)}`, "Jobs", s.mainJob?.name ? `${s.mainJob.name} / ${s.subJob?.name || "no support job"}` : ""),
-      metric(`${fmtNum(s.vitals?.hp)} / ${fmtNum(s.vitals?.maxHp)}`, "HP", `MP ${fmtNum(s.vitals?.mp)} / ${fmtNum(s.vitals?.maxMp)} · TP ${fmtNum(s.vitals?.tp)}`),
-      metric(s.itemLevel ?? "—", "Item level", `Superior ${s.superiorLevel ?? "—"} · Master ${s.masterLevel ?? "not available"}`),
-      metric(s.nation ? s.nation.name : "—", "Nation", s.nationRank != null ? `Rank ${s.nationRank}` : "rank unknown")));
-    const kv = el("dl", { class: "kv" },
-      el("dt", { text: "Current zone" }), el("dd", {}, s.zone ? `${s.zone.name}` : na("zone unknown")),
-      el("dt", { text: "Vitals captured" }), el("dd", { text: s.vitals?.capturedAt ? `${fmtTime(s.vitals.capturedAt)} (${age(s.vitals.capturedAt)})` : "—" }));
-    const body = [kv];
-    if (Array.isArray(s.jobLevels)) {
-      const det = el("details", {}, el("summary", { text: "All job levels" }),
-        dataTable([{ key: "abbr", label: "Job" }, { key: "level", label: "Level", num: true }], s.jobLevels));
-      body.push(det);
-    } else body.push(el("p", { class: "small", text: "All-job level table not captured yet (only main and support job are known)." }));
-    overview.append(card("Status", srcLine(s.vitals?.source || "windower-api", status.entry?.updatedAt), ...body));
-  } else overview.append(card("Status", null, missing(status, "Status")));
-
-  // ---- attributes + combat
-  const p = profile.data;
-  const grid = el("div", { class: "grid cols-2" });
-  if (p) {
-    const rows = attributeRows(p);
-    const t = el("table", { class: "data" },
-      el("thead", {}, el("tr", {}, ["Attribute", "Base", "Added", "Shown total"].map((h, i) => el("th", { class: i ? "num" : null, text: h })))),
-      el("tbody", {}, rows.map((r) => el("tr", {}, el("td", { text: r.label }), el("td", { class: "num", text: fmtNum(r.base) }),
-        el("td", { class: "num", text: r.added === null ? "—" : "+" + fmtNum(r.added) }), el("td", { class: "num" }, el("span", { class: "attr-total", text: fmtNum(r.total) }))))));
-    grid.append(card("Attributes", el("span", {}, fileStatus(profile), " ", srcLine(`${p.source} ${p.packet || ""}`.trim(), p.capturedAt || profile.entry?.updatedAt, p.capturedAt ? null : "packet capture time not recorded")),
-      t, el("p", { class: "small", text: "Added = bonus from gear and effects as reported by the game. Shown total = base + added, a display sum only." })));
-    const combat = el("dl", { class: "kv kv4" },
-      el("dt", { text: "Attack" }), el("dd", {}, p.attack != null ? el("span", { class: "big", text: fmtNum(p.attack) }) : na("not yet captured")),
-      el("dt", { text: "Defense" }), el("dd", {}, p.defense != null ? el("span", { class: "big", text: fmtNum(p.defense) }) : na("not yet captured")));
-    const res = el("dl", { class: "kv kv4" }, RESISTS.flatMap((k) => [el("dt", { text: pretty(k) }), el("dd", {}, p.resistances?.[k] != null ? fmtNum(p.resistances[k]) : na("not yet captured"))]));
-    grid.append(card("Combat", srcLine(`${p.source} ${p.packet || ""}`.trim(), p.capturedAt || profile.entry?.updatedAt), combat,
-      ...snapshotBlock(p, status.data, equipment), el("h3", { text: "Resistances" }), res,
-      el("h3", { text: "Not sent by the game" }), notSentList(p, magicSkills(skills.data, enums))));
-  } else grid.append(card("Attributes", null, missing(profile, "Profile stats")));
-  overview.append(grid);
-  // ---- compact Alter Ego Points summary card (site 0.9.0)
-  {
-    const aepSum = summarizeAep(aep.data);
-    const link = el("a", { class: "aep-link", href: "trusts.html?c=" + encodeURIComponent(char.key) + "#trust-ascension", text: "Open Trust Ascension on Trusts page →" });
-    const aepCard = aepSum.state === "ready"
-      ? card("Alter Ego Points", el("span", {}, fileStatus(aep), " ", srcLine("packet " + aepSum.source, aepSum.capturedAt || aep.entry?.updatedAt)),
-          el("dl", { class: "kv kv4" },
-            el("dt", { text: "Unspent" }), el("dd", { text: fmtNum(aepSum.unspent) + " / " + fmtNum(aepSum.cap) }),
-            el("dt", { text: "Total spent" }), el("dd", { text: fmtNum(aepSum.totalSpent) + " / " + fmtNum(aepSum.maxPossible) }),
-            el("dt", { text: "Maxed upgrades" }), el("dd", { text: aepSum.maxedCount + " / " + aepSum.totalUpgrades }),
-            el("dt", { text: "Details" }), el("dd", {}, link)))
-      : card("Alter Ego Points", fileStatus(aep),
-          el("p", { class: "small", text: aepSum.state === "missing" ? "Not captured yet (requires CharacterInfo 0.3.0+ and zoning once)." : aepSum.note }),
-          link);
-    aepCard.classList.add("aep-summary-card");
-    overview.append(aepCard);
+  // Deep-link compatibility: legacy #skills routes cleanly to Character Stats (overview)
+  if (location.hash === "#skills") {
+    history.replaceState(null, "", location.pathname + location.search + "#overview");
   }
 
-  // ---- skills (stacked full-width vertical column bar graphs, BG-Wiki verified caps)
-  const skillsBody = (T.skills = el("div"));
-  if (skills.data) {
-    const stack = el("div", { class: "skills-charts" });
-    for (const grp of skillsByCategory(skills.data, enums)) {
-      stack.append(skillChartCard(grp));
+  let [status, profile, skills, equipment, merits, jp, currencies, spells, aep, cel] =
+    await Promise.all(KEYS.map((k) => data.section(k)));
+
+  let enums = null;
+  let meritRef = null;
+  try {
+    enums = await loadRef("enums");
+  } catch (e) {
+    main.append(callout("warn", "This install is incomplete.", "Re-extract the release zip into the site folder so the reference files are present. Names fall back to the addon's own."));
+  }
+  try {
+    meritRef = await loadRef("merit_points");
+  } catch (e) {
+    meritRef = null;
+  }
+
+  const missing = (sec, what) => el("p", {
+    class: "empty",
+    text: sec.error === "missing" ? `${what} has not been captured yet.` : `${what} could not be read (${sec.error}). Reload in a moment.`,
+  });
+  const secStatus = (sec) => (sec?.entry?.status && sec.entry.status !== "ok" ? statusBadge(sec.entry.status) : null);
+
+  let showAllMerits = false;
+
+  const bodies = () => {
+    const T = {};
+
+    // ---- 1. Character Stats (Status strip + 2x2 vertical SVG column chart grid; NO Combat card, NO compact AEP card)
+    const overview = (T.overview = el("div"));
+    const s = status.data;
+    if (s) {
+      const job = (j) => (j ? `${j.abbr} ${j.level ?? "?"}` : "—");
+      overview.append(el("div", { class: "metrics compact" },
+        metric(`${job(s.mainJob)} / ${job(s.subJob)}`, "Jobs", s.mainJob?.name ? `${s.mainJob.name} / ${s.subJob?.name || "no support job"}` : ""),
+        metric(`${fmtNum(s.vitals?.hp)} / ${fmtNum(s.vitals?.maxHp)}`, "HP", `MP ${fmtNum(s.vitals?.mp)} / ${fmtNum(s.vitals?.maxMp)} · TP ${fmtNum(s.vitals?.tp)}`),
+        metric(s.itemLevel ?? "—", "Item level", `Superior ${s.superiorLevel ?? "—"} · Master ${s.masterLevel ?? "not available"}`),
+        metric(s.nation ? s.nation.name : "—", "Nation", s.nationRank != null ? `Rank ${s.nationRank}` : "rank unknown")));
+      const kv = el("dl", { class: "kv" },
+        el("dt", { text: "Current zone" }), el("dd", {}, s.zone ? `${s.zone.name}` : na("zone unknown")),
+        el("dt", { text: "Vitals captured" }), el("dd", { text: s.vitals?.capturedAt ? `${fmtTime(s.vitals.capturedAt)} (${age(s.vitals.capturedAt)})` : "—" }));
+      const body = [kv];
+      if (Array.isArray(s.jobLevels)) {
+        const det = el("details", {}, el("summary", { text: "All job levels" }),
+          dataTable([{ key: "abbr", label: "Job" }, { key: "level", label: "Level", num: true }], s.jobLevels));
+        body.push(det);
+      } else body.push(el("p", { class: "small", text: "All-job level table not captured yet (only main and support job are known)." }));
+      overview.append(card("Status", srcLine(s.vitals?.source || "windower-api", status.entry?.updatedAt), ...body));
+    } else {
+      overview.append(card("Status", null, missing(status, "Status")));
     }
-    skillsBody.append(el("p", {}, srcLine(skills.data.source, skills.entry?.updatedAt)), stack);
-  } else skillsBody.append(missing(skills, "Skills"));
 
-  // ---- equipment
-  const equipBody = (T.equipment = el("div"));
-  if (equipment.data) {
-    const slots = (equipment.data.slots || []).slice().sort((a, b) => a.slotId - b.slotId);
-    const slotName = (sl) => enums?.records?.slots?.[String(sl.slotId)]?.en || sl.slot;
-    equipBody.append(el("p", {}, srcLine(equipment.data.source, equipment.entry?.updatedAt)),
-      el("div", { class: "equip-grid" }, slots.map((sl) => {
-        const it = sl.item;
-        const b = it ? enchantmentBadge(it.enchantment) : null;
-        return el("div", { class: "equip" }, el("div", { class: "slot", text: slotName(sl) }),
-          it ? [el("div", { class: "item", text: it.name || `Unknown item id ${it.id}` }), el("div", { class: "where", text: `${it.bag?.name || "?"} · slot ${it.bagSlot ?? "?"}` }),
-            b ? badge(b.text, b.usable ? "ok" : "warn") : null] : el("div", { class: "where", text: "empty" }));
-      })));
-  } else equipBody.append(missing(equipment, "Equipment"));
-
-  // ---- merits + job points
-  const mj = (T.merits = el("div", { class: "grid cols-2" }));
-
-  if (merits.data) {
-    const m = merits.data;
-    const inv = Object.entries(m.invested || {}).map(([k, v]) => ({ key: k, name: pretty(k), rank: v }));
-    mj.append(card("Merit points", srcLine(m.source, merits.entry?.updatedAt),
-      el("dl", { class: "kv" }, el("dt", { text: "Unspent" }), el("dd", { text: `${fmtNum(m.unspent)} of ${fmtNum(m.max)} max` }),
-        el("dt", { text: "Limit points" }), el("dd", { text: fmtNum(m.limitPoints) })),
-      el("h3", { text: "Invested" }), dataTable([{ key: "name", label: "Merit" }, { key: "rank", label: "Rank", num: true }], inv, { initialSort: { key: "name", dir: 1 } })));
-  } else mj.append(card("Merit points", null, missing(merits, "Merits")));
-  if (jp.data) {
-    const rows = (jp.data.jobs || []).map((j) => ({ ...j }));
-    const main_ = status.data?.mainJob?.id;
-    const cur = rows.find((j) => j.id === main_);
-    mj.append(card("Job points", srcLine(jp.data.source, jp.entry?.updatedAt),
-      dataTable([{ key: "abbr", label: "Job" }, { key: "spent", label: "Spent", num: true }, { key: "unspent", label: "Unspent", num: true }, { key: "capacityPoints", label: "Capacity pts", num: true, render: (r) => fmtNum(r.capacityPoints) }],
-        rows, { rowClass: (r) => (r.spent || r.unspent ? null : "dim") }),
-      cur ? el("details", {}, el("summary", { text: `${cur.abbr} job point categories` }),
-        dataTable([{ key: "name", label: "Category" }, { key: "v", label: "Points", num: true }], Object.entries(cur.categories || {}).map(([k, v]) => ({ name: pretty(k), v })))) : null));
-  } else mj.append(card("Job points", null, missing(jp, "Job points")));
-
-  // ---- currencies
-  const curBody = (T.currencies = el("div"));
-  if (currencies.data) {
-    if (currencies.entry?.status === "stale") curBody.append(callout("warn", "Currency figures are stale.", `Last received ${fmtTime(currencies.entry.updatedAt)} (${age(currencies.entry.updatedAt)}). Open the Currencies menu in game to refresh them.`));
-    const groups = currencyGroups(currencies.data);
-    const search = el("input", { type: "search", placeholder: "Filter currencies…", "aria-label": "Filter currencies" });
-    const zero = el("input", { type: "checkbox", id: "show-zero" });
-    curBody.append(el("div", { class: "toolbar" }, search, el("label", { for: "show-zero" }, zero, "Show zero balances")));
-    const g = el("div", { class: "grid cols-3" });
-    const tables = [];
-    const visible = (list) => (zero.checked ? list : list.filter((r) => r.value !== 0));
-    for (const grp of groups) {
-      const t = dataTable([{ key: "display", label: "Currency" }, { key: "value", label: "Amount", num: true, sort: (r) => r.value, render: (r) => (typeof r.shown === "number" ? fmtNum(r.shown) : na(r.shown)) }], visible(grp.list), { empty: "All zero (tick Show zero balances)." });
-      t._all = grp.list;
-      tables.push(t);
-      g.append(card(grp.label, grp.capturedAt ? el("span", { class: "src", text: `received ${age(grp.capturedAt)}` }) : el("span", { class: "src", text: "windower-api" }), t));
+    // 2x2 grid: Row 1 (Attributes | Combat Skills), Row 2 (Magic Skills | Crafting Skills)
+    const chartGrid = el("div", { class: "stats-charts-2x2" });
+    if (profile.data) {
+      chartGrid.append(attributesChartCard(profile.data, profile.entry));
+    } else {
+      chartGrid.append(card("Attributes", null, missing(profile, "Attributes")));
     }
-    search.addEventListener("input", () => tables.forEach((t) => t.setFilter(search.value)));
-    zero.addEventListener("change", () => tables.forEach((t) => t.setRows(visible(t._all))));
-    curBody.append(g);
-  } else curBody.append(missing(currencies, "Currencies"));
-  const sp = { spells, status };
-  T.spells = (ctx) => spellsTab({ ...sp, enums, char, ctx });
-  return T;
+
+    if (skills.data) {
+      const groups = skillsByCategory(skills.data, enums);
+      const findGroup = (rx) => groups.find((g) => rx.test(g.category));
+      const ordered = [
+        findGroup(/combat/i),
+        findGroup(/magic/i),
+        findGroup(/craft|synth/i),
+      ].filter(Boolean);
+      const extras = groups.filter((g) => !ordered.includes(g) && (g.list || []).some((sk) => (Number(sk.level) || 0) > 0));
+      for (const grp of [...ordered, ...extras]) {
+        chartGrid.append(skillChartCard(grp, skills.data.source, skills.entry?.updatedAt));
+      }
+    } else {
+      chartGrid.append(card("Skills", null, missing(skills, "Skills")));
+    }
+    overview.append(chartGrid);
+
+    // ---- 2. Trust Ascension (moved off Trusts page: 11-bar AEP column chart + detail table + Registered Celestite)
+    const taBody = (T["trust-ascension"] = el("div", { id: "trust-ascension", class: "ascension-section" },
+      el("div", { class: "ascension-head" },
+        el("h2", { text: "Trust Ascension" }),
+        el("span", { class: "small", text: "Alter Ego Points (0x08E) and Celestite equipment (0x08F), read-only from zoning packets" })),
+      renderAepPanel(aep, secStatus(aep)),
+      renderCelestitePanel(cel, secStatus(cel))));
+
+    // ---- 3. Spells (unchanged)
+    const sp = { spells, status };
+    T.spells = (ctx) => spellsTab({ ...sp, enums, char, ctx });
+
+    // ---- 4. Equipment (unchanged)
+    const equipBody = (T.equipment = el("div"));
+    if (equipment.data) {
+      const slots = (equipment.data.slots || []).slice().sort((a, b) => a.slotId - b.slotId);
+      const slotName = (sl) => enums?.records?.slots?.[String(sl.slotId)]?.en || sl.slot;
+      equipBody.append(el("p", {}, srcLine(equipment.data.source, equipment.entry?.updatedAt)),
+        el("div", { class: "equip-grid" }, slots.map((sl) => {
+          const it = sl.item;
+          const b = it ? enchantmentBadge(it.enchantment) : null;
+          return el("div", { class: "equip" }, el("div", { class: "slot", text: slotName(sl) }),
+            it ? [el("div", { class: "item", text: it.name || `Unknown item id ${it.id}` }), el("div", { class: "where", text: `${it.bag?.name || "?"} · slot ${it.bagSlot ?? "?"}` }),
+              b ? badge(b.text, b.usable ? "ok" : "warn") : null] : el("div", { class: "where", text: "empty" }));
+        })));
+    } else equipBody.append(missing(equipment, "Equipment"));
+
+    // ---- 5. Merits & JP (category-grouped color-coded Merits column chart + main job 10-bar JP column chart)
+    const mj = (T.merits = el("div", { class: "merits-jp-stack" }));
+    const mainAbbr = status.data?.mainJob?.abbr || null;
+    const mainId = status.data?.mainJob?.id ?? null;
+
+    if (merits.data) {
+      mj.append(renderMeritsCard(merits.data, merits.entry, meritRef, mainAbbr, showAllMerits, (nextShowAll) => {
+        showAllMerits = nextShowAll;
+        const fresh = renderMeritsCard(merits.data, merits.entry, meritRef, mainAbbr, showAllMerits, () => {});
+        const curCard = mj.querySelector(".merits-chart-card");
+        if (curCard) {
+          T.merits = bodies().merits;
+          strip.update("merits", { build: tabFn("merits") });
+        }
+      }));
+    } else {
+      mj.append(card("Merit Points", null, missing(merits, "Merits")));
+    }
+
+    if (jp.data) {
+      mj.append(renderJobPointsCard(jp.data, jp.entry, mainId, mainAbbr));
+    } else {
+      mj.append(card("Job Points", null, missing(jp, "Job points")));
+    }
+
+    // ---- 6. Currencies (unchanged)
+    const curBody = (T.currencies = el("div"));
+    if (currencies.data) {
+      if (currencies.entry?.status === "stale") curBody.append(callout("warn", "Currency figures are stale.", `Last received ${fmtTime(currencies.entry.updatedAt)} (${age(currencies.entry.updatedAt)}). Open the Currencies menu in game to refresh them.`));
+      const groups = currencyGroups(currencies.data);
+      const search = el("input", { type: "search", placeholder: "Filter currencies…", "aria-label": "Filter currencies" });
+      const zero = el("input", { type: "checkbox", id: "show-zero" });
+      curBody.append(el("div", { class: "toolbar" }, search, el("label", { for: "show-zero" }, zero, "Show zero balances")));
+      const g = el("div", { class: "grid cols-3" });
+      const tables = [];
+      const visible = (list) => (zero.checked ? list : list.filter((r) => r.value !== 0));
+      for (const grp of groups) {
+        const t = dataTable([{ key: "display", label: "Currency" }, { key: "value", label: "Amount", num: true, sort: (r) => r.value, render: (r) => (typeof r.shown === "number" ? fmtNum(r.shown) : na(r.shown)) }], visible(grp.list), { empty: "All zero (tick Show zero balances)." });
+        t._all = grp.list;
+        tables.push(t);
+        g.append(card(grp.label, grp.capturedAt ? el("span", { class: "src", text: `received ${age(grp.capturedAt)}` }) : el("span", { class: "src", text: "windower-api" }), t));
+      }
+      search.addEventListener("input", () => tables.forEach((t) => t.setFilter(search.value)));
+      zero.addEventListener("change", () => tables.forEach((t) => t.setRows(visible(t._all))));
+      curBody.append(g);
+    } else curBody.append(missing(currencies, "Currencies"));
+
+    return T;
   };
+
   let T = bodies();
   const tabFn = (k) => (k === "spells" ? (ctx) => T.spells(ctx) : () => T[k]);
-  const strip = makeTabs({ page: "stats", charKey: char.key, label: "Stats sections", tabs: [
-    { key: "overview", label: "Attributes & combat", build: tabFn("overview") },
-    { key: "spells", label: "Spells", build: tabFn("spells") },
-    { key: "skills", label: "Skills", build: tabFn("skills") },
-    { key: "equipment", label: "Equipment", build: tabFn("equipment") },
-    { key: "merits", label: "Merits & JP", build: tabFn("merits") },
-    { key: "currencies", label: "Currencies", build: tabFn("currencies") },
-  ] });
+  const strip = makeTabs({
+    page: "stats",
+    charKey: char.key,
+    label: "Stats sections",
+    tabs: [
+      { key: "overview", label: "Character Stats", build: tabFn("overview") },
+      { key: "trust-ascension", label: "Trust Ascension", build: tabFn("trust-ascension") },
+      { key: "spells", label: "Spells", build: tabFn("spells") },
+      { key: "equipment", label: "Equipment", build: tabFn("equipment") },
+      { key: "merits", label: "Merits & JP", build: tabFn("merits") },
+      { key: "currencies", label: "Currencies", build: tabFn("currencies") },
+    ],
+  });
   mountTabs(main, strip);
 
-  // Partial refresh: only the tabs drawn from a changed file are redrawn (the open one at once, with its filter, ticks, open
-  // sections, sub-tab, scroll and focus kept; a hidden one when you next open it). A new currencies.json does not touch Spells.
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#skills") strip.select("overview", true);
+  });
+
   onUpdate(async ({ changed }) => {
     const tabs = Object.keys(TAB_DEPS).filter((k) => TAB_DEPS[k].some((d) => changed.has(d)));
     if (!tabs.length) return [];
-    [status, profile, skills, equipment, merits, jp, currencies, spells, aep] = await Promise.all(KEYS.map((k) => data.section(k)));
+    [status, profile, skills, equipment, merits, jp, currencies, spells, aep, cel] =
+      await Promise.all(KEYS.map((k) => data.section(k)));
     const next = bodies();
-    const LABEL = { overview: "Attributes & combat", spells: "Spells", skills: "Skills", equipment: "Equipment", merits: "Merits & JP", currencies: "Currencies" };
     const done = [];
     for (const k of tabs) {
       T[k] = next[k];
       const how = strip.update(k, { build: tabFn(k) });
-      done.push(how === "redrawn" ? LABEL[k] : `${LABEL[k]} (when opened)`);
+      done.push(how === "redrawn" ? TAB_LABELS[k] : `${TAB_LABELS[k]} (when opened)`);
     }
     return done;
   });
 });
 
-// ---- spells: one sub-tab per category (learned spells), then the unlearned spells grouped by job
+// ---- Attributes stacked vertical column bar chart (Job base + Gear/effects)
+function attributesChartCard(profileData, entry) {
+  const rows = attributeRows(profileData);
+  const maxVal = Math.max(50, ...rows.map((r) => Number(r.total) || 0));
+  const yMax = Math.max(100, Math.ceil(maxVal / 50) * 50);
+  const step = yMax <= 200 ? 50 : 100;
+  const ticks = [];
+  for (let v = 0; v <= yMax; v += step) ticks.push(v);
+  if (ticks[ticks.length - 1] !== yMax) ticks.push(yMax);
+
+  const W = 580, H = 265;
+  const pad = { top: 24, right: 16, bottom: 42, left: 42 };
+  const iw = W - pad.left - pad.right;
+  const ih = H - pad.top - pad.bottom;
+  const baseY = pad.top + ih;
+  const yOf = (v) => baseY - (Math.max(0, Math.min(yMax, v)) / yMax) * ih;
+
+  const s = svgEl("svg", {
+    class: "skills-chart-svg attr-chart-svg",
+    viewBox: `0 0 ${W} ${H}`,
+    role: "img",
+    "aria-label": `Attributes stacked column chart (0 to ${yMax})`,
+  });
+
+  for (const t of ticks) {
+    const y = yOf(t);
+    s.append(svgEl("line", { class: t === yMax ? "sk-grid sk-grid-max" : "sk-grid", x1: pad.left, x2: W - pad.right, y1: y, y2: y }));
+    s.append(svgEl("text", { class: "sk-axis sk-axis-y", x: pad.left - 6, y: y + 4, "text-anchor": "end" }, document.createTextNode(String(t))));
+  }
+  s.append(svgEl("line", { class: "sk-axisline", x1: pad.left, x2: W - pad.right, y1: baseY, y2: baseY }));
+
+  const slot = iw / Math.max(rows.length, 1);
+  const bw = Math.max(24, Math.min(46, slot * 0.56));
+  rows.forEach((r, i) => {
+    const bVal = Math.max(0, Number(r.base) || 0);
+    const aVal = Number(r.added) || 0;
+    const tVal = Math.max(0, Number(r.total) || 0);
+    const cx = pad.left + (i + 0.5) * slot;
+    const x = cx - bw / 2;
+
+    const hBase = (Math.min(yMax, bVal) / yMax) * ih;
+    const yBase = baseY - hBase;
+    const hTotal = (Math.min(yMax, tVal) / yMax) * ih;
+    const yTotal = baseY - hTotal;
+    const hAdded = Math.max(0, hTotal - hBase);
+
+    const tip = svgEl("title", {}, document.createTextNode(`${r.label}: Base ${bVal} ${aVal >= 0 ? "+" : ""}${aVal} = ${tVal}`));
+    const g = svgEl("g", { class: "sk-col" }, tip);
+
+    if (hBase > 0) {
+      g.append(svgEl("rect", { class: "sk-bar attr-bar-base", x, y: yBase, width: bw, height: hBase, rx: 2 }));
+    }
+    if (hAdded > 0) {
+      g.append(svgEl("rect", { class: "sk-bar attr-bar-added", x, y: yTotal, width: bw, height: hAdded, rx: 2 }));
+    }
+    g.append(svgEl("text", {
+      class: "sk-bar-val",
+      x: cx,
+      y: Math.max(pad.top - 6, yTotal - 6),
+      "text-anchor": "middle",
+    }, document.createTextNode(String(tVal))));
+    g.append(svgEl("text", {
+      class: "sk-axis sk-axis-x",
+      x: cx,
+      y: baseY + 18,
+      "text-anchor": "middle",
+    }, document.createTextNode(r.label)));
+    g.append(svgEl("text", {
+      class: "sk-axis attr-sub-lbl",
+      x: cx,
+      y: baseY + 32,
+      "text-anchor": "middle",
+    }, document.createTextNode(`${bVal}${aVal >= 0 ? "+" : ""}${aVal}`)));
+    s.append(g);
+  });
+
+  const legend = el("div", { class: "chart-legend" },
+    el("span", { class: "chart-leg-item" }, el("span", { class: "chart-swatch attr-swatch-base" }), "Job base"),
+    el("span", { class: "chart-leg-item" }, el("span", { class: "chart-swatch attr-swatch-added" }), "Gear / effects"));
+
+  const c = card("Attributes", srcLine(profileData.source || "packet 0x061", profileData.capturedAt || entry?.updatedAt),
+    el("div", { class: "skills-chart-wrap" }, s), legend);
+  c.classList.add("skills-chart-card", "attr-chart-card");
+  return c;
+}
+
+// ---- Skills vertical column bar graphs (BG-Wiki verified caps)
+function skillCapMeta(category, list) {
+  const maxVal = list.reduce((m, s) => Math.max(m, Number(s.level) || 0), 0);
+  const isCraft = /craft|synth/i.test(category);
+  if (isCraft) {
+    const yMax = Math.max(110, maxVal);
+    return {
+      yMax,
+      ticks: [0, 30, 70, 110],
+      refLine: { val: 70, label: "70" },
+      capText: "Scale 0–110 · dashed 70 sub-craft cap",
+      barClass: "sk-bar sk-bar-craft",
+    };
+  }
+  const isMagic = /magic/i.test(category);
+  if (isMagic) {
+    const yMax = Math.max(450, maxVal > 450 ? Math.ceil(maxVal / 50) * 50 : 450);
+    return {
+      yMax,
+      ticks: [0, 150, 300, 450],
+      refLine: { val: 424, label: "424" },
+      capText: `Scale 0–${yMax} · dashed 424 Lv99 A+ base cap`,
+      barClass: "sk-bar sk-bar-magic",
+    };
+  }
+  const yMax = Math.max(600, maxVal > 600 ? Math.ceil(maxVal / 50) * 50 : 600);
+  return {
+    yMax,
+    ticks: [0, 150, 300, 450, 600],
+    refLine: { val: 424, label: "424" },
+    capText: `Scale 0–${yMax} · dashed 424 Lv99 A+ base cap`,
+    barClass: "sk-bar sk-bar-combat",
+  };
+}
+
+function shortSkillLabel(name) {
+  return String(name || "")
+    .replace(/ Magic$/i, "")
+    .replace(/ Instrument$/i, " Inst.")
+    .replace(/^Hand-to-Hand$/i, "H2H")
+    .replace(/^Great Sword$/i, "Gr. Sword")
+    .replace(/^Great Axe$/i, "Gr. Axe")
+    .replace(/^Great Katana$/i, "Gr. Katana")
+    .replace(/^Automaton /i, "Auto ")
+    .replace(/^Bonecraft$/i, "Bone")
+    .replace(/^Clothcraft$/i, "Cloth")
+    .replace(/^Goldsmithing$/i, "Goldsmith")
+    .replace(/^Leathercraft$/i, "Leather")
+    .replace(/^Woodworking$/i, "Woodwork");
+}
+
+function skillChartCard(grp, source, updatedAt) {
+  const list = grp.list || [];
+  const meta = skillCapMeta(grp.category, list);
+  const W = 580, H = 265;
+  const pad = { top: 24, right: 16, bottom: 72, left: 40 };
+  const iw = W - pad.left - pad.right;
+  const ih = H - pad.top - pad.bottom;
+  const base = pad.top + ih;
+  const yOf = (v) => base - (Math.max(0, Math.min(meta.yMax, v)) / meta.yMax) * ih;
+
+  const s = svgEl("svg", {
+    class: "skills-chart-svg",
+    viewBox: `0 0 ${W} ${H}`,
+    role: "img",
+    "aria-label": `${grp.category} skills column chart (0 to ${meta.yMax})`,
+  });
+
+  for (const t of meta.ticks) {
+    const y = yOf(t);
+    s.append(svgEl("line", { class: t === meta.yMax ? "sk-grid sk-grid-max" : "sk-grid", x1: pad.left, x2: W - pad.right, y1: y, y2: y }));
+    s.append(svgEl("text", { class: "sk-axis sk-axis-y", x: pad.left - 6, y: y + 4, "text-anchor": "end" }, document.createTextNode(String(t))));
+  }
+  if (meta.refLine) {
+    const ry = yOf(meta.refLine.val);
+    s.append(svgEl("line", { class: "sk-cap-line", x1: pad.left, x2: W - pad.right, y1: ry, y2: ry }));
+    s.append(svgEl("text", { class: "sk-cap-tag", x: W - pad.right - 2, y: ry - 3, "text-anchor": "end" }, document.createTextNode(meta.refLine.label)));
+  }
+  s.append(svgEl("line", { class: "sk-axisline", x1: pad.left, x2: W - pad.right, y1: base, y2: base }));
+
+  const n = Math.max(list.length, 1);
+  const slot = iw / n;
+  const bw = Math.max(8, Math.min(34, slot * 0.64));
+  list.forEach((sk, i) => {
+    const val = Number(sk.level) || 0;
+    const cx = pad.left + (i + 0.5) * slot;
+    const x = cx - bw / 2;
+    const h = val > 0 ? Math.max(2, (Math.min(meta.yMax, val) / meta.yMax) * ih) : 0;
+    const y = base - h;
+    const tipParts = [`${sk.name}: ${val} / ${meta.yMax}`];
+    if (sk.rankName) tipParts.push("Rank: " + sk.rankName);
+    if (sk.capped) tipParts.push("Capped");
+    const tip = svgEl("title", {}, document.createTextNode(tipParts.join(" · ")));
+
+    const gBar = svgEl("g", { class: "sk-col" }, tip);
+    if (h > 0) {
+      gBar.append(svgEl("rect", { class: meta.barClass, x, y, width: bw, height: h, rx: 2 }));
+    } else {
+      gBar.append(svgEl("rect", { class: "sk-bar-zero", x, y: base - 1.5, width: bw, height: 1.5 }));
+    }
+    gBar.append(svgEl("text", {
+      class: val > 0 ? "sk-bar-val" : "sk-bar-val sk-bar-val-zero",
+      x: cx,
+      y: Math.max(pad.top - 6, y - 5),
+      "text-anchor": "middle",
+    }, document.createTextNode(String(val))));
+
+    const lbl = shortSkillLabel(sk.name);
+    gBar.append(svgEl("text", {
+      class: "sk-axis sk-axis-x",
+      x: cx,
+      y: base + 12,
+      "text-anchor": "end",
+      transform: `rotate(-40 ${cx.toFixed(1)} ${base + 12})`,
+    }, document.createTextNode(lbl)));
+
+    s.append(gBar);
+  });
+
+  const c = card(grp.category + " Skills", el("span", { class: "src sk-cap-note", text: meta.capText }),
+    el("div", { class: "skills-chart-wrap" }, s));
+  c.classList.add("skills-chart-card");
+  c.dataset.skillCategory = grp.category;
+  return c;
+}
+
+// ---- Trust Ascension: 11-bar AEP vertical column chart + summary + detail table + Registered Celestite
+function buildAepChartSvg(upgrades) {
+  const yMax = Math.max(60, ...upgrades.map((u) => Number(u.maxLevel) || 60));
+  const ticks = [0, 15, 30, 45, yMax];
+  const W = 820, H = 260;
+  const pad = { top: 24, right: 18, bottom: 64, left: 42 };
+  const iw = W - pad.left - pad.right;
+  const ih = H - pad.top - pad.bottom;
+  const base = pad.top + ih;
+  const yOf = (v) => base - (Math.max(0, Math.min(yMax, v)) / yMax) * ih;
+
+  const s = svgEl("svg", {
+    class: "skills-chart-svg aep-chart-svg",
+    viewBox: `0 0 ${W} ${H}`,
+    role: "img",
+    "aria-label": `Alter Ego Points column chart (0 to ${yMax})`,
+  });
+
+  for (const t of ticks) {
+    const y = yOf(t);
+    s.append(svgEl("line", { class: t === yMax ? "sk-grid sk-grid-max" : "sk-grid", x1: pad.left, x2: W - pad.right, y1: y, y2: y }));
+    s.append(svgEl("text", { class: "sk-axis sk-axis-y", x: pad.left - 6, y: y + 4, "text-anchor": "end" }, document.createTextNode(String(t))));
+  }
+  s.append(svgEl("line", { class: "sk-axisline", x1: pad.left, x2: W - pad.right, y1: base, y2: base }));
+
+  const n = Math.max(upgrades.length, 1);
+  const slot = iw / n;
+  const bw = Math.max(22, Math.min(46, slot * 0.62));
+  upgrades.forEach((u, i) => {
+    const lv = Number(u.level) || 0;
+    const cx = pad.left + (i + 0.5) * slot;
+    const x = cx - bw / 2;
+    const h = lv > 0 ? Math.max(2, (Math.min(yMax, lv) / yMax) * ih) : 0;
+    const y = base - h;
+    const tipText = `${u.name}: Lv ${lv} / ${u.maxLevel} · Bonus ${u.bonusText} · Spent ${fmtNum(u.spentTotal)} · Next ${u.isMaxed ? "MAX" : u.nextCostText}`;
+    const g = svgEl("g", { class: "sk-col" }, svgEl("title", {}, document.createTextNode(tipText)));
+    if (h > 0) {
+      g.append(svgEl("rect", { class: u.isMaxed ? "sk-bar aep-bar aep-bar-max" : "sk-bar aep-bar", x, y, width: bw, height: h, rx: 3 }));
+    } else {
+      g.append(svgEl("rect", { class: "sk-bar-zero", x, y: base - 1.5, width: bw, height: 1.5 }));
+    }
+    g.append(svgEl("text", {
+      class: lv > 0 ? "sk-bar-val" : "sk-bar-val sk-bar-val-zero",
+      x: cx,
+      y: Math.max(pad.top - 6, y - 6),
+      "text-anchor": "middle",
+    }, document.createTextNode(String(lv))));
+    const shortName = String(u.name || "").replace(" Skills", "");
+    g.append(svgEl("text", {
+      class: "sk-axis sk-axis-x",
+      x: cx,
+      y: base + 14,
+      "text-anchor": "end",
+      transform: `rotate(-28 ${cx.toFixed(1)} ${base + 14})`,
+    }, document.createTextNode(shortName)));
+    s.append(g);
+  });
+  return s;
+}
+
+function renderAepPanel(sec, statusEl) {
+  const sum = summarizeAep(sec?.data);
+  if (sum.state === "missing") {
+    return card("Alter Ego Points", null,
+      el("p", { class: "empty", text: "Not captured yet. Update to CharacterInfo 0.3.0+ (//lua reload characterinfo) and zone once to capture incoming 0x08E." }));
+  }
+  const headMeta = el("span", {}, statusEl, " ", srcLine("packet " + (sum.source || "0x08E"), sum.capturedAt || sec?.entry?.updatedAt));
+  if (sum.state === "locked" || sum.state === "not_captured") {
+    return card("Alter Ego Points", headMeta, el("p", { class: "empty", text: sum.note }));
+  }
+  const chartSvg = buildAepChartSvg(sum.upgrades);
+  const summaryRow = el("div", { class: "metrics compact" },
+    metric(fmtNum(sum.unspent) + " / " + fmtNum(sum.cap), "Unspent points", "held cap 1,000"),
+    metric(fmtNum(sum.totalSpent) + " / " + fmtNum(sum.maxPossible), "Total spent", "210 pts maxes one stat"),
+    metric(sum.maxedCount + " / " + sum.totalUpgrades, "Maxed upgrades", "Lv. 60 cap per upgrade"));
+  const table = el("table", { class: "data" },
+    el("thead", {}, el("tr", {},
+      el("th", { text: "Upgrade" }),
+      el("th", { class: "num", text: "Level" }),
+      el("th", { text: "Bonus" }),
+      el("th", { class: "num", text: "Next" }),
+      el("th", { class: "num", text: "Spent" }),
+      el("th", { text: "Progress" }))),
+    el("tbody", {}, sum.upgrades.map((u) => el("tr", {},
+      el("td", { text: u.name }),
+      el("td", { class: "num", text: u.level + " / " + u.maxLevel }),
+      el("td", { text: u.bonusText }),
+      el("td", { class: "num" }, u.isMaxed ? badge("MAX", "ok") : u.nextCostText),
+      el("td", { class: "num", text: fmtNum(u.spentTotal) }),
+      el("td", {}, el("div", { class: "aep-bar-wrap", title: u.pct + "%" },
+        el("progress", { class: "aep-progress" + (u.isMaxed ? " maxed" : ""), max: String(u.maxLevel), value: String(u.level), "aria-label": u.name + " progress" }),
+        el("span", { class: "small", text: u.pct + "%" })))))));
+  return card("Alter Ego Points", headMeta,
+    el("div", { class: "skills-chart-wrap" }, chartSvg),
+    summaryRow,
+    table,
+    el("p", { class: "small", text: "Assigned in Mog House or Mog Garden (Main Menu → Profile → Alter Ego Points). Points cannot be reassigned." }));
+}
+
+function renderCelestitePanel(sec, statusEl) {
+  const sum = summarizeCelestite(sec?.data);
+  if (sum.state === "missing") {
+    return card("Registered Celestite", null,
+      el("p", { class: "empty", text: "Not captured yet. Update to CharacterInfo 0.3.0+ (//lua reload characterinfo) and zone once to capture incoming 0x08F." }));
+  }
+  const headMeta = el("span", {}, statusEl, " ", srcLine("packet " + (sum.source || "0x08F"), sum.capturedAt || sec?.entry?.updatedAt));
+  if (sum.state === "locked" || sum.state === "not_captured") {
+    return card("Registered Celestite", headMeta, el("p", { class: "empty", text: sum.note }));
+  }
+  const ownedBlock = sum.owned.length
+    ? el("div", { class: "cel-owned-list" }, sum.owned.map((o) => el("span", { class: "cel-chip", title: "Item ID " + o.itemId, text: o.name })))
+    : el("p", { class: "empty", text: "No Celestite registered with Syndella yet." });
+  const slotHeaders = [];
+  for (let i = 1; i <= sum.maxSlots; i++) slotHeaders.push(el("th", { text: "Slot #" + i }));
+  const table = el("table", { class: "data" },
+    el("thead", {}, el("tr", {}, el("th", { text: "Combat type" }), ...slotHeaders)),
+    el("tbody", {}, sum.sets.map((s) => el("tr", {},
+      el("td", { text: s.name }),
+      ...s.slots.map((sl) => {
+        if (sl.locked) return el("td", { class: "cel-slot-locked", text: "Locked" });
+        return el("td", {},
+          el("span", { class: "cel-slot-lv", text: "Lv" + sl.level }),
+          sl.celestiteName ? el("span", { text: sl.celestiteName }) : el("span", { class: "cel-slot-empty", text: "Empty" }));
+      })))));
+  return card("Registered Celestite", headMeta,
+    el("h3", { text: "Owned Celestite (" + sum.ownedCount + ")" }),
+    ownedBlock,
+    el("h3", { text: "Equipped per combat type" }),
+    table,
+    el("p", { class: "small", text: "Equipped in Mog House or Mog Garden (Main Menu → Status → Trust Ascension). Support alter egos that do not participate in battle receive no Celestite effects." }));
+}
+
+// ---- Merits category-grouped color-coded vertical column chart (Y-axis 0-15)
+const MERIT_CAT_ORDER = [
+  { id: "hp_mp", label: "HP/MP" },
+  { id: "attributes", label: "Attributes" },
+  { id: "combat_skills", label: "Combat" },
+  { id: "magic_skills", label: "Magic" },
+  { id: "others", label: "Others" },
+  { id: "weapon_skills", label: "Weapon Skills" },
+  { id: "job_group_1", label: "Job Group 1" },
+  { id: "job_group_2", label: "Job Group 2" },
+];
+
+function shortMeritLabel(name) {
+  return String(name || "")
+    .replace(/ Magic Skill$/i, "")
+    .replace(/ Skill$/i, "")
+    .replace(/^Maximum Merit Points$/i, "Max Merits")
+    .replace(/^Critical Hit Rate$/i, "Crit Rate")
+    .replace(/^Enemy Critical Hit Rate$/i, "Enemy Crit")
+    .replace(/^Spell Interruption Rate$/i, "Spell Int.")
+    .replace(/^Enfeebling Magic Duration$/i, "Enfeeb. Dur.")
+    .replace(/^Enhancing Magic Duration$/i, "Enhanc. Dur.")
+    .replace(/^Magic Accuracy$/i, "Magic Acc.")
+    .replace(/ Magic Accuracy$/i, " M.Acc")
+    .replace(/ Magic Potency$/i, " M.Pot")
+    .replace(/ Recast$/i, " Rec.")
+    .replace(/^Hand-to-Hand$/i, "H2H");
+}
+
+function renderMeritsCard(meritsData, entry, meritRef, mainAbbr, showAll, onToggle) {
+  const invested = meritsData.invested || {};
+  const records = (meritRef?.records || []).filter((r) => !r.job || (mainAbbr && r.job === mainAbbr));
+
+  // Build full ordered list by category
+  const byCat = new Map(MERIT_CAT_ORDER.map((c) => [c.id, []]));
+  const matchedKeys = new Set();
+  for (const r of records) {
+    if (!byCat.has(r.category)) continue;
+    const rank = Number(invested[r.key]) || 0;
+    if (rank > 0) matchedKeys.add(r.key);
+    byCat.get(r.category).push({ ...r, rank });
+  }
+  // Include any invested key not in meritRef (fallback)
+  for (const [k, v] of Object.entries(invested)) {
+    const rank = Number(v) || 0;
+    if (rank > 0 && !matchedKeys.has(k)) {
+      byCat.get("others").push({ key: k, name: pretty(k), category: "others", categoryLabel: "Others", cap: 15, rank });
+    }
+  }
+
+  const totalInvestedBars = [...byCat.values()].flat().filter((r) => r.rank > 0).length;
+  const totalAllBars = [...byCat.values()].flat().length;
+  const effectiveShowAll = showAll || totalInvestedBars === 0;
+
+  const groups = [];
+  for (const cat of MERIT_CAT_ORDER) {
+    const list = (byCat.get(cat.id) || []).filter((r) => effectiveShowAll || r.rank > 0);
+    if (list.length) {
+      const label = (cat.id === "job_group_1" || cat.id === "job_group_2") && mainAbbr
+        ? `${mainAbbr} ${cat.id === "job_group_1" ? "Grp 1" : "Grp 2"}`
+        : cat.label;
+      groups.push({ id: cat.id, label, items: list });
+    }
+  }
+
+  const flat = [];
+  groups.forEach((g, gi) => {
+    g.startIdx = flat.length;
+    g.items.forEach((item) => flat.push({ ...item, groupIdx: gi }));
+    g.endIdx = flat.length - 1;
+  });
+
+  const yMax = 15;
+  const ticks = [0, 5, 10, 15];
+  const n = Math.max(flat.length, 1);
+  const slotW = effectiveShowAll ? 24 : Math.max(30, Math.min(44, Math.floor(1040 / n)));
+  const pad = { top: 34, right: 20, bottom: 92, left: 40 };
+  const iw = Math.max(640, n * slotW);
+  const W = pad.left + iw + pad.right;
+  const H = 310;
+  const ih = H - pad.top - pad.bottom;
+  const base = pad.top + ih;
+  const yOf = (v) => base - (Math.max(0, Math.min(yMax, v)) / yMax) * ih;
+
+  const s = svgEl("svg", {
+    class: "skills-chart-svg merits-chart-svg",
+    viewBox: `0 0 ${W} ${H}`,
+    role: "img",
+    "aria-label": `Merit points column chart (0 to ${yMax}, ${mainAbbr || "general"} categories)`,
+  });
+
+  for (const t of ticks) {
+    const y = yOf(t);
+    s.append(svgEl("line", { class: t === yMax ? "sk-grid sk-grid-max" : "sk-grid", x1: pad.left, x2: W - pad.right, y1: y, y2: y }));
+    s.append(svgEl("text", { class: "sk-axis sk-axis-y", x: pad.left - 6, y: y + 4, "text-anchor": "end" }, document.createTextNode(String(t))));
+  }
+  s.append(svgEl("line", { class: "sk-axisline", x1: pad.left, x2: W - pad.right, y1: base, y2: base }));
+
+  const actualSlot = iw / n;
+  const bw = Math.max(12, Math.min(28, actualSlot * 0.66));
+
+  // Category dividers and headers
+  groups.forEach((g, gi) => {
+    const xStart = pad.left + g.startIdx * actualSlot;
+    const xEnd = pad.left + (g.endIdx + 1) * actualSlot;
+    if (gi > 0) {
+      s.append(svgEl("line", { class: "m-divider", x1: xStart, x2: xStart, y1: pad.top - 14, y2: base + 6 }));
+    }
+    if (xEnd - xStart >= 28) {
+      s.append(svgEl("text", {
+        class: "m-cat-header",
+        x: ((xStart + xEnd) / 2).toFixed(1),
+        y: pad.top - 18,
+        "text-anchor": "middle",
+      }, document.createTextNode(g.label)));
+    }
+  });
+
+  // Bars
+  flat.forEach((m, i) => {
+    const val = Number(m.rank) || 0;
+    const cx = pad.left + (i + 0.5) * actualSlot;
+    const x = cx - bw / 2;
+    const visVal = Math.min(yMax, val);
+    const h = visVal > 0 ? Math.max(3, (visVal / yMax) * ih) : 0;
+    const y = base - h;
+    const tipText = `${m.name}: ${val} / ${m.cap} · ${m.categoryLabel || m.category}`;
+    const g = svgEl("g", { class: "sk-col" }, svgEl("title", {}, document.createTextNode(tipText)));
+    if (h > 0) {
+      g.append(svgEl("rect", { class: `sk-bar m-cat-${m.category}`, x, y, width: bw, height: h, rx: 2 }));
+    } else {
+      g.append(svgEl("rect", { class: "sk-bar-zero", x, y: base - 1.5, width: bw, height: 1.5 }));
+    }
+    g.append(svgEl("text", {
+      class: val > 0 ? "sk-bar-val" : "sk-bar-val sk-bar-val-zero",
+      x: cx,
+      y: Math.max(pad.top - 4, y - 5),
+      "text-anchor": "middle",
+    }, document.createTextNode(String(val))));
+    g.append(svgEl("text", {
+      class: "sk-axis sk-axis-x",
+      x: cx,
+      y: base + 12,
+      "text-anchor": "end",
+      transform: `rotate(-42 ${cx.toFixed(1)} ${base + 12})`,
+    }, document.createTextNode(shortMeritLabel(m.name))));
+    s.append(g);
+  });
+
+  const summary = el("div", { class: "metrics compact" },
+    metric(`${fmtNum(meritsData.unspent)} / ${fmtNum(meritsData.max)}`, "Unspent / Max", "Merit points held"),
+    metric(fmtNum(meritsData.limitPoints), "Limit points", "10,000 LP = 1 merit"),
+    metric(String(totalInvestedBars), "Invested merits", mainAbbr ? `Filtered to ${mainAbbr} Job Group 1 & 2` : "General categories"));
+
+  const legend = el("div", { class: "chart-legend" },
+    MERIT_CAT_ORDER.map((c) => el("span", { class: "chart-leg-item" },
+      el("span", { class: `chart-swatch m-cat-${c.id}` }),
+      (c.id === "job_group_1" || c.id === "job_group_2") && mainAbbr ? `${mainAbbr} ${c.label}` : c.label)));
+
+  const toggleBtn = totalInvestedBars > 0 && totalAllBars > totalInvestedBars
+    ? el("button", {
+        type: "button",
+        class: "btn merits-toggle-btn",
+        text: effectiveShowAll ? `Invested only (${totalInvestedBars})` : `Show all merits (${totalAllBars})`,
+      })
+    : null;
+  if (toggleBtn) toggleBtn.addEventListener("click", () => onToggle(!effectiveShowAll));
+
+  const toolbar = el("div", { class: "merits-toolbar" }, legend, toggleBtn);
+  const c = card("Merit Points", srcLine(meritsData.source || "windower-api", entry?.updatedAt),
+    summary,
+    el("div", { class: "skills-chart-wrap merits-chart-wrap" }, s),
+    toolbar);
+  c.classList.add("merits-chart-card");
+  return c;
+}
+
+// ---- Job Points vertical column chart (current main job's 10 JP categories, Y-axis 0-20)
+function renderJobPointsCard(jpData, entry, mainId, mainAbbr) {
+  const jobs = Array.isArray(jpData.jobs) ? jpData.jobs : [];
+  const cur = jobs.find((j) => (mainId != null && j.id === mainId) || (mainAbbr && j.abbr === mainAbbr)) || jobs[0];
+  const cats = Object.entries(cur?.categories || {}).map(([k, v]) => ({ key: k, name: pretty(k), val: Number(v) || 0 }));
+
+  const yMax = 20;
+  const ticks = [0, 5, 10, 15, 20];
+  const W = 820, H = 265;
+  const pad = { top: 24, right: 18, bottom: 78, left: 40 };
+  const iw = W - pad.left - pad.right;
+  const ih = H - pad.top - pad.bottom;
+  const base = pad.top + ih;
+  const yOf = (v) => base - (Math.max(0, Math.min(yMax, v)) / yMax) * ih;
+
+  const s = svgEl("svg", {
+    class: "skills-chart-svg jp-chart-svg",
+    viewBox: `0 0 ${W} ${H}`,
+    role: "img",
+    "aria-label": `${cur?.abbr || "Main job"} Job Points categories column chart (0 to ${yMax})`,
+  });
+
+  for (const t of ticks) {
+    const y = yOf(t);
+    s.append(svgEl("line", { class: t === yMax ? "sk-grid sk-grid-max" : "sk-grid", x1: pad.left, x2: W - pad.right, y1: y, y2: y }));
+    s.append(svgEl("text", { class: "sk-axis sk-axis-y", x: pad.left - 6, y: y + 4, "text-anchor": "end" }, document.createTextNode(String(t))));
+  }
+  s.append(svgEl("line", { class: "sk-axisline", x1: pad.left, x2: W - pad.right, y1: base, y2: base }));
+
+  const n = Math.max(cats.length, 1);
+  const slot = iw / n;
+  const bw = Math.max(24, Math.min(48, slot * 0.6));
+  cats.forEach((cat, i) => {
+    const cx = pad.left + (i + 0.5) * slot;
+    const x = cx - bw / 2;
+    const h = cat.val > 0 ? Math.max(3, (Math.min(yMax, cat.val) / yMax) * ih) : 0;
+    const y = base - h;
+    const g = svgEl("g", { class: "sk-col" },
+      svgEl("title", {}, document.createTextNode(`${cat.name}: ${cat.val} / ${yMax}`)));
+    if (h > 0) {
+      g.append(svgEl("rect", { class: `sk-bar jp-bar-${i % 10}`, x, y, width: bw, height: h, rx: 3 }));
+    } else {
+      g.append(svgEl("rect", { class: "sk-bar-zero", x, y: base - 1.5, width: bw, height: 1.5 }));
+    }
+    g.append(svgEl("text", {
+      class: cat.val > 0 ? "sk-bar-val" : "sk-bar-val sk-bar-val-zero",
+      x: cx,
+      y: Math.max(pad.top - 6, y - 6),
+      "text-anchor": "middle",
+    }, document.createTextNode(String(cat.val))));
+    const shortCat = cat.name
+      .replace(/ Duration$/i, " Dur.")
+      .replace(/ Effect$/i, " Eff.")
+      .replace(/ Bonus$/i, "")
+      .replace(/^Enfeebling Magic /i, "Enfeeb. ")
+      .replace(/^Enhancing Magic /i, "Enhanc. ")
+      .replace(/^Magic Accuracy/i, "Magic Acc.")
+      .replace(/^Magic Attack/i, "Magic Atk.");
+    g.append(svgEl("text", {
+      class: "sk-axis sk-axis-x",
+      x: cx,
+      y: base + 14,
+      "text-anchor": "end",
+      transform: `rotate(-32 ${cx.toFixed(1)} ${base + 14})`,
+    }, document.createTextNode(shortCat)));
+    s.append(g);
+  });
+
+  const summary = cur ? el("div", { class: "metrics compact" },
+    metric(fmtNum(cur.spent) + " / 2,100", `${cur.abbr} JP spent`, "Job Master at 2,100 JP"),
+    metric(fmtNum(cur.unspent), `${cur.abbr} JP unspent`, "Held cap 500 JP"),
+    metric(fmtNum(cur.capacityPoints), "Capacity points", "30,000 CP = 1 JP")) : null;
+
+  const otherJobs = jobs.filter((j) => j !== cur && ((j.spent || 0) > 0 || (j.unspent || 0) > 0 || (j.capacityPoints || 0) > 0));
+  const otherBlock = otherJobs.length
+    ? el("details", {},
+        el("summary", { text: `Other jobs with JP or CP (${otherJobs.length})` }),
+        dataTable([
+          { key: "abbr", label: "Job" },
+          { key: "spent", label: "Spent", num: true },
+          { key: "unspent", label: "Unspent", num: true },
+          { key: "capacityPoints", label: "Capacity pts", num: true, render: (r) => fmtNum(r.capacityPoints) },
+        ], otherJobs))
+    : el("p", { class: "small", text: "No other jobs currently have Job Points or Capacity Points." });
+
+  const c = card(`Job Points · ${cur?.abbr || "Main Job"}`, srcLine(jpData.source || "windower-api", entry?.updatedAt),
+    summary,
+    cats.length ? el("div", { class: "skills-chart-wrap" }, s) : el("p", { class: "empty", text: "Job point categories not captured yet." }),
+    otherBlock);
+  c.classList.add("jp-chart-card");
+  return c;
+}
+
+// ---- Spells tab (unchanged)
 function spellsTab({ spells, status, enums, char, ctx }) {
   const wrap = el("div");
   if (!spells.data) {
@@ -244,163 +909,6 @@ function unlearnedBody(j) {
   return body;
 }
 
-// /checkparam snapshot (profile_stats.combat): values exactly as the game reported them at capture time
-function snapshotBlock(p, st, equipment) {
-  const c = p.combat;
-  const out = [el("h3", { text: "Snapshot (/checkparam)" })];
-  if (p.combatCheck?.status === "no_reply") out.push(el("p", {}, badge(`last /checkparam got no reply (${fmtTime(p.combatCheck.at)})`, "warn")));
-  const rows = combatRows(p);
-  if (!rows) {
-    out.push(el("p", { class: "empty", text: "No snapshot yet. Type //ci checkparam in game (it also runs after login and after a job change)." }));
-    return out;
-  }
-  const job = (j) => (j && j !== null ? `${j.abbr} ${j.level ?? "?"}` : "—");
-  out.push(el("p", {}, srcLine(`${c.source} ${c.packet || ""}`.trim(), c.capturedAt, `${job(c.mainJob)} / ${job(c.subJob)}`)));
-  const val = (x) => (x === null ? na("not received") : fmtNum(x));
-  out.push(el("dl", { class: "kv" }, rows.flatMap((r) => [el("dt", { text: r.label }),
-    el("dd", {}, r.b === undefined ? val(r.a) : [val(r.a), " / ", val(r.b)])])));
-  const notes = [];
-  if (gearChangedSince(p, equipment.data, equipment.entry?.updatedAt) === true) notes.push(`Gear changed since this snapshot (equipment captured ${fmtTime(equipment.entry?.updatedAt || equipment.data.updatedAt)}).`);
-  if (st?.mainJob && c.mainJob && (st.mainJob.abbr !== c.mainJob.abbr || st.subJob?.abbr !== c.subJob?.abbr)) notes.push("Job changed since this snapshot.");
-  for (const n of notes) out.push(el("p", {}, badge(n, "warn")));
-  return out;
-}
-
-function notSentList(p, magic) {
-  return el("ul", { class: "traits" }, notSentRows(p).map((r) => {
-    if (r.key !== "magicAccuracy") return el("li", {}, `${r.label}: `, na(r.text));
-    const skills = magic.length ? magic.map((m) => `${m.name} ${m.level}`).join(" · ") : "no magic skill above 0";
-    return el("li", {}, `${r.label}: `, na(r.text), el("div", { class: "small", text: `Skill: ${skills}` }), el("div", { class: "small", text: "Food, gear and buffs add to it." }));
-  }));
-}
-
 function metric(val, label, detail) {
   return el("div", { class: "metric" }, el("div", { class: "metric-val", text: String(val) }), el("div", { class: "metric-label", text: label }), el("div", { class: "metric-detail", text: detail || "" }));
-}
-
-// ---- Skills vertical column bar graphs (CSP-safe SVG, zero inline styles)
-// Theoretical base caps verified from BG-Wiki (Combat_skills & Crafting):
-//   Combat / Magic / Puppet: Lv 99 A+ base cap = 424 (natural base skill, excluding merits & gear; auto-extends if Master Levels > 424).
-//   Crafting (Synthesis):    Expert rank cap  = 110 (sub-crafts cap at 70 beyond 40 shared points; Synergy caps at 80; Fishing caps at 110).
-const SVG_NS = "http://www.w3.org/2000/svg";
-function svgEl(tag, attrs, ...kids) {
-  const n = document.createElementNS(SVG_NS, tag);
-  for (const [k, v] of Object.entries(attrs || {})) if (v != null) n.setAttribute(k, String(v));
-  for (const k of kids) if (k != null) n.append(k);
-  return n;
-}
-
-function skillCapMeta(category, list) {
-  const maxVal = list.reduce((m, s) => Math.max(m, Number(s.level) || 0), 0);
-  const isCraft = /craft|synth/i.test(category);
-  if (isCraft) {
-    const yMax = Math.max(110, maxVal);
-    return {
-      yMax,
-      ticks: [0, 30, 70, 110],
-      refLine: { val: 70, label: "70 sub-craft cap" },
-      capText: "Y-axis: 0–110 (BG-Wiki Expert cap; sub-crafts cap at 70 beyond 40 shared pts · Synergy 80)",
-      barClass: "sk-bar sk-bar-craft",
-    };
-  }
-  const yMax = maxVal > 424 ? Math.ceil(maxVal / 50) * 50 : 424;
-  const ticks = yMax > 424
-    ? (yMax - 424 >= 75 ? [0, 100, 200, 300, 424, yMax] : [0, 150, 300, yMax])
-    : [0, 100, 200, 300, 424];
-  const isMagic = /magic/i.test(category);
-  return {
-    yMax,
-    ticks,
-    refLine: yMax > 424 ? { val: 424, label: "424 Lv 99 A+ base cap" } : null,
-    capText: "Y-axis: 0–" + yMax + " (BG-Wiki Lv 99 A+ base cap: 424; Windower values incl. gear/merits)",
-    barClass: isMagic ? "sk-bar sk-bar-magic" : "sk-bar sk-bar-combat",
-  };
-}
-
-function shortSkillLabel(name) {
-  return String(name || "")
-    .replace(" Magic", "")
-    .replace(" Instrument", " Inst.")
-    .replace("Hand-to-Hand", "H2H")
-    .replace("Great Sword", "G. Sword")
-    .replace("Great Axe", "G. Axe")
-    .replace("Great Katana", "G. Katana")
-    .replace("Marksmanship", "Marksman");
-}
-
-function skillChartCard(grp) {
-  const list = grp.list || [];
-  const meta = skillCapMeta(grp.category, list);
-  const W = 960;
-  const H = 290;
-  const pad = { top: 26, right: 20, bottom: 102, left: 48 };
-  const iw = W - pad.left - pad.right;
-  const ih = H - pad.top - pad.bottom;
-  const base = pad.top + ih;
-  const yOf = (v) => base - (Math.max(0, Math.min(meta.yMax, v)) / meta.yMax) * ih;
-
-  const s = svgEl("svg", {
-    class: "skills-chart-svg",
-    viewBox: "0 0 " + W + " " + H,
-    role: "img",
-    "aria-label": grp.category + " skills column bar chart (0 to " + meta.yMax + ")",
-  });
-
-  for (const tv of meta.ticks) {
-    const yy = yOf(tv);
-    s.append(
-      svgEl("line", { class: tv === meta.yMax ? "sk-grid sk-grid-max" : "sk-grid", x1: pad.left, x2: W - pad.right, y1: yy, y2: yy }),
-      svgEl("text", { class: "sk-axis sk-axis-y", x: pad.left - 8, y: yy + 3.5, "text-anchor": "end" }, document.createTextNode(String(tv)))
-    );
-  }
-  if (meta.refLine) {
-    const ry = yOf(meta.refLine.val);
-    s.append(svgEl("line", { class: "sk-cap-line", x1: pad.left, x2: W - pad.right, y1: ry, y2: ry }));
-  }
-  s.append(svgEl("line", { class: "sk-axisline", x1: pad.left, x2: W - pad.right, y1: base, y2: base }));
-
-  const n = Math.max(list.length, 1);
-  const slot = iw / n;
-  const bw = Math.max(10, Math.min(44, slot * 0.64));
-  list.forEach((sk, i) => {
-    const val = Number(sk.level) || 0;
-    const cx = pad.left + (i + 0.5) * slot;
-    const x = cx - bw / 2;
-    const h = val > 0 ? Math.max(2, (Math.min(meta.yMax, val) / meta.yMax) * ih) : 0;
-    const y = base - h;
-    const tipParts = [sk.name + ": " + val + " / " + meta.yMax];
-    if (sk.rankName) tipParts.push("Rank: " + sk.rankName);
-    if (sk.capped) tipParts.push("Capped");
-    const tip = svgEl("title", {}, document.createTextNode(tipParts.join(" · ")));
-
-    const gBar = svgEl("g", { class: "sk-col" }, tip);
-    if (h > 0) {
-      gBar.append(svgEl("rect", { class: meta.barClass, x, y, width: bw, height: h, rx: 2 }));
-    } else {
-      gBar.append(svgEl("rect", { class: "sk-bar-zero", x, y: base - 1.5, width: bw, height: 1.5 }));
-    }
-    gBar.append(svgEl("text", {
-      class: val > 0 ? "sk-bar-val" : "sk-bar-val sk-bar-val-zero",
-      x: cx,
-      y: Math.max(pad.top - 6, y - 5),
-      "text-anchor": "middle",
-    }, document.createTextNode(String(val))));
-
-    const lbl = shortSkillLabel(sk.name);
-    gBar.append(svgEl("text", {
-      class: "sk-axis sk-axis-x",
-      x: cx,
-      y: base + 14,
-      "text-anchor": "end",
-      transform: "rotate(-36 " + cx.toFixed(1) + " " + (base + 14) + ")",
-    }, document.createTextNode(lbl)));
-
-    s.append(gBar);
-  });
-
-  const c = card(grp.category + " Skills", el("span", { class: "src sk-cap-note", text: meta.capText }),
-    el("div", { class: "skills-chart-wrap" }, s));
-  c.classList.add("skills-chart-card");
-  c.dataset.skillCategory = grp.category;
-  return c;
 }

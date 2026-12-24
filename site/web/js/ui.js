@@ -10,7 +10,7 @@ import { mountChangesBadge } from "./lib/changes-ui.js";
 import { mountTicker, fetchCampaigns } from "./lib/ticker-ui.js";
 import { TICKER_PAGES } from "./lib/ticker.js";
 
-export const SITE_VERSION = "1.0.0";
+export const SITE_VERSION = "1.1.0";
 
 export function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
@@ -142,7 +142,7 @@ export async function initPage(page, render, { needCharacter = true, autoRefresh
   let baselineP = null;   // the data version this page is drawn from, asked for before the data is read
   if (autoRefresh && !needCharacter) baselineP = fetchVersion(null, null);
   try {
-    const idx = await fetchJSON("/data/characters.json");
+    const idx = await fetchJSON("/api/characters");
     characters = Array.isArray(idx?.characters) ? idx.characters : [];
     index = idx;
   } catch (e) {
@@ -243,7 +243,7 @@ const sameJSON = (a, b) => { try { return JSON.stringify(a) === JSON.stringify(b
  */
 async function applyUpdate(v) {
   let idx = null;
-  try { idx = await fetchJSON("/data/characters.json"); } catch (e) { idx = null; }
+  try { idx = await fetchJSON("/api/characters"); } catch (e) { idx = null; }
   const listChanged = !!idx && !sameJSON(idx, v.index);
   if (idx) { v.index = idx; v.characters = Array.isArray(idx.characters) ? idx.characters : []; }
   if (!v.needCharacter) {

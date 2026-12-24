@@ -73,7 +73,7 @@ MAGIC = {
 RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
 BAD_CHARS = set('/\\:*?"<>|')
 DATA_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
-SITE_VERSION = "1.0.0"
+SITE_VERSION = "1.1.0"
 MAX_NAME = 100
 MAX_PATH_DEPTH = 8
 MAX_REL_PATH = 200
@@ -576,9 +576,9 @@ class Handler:
             raw = self.cfg.get("characterDb") or ""
             if raw:
                 p = raw if os.path.isabs(raw) else os.path.join(self.cfg["dataRoot"], raw)
+                db = char_db.CharacterDB(p)
             else:
-                p = os.path.join(self.cfg["dataRoot"], "character_data.db")
-            db = char_db.CharacterDB(p)
+                db = char_db.CharacterDBManager(self.cfg["dataRoot"])
             self.cfg["_char_db"] = db
         return db
 
@@ -605,6 +605,11 @@ class Handler:
         if not isinstance(key, str) or not key:
             return None
         want = key.casefold()
+        db = self.get_char_db()
+        if hasattr(db, "character_summary"):
+            c = db.character_summary(want)
+            if c:
+                return c
         for c in self.characters():
             k = c.get("key")
             if isinstance(k, str) and k.casefold() == want:
@@ -640,6 +645,8 @@ class Handler:
             return self.get_battle(path[len("/api/battle-stats/"):], urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query))
         if path == "/api/logs/archive":
             return self.get_logs_archive(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query))
+        if path == "/api/characters":
+            return self.get_characters_api()
         if path.startswith("/api/character/"):
             return self.get_character_api(path[len("/api/character/"):])
         if path.startswith("/api/notes/"):
@@ -651,30 +658,61 @@ class Handler:
         return self.get_static(path)
 
     def get_version(self, key):
-        """GET /api/version/<character key>: {"version"} for that character's data; GET /api/version: for the character list.
-        The version is a content hash that only moves after the files have been quiet for the settle window (see VersionTracker).
-        ETag + If-None-Match give a 304, so an unchanged poll carries no body."""
+        """GET /api/version/<character key>: {"version"} for that character's DB revision; GET /api/version: character list.
+        Backed by SQLite revisions; if disk-fallback JSON files exist and settle at a new signature, syncs them into SQLite."""
         tracker = self.cfg.get("_versions")
         if tracker is None:
             return self.fail(404, "not found")
+        db = self.get_char_db()
         idx_path = os.path.join(self.cfg["dataRoot"], "characters.json")
         if key == "":
-            try:
-                with open(idx_path, "rb") as f:
-                    listing = hashlib.sha1(f.read()).hexdigest()
-            except OSError:
-                listing = "none"
-            tkey, sig, compute = "*", _stat_sig(idx_path), lambda: content_version([], listing)
+            db_rev = db.get_all_revision() if hasattr(db, "get_all_revision") else ""
+            disk_sig = _stat_sig(idx_path)
+            def _compute_all():
+                if os.path.isfile(idx_path) and hasattr(db, "import_data_root"):
+                    try:
+                        db.import_data_root(self.cfg["dataRoot"], archive_logs=False)
+                    except Exception:
+                        pass
+                rev = db.get_all_revision() if hasattr(db, "get_all_revision") else ""
+                if rev:
+                    return rev
+                try:
+                    with open(idx_path, "rb") as f:
+                        listing = hashlib.sha1(f.read()).hexdigest()
+                except OSError:
+                    listing = "none"
+                return content_version([], listing)
+            tkey, sig, compute = "*", (db_rev, disk_sig), _compute_all
         else:
             if "/" in key or "\\" in key or len(key) > 100:
                 return self.fail(404, "not found")
-            char = self.char_by_key(key)
-            ddir = self.data_dir(char.get("dataDir")) if char else None
-            if not ddir:
+            ckey = key.casefold()
+            char = self.char_by_key(ckey)
+            if not char:
                 return self.fail(404, "not found")
-            raw, files = scan_data_files(ddir)
-            entry = json.dumps(char, sort_keys=True)
-            tkey, sig, compute = "c:" + ddir, (tuple(raw), _stat_sig(idx_path)), lambda: content_version(files, entry)
+            db_rev = db.get_revision(ckey) if hasattr(db, "get_revision") else None
+            ddir = self.data_dir(char.get("dataDir")) if char.get("dataDir") else None
+            raw, files = scan_data_files(ddir) if (ddir and os.path.isdir(ddir)) else ([], [])
+            disk_sig = (tuple(raw), _stat_sig(idx_path))
+            def _compute_char():
+                if ddir and os.path.isdir(ddir) and files:
+                    try:
+                        db.import_character_dir(ckey, ddir, char_info=char, archive_logs=False)
+                    except Exception:
+                        pass
+                rev = db.get_revision(ckey) if hasattr(db, "get_revision") else None
+                if rev:
+                    return rev
+                return content_version(files, json.dumps(char, sort_keys=True))
+            tkey = "c:" + ckey
+            sig = (db_rev, disk_sig)
+            with tracker._lock:
+                st = tracker._st.get(tkey)
+                if st is not None and isinstance(st.get("pub_sig"), tuple) and len(st["pub_sig"]) == 2:
+                    if st["pub_sig"][1] == disk_sig and st["pub_sig"][0] != db_rev and db_rev:
+                        st["pub"], st["pub_sig"], st["sig"] = db_rev, sig, sig
+            compute = _compute_char
         version, _settling = tracker.observe(tkey, sig, compute)
         etag = '"%s"' % version
         extra = {"ETag": etag, "Cache-Control": "no-store"}
@@ -1231,8 +1269,26 @@ class Handler:
                     continue
         return self.send_json(200, {"ok": True, "deleted": deleted, "freedBytes": freed})
 
+    def get_characters_api(self):
+        """GET /api/characters: list all characters from per-character SQLite DBs, newest updated first."""
+        db = self.get_char_db()
+        chars = db.list_characters()
+        updated_at = chars[0].get("updatedAt") if chars else None
+        gen = None
+        for c in chars:
+            if isinstance(c.get("generator"), dict):
+                gen = c["generator"]
+                break
+        return self.send_json(200, {
+            "schemaVersion": "1.1",
+            "source": "sqlite",
+            "updatedAt": updated_at,
+            "generator": gen or {"addon": "CharacterInfo", "version": "0.5.0"},
+            "characters": chars,
+        }, {"Cache-Control": "no-store"})
+
     def get_character_api(self, rest):
-        """GET /api/character/<key>/sections or GET /api/character/<key>/<section> (DB-backed)."""
+        """GET /api/character/<key>/sections or GET /api/character/<key>/<section> (strictly DB-backed)."""
         parts = rest.split("/")
         if len(parts) != 2:
             return self.fail(404, "not found")
@@ -1241,7 +1297,18 @@ class Handler:
             return self.fail(404, "not found")
         db = self.get_char_db()
         if sec == "sections":
-            return self.send_json(200, {"character": key, "sections": db.list_snapshots(key)}, {"Cache-Control": "no-store"})
+            ch = db.character_summary(key) if hasattr(db, "character_summary") else db.get_character(key)
+            files = db.list_section_entries(key) if hasattr(db, "list_section_entries") else []
+            sections = db.list_snapshots(key)
+            if not ch and not sections:
+                return self.fail(404, "not found")
+            return self.send_json(200, {
+                "character": {"key": key, "name": (ch.get("name") if ch else key)},
+                "updatedAt": (ch.get("updatedAt") if isinstance(ch, dict) else None),
+                "source": "sqlite",
+                "files": files,
+                "sections": sections,
+            }, {"Cache-Control": "no-store"})
         if not char_db.valid_section_name(sec):
             return self.fail(404, "not found")
         snap = db.get_snapshot(key, sec)
@@ -1821,8 +1888,11 @@ def make_app(cfg):
     log_startup(cfg)
     cfg["_versions"] = VersionTracker(float(cfg.get("refreshSettleSeconds", REFRESH_SETTLE_SECONDS)))
     raw_cdb = cfg.get("characterDb") or ""
-    cdb_path = raw_cdb if (raw_cdb and os.path.isabs(raw_cdb)) else (os.path.join(cfg["dataRoot"], raw_cdb) if raw_cdb else os.path.join(cfg["dataRoot"], "character_data.db"))
-    cfg["_char_db"] = char_db.CharacterDB(cdb_path)
+    if raw_cdb:
+        cdb_path = raw_cdb if os.path.isabs(raw_cdb) else os.path.join(cfg["dataRoot"], raw_cdb)
+        cfg["_char_db"] = char_db.CharacterDB(cdb_path)
+    else:
+        cfg["_char_db"] = char_db.CharacterDBManager(cfg["dataRoot"])
     if cfg.get("autoImportOnStartup", True):
         try:
             ref = battle_stats.load_ref(cfg["webRoot"])

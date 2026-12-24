@@ -114,7 +114,7 @@ def scenario_real(pw):
         pg.wait_for_selector("#bs-q2", timeout=20000)
         pg.wait_for_timeout(300)
         check("nav has a Battle Stats tab and it is current", pg.locator("nav.site-nav a[aria-current=page]").inner_text() == "Battle Stats")
-        check("version 1.0.0 in the footer", "v1.0.0" in pg.inner_text("footer.foot") if pg.locator("footer.foot").count() else True)
+        check("version 1.1.0 in the footer", "v1.1.0" in pg.inner_text("footer.foot") if pg.locator("footer.foot").count() else True)
         for i in range(1, 3):
             hl = pg.locator("#bs-q%d .bs-headline" % i).first.inner_text()
             check("Q%d leads with a plain-English conclusion" % i, len(hl) > 30 and (i == 3 or re.search(r"\d", hl) is not None), hl)
@@ -132,7 +132,7 @@ def scenario_real(pw):
         check("Q1 tells the user how to get a real clock: //ci log on first, Logger settings second", note.count() == 1 and "//ci log on" in note.inner_text() and "<AddTimestamp>true</AddTimestamp>" in note.inner_text())
         check("Q2 shows lineup tables for the content types", pg.locator("#bs-q2 .bs-tier").count() >= 2 and pg.locator("#bs-q2 table.data tbody tr").count() >= 4)
         check("Q2 breaks a lineup down by member", pg.locator("#bs-q2 details.bs-lineup").count() >= 2)
-        check("Q3, Q4, Q5 are removed from display in v1.0.0", pg.locator("#bs-q3, #bs-q4, #bs-q5").count() == 0)
+        check("Q3, Q4, Q5 are removed from display in v1.1.0", pg.locator("#bs-q3, #bs-q4, #bs-q5").count() == 0)
         check("archived logs strip is visible", pg.locator("#bs-archive-strip").count() == 1 and "1 file" in pg.locator("#bs-archive-info").inner_text())
         pg.click("#bs-clear-archive")
         pg.wait_for_selector("#bs-archive-confirm:not(.hidden)", timeout=5000)
