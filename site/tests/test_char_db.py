@@ -257,5 +257,144 @@ class TestIngestAndArchiveHTTP(unittest.TestCase):
         self.assertEqual(d_bs["summary"]["kills"], 1)
 
 
+
+
+class TestPerCharacterDBAndMigrationV110(unittest.TestCase):
+    """v1.1.0: one DB per character (<Name>-data/<Name>.db), auto-migration, DB-only APIs, notes on disk."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="ffxi-v110-db-")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_legacy_migration_preserves_counts_and_leaves_backup_untouched(self):
+        import hashlib
+        legacy_path = os.path.join(self.tmp, "character_data.db")
+        legacy = char_db.CharacterDB(legacy_path)
+        legacy.upsert_character("scratcht", name="Scratcht", folder_name="Scratcht-data")
+        legacy.upsert_snapshot("scratcht", "status", {"mainJob": {"abbr": "RDM", "level": 99}, "updatedAt": "2026-12-24T13:26:10+01:00"})
+        legacy.upsert_snapshot("scratcht", "bag:inventory", {"bag": {"name": "Inventory"}, "items": []})
+        legacy.ingest_log_lines("scratcht", "Scratcht_2026.12.23.log", [
+            "[12:00:00] Scratcht hits the Eschan Il'aern for 500 points of damage.",
+            "[12:00:02] Scratcht defeats the Eschan Il'aern.",
+        ], log_date="2026-12-23", char_name="Scratcht")
+        legacy.close()
+
+        before_sha = hashlib.sha256(open(legacy_path, "rb").read()).hexdigest()
+        mgr = char_db.CharacterDBManager(self.tmp)
+        res = mgr.migrate_from_legacy_db()
+        after_sha = hashlib.sha256(open(legacy_path, "rb").read()).hexdigest()
+
+        self.assertTrue(res["legacy_exists"])
+        self.assertEqual(len(res["migrated"]), 1)
+        self.assertEqual(before_sha, after_sha, "legacy character_data.db must remain byte-for-byte untouched")
+        target_db = os.path.join(self.tmp, "Scratcht-data", "Scratcht.db")
+        self.assertTrue(os.path.isfile(target_db))
+        counts = res["migrated"][0]["counts"]
+        self.assertEqual(counts["characters"], 1)
+        self.assertEqual(counts["section_snapshots"], 2)
+        self.assertEqual(counts["ingested_logs"], 1)
+        self.assertEqual(counts["fights"], 1)
+        # Re-running migration skips existing per-character DB
+        res2 = mgr.migrate_from_legacy_db()
+        self.assertEqual(len(res2["migrated"]), 0)
+        self.assertEqual(len(res2["skipped"]), 1)
+        mgr.close()
+
+    def test_multi_char_isolation_api_ordering_and_notes_on_disk(self):
+        cfg = server.load_config(None)
+        cfg["dataRoot"] = self.tmp
+        cfg["port"] = 0
+        cfg["autoImportOnStartup"] = False
+        srv = server.UvicornHandle(cfg)
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        import socket, time
+        deadline = time.monotonic() + 5.0
+        while time.monotonic() < deadline:
+            try:
+                with socket.create_connection(("127.0.0.1", srv.port), timeout=0.2):
+                    break
+            except OSError:
+                time.sleep(0.05)
+        try:
+            def req(method, path, body=None, headers=None):
+                conn = http.client.HTTPConnection("127.0.0.1", srv.port, timeout=10)
+                h = dict(headers or {})
+                if body is not None and not isinstance(body, (bytes, bytearray)):
+                    body = json.dumps(body).encode("utf-8")
+                    h.setdefault("Content-Type", "application/json")
+                conn.request(method, path, body=body, headers=h)
+                r = conn.getresponse()
+                data = r.read()
+                conn.close()
+                return r.status, data
+
+            # Ingest two characters with different timestamps (Beta newer than Alpha)
+            st1, _ = req("POST", "/api/ingest/snapshot", {
+                "character": "alpha", "name": "Alpha", "section": "status",
+                "payload": {"mainJob": {"abbr": "WAR", "level": 99}, "updatedAt": "2026-12-20T10:00:00+01:00"},
+            })
+            st2, _ = req("POST", "/api/ingest/snapshot", {
+                "character": "beta", "name": "Beta", "section": "status",
+                "payload": {"mainJob": {"abbr": "RDM", "level": 99}, "updatedAt": "2026-12-24T13:26:10+01:00"},
+            })
+            st3, _ = req("POST", "/api/ingest/snapshot", {
+                "character": "beta", "name": "Beta", "section": "bag.inventory",
+                "payload": {"bag": {"name": "Inventory"}, "items": [{"id": 1}]},
+            })
+            self.assertEqual((st1, st2, st3), (200, 200, 200))
+            self.assertTrue(os.path.isfile(os.path.join(self.tmp, "Alpha-data", "Alpha.db")))
+            self.assertTrue(os.path.isfile(os.path.join(self.tmp, "Beta-data", "Beta.db")))
+
+            # GET /api/characters sorted newest-updated first (Beta before Alpha)
+            st_c, raw_c = req("GET", "/api/characters")
+            self.assertEqual(st_c, 200)
+            chars = json.loads(raw_c)["characters"]
+            self.assertEqual([c["key"] for c in chars], ["beta", "alpha"])
+
+            # GET /api/character/beta/sections returns manifest-equivalent files[] with bag.inventory
+            st_s, raw_s = req("GET", "/api/character/beta/sections")
+            self.assertEqual(st_s, 200)
+            fkeys = {f["key"] for f in json.loads(raw_s)["files"]}
+            self.assertIn("status", fkeys)
+            self.assertIn("bag.inventory", fkeys)
+
+            # Both bag.inventory and bag:inventory resolve from Beta.db
+            self.assertEqual(req("GET", "/api/character/beta/bag.inventory")[0], 200)
+            self.assertEqual(req("GET", "/api/character/beta/bag:inventory")[0], 200)
+
+            # DB-only /api/version/beta moves immediately on HTTP ingest (even without disk JSON files)
+            st_v1, v1 = req("GET", "/api/version/beta")
+            self.assertEqual(st_v1, 200)
+            req("POST", "/api/ingest/snapshot", {
+                "character": "beta", "name": "Beta", "section": "skills",
+                "payload": {"skills": [{"id": 3, "level": 400}]},
+            })
+            st_v2, v2 = req("GET", "/api/version/beta")
+            self.assertEqual(st_v2, 200)
+            self.assertNotEqual(v1, v2)
+
+            # Notes stay OUTSIDE SQLite (plain files under Beta-data/notes/)
+            st_n, _ = req("PUT", "/api/notes/beta/plan.md", b"# Plan\nKeep outside SQLite",
+                          headers={"X-FFXI-Site": "1", "Content-Type": "text/markdown"})
+            self.assertEqual(st_n, 201)
+            note_disk = os.path.join(self.tmp, "Beta-data", "notes", "plan.md")
+            self.assertTrue(os.path.isfile(note_disk))
+            st_nl, raw_nl = req("GET", "/api/notes/beta")
+            self.assertEqual(st_nl, 200)
+            self.assertTrue(any(n["path"] == "plan.md" for n in json.loads(raw_nl)))
+            # Confirm Beta.db has no notes table/section
+            import sqlite3
+            bc = sqlite3.connect(os.path.join(self.tmp, "Beta-data", "Beta.db"))
+            tables = {r[0] for r in bc.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            bc.close()
+            self.assertNotIn("notes", tables)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+
 if __name__ == "__main__":
     unittest.main()

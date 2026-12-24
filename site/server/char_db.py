@@ -67,7 +67,22 @@ def valid_character_key(key):
     return isinstance(key, str) and bool(CHAR_KEY_RE.match(key))
 
 
+def normalize_section_name(sec):
+    """Normalize bag.<name> to canonical DB key bag:<name>."""
+    if isinstance(sec, str) and sec.startswith("bag."):
+        return "bag:" + sec[4:]
+    return sec
+
+
+def display_section_key(sec):
+    """Convert canonical DB key bag:<name> to frontend manifest key bag.<name>."""
+    if isinstance(sec, str) and sec.startswith("bag:"):
+        return "bag." + sec[4:]
+    return sec
+
+
 def valid_section_name(sec):
+    sec = normalize_section_name(sec)
     return isinstance(sec, str) and (sec in SECTION_NAMES or bool(BAG_SECTION_RE.match(sec)))
 
 
@@ -603,6 +618,7 @@ class CharacterDB:
 
     # -------------------------------------------------------------- snapshots
     def upsert_snapshot(self, character_key, section, payload, captured_at=None, source=None, char_name=None):
+        section = normalize_section_name(section)
         if not valid_character_key(character_key):
             raise ValueError("invalid character_key")
         if not valid_section_name(section):
@@ -642,6 +658,7 @@ class CharacterDB:
             return {"changed": changed, "sha256": sha}
 
     def get_snapshot(self, character_key, section):
+        section = normalize_section_name(section)
         with self._lock:
             r = self._conn.execute(
                 "SELECT payload_json, captured_at, source, sha256, updated_at "
@@ -671,6 +688,120 @@ class CharacterDB:
                 (character_key,),
             ).fetchall()
             return [dict(r) for r in rows]
+
+    def list_section_entries(self, character_key):
+        """Manifest-equivalent metadata list for GET /api/character/<key>/sections (bag:<name> -> bag.<name>)."""
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT section, captured_at, updated_at, source, sha256, payload_json "
+                "FROM section_snapshots WHERE character_key = ? ORDER BY section",
+                (character_key,),
+            ).fetchall()
+            out = []
+            for r in rows:
+                sec = r["section"]
+                if sec == "manifest":
+                    continue
+                dkey = display_section_key(sec)
+                status = "ok"
+                updated_at = r["updated_at"]
+                try:
+                    p = json.loads(r["payload_json"])
+                    if isinstance(p, dict):
+                        if isinstance(p.get("status"), str):
+                            status = p["status"]
+                        if isinstance(p.get("updatedAt"), str) and p["updatedAt"]:
+                            updated_at = p["updatedAt"]
+                except ValueError:
+                    pass
+                path = ("bags/" + sec[4:] + ".json") if sec.startswith("bag:") else (sec + ".json")
+                out.append({
+                    "key": dkey,
+                    "path": path,
+                    "status": status,
+                    "updatedAt": updated_at,
+                    "capturedAt": r["captured_at"],
+                    "source": r["source"],
+                    "sha256": r["sha256"],
+                })
+            return out
+
+    def get_revision(self, character_key):
+        """Deterministic content-based revision hash computed purely from SQLite rows (no disk manifest polling)."""
+        with self._lock:
+            h = hashlib.sha1()
+            ch = self._conn.execute(
+                "SELECT name, meta_json FROM characters WHERE character_key = ?",
+                (character_key,),
+            ).fetchone()
+            if ch:
+                h.update((ch["name"] or "").encode("utf-8"))
+                h.update(b"\0")
+                h.update((ch["meta_json"] or "").encode("utf-8"))
+            h.update(b"\n")
+            for r in self._conn.execute(
+                "SELECT section, sha256 FROM section_snapshots "
+                "WHERE character_key = ? ORDER BY section",
+                (character_key,),
+            ).fetchall():
+                h.update(r["section"].encode("utf-8"))
+                h.update(b"=")
+                h.update((r["sha256"] or "").encode("utf-8"))
+                h.update(b"\n")
+            for r in self._conn.execute(
+                "SELECT source_file, line_count, sha256 FROM ingested_logs "
+                "WHERE character_key = ? ORDER BY source_file",
+                (character_key,),
+            ).fetchall():
+                h.update(b"log:")
+                h.update(r["source_file"].encode("utf-8"))
+                h.update(b":")
+                h.update(str(r["line_count"]).encode("utf-8"))
+                h.update(b"=")
+                h.update((r["sha256"] or "").encode("utf-8"))
+                h.update(b"\n")
+            return h.hexdigest()[:16]
+
+    def character_summary(self, character_key):
+        """Rich character metadata dict for GET /api/characters, derived strictly from SQLite."""
+        with self._lock:
+            ch = self.get_character(character_key)
+            if not ch:
+                return None
+            meta = ch.get("meta") if isinstance(ch.get("meta"), dict) else {}
+            status_snap = self.get_snapshot(character_key, "status")
+            sp = status_snap["payload"] if (status_snap and isinstance(status_snap.get("payload"), dict)) else {}
+            max_row = self._conn.execute(
+                "SELECT MAX(updated_at) AS mx FROM section_snapshots WHERE character_key = ?",
+                (character_key,),
+            ).fetchone()
+            snap_max = max_row["mx"] if max_row else None
+            candidates = [
+                sp.get("updatedAt") if isinstance(sp.get("updatedAt"), str) else None,
+                meta.get("updatedAt") if isinstance(meta.get("updatedAt"), str) else None,
+                snap_max,
+                ch.get("updated_at"),
+            ]
+            updated_at = max((c for c in candidates if c), default=ch.get("updated_at") or "")
+            folder = ch.get("folder_name") or meta.get("dataDir") or (ch["name"] + "-data")
+            out = {
+                "key": ch["key"],
+                "name": ch["name"],
+                "dataDir": folder,
+                "updatedAt": updated_at,
+            }
+            if ch.get("server"):
+                out["server"] = ch["server"]
+            for fld in ("mainJob", "subJob", "itemLevel", "superiorLevel", "masterLevel", "zone", "nation", "nationRank"):
+                if sp.get(fld) is not None:
+                    out[fld] = sp[fld]
+                elif meta.get(fld) is not None:
+                    out[fld] = meta[fld]
+            if isinstance(sp.get("generator"), dict):
+                out["generator"] = sp["generator"]
+            elif isinstance(meta.get("generator"), dict):
+                out["generator"] = meta["generator"]
+            return out
 
     def job_resolver(self, character_key):
         return _DbJobResolver(
@@ -1163,3 +1294,448 @@ class CharacterDB:
             tot["logs_archived"] += res["logs_archived"]
             tot["errors"].extend(res["errors"])
         return tot
+
+
+# ------------------------------------------------------------------ per-character DB manager (v1.1.0)
+_SAFE_SEGMENT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_ .-]{0,63}$")
+
+
+def _safe_within(root_real, candidate):
+    try:
+        cand_real = os.path.realpath(candidate)
+        return os.path.commonpath([root_real, cand_real]) == root_real and cand_real != root_real
+    except ValueError:
+        return False
+
+
+def _clean_db_stem(name, fallback):
+    raw = (name or "").strip()
+    if raw and _SAFE_SEGMENT_RE.match(raw) and "/" not in raw and "\\" not in raw and ".." not in raw:
+        return raw
+    return fallback
+
+
+class CharacterDBManager:
+    """Manages one SQLite DB per character at <dataRoot>/<Name>-data/<Name>.db."""
+
+    def __init__(self, data_root):
+        self._data_root = os.path.realpath(os.path.abspath(data_root))
+        os.makedirs(self._data_root, exist_ok=True)
+        self._lock = threading.RLock()
+        self._dbs = {}
+        self._paths = {}
+        self.discover_dbs()
+
+    @property
+    def data_root(self):
+        return self._data_root
+
+    def close(self):
+        with self._lock:
+            for db in self._dbs.values():
+                try:
+                    db.close()
+                except Exception:
+                    pass
+            self._dbs.clear()
+
+    def _safe_char_dir(self, folder_name):
+        if not isinstance(folder_name, str) or not folder_name.strip():
+            return None
+        fn = folder_name.strip()
+        if "/" in fn or "\\" in fn or ".." in fn or not _SAFE_SEGMENT_RE.match(fn):
+            return None
+        cand = os.path.join(self._data_root, fn)
+        if os.path.islink(cand):
+            return None
+        if os.path.exists(cand) and not _safe_within(self._data_root, cand):
+            return None
+        return cand
+
+    def db_path_for(self, character_key, name=None, folder_name=None):
+        ckey = (character_key or "").strip().lower()
+        if not valid_character_key(ckey):
+            raise ValueError("invalid character_key")
+        with self._lock:
+            if ckey in self._paths:
+                return self._paths[ckey]
+        stem = _clean_db_stem(name, None)
+        if not stem and isinstance(folder_name, str) and folder_name.endswith("-data"):
+            stem = _clean_db_stem(folder_name[:-5], None)
+        if not stem:
+            stem = _clean_db_stem(ckey.capitalize(), ckey)
+        folder = folder_name if (isinstance(folder_name, str) and self._safe_char_dir(folder_name)) else (stem + "-data")
+        cdir = self._safe_char_dir(folder)
+        if not cdir:
+            raise ValueError("unsafe character data folder")
+        db_file = os.path.join(cdir, stem + ".db")
+        if os.path.islink(db_file):
+            raise ValueError("refusing symlink db path")
+        return db_file
+
+    def discover_dbs(self):
+        """Scan <dataRoot>/*-data/*.db and register any per-character DBs."""
+        with self._lock:
+            try:
+                entries = sorted(os.listdir(self._data_root))
+            except OSError:
+                return
+            for fn in entries:
+                if not fn.endswith("-data"):
+                    continue
+                cdir = self._safe_char_dir(fn)
+                if not cdir or not os.path.isdir(cdir):
+                    continue
+                stem = fn[:-5]
+                expected = os.path.join(cdir, stem + ".db")
+                candidates = []
+                if os.path.isfile(expected) and not os.path.islink(expected):
+                    candidates.append(expected)
+                else:
+                    try:
+                        for sub in sorted(os.listdir(cdir)):
+                            if sub.endswith(".db") and not os.path.islink(os.path.join(cdir, sub)):
+                                candidates.append(os.path.join(cdir, sub))
+                    except OSError:
+                        continue
+                for dbp in candidates:
+                    if not _safe_within(self._data_root, dbp):
+                        continue
+                    key = stem.lower()
+                    if not valid_character_key(key):
+                        continue
+                    if key not in self._paths:
+                        self._paths[key] = dbp
+
+    def get_db(self, character_key, create=False, name=None, folder_name=None):
+        ckey = (character_key or "").strip().lower()
+        if not valid_character_key(ckey):
+            return None
+        with self._lock:
+            if ckey in self._dbs:
+                return self._dbs[ckey]
+            self.discover_dbs()
+            if ckey in self._paths and os.path.isfile(self._paths[ckey]):
+                db = CharacterDB(self._paths[ckey])
+                self._dbs[ckey] = db
+                return db
+            if not create:
+                return None
+            dbp = self.db_path_for(ckey, name=name, folder_name=folder_name)
+            os.makedirs(os.path.dirname(dbp), exist_ok=True)
+            if not _safe_within(self._data_root, os.path.dirname(dbp)):
+                raise ValueError("character dir escapes dataRoot")
+            db = CharacterDB(dbp)
+            self._paths[ckey] = dbp
+            self._dbs[ckey] = db
+            return db
+
+    def migrate_from_legacy_db(self, legacy_path=None):
+        """One-time migration from legacy <dataRoot>/character_data.db into <Name>-data/<Name>.db (read-only on legacy)."""
+        lpath = legacy_path or os.path.join(self._data_root, "character_data.db")
+        if not os.path.isfile(lpath) or os.path.islink(lpath):
+            return {"legacy_exists": False, "migrated": [], "skipped": []}
+        uri = "file:" + os.path.abspath(lpath).replace("?", "%3F") + "?mode=ro"
+        src = sqlite3.connect(uri, uri=True)
+        src.row_factory = sqlite3.Row
+        migrated = []
+        skipped = []
+        try:
+            chars = src.execute("SELECT * FROM characters ORDER BY character_key").fetchall()
+            for ch in chars:
+                ckey = ch["character_key"]
+                cname = ch["name"] or ckey
+                folder = ch["folder_name"] or (cname + "-data")
+                if not valid_character_key(ckey):
+                    continue
+                dbp = self.db_path_for(ckey, name=cname, folder_name=folder)
+                if os.path.isfile(dbp):
+                    skipped.append({"character_key": ckey, "db_path": dbp})
+                    with self._lock:
+                        self._paths[ckey] = dbp
+                    continue
+                os.makedirs(os.path.dirname(dbp), exist_ok=True)
+                dst = CharacterDB(dbp)
+                try:
+                    counts = self._copy_character_rows(src, dst, ckey)
+                    migrated.append({"character_key": ckey, "db_path": dbp, "counts": counts})
+                    with self._lock:
+                        self._paths[ckey] = dbp
+                        self._dbs[ckey] = dst
+                except Exception:
+                    dst.close()
+                    for suffix in ("", "-wal", "-shm"):
+                        p = dbp + suffix
+                        if os.path.exists(p):
+                            try:
+                                os.unlink(p)
+                            except OSError:
+                                pass
+                    raise
+        finally:
+            src.close()
+        return {"legacy_exists": True, "migrated": migrated, "skipped": skipped}
+
+    @staticmethod
+    def _copy_character_rows(src, dst, ckey):
+        with dst._lock:
+            conn = dst._conn
+            with conn:
+                c_rows = src.execute("SELECT * FROM characters WHERE character_key = ?", (ckey,)).fetchall()
+                for r in c_rows:
+                    conn.execute(
+                        "INSERT OR REPLACE INTO characters(character_key, name, server, folder_name, created_at, updated_at, meta_json) "
+                        "VALUES(?,?,?,?,?,?,?)",
+                        (r["character_key"], r["name"], r["server"], r["folder_name"],
+                         r["created_at"], r["updated_at"], r["meta_json"]),
+                    )
+                s_rows = src.execute("SELECT * FROM section_snapshots WHERE character_key = ?", (ckey,)).fetchall()
+                for r in s_rows:
+                    conn.execute(
+                        "INSERT OR REPLACE INTO section_snapshots(character_key, section, captured_at, source, sha256, payload_json, updated_at) "
+                        "VALUES(?,?,?,?,?,?,?)",
+                        (r["character_key"], r["section"], r["captured_at"], r["source"],
+                         r["sha256"], r["payload_json"], r["updated_at"]),
+                    )
+                h_rows = src.execute("SELECT * FROM section_history WHERE character_key = ? ORDER BY id", (ckey,)).fetchall()
+                for r in h_rows:
+                    conn.execute(
+                        "INSERT INTO section_history(character_key, section, captured_at, source, sha256, payload_json, recorded_at) "
+                        "VALUES(?,?,?,?,?,?,?)",
+                        (r["character_key"], r["section"], r["captured_at"], r["source"],
+                         r["sha256"], r["payload_json"], r["recorded_at"]),
+                    )
+                il_rows = src.execute("SELECT * FROM ingested_logs WHERE character_key = ?", (ckey,)).fetchall()
+                for r in il_rows:
+                    conn.execute(
+                        "INSERT OR REPLACE INTO ingested_logs(character_key, source_file, log_date, sha256, line_count, has_ts, size_bytes, archived_path, ingested_at) "
+                        "VALUES(?,?,?,?,?,?,?,?,?)",
+                        (r["character_key"], r["source_file"], r["log_date"], r["sha256"],
+                         r["line_count"], r["has_ts"], r["size_bytes"], r["archived_path"], r["ingested_at"]),
+                    )
+                le_rows = src.execute("SELECT * FROM log_events WHERE character_key = ? ORDER BY id", (ckey,)).fetchall()
+                conn.executemany(
+                    "INSERT OR IGNORE INTO log_events("
+                    "character_key, event_ts, event_date, source_file, line_no, dedup_hash, zone, "
+                    "main_job, sub_job, event_type, actor, target, ability_or_spell, value, meta_json, raw_text"
+                    ") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    [
+                        (r["character_key"], r["event_ts"], r["event_date"], r["source_file"],
+                         r["line_no"], r["dedup_hash"], r["zone"], r["main_job"], r["sub_job"],
+                         r["event_type"], r["actor"], r["target"], r["ability_or_spell"],
+                         r["value"], r["meta_json"], r["raw_text"])
+                        for r in le_rows
+                    ],
+                )
+                f_rows = src.execute("SELECT * FROM fights WHERE character_key = ? ORDER BY id", (ckey,)).fetchall()
+                id_map = {}
+                for r in f_rows:
+                    cur = conn.execute(
+                        "INSERT INTO fights("
+                        "character_key, source_file, fight_no, log_date, area, bf, label, tier, "
+                        "kills, party_dmg, enemy_dmg, combat_events, start_ts, end_ts, char_job, "
+                        "trusts_json, enemies_json, parsed_json"
+                        ") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        (r["character_key"], r["source_file"], r["fight_no"], r["log_date"],
+                         r["area"], r["bf"], r["label"], r["tier"], r["kills"], r["party_dmg"],
+                         r["enemy_dmg"], r["combat_events"], r["start_ts"], r["end_ts"],
+                         r["char_job"], r["trusts_json"], r["enemies_json"], r["parsed_json"]),
+                    )
+                    id_map[r["id"]] = cur.lastrowid
+                fp_rows = src.execute(
+                    "SELECT fp.* FROM fight_participants fp JOIN fights f ON fp.fight_id = f.id "
+                    "WHERE f.character_key = ? ORDER BY fp.id",
+                    (ckey,),
+                ).fetchall()
+                conn.executemany(
+                    "INSERT INTO fight_participants("
+                    "fight_id, character_key, name, is_char, job, role, dmg, taken, healed, ws, sc, mb, deaths"
+                    ") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    [
+                        (id_map[r["fight_id"]], r["character_key"], r["name"], r["is_char"],
+                         r["job"], r["role"], r["dmg"], r["taken"], r["healed"],
+                         r["ws"], r["sc"], r["mb"], r["deaths"])
+                        for r in fp_rows
+                    ],
+                )
+                fe_rows = src.execute(
+                    "SELECT fe.* FROM fight_enemies fe JOIN fights f ON fe.fight_id = f.id "
+                    "WHERE f.character_key = ? ORDER BY fe.id",
+                    (ckey,),
+                ).fetchall()
+                conn.executemany(
+                    "INSERT INTO fight_enemies("
+                    "fight_id, character_key, name, kills, dmg_dealt, dmg_taken"
+                    ") VALUES(?,?,?,?,?,?)",
+                    [
+                        (id_map[r["fight_id"]], r["character_key"], r["name"],
+                         r["kills"], r["dmg_dealt"], r["dmg_taken"])
+                        for r in fe_rows
+                    ],
+                )
+            expected = {
+                "characters": len(c_rows),
+                "section_snapshots": len(s_rows),
+                "section_history": len(h_rows),
+                "ingested_logs": len(il_rows),
+                "log_events": len(le_rows),
+                "fights": len(f_rows),
+                "fight_participants": len(fp_rows),
+                "fight_enemies": len(fe_rows),
+            }
+            actual = {t: conn.execute("SELECT COUNT(*) FROM " + t).fetchone()[0] for t in expected}
+            if actual != expected:
+                raise RuntimeError("Migration count mismatch for %s: expected=%s actual=%s" % (ckey, expected, actual))
+            return actual
+
+    def import_data_root(self, data_root=None, ref=None, archive_logs=True):
+        root = os.path.realpath(os.path.abspath(data_root)) if data_root else self._data_root
+        mig = self.migrate_from_legacy_db(os.path.join(root, "character_data.db"))
+        totals = {"characters": 0, "snapshots": 0, "logs_imported": 0, "logs_archived": 0,
+                  "errors": [], "migrated": mig["migrated"]}
+        seen_keys = set()
+        idx_path = os.path.join(root, "characters.json")
+        if os.path.isfile(idx_path):
+            try:
+                with open(idx_path, "r", encoding="utf-8") as fh:
+                    idx = json.load(fh)
+                for c in idx.get("characters") or []:
+                    if not isinstance(c, dict):
+                        continue
+                    ckey = (c.get("key") or "").strip().lower()
+                    ddir_name = c.get("dataDir")
+                    if not valid_character_key(ckey) or not isinstance(ddir_name, str):
+                        continue
+                    ddir = self._safe_char_dir(ddir_name)
+                    if not ddir or not os.path.isdir(ddir):
+                        continue
+                    db = self.get_db(ckey, create=True, name=c.get("name"), folder_name=ddir_name)
+                    r = db.import_character_dir(ckey, ddir, ref=ref, char_info=c, archive_logs=archive_logs)
+                    seen_keys.add(ckey)
+                    totals["characters"] += 1
+                    totals["snapshots"] += r["snapshots"]
+                    totals["logs_imported"] += r["logs_imported"]
+                    totals["logs_archived"] += r["logs_archived"]
+                    totals["errors"].extend(r["errors"])
+            except (OSError, ValueError) as exc:
+                totals["errors"].append("characters.json: %s" % exc)
+
+        try:
+            entries = sorted(os.listdir(root))
+        except OSError:
+            entries = []
+        for fn in entries:
+            if not fn.endswith("-data"):
+                continue
+            ddir = self._safe_char_dir(fn)
+            if not ddir or not os.path.isdir(ddir):
+                continue
+            cname = fn[:-5]
+            ckey = cname.lower()
+            if not valid_character_key(ckey) or ckey in seen_keys:
+                continue
+            db = self.get_db(ckey, create=True, name=cname, folder_name=fn)
+            r = db.import_character_dir(ckey, ddir, ref=ref, char_info={"name": cname, "dataDir": fn}, archive_logs=archive_logs)
+            seen_keys.add(ckey)
+            totals["characters"] += 1
+            totals["snapshots"] += r["snapshots"]
+            totals["logs_imported"] += r["logs_imported"]
+            totals["logs_archived"] += r["logs_archived"]
+            totals["errors"].extend(r["errors"])
+        return totals
+
+    def import_character_dir(self, character_key, data_dir, ref=None, char_info=None, archive_logs=True):
+        cinfo = char_info if isinstance(char_info, dict) else {}
+        db = self.get_db(character_key, create=True, name=cinfo.get("name"), folder_name=os.path.basename(data_dir))
+        return db.import_character_dir(character_key, data_dir, ref=ref, char_info=char_info, archive_logs=archive_logs)
+
+    def list_characters(self):
+        self.discover_dbs()
+        with self._lock:
+            keys = list(self._paths.keys())
+        out = []
+        for k in keys:
+            db = self.get_db(k, create=False)
+            if not db:
+                continue
+            summary = db.character_summary(k)
+            if summary:
+                out.append(summary)
+        out.sort(key=lambda c: (c.get("updatedAt") or "", (c.get("name") or "").lower()), reverse=True)
+        return out
+
+    def get_character(self, character_key):
+        db = self.get_db(character_key, create=False)
+        return db.get_character(character_key.strip().lower()) if db else None
+
+    def character_summary(self, character_key):
+        db = self.get_db(character_key, create=False)
+        return db.character_summary(character_key.strip().lower()) if db else None
+
+    def upsert_character(self, character_key, name=None, server=None, folder_name=None, meta=None):
+        db = self.get_db(character_key, create=True, name=name, folder_name=folder_name)
+        return db.upsert_character(character_key.strip().lower(), name=name, server=server, folder_name=folder_name, meta=meta)
+
+    def upsert_snapshot(self, character_key, section, payload, captured_at=None, source=None, char_name=None):
+        ckey = character_key.strip().lower()
+        if isinstance(payload, dict) and isinstance(payload.get("character"), dict):
+            char_name = char_name or payload["character"].get("name")
+        db = self.get_db(ckey, create=True, name=char_name)
+        return db.upsert_snapshot(ckey, section, payload, captured_at=captured_at, source=source, char_name=char_name)
+
+    def get_snapshot(self, character_key, section):
+        db = self.get_db(character_key, create=False)
+        return db.get_snapshot(character_key.strip().lower(), section) if db else None
+
+    def get_snapshot_payload(self, character_key, section):
+        db = self.get_db(character_key, create=False)
+        return db.get_snapshot_payload(character_key.strip().lower(), section) if db else None
+
+    def list_snapshots(self, character_key):
+        db = self.get_db(character_key, create=False)
+        return db.list_snapshots(character_key.strip().lower()) if db else []
+
+    def list_section_entries(self, character_key):
+        db = self.get_db(character_key, create=False)
+        return db.list_section_entries(character_key.strip().lower()) if db else []
+
+    def job_resolver(self, character_key):
+        ckey = character_key.strip().lower()
+        db = self.get_db(ckey, create=False)
+        return db.job_resolver(ckey) if db else _DbJobResolver(None, None)
+
+    def ingest_log_lines(self, character_key, source_file, lines, *args, **kwargs):
+        ckey = character_key.strip().lower()
+        db = self.get_db(ckey, create=True, name=kwargs.get("char_name"))
+        return db.ingest_log_lines(ckey, source_file, lines, *args, **kwargs)
+
+    def list_ingested_logs(self, character_key):
+        db = self.get_db(character_key, create=False)
+        return db.list_ingested_logs(character_key.strip().lower()) if db else []
+
+    def get_parsed_logs(self, character_key, ref=None, names=None, date_from=None, date_to=None):
+        db = self.get_db(character_key, create=False)
+        return db.get_parsed_logs(character_key.strip().lower(), ref=ref, names=names,
+                                  date_from=date_from, date_to=date_to) if db else []
+
+    def rebuild_fights(self, character_key, source_file, ref=None, char_name=None):
+        db = self.get_db(character_key, create=False)
+        return db.rebuild_fights(character_key.strip().lower(), source_file, ref=ref, char_name=char_name) if db else 0
+
+    def get_revision(self, character_key):
+        db = self.get_db(character_key, create=False)
+        return db.get_revision(character_key.strip().lower()) if db else None
+
+    def get_all_revision(self):
+        self.discover_dbs()
+        with self._lock:
+            keys = sorted(self._paths.keys())
+        h = hashlib.sha1()
+        for k in keys:
+            db = self.get_db(k, create=False)
+            if db:
+                h.update(k.encode("utf-8"))
+                h.update(b":")
+                h.update(db.get_revision(k).encode("utf-8"))
+                h.update(b"\n")
+        return h.hexdigest()[:16]

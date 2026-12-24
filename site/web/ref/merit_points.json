@@ -1,0 +1,2972 @@
+{
+  "schemaVersion": "1.0",
+  "sources": [
+    {
+      "name": "Windower4/res/merit_points.lua",
+      "kind": "windower-resource"
+    },
+    {
+      "name": "BG-Wiki Merit Points",
+      "url": "https://www.bg-wiki.com/ffxi/Merit_Points",
+      "kind": "caps-verification"
+    }
+  ],
+  "categories": [
+    {
+      "id": "hp_mp",
+      "label": "HP/MP",
+      "defaultCap": 15,
+      "categoryMax": 75,
+      "order": 1
+    },
+    {
+      "id": "attributes",
+      "label": "Attributes",
+      "defaultCap": 15,
+      "categoryMax": 105,
+      "order": 2
+    },
+    {
+      "id": "combat_skills",
+      "label": "Combat Skills",
+      "defaultCap": 8,
+      "categoryMax": 152,
+      "order": 3
+    },
+    {
+      "id": "magic_skills",
+      "label": "Magic Skills",
+      "defaultCap": 8,
+      "categoryMax": 112,
+      "order": 4
+    },
+    {
+      "id": "others",
+      "label": "Others",
+      "defaultCap": 5,
+      "categoryMax": 10,
+      "order": 5
+    },
+    {
+      "id": "weapon_skills",
+      "label": "Weapon Skills",
+      "defaultCap": 5,
+      "categoryMax": 15,
+      "order": 6
+    },
+    {
+      "id": "job_group_1",
+      "label": "Job Group 1",
+      "defaultCap": 5,
+      "categoryMax": 10,
+      "order": 7
+    },
+    {
+      "id": "job_group_2",
+      "label": "Job Group 2",
+      "defaultCap": 5,
+      "categoryMax": 10,
+      "order": 8
+    }
+  ],
+  "records": [
+    {
+      "id": 64,
+      "key": "max_hp",
+      "name": "Max HP",
+      "category": "hp_mp",
+      "categoryLabel": "HP/MP",
+      "cap": 15,
+      "description": "Adjust your maximum HP by 10 points."
+    },
+    {
+      "id": 66,
+      "key": "max_mp",
+      "name": "Max MP",
+      "category": "hp_mp",
+      "categoryLabel": "HP/MP",
+      "cap": 15,
+      "description": "Adjust your maximum MP by 10 points."
+    },
+    {
+      "id": 68,
+      "key": "maximum_merit_points",
+      "name": "Maximum Merit Points",
+      "category": "hp_mp",
+      "categoryLabel": "HP/MP",
+      "cap": 45,
+      "description": "Adjust your maximum number of merit points by 1 point."
+    },
+    {
+      "id": 128,
+      "key": "str",
+      "name": "STR",
+      "category": "attributes",
+      "categoryLabel": "Attributes",
+      "cap": 15,
+      "description": "Adjust your STR by 1 point."
+    },
+    {
+      "id": 130,
+      "key": "dex",
+      "name": "DEX",
+      "category": "attributes",
+      "categoryLabel": "Attributes",
+      "cap": 15,
+      "description": "Adjust your DEX by 1 point."
+    },
+    {
+      "id": 132,
+      "key": "vit",
+      "name": "VIT",
+      "category": "attributes",
+      "categoryLabel": "Attributes",
+      "cap": 15,
+      "description": "Adjust your VIT by 1 point."
+    },
+    {
+      "id": 134,
+      "key": "agi",
+      "name": "AGI",
+      "category": "attributes",
+      "categoryLabel": "Attributes",
+      "cap": 15,
+      "description": "Adjust your AGI by 1 point."
+    },
+    {
+      "id": 136,
+      "key": "int",
+      "name": "INT",
+      "category": "attributes",
+      "categoryLabel": "Attributes",
+      "cap": 15,
+      "description": "Adjust your INT by 1 point."
+    },
+    {
+      "id": 138,
+      "key": "mnd",
+      "name": "MND",
+      "category": "attributes",
+      "categoryLabel": "Attributes",
+      "cap": 15,
+      "description": "Adjust your MND by 1 point."
+    },
+    {
+      "id": 140,
+      "key": "chr",
+      "name": "CHR",
+      "category": "attributes",
+      "categoryLabel": "Attributes",
+      "cap": 15,
+      "description": "Adjust your CHR by 1 point."
+    },
+    {
+      "id": 192,
+      "key": "hand_to_hand",
+      "name": "Hand-to-Hand Skill",
+      "category": "combat_skills",
+      "categoryLabel": "Combat Skills",
+      "cap": 8,
+      "description": "Adjust your hand-to-hand skill by 2 points."
+    },
+    {
+      "id": 194,
+      "key": "dagger",
+      "name": "Dagger Skill",
+      "category": "combat_skills",
+      "categoryLabel": "Combat Skills",
+      "cap": 8,
+      "description": "Adjust your dagger skill by 2 points."
+    },
+    {
+      "id": 196,
+      "key": "sword",
+      "name": "Sword Skill",
+      "category": "combat_skills",
+      "categoryLabel": "Combat Skills",
+      "cap": 8,
+      "description": "Adjust your sword skill by 2 points."
+    },
+    {
+      "id": 198,
+      "key": "great_sword",
+      "name": "Great Sword Skill",
+      "category": "combat_skills",
+      "categoryLabel": "Combat Skills",
+      "cap": 8,
+      "description": "Adjust your great sword skill by 2 points."
+    },
+    {
+      "id": 200,
+      "key": "axe",
+      "name": "Axe Skill",
+      "category": "combat_skills",
+      "categoryLabel": "Combat Skills",
+      "cap": 8,
+      "description": "Adjust your axe skill by 2 points."
+    },
+    {
+      "id": 202,
+      "key": "great_axe",
+      "name": "Great Axe Skill",
+      "category": "combat_skills",
+      "categoryLabel": "Combat Skills",
+      "cap": 8,
+      "description": "Adjust your great axe skill by 2 points."
+    },
+    {
+      "id": 204,
+      "key": "scythe",
+      "name": "Scythe Skill",
+      "category": "combat_skills",
+      "categoryLabel": "Combat Skills",
+      "cap": 8,
+      "description": "Adjust your scythe skill by 2 points."
+    },
+    {
+      "id": 206,
+      "key": "polearm",
+      "name": "Polearm Skill",
+      "category": "combat_skills",
+      "categoryLabel": "Combat Skills",
+      "cap": 8,
+      "description": "Adjust your polearm skill by 2 points."
+    },
+    {
+      "id": 208,
+      "key": "katana",
+      "name": "Katana Skill",
+      "category": "combat_skills",
+      "categoryLabel": "Combat Skills",
+      "cap": 8,
+      "description": "Adjust your katana skill by 2 points."
+    },
+    {
+      "id": 210,
+      "key": "great_katana",
+      "name": "Great Katana Skill",
+      "category": "combat_skills",
+      "categoryLabel": "Combat Skills",
+      "cap": 8,
+      "description": "Adjust your great katana skill by 2 points."
+    },
+    {
+      "id": 212,
+      "key": "club",
+      "name": "Club Skill",
+      "category": "combat_skills",
+      "categoryLabel": "Combat Skills",
+      "cap": 8,
+      "description": "Adjust your club skill by 2 points."
+    },
+    {
+      "id": 214,
+      "key": "staff",
+      "name": "Staff Skill",
+      "category": "combat_skills",
+      "categoryLabel": "Combat Skills",
+      "cap": 8,
+      "description": "Adjust your staff skill by 2 points."
+    },
+    {
+      "id": 216,
+      "key": "archery",
+      "name": "Archery Skill",
+      "category": "combat_skills",
+      "categoryLabel": "Combat Skills",
+      "cap": 8,
+      "description": "Adjust your archery skill by 2 points."
+    },
+    {
+      "id": 218,
+      "key": "marksmanship",
+      "name": "Marksmanship Skill",
+      "category": "combat_skills",
+      "categoryLabel": "Combat Skills",
+      "cap": 8,
+      "description": "Adjust your marksmanship skill by 2 points."
+    },
+    {
+      "id": 220,
+      "key": "throwing",
+      "name": "Throwing Skill",
+      "category": "combat_skills",
+      "categoryLabel": "Combat Skills",
+      "cap": 8,
+      "description": "Adjust your throwing skill by 2 points."
+    },
+    {
+      "id": 222,
+      "key": "guarding",
+      "name": "Guarding Skill",
+      "category": "combat_skills",
+      "categoryLabel": "Combat Skills",
+      "cap": 8,
+      "description": "Adjust your guarding skill by 2 points."
+    },
+    {
+      "id": 224,
+      "key": "evasion",
+      "name": "Evasion Skill",
+      "category": "combat_skills",
+      "categoryLabel": "Combat Skills",
+      "cap": 8,
+      "description": "Adjust your evasion skill by 2 points."
+    },
+    {
+      "id": 226,
+      "key": "shield",
+      "name": "Shield Skill",
+      "category": "combat_skills",
+      "categoryLabel": "Combat Skills",
+      "cap": 8,
+      "description": "Adjust your shield skill by 2 points."
+    },
+    {
+      "id": 228,
+      "key": "parrying",
+      "name": "Parrying Skill",
+      "category": "combat_skills",
+      "categoryLabel": "Combat Skills",
+      "cap": 8,
+      "description": "Adjust your parrying skill by 2 points."
+    },
+    {
+      "id": 256,
+      "key": "divine",
+      "name": "Divine Magic Skill",
+      "category": "magic_skills",
+      "categoryLabel": "Magic Skills",
+      "cap": 8,
+      "description": "Adjust your divine magic skill by 2 points."
+    },
+    {
+      "id": 258,
+      "key": "healing",
+      "name": "Healing Magic Skill",
+      "category": "magic_skills",
+      "categoryLabel": "Magic Skills",
+      "cap": 8,
+      "description": "Adjust your healing magic skill by 2 points."
+    },
+    {
+      "id": 260,
+      "key": "enhancing",
+      "name": "Enhancing Magic Skill",
+      "category": "magic_skills",
+      "categoryLabel": "Magic Skills",
+      "cap": 8,
+      "description": "Adjust your enhancing magic skill by 2 points."
+    },
+    {
+      "id": 262,
+      "key": "enfeebling",
+      "name": "Enfeebling Magic Skill",
+      "category": "magic_skills",
+      "categoryLabel": "Magic Skills",
+      "cap": 8,
+      "description": "Adjust your enfeebling magic skill by 2 points."
+    },
+    {
+      "id": 264,
+      "key": "elemental",
+      "name": "Elemental Magic Skill",
+      "category": "magic_skills",
+      "categoryLabel": "Magic Skills",
+      "cap": 8,
+      "description": "Adjust your elemental magic skill by 2 points."
+    },
+    {
+      "id": 266,
+      "key": "dark",
+      "name": "Dark Magic Skill",
+      "category": "magic_skills",
+      "categoryLabel": "Magic Skills",
+      "cap": 8,
+      "description": "Adjust your dark magic skill by 2 points."
+    },
+    {
+      "id": 268,
+      "key": "summoning",
+      "name": "Summoning Magic Skill",
+      "category": "magic_skills",
+      "categoryLabel": "Magic Skills",
+      "cap": 8,
+      "description": "Adjust your summoning magic skill by 2 points."
+    },
+    {
+      "id": 270,
+      "key": "ninjutsu",
+      "name": "Ninjutsu Skill",
+      "category": "magic_skills",
+      "categoryLabel": "Magic Skills",
+      "cap": 8,
+      "description": "Adjust your ninjutsu skill by 2 points."
+    },
+    {
+      "id": 272,
+      "key": "singing",
+      "name": "Singing Skill",
+      "category": "magic_skills",
+      "categoryLabel": "Magic Skills",
+      "cap": 8,
+      "description": "Adjust your singing skill by 2 points."
+    },
+    {
+      "id": 274,
+      "key": "string_instrument",
+      "name": "String Instrument Skill",
+      "category": "magic_skills",
+      "categoryLabel": "Magic Skills",
+      "cap": 8,
+      "description": "Adjust your string instrument skill by 2 points."
+    },
+    {
+      "id": 276,
+      "key": "wind_instrument",
+      "name": "Wind Instrument Skill",
+      "category": "magic_skills",
+      "categoryLabel": "Magic Skills",
+      "cap": 8,
+      "description": "Adjust your wind instrument skill by 2 points."
+    },
+    {
+      "id": 278,
+      "key": "blue_magic",
+      "name": "Blue Magic Skill",
+      "category": "magic_skills",
+      "categoryLabel": "Magic Skills",
+      "cap": 8,
+      "description": "Adjust your blue magic skill by 2 points."
+    },
+    {
+      "id": 280,
+      "key": "geomancy",
+      "name": "Geomancy Skill",
+      "category": "magic_skills",
+      "categoryLabel": "Magic Skills",
+      "cap": 8,
+      "description": "Adjust your geomancy skill by 2 points."
+    },
+    {
+      "id": 282,
+      "key": "handbell",
+      "name": "Handbell Skill",
+      "category": "magic_skills",
+      "categoryLabel": "Magic Skills",
+      "cap": 8,
+      "description": "Adjust your handbell skill by 2 points."
+    },
+    {
+      "id": 320,
+      "key": "enmity_increase",
+      "name": "Enmity Increase",
+      "category": "others",
+      "categoryLabel": "Others",
+      "cap": 5,
+      "description": "Increase your enmity 1 point."
+    },
+    {
+      "id": 322,
+      "key": "enmity_decrease",
+      "name": "Enmity Decrease",
+      "category": "others",
+      "categoryLabel": "Others",
+      "cap": 5,
+      "description": "Decrease your enmity 1 point."
+    },
+    {
+      "id": 324,
+      "key": "critical_hit_rate",
+      "name": "Critical Hit Rate",
+      "category": "others",
+      "categoryLabel": "Others",
+      "cap": 5,
+      "description": "Adjust your critical hit rate by 1 percent."
+    },
+    {
+      "id": 326,
+      "key": "enemy_critical_hit_rate",
+      "name": "Enemy Critical Hit Rate",
+      "category": "others",
+      "categoryLabel": "Others",
+      "cap": 5,
+      "description": "Adjust enemies' critical hit rate by 1 percent."
+    },
+    {
+      "id": 328,
+      "key": "spell_interruption_rate",
+      "name": "Spell Interruption Rate",
+      "category": "others",
+      "categoryLabel": "Others",
+      "cap": 5,
+      "description": "Adjust your spell interruption rate by 2 percent."
+    },
+    {
+      "id": 384,
+      "key": "berserk_recast",
+      "name": "Berserk Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 10 seconds.",
+      "job": "WAR"
+    },
+    {
+      "id": 386,
+      "key": "defender_recast",
+      "name": "Defender Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 6 seconds.",
+      "job": "WAR"
+    },
+    {
+      "id": 388,
+      "key": "warcry_recast",
+      "name": "Warcry Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 10 seconds.",
+      "job": "WAR"
+    },
+    {
+      "id": 390,
+      "key": "aggressor_recast",
+      "name": "Aggressor Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 10 seconds.",
+      "job": "WAR"
+    },
+    {
+      "id": 392,
+      "key": "double_attack_rate",
+      "name": "Double Attack Rate",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase double attack rate by 1 percent.",
+      "job": "WAR"
+    },
+    {
+      "id": 448,
+      "key": "focus_recast",
+      "name": "Focus Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 4 seconds.",
+      "job": "MNK"
+    },
+    {
+      "id": 450,
+      "key": "dodge_recast",
+      "name": "Dodge Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 4 seconds.",
+      "job": "MNK"
+    },
+    {
+      "id": 452,
+      "key": "chakra_recast",
+      "name": "Chakra Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 6 seconds.",
+      "job": "MNK"
+    },
+    {
+      "id": 454,
+      "key": "counter_rate",
+      "name": "Counter Rate",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase counter attack rate by 1 percent.",
+      "job": "MNK"
+    },
+    {
+      "id": 456,
+      "key": "kick_attack_rate",
+      "name": "Kick Attack Rate",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase kick attack rate by 1 percent.",
+      "job": "MNK"
+    },
+    {
+      "id": 512,
+      "key": "divine_seal_recast",
+      "name": "Divine Seal Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 20 seconds.",
+      "job": "WHM"
+    },
+    {
+      "id": 514,
+      "key": "cure_cast_time",
+      "name": "Cure Cast Time",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten cast time of all Cure spells by 4 percent.",
+      "job": "WHM"
+    },
+    {
+      "id": 516,
+      "key": "bar_spell_effect",
+      "name": "Bar Spell Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase potency of Bar spells and add a magic defense bonus of 2 points.",
+      "job": "WHM"
+    },
+    {
+      "id": 518,
+      "key": "banish_effect",
+      "name": "Banish Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase damage of Banish by 2, and length of def. down effect by 2 seconds.",
+      "job": "WHM"
+    },
+    {
+      "id": 520,
+      "key": "regen_effect",
+      "name": "Regen Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the amount of HP recovered each interval by 1.",
+      "job": "WHM"
+    },
+    {
+      "id": 576,
+      "key": "elemental_seal_recast",
+      "name": "Elemental Seal Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 20 seconds.",
+      "job": "BLM"
+    },
+    {
+      "id": 578,
+      "key": "fire_magic_potency",
+      "name": "Fire Magic Potency",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the potency of Fire spells by 2.",
+      "job": "BLM"
+    },
+    {
+      "id": 580,
+      "key": "ice_magic_potency",
+      "name": "Ice Magic Potency",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the potency of Ice spells by 2.",
+      "job": "BLM"
+    },
+    {
+      "id": 582,
+      "key": "wind_magic_potency",
+      "name": "Wind Magic Potency",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the potency of Wind spells by 2.",
+      "job": "BLM"
+    },
+    {
+      "id": 584,
+      "key": "earth_magic_potency",
+      "name": "Earth Magic Potency",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the potency of Earth spells by 2.",
+      "job": "BLM"
+    },
+    {
+      "id": 586,
+      "key": "lightning_magic_potency",
+      "name": "Lightning Magic Potency",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the potency of Lightning spells by 2.",
+      "job": "BLM"
+    },
+    {
+      "id": 588,
+      "key": "water_magic_potency",
+      "name": "Water Magic Potency",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the potency of Water spells by 2.",
+      "job": "BLM"
+    },
+    {
+      "id": 640,
+      "key": "convert_recast",
+      "name": "Convert Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 20 seconds.",
+      "job": "RDM"
+    },
+    {
+      "id": 642,
+      "key": "fire_magic_accuracy",
+      "name": "Fire Magic Accuracy",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the accuracy of Fire spells by 3.",
+      "job": "RDM"
+    },
+    {
+      "id": 644,
+      "key": "ice_magic_accuracy",
+      "name": "Ice Magic Accuracy",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the accuracy of Ice spells by 3.",
+      "job": "RDM"
+    },
+    {
+      "id": 646,
+      "key": "wind_magic_accuracy",
+      "name": "Wind Magic Accuracy",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the accuracy of Wind spells by 3.",
+      "job": "RDM"
+    },
+    {
+      "id": 648,
+      "key": "earth_magic_accuracy",
+      "name": "Earth Magic Accuracy",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the accuracy of Earth spells by 3.",
+      "job": "RDM"
+    },
+    {
+      "id": 650,
+      "key": "lightning_magic_accuracy",
+      "name": "Lightning Magic Accuracy",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the accuracy of Lightning spells by 3.",
+      "job": "RDM"
+    },
+    {
+      "id": 652,
+      "key": "water_magic_accuracy",
+      "name": "Water Magic Accuracy",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the accuracy of Water spells by 3.",
+      "job": "RDM"
+    },
+    {
+      "id": 704,
+      "key": "flee_recast",
+      "name": "Flee Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 10 seconds.",
+      "job": "THF"
+    },
+    {
+      "id": 706,
+      "key": "hide_recast",
+      "name": "Hide Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 10 seconds.",
+      "job": "THF"
+    },
+    {
+      "id": 708,
+      "key": "sneak_attack_recast",
+      "name": "Sneak Attack Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 2 seconds.",
+      "job": "THF"
+    },
+    {
+      "id": 710,
+      "key": "trick_attack_recast",
+      "name": "Trick Attack Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 2 seconds.",
+      "job": "THF"
+    },
+    {
+      "id": 712,
+      "key": "triple_attack_rate",
+      "name": "Triple Attack Rate",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase triple attack rate by 1 percent.",
+      "job": "THF"
+    },
+    {
+      "id": 768,
+      "key": "shield_bash_recast",
+      "name": "Shield Bash Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 2 seconds.",
+      "job": "PLD"
+    },
+    {
+      "id": 770,
+      "key": "holy_circle_recast",
+      "name": "Holy Circle Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 10 seconds.",
+      "job": "PLD"
+    },
+    {
+      "id": 772,
+      "key": "sentinel_recast",
+      "name": "Sentinel Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 10 seconds.",
+      "job": "PLD"
+    },
+    {
+      "id": 774,
+      "key": "cover_effect_length",
+      "name": "Cover Effect Length",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Lengthen time of effect by 4 seconds.",
+      "job": "PLD"
+    },
+    {
+      "id": 776,
+      "key": "rampart_recast",
+      "name": "Rampart Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 4 seconds.",
+      "job": "PLD"
+    },
+    {
+      "id": 832,
+      "key": "souleater_recast",
+      "name": "Souleater Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 12 seconds.",
+      "job": "DRK"
+    },
+    {
+      "id": 834,
+      "key": "arcane_circle_recast",
+      "name": "Arcane Circle Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 10 seconds.",
+      "job": "DRK"
+    },
+    {
+      "id": 836,
+      "key": "last_resort_recast",
+      "name": "Last Resort Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 10 seconds.",
+      "job": "DRK"
+    },
+    {
+      "id": 838,
+      "key": "last_resort_effect",
+      "name": "Last Resort Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase attacks by 2 percent, but lower defense by 2 percent.",
+      "job": "DRK"
+    },
+    {
+      "id": 840,
+      "key": "weapon_bash_recast",
+      "name": "Weapon Bash Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 6 seconds.",
+      "job": "DRK"
+    },
+    {
+      "id": 896,
+      "key": "killer_effects",
+      "name": "Killer Effects",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase intimidation rate on all killer effects by 1 percent.",
+      "job": "BST"
+    },
+    {
+      "id": 898,
+      "key": "reward_recast",
+      "name": "Reward Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 3 seconds.",
+      "job": "BST"
+    },
+    {
+      "id": 900,
+      "key": "call_beast_recast",
+      "name": "Call Beast Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 10 seconds.",
+      "job": "BST"
+    },
+    {
+      "id": 902,
+      "key": "sic_recast",
+      "name": "Sic Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time for Sic and Ready by 2 seconds.",
+      "job": "BST"
+    },
+    {
+      "id": 904,
+      "key": "tame_recast",
+      "name": "Tame Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 20 seconds.",
+      "job": "BST"
+    },
+    {
+      "id": 960,
+      "key": "lullaby_recast",
+      "name": "Lullaby Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 1 second.",
+      "job": "BRD"
+    },
+    {
+      "id": 962,
+      "key": "finale_recast",
+      "name": "Finale Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 1 second.",
+      "job": "BRD"
+    },
+    {
+      "id": 964,
+      "key": "minne_effect",
+      "name": "Minne Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase defense enhancement by 2.",
+      "job": "BRD"
+    },
+    {
+      "id": 966,
+      "key": "minuet_effect",
+      "name": "Minuet Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase attack enhancement by 1.",
+      "job": "BRD"
+    },
+    {
+      "id": 968,
+      "key": "madrigal_effect",
+      "name": "Madrigal Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase melee accuracy enhancement by 1.",
+      "job": "BRD"
+    },
+    {
+      "id": 1024,
+      "key": "scavenge_effect",
+      "name": "Scavenge Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the chance of finding ammunition by 5 percent.",
+      "job": "RNG"
+    },
+    {
+      "id": 1026,
+      "key": "camouflage_recast",
+      "name": "Camouflage Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 10 seconds.",
+      "job": "RNG"
+    },
+    {
+      "id": 1028,
+      "key": "sharpshot_recast",
+      "name": "Sharpshot Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 10 seconds.",
+      "job": "RNG"
+    },
+    {
+      "id": 1030,
+      "key": "unlimited_shot_recast",
+      "name": "Unlimited Shot Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 6 seconds.",
+      "job": "RNG"
+    },
+    {
+      "id": 1032,
+      "key": "rapid_shot_rate",
+      "name": "Rapid Shot Rate",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase rapid shot rate by 1 percent.",
+      "job": "RNG"
+    },
+    {
+      "id": 1088,
+      "key": "third_eye_recast",
+      "name": "Third Eye Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 2 seconds.",
+      "job": "SAM"
+    },
+    {
+      "id": 1090,
+      "key": "warding_circle_recast",
+      "name": "Warding Circle Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 10 seconds.",
+      "job": "SAM"
+    },
+    {
+      "id": 1092,
+      "key": "store_tp_effect",
+      "name": "Store TP Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase amount of TP stored by 2.",
+      "job": "SAM"
+    },
+    {
+      "id": 1094,
+      "key": "meditate_recast",
+      "name": "Meditate Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 6 seconds.",
+      "job": "SAM"
+    },
+    {
+      "id": 1096,
+      "key": "zanshin_attack_rate",
+      "name": "Zanshin Attack Rate",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase Zanshin attack rate by 1 percent.",
+      "job": "SAM"
+    },
+    {
+      "id": 1152,
+      "key": "subtle_blow_effect",
+      "name": "Subtle Blow Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase subtle blow effect by 1.",
+      "job": "NIN"
+    },
+    {
+      "id": 1154,
+      "key": "katon_effect",
+      "name": "Katon Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase damage by 2, and length of water resistance down effect by 2 seconds.",
+      "job": "NIN"
+    },
+    {
+      "id": 1156,
+      "key": "hyoton_effect",
+      "name": "Hyoton Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase damage by 2, and length of fire resistance down effect by 2 seconds.",
+      "job": "NIN"
+    },
+    {
+      "id": 1158,
+      "key": "huton_effect",
+      "name": "Huton Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase damage by 2, and length of ice resistance down effect by 2 seconds.",
+      "job": "NIN"
+    },
+    {
+      "id": 1160,
+      "key": "doton_effect",
+      "name": "Doton Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase damage by 2, and length of wind resistance down effect by 2 seconds.",
+      "job": "NIN"
+    },
+    {
+      "id": 1162,
+      "key": "raiton_effect",
+      "name": "Raiton Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase damage by 2, and length of earth resistance down effect by 2 seconds.",
+      "job": "NIN"
+    },
+    {
+      "id": 1164,
+      "key": "suiton_effect",
+      "name": "Suiton Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase damage by 2, and length of ltng. resistance down effect by 2 seconds.",
+      "job": "NIN"
+    },
+    {
+      "id": 1216,
+      "key": "ancient_circle_recast",
+      "name": "Ancient Circle Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 10 seconds.",
+      "job": "DRG"
+    },
+    {
+      "id": 1218,
+      "key": "jump_recast",
+      "name": "Jump Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time of Jump and Spirit Jump by 2 seconds.",
+      "job": "DRG"
+    },
+    {
+      "id": 1220,
+      "key": "high_jump_recast",
+      "name": "High Jump Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time of High Jump and Soul Jump by 4 seconds.",
+      "job": "DRG"
+    },
+    {
+      "id": 1222,
+      "key": "super_jump_recast",
+      "name": "Super Jump Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 6 seconds.",
+      "job": "DRG"
+    },
+    {
+      "id": 1224,
+      "key": "spirit_link_recast",
+      "name": "Spirit Link Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 3 seconds.",
+      "job": "DRG"
+    },
+    {
+      "id": 1280,
+      "key": "avatar_physical_accuracy",
+      "name": "Avatar Physical Accuracy",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase avatars' physical accuracy by 3.",
+      "job": "SMN"
+    },
+    {
+      "id": 1282,
+      "key": "avatar_physical_attack",
+      "name": "Avatar Physical Attack",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase avatars' physical attacks by 2.",
+      "job": "SMN"
+    },
+    {
+      "id": 1284,
+      "key": "avatar_magical_accuracy",
+      "name": "Avatar Magical Accuracy",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase avatars' magical accuracy by 3.",
+      "job": "SMN"
+    },
+    {
+      "id": 1286,
+      "key": "avatar_magical_attack",
+      "name": "Avatar Magical Attack",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase avatars' magical attacks by 2.",
+      "job": "SMN"
+    },
+    {
+      "id": 1288,
+      "key": "summoning_magic_cast_time",
+      "name": "Summoning Magic Cast Time",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten cast time of all summoning magic spells by 5 percent.",
+      "job": "SMN"
+    },
+    {
+      "id": 1344,
+      "key": "chain_affinity_recast",
+      "name": "Chain Affinity Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 4 seconds.",
+      "job": "BLU"
+    },
+    {
+      "id": 1346,
+      "key": "burst_affinity_recast",
+      "name": "Burst Affinity Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 4 seconds.",
+      "job": "BLU"
+    },
+    {
+      "id": 1348,
+      "key": "monster_correlation",
+      "name": "Monster Correlation",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase monster family related effects by 1.",
+      "job": "BLU"
+    },
+    {
+      "id": 1350,
+      "key": "physical_potency",
+      "name": "Physical Potency",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the potency of physical blue magic spells by 2.",
+      "job": "BLU"
+    },
+    {
+      "id": 1352,
+      "key": "magical_accuracy",
+      "name": "Magical Accuracy",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the accuracy of magical blue magic spells by 2.",
+      "job": "BLU"
+    },
+    {
+      "id": 1408,
+      "key": "phantom_roll_recast",
+      "name": "Phantom Roll Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 2 seconds.",
+      "job": "COR"
+    },
+    {
+      "id": 1410,
+      "key": "quick_draw_recast",
+      "name": "Quick Draw Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 2 seconds.",
+      "job": "COR"
+    },
+    {
+      "id": 1412,
+      "key": "quick_draw_accuracy",
+      "name": "Quick Draw Accuracy",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the accuracy of Quick Draw by 2.",
+      "job": "COR"
+    },
+    {
+      "id": 1414,
+      "key": "random_deal_recast",
+      "name": "Random Deal Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 40 seconds.",
+      "job": "COR"
+    },
+    {
+      "id": 1416,
+      "key": "bust_duration",
+      "name": "Bust Duration",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten the duration of the Bust penalty by 10 seconds.",
+      "job": "COR"
+    },
+    {
+      "id": 1472,
+      "key": "automaton_skills",
+      "name": "Automaton Skills",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Adjust valoredge, sharpshot, and stormwaker automaton skills by 2 points.",
+      "job": "PUP"
+    },
+    {
+      "id": 1474,
+      "key": "maintenance_recast",
+      "name": "Maintenance Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 3 seconds.",
+      "job": "PUP"
+    },
+    {
+      "id": 1476,
+      "key": "repair_effect",
+      "name": "Repair Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase amount of HP restored by 2%.",
+      "job": "PUP"
+    },
+    {
+      "id": 1478,
+      "key": "activate_recast",
+      "name": "Activate Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 40 seconds.",
+      "job": "PUP"
+    },
+    {
+      "id": 1480,
+      "key": "repair_recast",
+      "name": "Repair Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 3 seconds.",
+      "job": "PUP"
+    },
+    {
+      "id": 1536,
+      "key": "step_accuracy",
+      "name": "Step Accuracy",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the accuracy of Steps by 3.",
+      "job": "DNC"
+    },
+    {
+      "id": 1538,
+      "key": "haste_samba_effect",
+      "name": "Haste Samba Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the effect of Haste Samba by 1.",
+      "job": "DNC"
+    },
+    {
+      "id": 1540,
+      "key": "reverse_flourish_effect",
+      "name": "Reverse Flourish Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase TP gained via Reverse Flourish by 30.",
+      "job": "DNC"
+    },
+    {
+      "id": 1542,
+      "key": "building_flourish_effect",
+      "name": "Building Flourish Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase Building Flourish accuracy by 2, attack power by 1%, and critical hit rating by 1%.",
+      "job": "DNC"
+    },
+    {
+      "id": 1600,
+      "key": "grimoire_recast",
+      "name": "Grimoire Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time of Light Arts and Dark Arts by 2 seconds.",
+      "job": "SCH"
+    },
+    {
+      "id": 1602,
+      "key": "modus_veritas_duration",
+      "name": "Modus Veritas Duration",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase duration of effect for Modus Veritas by 10%.",
+      "job": "SCH"
+    },
+    {
+      "id": 1604,
+      "key": "helix_magic_acc_atk",
+      "name": "Helix Magic Acc./Atk.",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase magic accuracy by 3 and magic attack bonus by 2 for helix spells.",
+      "job": "SCH"
+    },
+    {
+      "id": 1606,
+      "key": "max_sublimation",
+      "name": "Max Sublimation",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the maximum amount of MP available via Sublimation by 10.",
+      "job": "SCH"
+    },
+    {
+      "id": 1664,
+      "key": "shijin_spiral",
+      "name": "Shijin Spiral",
+      "category": "weapon_skills",
+      "categoryLabel": "Weapon Skills",
+      "cap": 5,
+      "description": "Lv.96 MNK/PUP\\nHand-to-Hand skill 357 or greater.\\nAdjust DEX bonus by 3%."
+    },
+    {
+      "id": 1666,
+      "key": "exenterator",
+      "name": "Exenterator",
+      "category": "weapon_skills",
+      "categoryLabel": "Weapon Skills",
+      "cap": 5,
+      "description": "Lv.96 WAR/RDM/THF/BST/BRD/\\n RNG/NIN/COR/DNC\\nDagger skill 357 or greater.\\nAdjust AGI bonus by 3%."
+    },
+    {
+      "id": 1668,
+      "key": "requiescat",
+      "name": "Requiescat",
+      "category": "weapon_skills",
+      "categoryLabel": "Weapon Skills",
+      "cap": 5,
+      "description": "Lv.96 WAR/RDM/PLD/DRK/SAM/BLU/COR/RUN\\nSword skill 357 or greater.\\nAdjust MND bonus by 3%."
+    },
+    {
+      "id": 1670,
+      "key": "resolution",
+      "name": "Resolution",
+      "category": "weapon_skills",
+      "categoryLabel": "Weapon Skills",
+      "cap": 5,
+      "description": "Lv.96 WAR/PLD/DRK/RUN\\nGreat Sword skill 357 or greater.\\nAdjust STR bonus by 3%."
+    },
+    {
+      "id": 1672,
+      "key": "ruinator",
+      "name": "Ruinator",
+      "category": "weapon_skills",
+      "categoryLabel": "Weapon Skills",
+      "cap": 5,
+      "description": "Lv.96 WAR/DRK/BST/RNG/RUN\\nAxe skill 357 or greater.\\nAdjust STR bonus by 3%."
+    },
+    {
+      "id": 1674,
+      "key": "upheaval",
+      "name": "Upheaval",
+      "category": "weapon_skills",
+      "categoryLabel": "Weapon Skills",
+      "cap": 5,
+      "description": "Lv.96 WAR/DRK/RUN\\nGreat Axe skill 357 or greater.\\nAdjust VIT bonus by 3%."
+    },
+    {
+      "id": 1676,
+      "key": "entropy",
+      "name": "Entropy",
+      "category": "weapon_skills",
+      "categoryLabel": "Weapon Skills",
+      "cap": 5,
+      "description": "Lv.96 WAR/DRK/BST\\nScythe skill 357 or greater.\\nAdjust INT bonus by 3%."
+    },
+    {
+      "id": 1678,
+      "key": "stardiver",
+      "name": "Stardiver",
+      "category": "weapon_skills",
+      "categoryLabel": "Weapon Skills",
+      "cap": 5,
+      "description": "Lv.96 WAR/SAM/DRG\\nPolearm skill 357 or greater.\\nAdjust STR bonus by 3%."
+    },
+    {
+      "id": 1680,
+      "key": "blade_shun",
+      "name": "Blade: Shun",
+      "category": "weapon_skills",
+      "categoryLabel": "Weapon Skills",
+      "cap": 5,
+      "description": "Lv.96 NIN\\nKatana skill 357 or greater.\\nAdjust DEX bonus by 3%."
+    },
+    {
+      "id": 1682,
+      "key": "tachi_shoha",
+      "name": "Tachi: Shoha",
+      "category": "weapon_skills",
+      "categoryLabel": "Weapon Skills",
+      "cap": 5,
+      "description": "Lv.96 SAM\\nGreat Katana skill 357 or greater.\\nAdjust STR bonus by 3%."
+    },
+    {
+      "id": 1684,
+      "key": "realmrazer",
+      "name": "Realmrazer",
+      "category": "weapon_skills",
+      "categoryLabel": "Weapon Skills",
+      "cap": 5,
+      "description": "Lv.96 WAR/MNK/WHM/BLM/PLD/\\n SMN/BLU/SCH/GEO\\nClub skill 357 or greater.\\nAdjust MND bonus by 3%."
+    },
+    {
+      "id": 1686,
+      "key": "shattersoul",
+      "name": "Shattersoul",
+      "category": "weapon_skills",
+      "categoryLabel": "Weapon Skills",
+      "cap": 5,
+      "description": "Lv.96 WAR/MNK/WHM/BLM/PLD/\\n BRD/DRG/SMN/SCH/GEO\\nStaff skill 357 or greater.\\nAdjust INT bonus by 3%."
+    },
+    {
+      "id": 1688,
+      "key": "apex_arrow",
+      "name": "Apex Arrow",
+      "category": "weapon_skills",
+      "categoryLabel": "Weapon Skills",
+      "cap": 5,
+      "description": "Lv.96 RNG/SAM\\nArchery skill 357 or greater.\\nAdjust AGI bonus by 3%."
+    },
+    {
+      "id": 1690,
+      "key": "last_stand",
+      "name": "Last Stand",
+      "category": "weapon_skills",
+      "categoryLabel": "Weapon Skills",
+      "cap": 5,
+      "description": "Lv.96 THF/RNG/COR\\nMarksmanship skill 357 or greater.\\nAdjust AGI bonus by 3%."
+    },
+    {
+      "id": 1728,
+      "key": "full_circle_effect",
+      "name": "Full Circle Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the amount of MP returned by 5 percent.",
+      "job": "GEO"
+    },
+    {
+      "id": 1730,
+      "key": "ecliptic_attrition_recast",
+      "name": "Ecliptic Attrition Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time of Ecliptic Attrition and Lasting Emanation by 10 seconds.",
+      "job": "GEO"
+    },
+    {
+      "id": 1732,
+      "key": "life_cycle_recast",
+      "name": "Life Cycle Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 20 seconds.",
+      "job": "GEO"
+    },
+    {
+      "id": 1734,
+      "key": "blaze_of_glory_recast",
+      "name": "Blaze of Glory Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 20 seconds.",
+      "job": "GEO"
+    },
+    {
+      "id": 1736,
+      "key": "dematerialize_recast",
+      "name": "Dematerialize Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 20 seconds.",
+      "job": "GEO"
+    },
+    {
+      "id": 1792,
+      "key": "rune_enchantment_effect",
+      "name": "Rune Enchantment Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase potency of runes harbored by 2 points.",
+      "job": "RUN"
+    },
+    {
+      "id": 1794,
+      "key": "vallation_effect",
+      "name": "Vallation Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Add an elemental damage reduction to Vallation and an elemental damage reduction to Valiance of 1 point per harbored rune.",
+      "job": "RUN"
+    },
+    {
+      "id": 1796,
+      "key": "lunge_effect",
+      "name": "Lunge Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Increase the accuracy of Lunge by 3 points per harbored rune and the accuracy of Swipe by a total of 3.",
+      "job": "RUN"
+    },
+    {
+      "id": 1798,
+      "key": "pflug_effect",
+      "name": "Pflug Effect",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Enhance the likelihood of resistance activating by 1 point per harbored rune.",
+      "job": "RUN"
+    },
+    {
+      "id": 1800,
+      "key": "gambit_recast",
+      "name": "Gambit Recast",
+      "category": "job_group_1",
+      "categoryLabel": "Job Group 1",
+      "cap": 5,
+      "description": "Shorten recast time by 10 seconds.",
+      "job": "RUN"
+    },
+    {
+      "id": 2048,
+      "key": "warriors_charge",
+      "name": "Warrior's Charge",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Will double your next attack.\\nRecast: 5min.\\nIncrease chance of triple attack by 5 percent.",
+      "job": "WAR"
+    },
+    {
+      "id": 2050,
+      "key": "tomahawk",
+      "name": "Tomahawk",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Expends a throwing tomahawk to inflict a special defense down effect on an enemy. Recast: 3min.\\nIncrease duration of effect by 15 seconds.",
+      "job": "WAR"
+    },
+    {
+      "id": 2052,
+      "key": "savagery",
+      "name": "Savagery",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Adds TP bonus effect to Warcry.\\nIncrease weapon skill TP bonus by 100.",
+      "job": "WAR"
+    },
+    {
+      "id": 2054,
+      "key": "aggressive_aim",
+      "name": "Aggressive Aim",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Adds ranged accuracy bonus to Aggressor.\\nIncrease ranged accuracy bonus by 4.",
+      "job": "WAR"
+    },
+    {
+      "id": 2112,
+      "key": "mantra",
+      "name": "Mantra",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increases the max. HP of party members within area of effect. Recast: 10min. Increase effect by 4 percent.",
+      "job": "MNK"
+    },
+    {
+      "id": 2114,
+      "key": "formless_strikes",
+      "name": "Formless Strikes",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "While in effect, melee attacks will not be considered physical damage. No effect on weapon skills. Recast: 10min.\\nIncrease effect by 5 percent.",
+      "job": "MNK"
+    },
+    {
+      "id": 2116,
+      "key": "invigorate",
+      "name": "Invigorate",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Adds a Regen effect when using Chakra. Increase duration of effect by 24 seconds.",
+      "job": "MNK"
+    },
+    {
+      "id": 2118,
+      "key": "penance",
+      "name": "Penance",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Adds an effect to Chi Blast that inhibits an enemy's TP accumulation.\\nIncrease duration of effect by 20 seconds.",
+      "job": "MNK"
+    },
+    {
+      "id": 2176,
+      "key": "martyr",
+      "name": "Martyr",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Sacrifices HP to heal a party member double the amount. Recast: 10min.\\nIncrease amount of HP healed by 5 percent.",
+      "job": "WHM"
+    },
+    {
+      "id": 2178,
+      "key": "devotion",
+      "name": "Devotion",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Sacrifices HP to grant a party member the same amount in MP. Recast: 10min.\\nIncrease amount of MP granted by 5 percent.",
+      "job": "WHM"
+    },
+    {
+      "id": 2180,
+      "key": "protectra_v",
+      "name": "Protectra V",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increases the defense of party members within area of effect.\\nIncrease bonus defense by 5.",
+      "job": "WHM"
+    },
+    {
+      "id": 2182,
+      "key": "shellra_v",
+      "name": "Shellra V",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increases the magic defense of party members within area of effect.\\nIncrease bonus magic defense by 1.",
+      "job": "WHM"
+    },
+    {
+      "id": 2184,
+      "key": "animus_solace",
+      "name": "Animus Solace",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increases the maximum damage absorbed by Stoneskin applied by certain healing spells during Afflatus Solace.\\nIncrease maximum damage absorbed by 2%.",
+      "job": "WHM"
+    },
+    {
+      "id": 2186,
+      "key": "animus_misery",
+      "name": "Animus Misery",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increases the maximum total damage stored during Afflatus Misery.\\nIncrease maximum total damage stored by 5%.",
+      "job": "WHM"
+    },
+    {
+      "id": 2240,
+      "key": "flare_ii",
+      "name": "Flare II",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Deals fire damage to an enemy and lowers its resistance against water.\\nIncrease Flare II magic burst damage by 3, and magic accuracy by 5.",
+      "job": "BLM"
+    },
+    {
+      "id": 2242,
+      "key": "freeze_ii",
+      "name": "Freeze II",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Deals ice damage to an enemy and lowers its resistance against fire.\\nIncrease Freeze II magic burst damage by 3, and magic accuracy by 5.",
+      "job": "BLM"
+    },
+    {
+      "id": 2244,
+      "key": "tornado_ii",
+      "name": "Tornado II",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Deals wind damage to an enemy and lowers its resistance against ice.\\nIncrease Tornado II magic burst damage by 3, and magic accuracy by 5.",
+      "job": "BLM"
+    },
+    {
+      "id": 2246,
+      "key": "quake_ii",
+      "name": "Quake II",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Deals earth damage to an enemy and lowers its resistance against wind.\\nIncrease Quake II magic burst damage by 3, and magic accuracy by 5.",
+      "job": "BLM"
+    },
+    {
+      "id": 2248,
+      "key": "burst_ii",
+      "name": "Burst II",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Deals lightning damage to an enemy and lowers its resistance against earth.\\nIncrease Burst II magic burst damage by 3, and magic accuracy by 5.",
+      "job": "BLM"
+    },
+    {
+      "id": 2250,
+      "key": "flood_ii",
+      "name": "Flood II",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Deals water damage to an enemy and lowers its resistance against lightning.\\nIncrease Flood II magic burst damage by 3, and magic accuracy by 5.",
+      "job": "BLM"
+    },
+    {
+      "id": 2252,
+      "key": "ancient_magic_mab",
+      "name": "Ancient Magic MAB",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increase Ancient Magic Magic Attack Bonus by 3.",
+      "job": "BLM"
+    },
+    {
+      "id": 2254,
+      "key": "ancient_magic_mb_dmg",
+      "name": "Ancient Magic MB Dmg.",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increase Ancient Magic magic burst damage by 3%.",
+      "job": "BLM"
+    },
+    {
+      "id": 2256,
+      "key": "elemental_mag_acc",
+      "name": "Elemental Mag. Acc.",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increase Elemental Magic Accuracy by 5.",
+      "job": "BLM"
+    },
+    {
+      "id": 2258,
+      "key": "ele_mag_debuff_dur",
+      "name": "Ele. Mag. Debuff Dur.",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increase Elemental Magic debuff duration by 12 seconds.",
+      "job": "BLM"
+    },
+    {
+      "id": 2260,
+      "key": "ele_mag_debuff_pot",
+      "name": "Ele. Mag. Debuff Pot.",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increase Elemental Magic debuff potency by 2 and damage over time by 1.",
+      "job": "BLM"
+    },
+    {
+      "id": 2262,
+      "key": "aspir_abs_amount",
+      "name": "Aspir Abs. Amount",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increase the amount of MP absorbed by Aspir by 4%.",
+      "job": "BLM"
+    },
+    {
+      "id": 2304,
+      "key": "dia_iii",
+      "name": "Dia III",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Lowers an enemy's defense and gradually deals light elemental damage.\\nIncrease duration of effect by 30 seconds.",
+      "job": "RDM"
+    },
+    {
+      "id": 2306,
+      "key": "slow_ii",
+      "name": "Slow II",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Reduces an enemy's attack speed. Increase Slow II effect by 1 and magic accuracy by 2.",
+      "job": "RDM"
+    },
+    {
+      "id": 2308,
+      "key": "paralyze_ii",
+      "name": "Paralyze II",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Paralyzes an enemy.\\nIncrease Paralyze II effect by 1 and magic accuracy by 2.",
+      "job": "RDM"
+    },
+    {
+      "id": 2310,
+      "key": "phalanx_ii",
+      "name": "Phalanx II",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Grants a party member a certain amount of damage resistance.\\nIncrease Phalanx II duration by 30 seconds and damage reduction by 3.",
+      "job": "RDM"
+    },
+    {
+      "id": 2312,
+      "key": "bio_iii",
+      "name": "Bio III",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Deals dark damage that weakens an enemy's attacks and gradually reduces its HP.\\nIncrease duration of effect by 30 seconds.",
+      "job": "RDM"
+    },
+    {
+      "id": 2314,
+      "key": "blind_ii",
+      "name": "Blind II",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Blinds an enemy, lowers its accuracy. Increase Blind II accuracy down effect by 1 and magic accuracy by 2.",
+      "job": "RDM"
+    },
+    {
+      "id": 2316,
+      "key": "enfeebling_magic_duration",
+      "name": "Enfeebling Magic Duration",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increase enfeebling magic duration by 6 seconds.",
+      "job": "RDM"
+    },
+    {
+      "id": 2318,
+      "key": "magic_accuracy",
+      "name": "Magic Accuracy",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increase magic accuracy by 5.",
+      "job": "RDM"
+    },
+    {
+      "id": 2320,
+      "key": "enhancing_magic_duration",
+      "name": "Enhancing Magic Duration",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increase enhancing magic duration by 6 seconds.",
+      "job": "RDM"
+    },
+    {
+      "id": 2322,
+      "key": "immunobreak_chance",
+      "name": "Immunobreak Chance",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increase chance of Immunobreak occurring by 3 percent.",
+      "job": "RDM"
+    },
+    {
+      "id": 2324,
+      "key": "enspell_damage",
+      "name": "Enspell Damage",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increase damage of Enspell effects by 3, and Enspell II effects by 6.",
+      "job": "RDM"
+    },
+    {
+      "id": 2326,
+      "key": "accuracy",
+      "name": "Accuracy",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increase accuracy by 5.",
+      "job": "RDM"
+    },
+    {
+      "id": 2368,
+      "key": "assassins_charge",
+      "name": "Assassin's Charge",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Will triple your next attack.\\nRecast: 5min.\\nIncrease chance of fourfold attack by 5 percent.",
+      "job": "THF"
+    },
+    {
+      "id": 2370,
+      "key": "feint",
+      "name": "Feint",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Your next successful attack will greatly reduce an enemy's evasion. Recast: 2min.\\nIncrease chance of increasing Treasure Hunter effect by 25 percent.",
+      "job": "THF"
+    },
+    {
+      "id": 2372,
+      "key": "aura_steal",
+      "name": "Aura Steal",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Adds a Dispel effect to Steal. Occasionally absorbs dispelled effect. Increase absorb rate by 20 percent.",
+      "job": "THF"
+    },
+    {
+      "id": 2374,
+      "key": "ambush",
+      "name": "Ambush",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Grants an accuracy bonus to melee and ranged attacks from behind an enemy.\\nIncrease accuracy bonus by 3.",
+      "job": "THF"
+    },
+    {
+      "id": 2432,
+      "key": "fealty",
+      "name": "Fealty",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Grants a powerful resistance to enfeebling magic. Recast: 10min.\\nIncrease duration by 5 seconds.",
+      "job": "PLD"
+    },
+    {
+      "id": 2434,
+      "key": "chivalry",
+      "name": "Chivalry",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Converts TP to MP. Recast: 10min.\\nIncrease amount of MP granted by 5 percent.",
+      "job": "PLD"
+    },
+    {
+      "id": 2436,
+      "key": "iron_will",
+      "name": "Iron Will",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Adds a spell interruption down effect to Rampart.\\nIncrease effect by 19 percent.",
+      "job": "PLD"
+    },
+    {
+      "id": 2438,
+      "key": "guardian",
+      "name": "Guardian",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Reduces enmity loss while using Sentinel. Increase effect by 19 percent.",
+      "job": "PLD"
+    },
+    {
+      "id": 2496,
+      "key": "dark_seal",
+      "name": "Dark Seal",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Enhances the accuracy of your next dark magic spell. Recast: 5min.\\nShorten cast time of all dark magic spells by 10 percent.",
+      "job": "DRK"
+    },
+    {
+      "id": 2498,
+      "key": "diabolic_eye",
+      "name": "Diabolic Eye",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Reduces max. HP, increases accuracy. Recast: 5min.\\nIncrease physical attack accuracy by 5 percent.",
+      "job": "DRK"
+    },
+    {
+      "id": 2500,
+      "key": "muted_soul",
+      "name": "Muted Soul",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Reduces enmity while using Souleater. Reduce enmity by 10.",
+      "job": "DRK"
+    },
+    {
+      "id": 2502,
+      "key": "desperate_blows_effect",
+      "name": "Desperate Blows Effect",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Reduces delay for two-handed weapons when using Last Resort.\\nReduce delay by 2 percent.",
+      "job": "DRK"
+    },
+    {
+      "id": 2560,
+      "key": "feral_howl",
+      "name": "Feral Howl",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Terrorizes the target. Recast: 5min. Increase accuracy by 5 percent.",
+      "job": "BST"
+    },
+    {
+      "id": 2562,
+      "key": "killer_instinct",
+      "name": "Killer Instinct",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Grants your pet's Killer effect to party members within area of effect.\\nParty members will also deal increased damage and take less when fighting enemies of the corresponding monster family.\\nRecast: 5min.\\nIncrease duration by 10 seconds.",
+      "job": "BST"
+    },
+    {
+      "id": 2564,
+      "key": "beast_affinity",
+      "name": "Beast Affinity",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increases the level of pets summoned with Call Beast.\\nIncrease pet level by 2.",
+      "job": "BST"
+    },
+    {
+      "id": 2566,
+      "key": "beast_healer",
+      "name": "Beast Healer",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Enhances the Regen effect of Reward. Increase Regen amount by 1.",
+      "job": "BST"
+    },
+    {
+      "id": 2624,
+      "key": "nightingale",
+      "name": "Nightingale",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Halves the casting and recast times of songs. Recast: 10min.\\nIncrease chance of spectacular \\",
+      "job": "BRD"
+    },
+    {
+      "id": 2626,
+      "key": "troubadour",
+      "name": "Troubadour",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increases the casting time for songs by 1.5 and doubles the effect duration.\\nRecast: 10min.\\nIncrease chance of unerring song accuracy by 25 percent.",
+      "job": "BRD"
+    },
+    {
+      "id": 2628,
+      "key": "foe_sirvente",
+      "name": "Foe Sirvente",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Reduces enmity loss for party members within area of effect.\\nIncrease effect by 5 percent.",
+      "job": "BRD"
+    },
+    {
+      "id": 2630,
+      "key": "adventurers_dirge",
+      "name": "Adventurer's Dirge",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Reduces enmity for party members within area of effect.\\nReduce enmity by 3.",
+      "job": "BRD"
+    },
+    {
+      "id": 2632,
+      "key": "con_anima",
+      "name": "Con Anima",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Decreases own physical damage taken while singing a beneficial song.\\nDecrease physical damage taken by 1 percent.",
+      "job": "BRD"
+    },
+    {
+      "id": 2634,
+      "key": "con_brio",
+      "name": "Con Brio",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Decreases own magic damage taken while singing a beneficial song.\\nDecrease magic damage taken by 1 percent.",
+      "job": "BRD"
+    },
+    {
+      "id": 2688,
+      "key": "stealth_shot",
+      "name": "Stealth Shot",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Your next ranged attack will generate less enmity. Recast: 5min.\\nReduce enmity by 10.",
+      "job": "RNG"
+    },
+    {
+      "id": 2690,
+      "key": "flashy_shot",
+      "name": "Flashy Shot",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Your next ranged attack will generate more enmity and both have increased accuracy and deal increased damage based on the level difference between you and the target. Recast: 10min.\\nIncrease ranged attack by 5 percent.",
+      "job": "RNG"
+    },
+    {
+      "id": 2692,
+      "key": "snapshot",
+      "name": "Snapshot",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Reduces delay for ranged attacks.\\nReduce delay by 2 percent.",
+      "job": "RNG"
+    },
+    {
+      "id": 2694,
+      "key": "recycle_rate",
+      "name": "Recycle Rate",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Occasionally allows ranged attacks without consuming ammunition.\\nIncrease rate of activation by 5 percent.",
+      "job": "RNG"
+    },
+    {
+      "id": 2752,
+      "key": "shikikoyo",
+      "name": "Shikikoyo",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Shares TP above 1000 with a party member. Recast: 5min.\\nSupplement TP shared by 12%.",
+      "job": "SAM"
+    },
+    {
+      "id": 2754,
+      "key": "blade_bash",
+      "name": "Blade Bash",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Delivers an attack that can stun the target and occasionally cause plague. Requires great katana. Recast: 3min. Increase plague duration by 15 seconds.",
+      "job": "SAM"
+    },
+    {
+      "id": 2756,
+      "key": "ikishoten",
+      "name": "Ikishoten",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increases amount of TP gained with a Zanshin attack.\\nIncrease TP gained by 30.",
+      "job": "SAM"
+    },
+    {
+      "id": 2758,
+      "key": "overwhelm",
+      "name": "Overwhelm",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Grants a damage bonus to weapon skills performed face-to-face with an enemy.\\nIncrease damage bonus by 5% for the first three points, and by 2% for the final 2 points.",
+      "job": "SAM"
+    },
+    {
+      "id": 2816,
+      "key": "sange",
+      "name": "Sange",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Daken will always activate but consume shuriken.\\nRecast: 5min.\\nIncrease ranged accuracy by 25.",
+      "job": "NIN"
+    },
+    {
+      "id": 2818,
+      "key": "ninja_tool_expertise",
+      "name": "Ninja Tool Expertise",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Occasionally allows the use of ninjutsu without consuming ninja tools.\\nIncrease rate of activation by 5 percent.",
+      "job": "NIN"
+    },
+    {
+      "id": 2820,
+      "key": "katon_san",
+      "name": "Katon: San",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Uses the ninja tool, \\",
+      "job": "NIN"
+    },
+    {
+      "id": 2822,
+      "key": "hyoton_san",
+      "name": "Hyoton: San",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Uses the ninja tool, \\",
+      "job": "NIN"
+    },
+    {
+      "id": 2824,
+      "key": "huton_san",
+      "name": "Huton: San",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Uses the ninja tool, \\",
+      "job": "NIN"
+    },
+    {
+      "id": 2826,
+      "key": "doton_san",
+      "name": "Doton: San",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Uses the ninja tool, \\",
+      "job": "NIN"
+    },
+    {
+      "id": 2828,
+      "key": "raiton_san",
+      "name": "Raiton: San",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Uses the ninja tool, \\",
+      "job": "NIN"
+    },
+    {
+      "id": 2830,
+      "key": "suiton_san",
+      "name": "Suiton: San",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Uses the ninja tool, \\",
+      "job": "NIN"
+    },
+    {
+      "id": 2832,
+      "key": "yonin_effect",
+      "name": "Yonin Effect",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increase maximum HP by 50.",
+      "job": "NIN"
+    },
+    {
+      "id": 2834,
+      "key": "innin_effect",
+      "name": "Innin Effect",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increase skillchain and magic burst damage by 1% when behind foe.",
+      "job": "NIN"
+    },
+    {
+      "id": 2836,
+      "key": "ninjutsu_magic_accuracy",
+      "name": "Ninjutsu Magic Accuracy",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increase ninjutsu magic accuracy by 5.",
+      "job": "NIN"
+    },
+    {
+      "id": 2838,
+      "key": "ninjutsu_mag_atk_bonus",
+      "name": "Ninjutsu Mag. Atk. Bonus",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increase ninjutsu Magic Atk. Bonus by 4.",
+      "job": "NIN"
+    },
+    {
+      "id": 2880,
+      "key": "deep_breathing",
+      "name": "Deep Breathing",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Enhances effect of next wyvern breath. Recast: 5min.\\nEnhance effect by an additional 10%.",
+      "job": "DRG"
+    },
+    {
+      "id": 2882,
+      "key": "angon",
+      "name": "Angon",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Expends an angon to lower an enemy's defense. Recast: 3min.\\nIncrease defense down duration by 15 seconds.",
+      "job": "DRG"
+    },
+    {
+      "id": 2884,
+      "key": "empathy",
+      "name": "Empathy",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Copies beneficial status effects to wyvern when using Spirit Link.\\nIncrease number of copied effects by 1 and experience points obtained by 200.",
+      "job": "DRG"
+    },
+    {
+      "id": 2886,
+      "key": "strafe_effect",
+      "name": "Strafe Effect",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increases accuracy of wyvern breath. Increase accuracy by 10.",
+      "job": "DRG"
+    },
+    {
+      "id": 2944,
+      "key": "meteor_strike",
+      "name": "Meteor Strike",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Ifrit Blood Pact ability. Deals fire elemental damage.\\nIncrease Meteor Strike TP bonus by 400.",
+      "job": "SMN"
+    },
+    {
+      "id": 2946,
+      "key": "heavenly_strike",
+      "name": "Heavenly Strike",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Shiva Blood Pact ability. Deals ice elemental damage.\\nIncrease Heavenly Strike TP bonus by 400.",
+      "job": "SMN"
+    },
+    {
+      "id": 2948,
+      "key": "wind_blade",
+      "name": "Wind Blade",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Garuda Blood Pact ability. Deals wind elemental damage.\\nIncrease Wind Blade TP bonus by 400.",
+      "job": "SMN"
+    },
+    {
+      "id": 2950,
+      "key": "geocrush",
+      "name": "Geocrush",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Titan Blood Pact ability. Deals earth elemental damage.\\nIncrease Geocrush TP bonus by 400.",
+      "job": "SMN"
+    },
+    {
+      "id": 2952,
+      "key": "thunderstorm",
+      "name": "Thunderstorm",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Ramuh Blood Pact ability. Deals lightning elemental damage.\\nIncrease Thunderstorm TP bonus by 400.",
+      "job": "SMN"
+    },
+    {
+      "id": 2954,
+      "key": "grand_fall",
+      "name": "Grand Fall",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Leviathan Blood Pact ability. Deals water elemental damage.\\nIncrease Grand Fall TP bonus by 400.",
+      "job": "SMN"
+    },
+    {
+      "id": 3008,
+      "key": "convergence",
+      "name": "Convergence",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increases the power of your next magical blue magic spell. Limits area of effect to single target. Recast: 10min.\\nIncrease magic attack by 5 and magic accuracy by 5.",
+      "job": "BLU"
+    },
+    {
+      "id": 3010,
+      "key": "diffusion",
+      "name": "Diffusion",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Grants the effect of your next support blue magic spell to party members within range. Recast: 10min.\\nIncrease duration by 5%.",
+      "job": "BLU"
+    },
+    {
+      "id": 3012,
+      "key": "enchainment",
+      "name": "Enchainment",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Grants a TP bonus to Chain Affinity.\\nIncrease TP bonus by 100.",
+      "job": "BLU"
+    },
+    {
+      "id": 3014,
+      "key": "assimilation",
+      "name": "Assimilation",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increases maximum blue magic points.\\nIncrease blue magic point maximum by 1.",
+      "job": "BLU"
+    },
+    {
+      "id": 3072,
+      "key": "snake_eye",
+      "name": "Snake Eye",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Your next roll will automatically be a 1. Recast: 5min.\\nWhen current roll is 5 or higher, increase chance of rolling an 11 by 10%.",
+      "job": "COR"
+    },
+    {
+      "id": 3074,
+      "key": "fold",
+      "name": "Fold",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Erases one roll or bust effect.\\nBusts will be removed first, while if a roll is erased, the one with the longest remaining duration will be chosen. Recast: 5min.\\nIncrease chance of resetting Phantom Roll recast timer by 10%.",
+      "job": "COR"
+    },
+    {
+      "id": 3076,
+      "key": "winning_streak",
+      "name": "Winning Streak",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Extends the duration of Phantom Roll effects.\\nIncrease duration of effect by 20 seconds.",
+      "job": "COR"
+    },
+    {
+      "id": 3078,
+      "key": "loaded_deck",
+      "name": "Loaded Deck",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Focuses effect of Random Deal on abilities waiting on recast.\\nHas a chance to fail if only one ability is waiting on recast.\\nReduce chance of failure by 10%.",
+      "job": "COR"
+    },
+    {
+      "id": 3136,
+      "key": "role_reversal",
+      "name": "Role Reversal",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Swaps HP of master and automaton. Recast: 2min.\\nSupplement HP granted by 5%.",
+      "job": "PUP"
+    },
+    {
+      "id": 3138,
+      "key": "ventriloquy",
+      "name": "Ventriloquy",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Swaps the enmity of master and automaton for target. Recast: 1min.\\nIncrease higher enmity value and decrease lower value by 5% each.",
+      "job": "PUP"
+    },
+    {
+      "id": 3140,
+      "key": "fine_tuning",
+      "name": "Fine-Tuning",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Grants a bonus to your automaton's accuracy, ranged accuracy, evasion, and magic defense.\\nIncrease accuracy by 5, ranged accuracy by 5, evasion by 5, and magic defense by 5.",
+      "job": "PUP"
+    },
+    {
+      "id": 3142,
+      "key": "optimization",
+      "name": "Optimization",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Grants a bonus to your automaton's attack, defense, and magic attack.\\nIncrease attack by 5%, defense by 5%, and magic attack by 5.",
+      "job": "PUP"
+    },
+    {
+      "id": 3200,
+      "key": "saber_dance",
+      "name": "Saber Dance",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increases Double Attack rate, but renders waltzes unusable. Double Attack rate gradually decreases. Recast: 3min.\\nIncrease samba duration by 5%.",
+      "job": "DNC"
+    },
+    {
+      "id": 3202,
+      "key": "fan_dance",
+      "name": "Fan Dance",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Reduces physical damage taken and increases enmity, but renders sambas unusable. Physical damage reduction gradually decreases with each hit taken. Recast: 3min.\\nShorten waltz recast time by 5%.",
+      "job": "DNC"
+    },
+    {
+      "id": 3204,
+      "key": "no_foot_rise",
+      "name": "No Foot Rise",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Instantly grants additional finishing moves. Recast: 3min.\\nIncrease finishing moves granted by 1.",
+      "job": "DNC"
+    },
+    {
+      "id": 3206,
+      "key": "closed_position",
+      "name": "Closed Position",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Grants a bonus to accuracy and evasion when face-to-face with an enemy.\\nIncrease accuracy and evasion bonuses\\nby 3.",
+      "job": "DNC"
+    },
+    {
+      "id": 3264,
+      "key": "altruism",
+      "name": "Altruism",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Light Arts Stratagem.\\nIncreases the accuracy of your next white magic spell.\\nIncrease magic accuracy by 5.",
+      "job": "SCH"
+    },
+    {
+      "id": 3266,
+      "key": "focalization",
+      "name": "Focalization",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Dark Arts Stratagem.\\nIncreases the accuracy of your next black magic spell.\\nIncrease magic accuracy by 5.",
+      "job": "SCH"
+    },
+    {
+      "id": 3268,
+      "key": "tranquility",
+      "name": "Tranquility",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Light Arts Stratagem.\\nYour next white magic spell will generate less enmity.\\nReduce enmity by 10.",
+      "job": "SCH"
+    },
+    {
+      "id": 3270,
+      "key": "equanimity",
+      "name": "Equanimity",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Dark Arts Stratagem.\\nYour next black magic spell will generate less enmity.\\nReduce enmity by 10.",
+      "job": "SCH"
+    },
+    {
+      "id": 3272,
+      "key": "enlightenment",
+      "name": "Enlightenment",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Optimizes both white and black magic capabilities and allows access to both addenda for your next spell. Recast: 5min.\\n+5 bonus to INT and MND.",
+      "job": "SCH"
+    },
+    {
+      "id": 3274,
+      "key": "stormsurge",
+      "name": "Stormsurge",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Storm-type spells grant a bonus to attributes associated with their element. Initial bonus value: +3.\\nIncrease bonus value by 1.",
+      "job": "SCH"
+    },
+    {
+      "id": 3392,
+      "key": "mending_halation",
+      "name": "Mending Halation",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Causes your luopan to vanish and \\nrestores HP of party members within area of effect. \\nRecast: 5min. Increase amount of HP restored by 5 percent.",
+      "job": "GEO"
+    },
+    {
+      "id": 3394,
+      "key": "radial_arcana",
+      "name": "Radial Arcana",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Causes your luopan to vanish and \\nrestores MP of party members within area of effect. \\nRecast: 5min. Increase amount of MP restored by 3 percent.",
+      "job": "GEO"
+    },
+    {
+      "id": 3396,
+      "key": "curative_recantation",
+      "name": "Curative Recantation",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Grants a healing effect to Full Circle. \\nIncrease amount of HP healed by 5 percent.",
+      "job": "GEO"
+    },
+    {
+      "id": 3398,
+      "key": "primeval_zeal",
+      "name": "Primeval Zeal",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Shortens casting times of elemental magic spells while under the effects of Collimated Fervor. \\nShorten cast time by 10 percent.",
+      "job": "GEO"
+    },
+    {
+      "id": 3456,
+      "key": "battuta",
+      "name": "Battuta",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Increases the likelihood of parrying and deals counter damage after parrying dependent upon harbored runes. \\nRecast: 5min. Increase chance of parrying by 4 percent and increase counter damage by 4 points per rune harbored.",
+      "job": "RUN"
+    },
+    {
+      "id": 3458,
+      "key": "rayke",
+      "name": "Rayke",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Expends runes to reduce elemental resistance of the target. \\nRecast: 5min. Increase duration of effect by 3 seconds.",
+      "job": "RUN"
+    },
+    {
+      "id": 3460,
+      "key": "inspiration",
+      "name": "Inspiration",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Grants a \\",
+      "job": "RUN"
+    },
+    {
+      "id": 3462,
+      "key": "sleight_of_sword",
+      "name": "Sleight of Sword",
+      "category": "job_group_2",
+      "categoryLabel": "Job Group 2",
+      "cap": 5,
+      "description": "Grants a \\",
+      "job": "RUN"
+    }
+  ]
+}

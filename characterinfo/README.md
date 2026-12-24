@@ -6,7 +6,22 @@ fullinvdump and the NavRouter dump. Until it matches them, it runs **next to** t
 (`//ci`), its own settings and cache folder (`addons/CharacterInfo/data/`) and its own output tree, so it does not
 conflict with the old addons.
 
-Status: **built and tested offline only (2026-11-28). Installed on PC1 as a new folder but not yet loaded in game.**
+Status: **0.5.0**, unchanged by site release v1.1.0 (site-only). After updating the addon files, reload it in game
+with `//lua reload characterinfo` and run a capture (`//ci update`, or the next login or zone change).
+
+## Site storage (site v1.1.0)
+
+The addon itself does not open or write any database. Its output files stay as described below and act as the
+durable spool. On the site side, the local server stores what it receives in **one SQLite database per character**,
+`<Name>-data/<Name>.db`:
+
+* Snapshots pushed to `POST /api/ingest/snapshot`, and batched log lines pushed to `POST /api/ingest/log-batch`.
+* On server startup, existing `<Name>-data/*.json`, `logs/*.log` and a legacy shared `character_data.db` (from site
+  1.0.0) are imported into the character's database. The legacy `character_data.db` is left untouched as a backup.
+* Log files that were imported successfully are moved to `<Name>-data/logs/archive/`; they are never deleted
+  automatically.
+* The `[CharacterInfo] zone: <Zone> (<id>)` markers let the site split fights by zone.
+* Notes in `<Name>-data/notes/` stay plain files and are not stored in the database.
 
 ## Output
 
@@ -47,6 +62,8 @@ Status: **built and tested offline only (2026-11-28). Installed on PC1 as a new 
   time, so delete old files when you like. `//ci log on|off` is remembered in `settings.xml` (`chat_log`). The log holds chat as shown (tells, linkshell and party talk
   included), so keep the folder private.
 * **Localhost HTTP ingest & zone markers (since 0.5.0, `characterinfo/ci_ingest.lua`).** After each atomic section/bag write, the addon pushes the snapshot to `POST http://127.0.0.1:8765/api/ingest/snapshot` (configurable via `ingest_url`, `ingest_enabled`, `ingest_timeout` in `settings.xml`). While `//ci log on` is active, it emits `[HH:MM:SS] [CharacterInfo] zone: <Zone Name> (<id>)` on enable and on zone changes, and flushes batched base64-encoded log lines (50 lines or 5 s) to `POST /api/ingest/log-batch` using Windower 4's bundled `socket.http` + `ltn12`. To guarantee the game thread never stalls, socket timeout is `0.2 s` and any failure activates a `30 s` circuit-breaker backoff while disk files remain the durable spool.
+  Settings: `ingest_enabled` (default `true`), `ingest_url` (default `http://127.0.0.1:8765`) and `ingest_timeout`
+  (default `0.2` seconds). Since site v1.1.0 the server stores these pushes in `<Name>-data/<Name>.db` (see Site storage).
 * Every write is atomic: `<file>.tmp` is written and read back, `<file>` is renamed to `.old`, `.tmp` is renamed to
   `<file>`, and `.old` is removed. On load, `recover()` finishes or rolls back an interrupted swap for every file it owns.
 * `skills.json` (since 0.2.4): each crafting skill (ids 48–57, Fishing to Synergy) can also carry `rank` (0–10, the
@@ -109,6 +126,7 @@ existing file.
 | `job_change_delay_seconds` / `packet_debounce_seconds` | `4` / `4` | |
 | `bag_retry_count` / `bag_retry_delay_seconds` | `3` / `3` | |
 | `pretty_print` | `true` | |
+| `ingest_enabled` / `ingest_url` / `ingest_timeout` | `true` / `http://127.0.0.1:8765` / `0.2` | (0.5.0) push snapshots and batched log lines to the local site server over localhost HTTP. |
 | `chat_log` | **`false`** | (0.4.0) write the chat/battle log to `<Name>-data/logs/`. Switch it with `//ci log on` / `//ci log off`; it is not written until you turn it on. |
 | `allow_packet_requests` | **`true`** | **Changed from the spec draft (`false`) by a project decision of 2026-11-28.** Lets the addon send the same info requests the client sends when you open the status/currency menus: outgoing 0x061, 0x10F, 0x115. Nothing else is ever sent. |
 | `currency_request_minutes` | `30` | throttle for the zone-change currency request (`0` = never on zone change) |

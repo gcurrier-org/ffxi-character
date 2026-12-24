@@ -106,9 +106,11 @@ test("Watcher.resume: watching goes on after an in-place update", async () => {
 // ---- CharacterData.refresh against a fake server
 function fakeServer(files) {
   const fetchImpl = async (url) => {
-    const rel = url.replace(/^\/data\/Testchar-data\//, "");
-    if (!(rel in files)) return { ok: false, status: 404, text: async () => "" };
-    return { ok: true, status: 200, text: async () => JSON.stringify(files[rel]) };
+    const rel = url.replace(/^\/api\/character\/testchar\//, "");
+    const key = rel === "sections" ? "manifest.json" : (rel.startsWith("bag.") ? "bags/" + rel.slice(4) + ".json" : rel + ".json");
+    const target = (rel in files) ? rel : key;
+    if (!(target in files)) return { ok: false, status: 404, text: async () => "" };
+    return { ok: true, status: 200, text: async () => JSON.stringify(files[target]) };
   };
   return fetchImpl;
 }

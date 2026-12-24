@@ -63,10 +63,10 @@ test("CharacterData reads manifest then only listed paths; skips .tmp entries; m
   const man = data("manifest.json");
   man.files.push({ key: "bag.bogus", path: "bags/bogus.json.tmp", status: "ok" });
   const fetched = [];
-  const f = async (u) => { fetched.push(u); if (u.endsWith("manifest.json")) return resp(200, JSON.stringify(man)); if (u.endsWith("status.json")) return resp(200, '{"a":1}'); return resp(404, ""); };
+  const f = async (u) => { fetched.push(u); if (u.endsWith("/sections")) return resp(200, JSON.stringify(man)); if (u.endsWith("/status")) return resp(200, '{"a":1}'); return resp(404, ""); };
   const cd = new CharacterData(chars[0], { fetchImpl: f, sleep: noSleep });
   await cd.loadManifest();
-  assert.equal(fetched[0], "/data/Testchar-data/manifest.json");
+  assert.equal(fetched[0], "/api/character/testchar/sections");
   const st = await cd.section("status");
   assert.deepEqual(st.data, { a: 1 });
   const ab = await cd.section("abilities");

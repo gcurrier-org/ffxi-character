@@ -57,3 +57,7 @@ character_data.db-shm
 /site/data/*.db
 /site/data/*.db-wal
 /site/data/*.db-shm
+# Per-character mutable SQLite databases (v1.1.0)
+*-data/*.db
+*-data/*.db-wal
+*-data/*.db-shm
