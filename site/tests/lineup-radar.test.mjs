@@ -18,6 +18,10 @@ import {
   isStandardScriptName,
   parseScriptFilename,
   parseTrustScript,
+  FFXI_JOB_CODES,
+  scriptCharacterKey,
+  isScriptForCharacter,
+  hasTrustSummonLine,
 } from "../web/js/lib/lineup-radar.js";
 import { scriptFilename, execScript } from "../web/js/lib/lineups.js";
 
@@ -209,4 +213,50 @@ test("parseTrustScript round-trips execScript() and handles comments/whitespace"
   const parsed = parseTrustScript(text);
   assert.deepEqual(parsed.trusts, names);
   assert.equal(parsed.ignoredLines, 0);
+});
+
+const EXPECTED_JOB_CODES = [
+  "war", "mnk", "whm", "blm", "rdm", "thf", "pld", "drk", "bst", "brd", "rng",
+  "sam", "nin", "drg", "smn", "blu", "cor", "pup", "dnc", "sch", "geo", "run",
+];
+
+test("v1.3.1: FFXI_JOB_CODES has the 22 job abbreviations from ref/lineups/job_profiles.json", () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const ref = JSON.parse(fs.readFileSync(path.join(here, "..", "web", "ref", "lineups", "job_profiles.json"), "utf8"));
+  const refJobs = ref.jobs.map((j) => j.job.toLowerCase());
+  assert.equal(EXPECTED_JOB_CODES.length, 22);
+  assert.deepEqual([...FFXI_JOB_CODES], EXPECTED_JOB_CODES);
+  assert.deepEqual([...refJobs].sort(), [...EXPECTED_JOB_CODES].sort());
+  for (const job of EXPECTED_JOB_CODES) {
+    assert.ok(isStandardScriptName(`scratcht-${job}-escha-zitah.txt`), job);
+  }
+});
+
+test("v1.3.1: SCRIPT_NAME_RE rejects non-job second segments (equipset scripts)", () => {
+  for (const bad of [
+    "blm-equipset-5.txt", "blm-equipset-seer.txt", "rdm-equipset-jakhri.txt", "scratcht-equipset-test.txt",
+    "scratcht-foo-escha.txt", "scratcht-rd-escha.txt", "scratcht-rdmx-escha.txt",
+  ]) {
+    assert.equal(isStandardScriptName(bad), false, `Expected invalid: ${bad}`);
+    assert.equal(parseScriptFilename(bad), null);
+  }
+});
+
+test("v1.3.1: character key + per-character script check keep all jobs of that character", () => {
+  assert.equal(scriptCharacterKey("Scratcht"), "scratcht");
+  assert.equal(scriptCharacterKey(""), "");
+  assert.equal(isScriptForCharacter("scratcht-blm-wajaom.txt", "Scratcht"), true);
+  assert.equal(isScriptForCharacter("scratcht-whm-trusts.txt", "scratcht"), true);
+  assert.equal(isScriptForCharacter("otherchar-rdm-escha.txt", "Scratcht"), false);
+  assert.equal(isScriptForCharacter("otherchar-rdm-escha.txt", ""), true);
+  assert.equal(isScriptForCharacter("blm-equipset-5.txt", "blm"), false);
+});
+
+test("v1.3.1: hasTrustSummonLine detects trust-summon lines and ignores comments / equipset commands", () => {
+  assert.equal(hasTrustSummonLine('input /ma "Valaineral" <me>\nwait 6\n'), true);
+  assert.equal(hasTrustSummonLine("  INPUT /MA 'Koru-Moru' <me> ; note\r\n"), true);
+  assert.equal(hasTrustSummonLine("input /ma Shantotto <me>"), true);
+  assert.equal(hasTrustSummonLine("input /equipset 5\n"), false);
+  assert.equal(hasTrustSummonLine('// input /ma "Valaineral" <me>\n'), false);
+  assert.equal(hasTrustSummonLine('input /ma "Valaineral" <t>\n'), false);
 });

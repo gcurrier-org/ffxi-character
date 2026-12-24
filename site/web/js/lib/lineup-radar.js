@@ -489,10 +489,38 @@ export function scoreLineupRadar(trustRecords, opts = {}) {
 }
 
 /**
- * Strict Windower trust script filename regex matching scriptFilename(character, jobCode, situation, index).
- * Format: <character>-<mainjob>-<situation>[-<index>].txt (all lowercase alphanumeric + hyphens).
+ * The 22 FFXI job abbreviations (lowercase), matching site/web/ref/lineups/job_profiles.json > jobs
+ * and FFXI_JOB_CODES in site/server/server.py (checked by unit tests).
  */
-export const SCRIPT_NAME_RE = /^[a-z0-9]+-[a-z0-9]+-[a-z0-9-]+(?:-[2-9]\d*)?\.txt$/;
+export const FFXI_JOB_CODES = Object.freeze([
+  "war", "mnk", "whm", "blm", "rdm", "thf", "pld", "drk", "bst", "brd", "rng",
+  "sam", "nin", "drg", "smn", "blu", "cor", "pup", "dnc", "sch", "geo", "run",
+]);
+
+/**
+ * Strict Windower trust script filename regex matching scriptFilename(character, jobCode, situation, index).
+ * Format: <character>-<mainjob>-<situation>[-<index>].txt (all lowercase alphanumeric + hyphens);
+ * <mainjob> must be one of the 22 FFXI job abbreviations (v1.3.1).
+ */
+export const SCRIPT_NAME_RE = new RegExp(
+  String.raw`^[a-z0-9]+-(?:${FFXI_JOB_CODES.join("|")})-[a-z0-9-]+(?:-[2-9]\d*)?\.txt$`
+);
+
+/**
+ * Filename character segment for the active character: the first slug token of the character name,
+ * mirroring scriptFilename() (lowercase, non-alphanumerics become hyphens). "" when unknown.
+ */
+export function scriptCharacterKey(character) {
+  const slug = String(character || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return slug.split("-")[0] || "";
+}
+
+/** True when `name` is a standard trust script filename and (if `character` given) belongs to that character. */
+export function isScriptForCharacter(name, character) {
+  if (!isStandardScriptName(name)) return false;
+  const key = scriptCharacterKey(character);
+  return !key || name.split("-", 1)[0] === key;
+}
 
 export function isStandardScriptName(name) {
   return typeof name === "string" && SCRIPT_NAME_RE.test(name);
@@ -538,4 +566,9 @@ export function parseTrustScript(text) {
     }
   }
   return { trusts, rawLines: lines.length, ignoredLines };
+}
+
+/** True when the script text has at least one trust-summon `input /ma "<Trust Name>" <me>` line. */
+export function hasTrustSummonLine(text) {
+  return parseTrustScript(text).trusts.length > 0;
 }

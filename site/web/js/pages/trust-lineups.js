@@ -7,7 +7,7 @@ import { el, callout } from "../ui.js";
 import { captureFocus, restoreFocus } from "../lib/uistate.js";
 import { buildLineups, scriptFilename, execScript, playerFromStatus, refreshLearnLevel, explainLineup, swapOptions, scoreDelta, isLegal, fmt } from "../lib/lineups.js";
 import { loadSpec, loadEffectiveWeights } from "../lib/lineup-data.js";
-import { scoreLineupRadar, parseTrustScript } from "../lib/lineup-radar.js";
+import { scoreLineupRadar, parseTrustScript, scriptCharacterKey } from "../lib/lineup-radar.js";
 import { renderLineupRadar } from "../lib/radar-svg.js";
 
 const lsKey = (charKey, what) => `ffxi.lineups.${charKey || "-"}.${what}`;
@@ -334,6 +334,10 @@ async function init(host, { rows, char, data, api = {} }) {
     compareHost.replaceChildren(cardEl);
   }
 
+  // v1.3.1: only this character's trust scripts (<character>-<job>-<situation>[-n].txt, any of the 22 jobs).
+  const scriptChar = scriptCharacterKey(char?.name || char?.key);
+  const scriptsQuery = scriptChar ? `?character=${encodeURIComponent(scriptChar)}` : "";
+
   function applyScriptsList(doc) {
     dirInput.value = doc.scripts_dir || "";
     const files = Array.isArray(doc.files) ? doc.files : [];
@@ -348,18 +352,24 @@ async function init(host, { rows, char, data, api = {} }) {
     scriptSel.disabled = files.length === 0;
     const ign = Number(doc.ignored_count) || 0;
     if (ign > 0) {
-      ignoredNote.textContent = `${ign} ${ign === 1 ? "file" : "files"} ignored (non-standard name)`;
+      ignoredNote.textContent = `${ign} ${ign === 1 ? "file" : "files"} ignored (not a trust script for this character)`;
       ignoredNote.hidden = false;
     } else {
       ignoredNote.textContent = "";
       ignoredNote.hidden = true;
     }
     if (prev && files.some((f) => f.name === prev)) scriptSel.value = prev;
+    // A previously compared script that is no longer listed (e.g. another character's) is dropped.
+    if (selectedScript && !files.some((f) => f.name === selectedScript.name)) {
+      selectedScript = null;
+      renderCompareCard();
+      redrawAllRadars();
+    }
   }
 
   async function loadScriptsConfig() {
     try {
-      const res = await fetch("/api/scripts/config", { cache: "no-store", headers: { Accept: "application/json" } });
+      const res = await fetch(`/api/scripts/list${scriptsQuery}`, { cache: "no-store", headers: { Accept: "application/json" } });
       if (!res.ok) return;
       const doc = await res.json();
       applyScriptsList(doc);
@@ -369,7 +379,7 @@ async function init(host, { rows, char, data, api = {} }) {
   dirSaveBtn.addEventListener("click", async () => {
     dirStatus.textContent = "Saving…";
     try {
-      const res = await fetch("/api/scripts/config", {
+      const res = await fetch(`/api/scripts/config${scriptsQuery}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json", "X-FFXI-Site": "1" },
         body: JSON.stringify({ scripts_dir: dirInput.value.trim() }),
@@ -398,7 +408,7 @@ async function init(host, { rows, char, data, api = {} }) {
       return;
     }
     try {
-      const res = await fetch(`/api/scripts/file?name=${encodeURIComponent(name)}`, { cache: "no-store", headers: { Accept: "application/json" } });
+      const res = await fetch(`/api/scripts/file?name=${encodeURIComponent(name)}${scriptChar ? `&character=${encodeURIComponent(scriptChar)}` : ""}`, { cache: "no-store", headers: { Accept: "application/json" } });
       const doc = await res.json().catch(() => ({}));
       if (!res.ok) {
         dirStatus.textContent = doc.error ? `Error: ${doc.error}` : `Could not read ${name}`;

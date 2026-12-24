@@ -11,7 +11,11 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 **Guides:** [Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Addon](https://github.com/gcurrier-org/ffxi-character/wiki/Addon-Installation), and [Usage](https://github.com/gcurrier-org/ffxi-character/wiki/Site-Usage). Full docs are on the [wiki](https://github.com/gcurrier-org/ffxi-character/wiki).
 
-Current versions: site **1.3.0**, CharacterInfo addon **0.5.0**.
+Current versions: site **1.3.1**, CharacterInfo addon **0.5.0**.
+
+**Compare script picker filter (site 1.3.1):**
+- The **Trusts → Lineups** Compare script dropdown lists only the active character's trust scripts: `<character>-<job>-<situation>[-n].txt`, where `<character>` is the active character and `<job>` is one of the 22 three-letter FFXI job abbreviations (`war`, `mnk`, `whm`, `blm`, `rdm`, `thf`, `pld`, `drk`, `bst`, `brd`, `rng`, `sam`, `nin`, `drg`, `smn`, `blu`, `cor`, `pup`, `dnc`, `sch`, `geo`, `run`). Scripts for every job of that character stay selectable, whatever the current main job. The page passes the active character as `?character=<key>` to `/api/scripts/list` (optional; when omitted, the job-code and content checks still apply, and an invalid value is rejected with HTTP 400).
+- A file whose name matches but that contains no `input /ma "<Trust>" <me>` trust-summon line (for example an equipset script saved under a trust-style name) is not listed, and `/api/scripts/file` refuses it. The ignored count covers non-standard names, other characters' scripts, and matching names without a trust-summon line (sub-folders are not scanned).
 
 **Trust Lineup Radar Graphs & Windower Script Comparison Picker (site 1.3.0):**
 - **6-axis lineup radar charts + Synergy badge:** Every generated trust lineup card on **Trusts → Lineups** renders a shared `0–100` 6-axis SVG radar (**Survivability**, **Healing & Recovery**, **Buffs & Support**, **Physical Offense**, **Magic Offense & MB**, **Utility & Control**) with deduplicated buffs (e.g. redundant Haste II does not double-count), a **Synergy badge** (documented trust pairs, SC→MB chains, and job reactions), and live redraws whenever you swap a trust in or out.
