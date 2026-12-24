@@ -1,26 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
 // Trusts > "Lineups" tab: pick a main job and a situation, get three five-trust lineups built only from trusts this character
-// has learned, each pick with a one-line reason, and a Windower exec script to copy or save. A farming mode (open-field situations only)
-// says whether AoE helps (mass farming) or hurts (linking camps, dungeons); any pick can be swapped for another learned trust of the same
-// positional category (tank / healer / support / damage) and the score is recalculated on the spot, with what changed and why.
-// The player's own Refresh uses the character's real main and support job levels (status.json) against the BG-Wiki learn levels.
-// Everything about situations, roles, tags and synergies comes from web/ref/lineups/* (the Expert's spec, read by ../lib/lineup-data.js);
-// the scorer is a port of reference_scorer.py (../lib/lineups.js, pure); this file is the view. Hooked into trusts.js through lineupTabs().
+// has learned, each pick with a one-line reason, a 6-axis radar chart (Base + optional Ascension/Celestite + optional script overlay),
+// Synergy badge, Windower script comparison picker, and a Windower exec script to copy or save.
 import { el, callout } from "../ui.js";
 import { captureFocus, restoreFocus } from "../lib/uistate.js";
-import { buildLineups, scriptFilename, execScript, playerFromStatus, refreshLearnLevel, explainLineup, swapOptions, scoreDelta, fmt } from "../lib/lineups.js";
+import { buildLineups, scriptFilename, execScript, playerFromStatus, refreshLearnLevel, explainLineup, swapOptions, scoreDelta, isLegal, fmt } from "../lib/lineups.js";
 import { loadSpec, loadEffectiveWeights } from "../lib/lineup-data.js";
+import { scoreLineupRadar, parseTrustScript } from "../lib/lineup-radar.js";
+import { renderLineupRadar } from "../lib/radar-svg.js";
 
 const lsKey = (charKey, what) => `ffxi.lineups.${charKey || "-"}.${what}`;
 const readLS = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
 const writeLS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* storage off */ } };
 
-/**
- * Extra tab definitions for trusts.js: [{ key, label, build }]. `rows` returns the joined trust rows (learned + notes overlay).
- * Once drawn, the tab sets api.refresh({ trustsMoved, statusChanged }) for the partial refresh: it rescores in place, keeping
- * your job, situation, farming mode, Unity tick, the trusts marked not available and any swaps, and says whether it redrew.
- */
 export function lineupTabs({ rows, char, data, api = {} }) {
   const get = typeof rows === "function" ? rows : () => rows;
   return [{ key: "lineups", label: "Lineups", build: () => buildView({ rows: get, char, data, api }) }];
@@ -36,7 +29,6 @@ function buildView({ rows, char, data, api }) {
   return host;
 }
 
-/** The character's status (main/support job and levels): status.json, else the character index entry; null when neither has jobs. */
 async function characterStatus(data, char) {
   try {
     const st = await data.section("status");
@@ -45,9 +37,16 @@ async function characterStatus(data, char) {
   return char?.mainJob?.abbr ? { mainJob: char.mainJob, subJob: char.subJob || null } : null;
 }
 
+async function loadAscensionSections(data) {
+  const [aepSec, celSec] = await Promise.all([
+    data.section("alter_ego_points").catch(() => ({ data: null })),
+    data.section("celestite").catch(() => ({ data: null })),
+  ]);
+  return { aepDoc: aepSec?.data || null, celestiteDoc: celSec?.data || null };
+}
+
 const words = (id) => String(id).replace(/_/g, " ");
 
-/** Turn a scorer driver ("synergy: karaha_starsibyl", "covers tank", a tag id) into plain words; community-practice synergies are marked as such. */
 export function prettyDriver(d, spec) {
   const SY = spec.synergy;
   const find = (id) => [...SY.pairs, ...SY.tag_pairs, ...SY.job_synergies].find((p) => p.id === id);
@@ -68,8 +67,16 @@ export function prettyDriver(d, spec) {
   return { text: words(d), title: tag ? tag.definition : "" };
 }
 
-/** What of the character's status the scores use: the jobs and their levels. Same text -> the lineups do not change. */
 const playerSig = (st) => JSON.stringify(st ? [st.mainJob?.abbr, st.mainJob?.level, st.subJob?.abbr, st.subJob?.level, st.jobLevels ?? null] : null);
+
+function synergyBadgeEl(synergy, qualitativeBadges = []) {
+  const cls = synergy.antiPairs.length ? "lr-synergy-badge is-warn" : (synergy.totalPositive > 0 ? "lr-synergy-badge is-good" : "lr-synergy-badge");
+  const row = el("div", { class: "lr-badge-row" },
+    el("span", { class: cls, title: synergy.title, text: synergy.label }),
+    ...qualitativeBadges.map((q) => el("span", { class: "lr-qual-badge", title: "Qualitative Celestite effect (no confirmed numeric BG-Wiki value)", text: q }))
+  );
+  return row;
+}
 
 async function init(host, { rows, char, data, api = {} }) {
   let spec;
@@ -84,12 +91,22 @@ async function init(host, { rows, char, data, api = {} }) {
     pool = spec.features.records.filter((r) => learned.has(r.id) || learned.has(r.name));
   };
   computePool();
+  const featuresByLower = new Map(spec.features.records.map((r) => [String(r.name).toLowerCase(), r]));
   const jobs = spec.jobs.jobs;
   const sits = spec.situations.situations;
-  let status = await characterStatus(data, char);
+  let [status, ascDocs] = await Promise.all([characterStatus(data, char), loadAscensionSections(data)]);
+  let { aepDoc, celestiteDoc } = ascDocs;
+
   const main = status?.mainJob?.abbr || null;
   const FM = spec.defaults.farming_modes;
-  const state = { job: jobs.some((j) => j.job === main) ? main : jobs[0].job, sit: sits[0].id, unity: true, mode: FM.default };
+  const state = {
+    job: jobs.some((j) => j.job === main) ? main : jobs[0].job,
+    sit: sits[0].id,
+    unity: true,
+    mode: FM.default,
+    showAsc: true,
+    overlayScript: false,
+  };
   const storedMode = readLS(lsKey(char?.key, "mode"), "");
   if (Object.prototype.hasOwnProperty.call(FM.modes, storedMode)) state.mode = storedMode;
   const storedSit = readLS(lsKey(char?.key, "situation"), "");
@@ -110,6 +127,61 @@ async function init(host, { rows, char, data, api = {} }) {
   const modeSel = el("select", { id: "lineup-mode", "aria-label": "Farming mode" }, Object.entries(FM.modes).map(([k, m]) => el("option", { value: k, text: m.label, title: m.explain })));
   modeSel.value = state.mode;
   const modeLabel = el("label", {}, "Farming mode", modeSel);
+
+  // v1.3.0: Radar layer toggles + shared legend
+  const ascProbe = scoreLineupRadar([], { aepDoc, celestiteDoc }).ascension;
+  const ascBox = el("input", { type: "checkbox", id: "lineup-show-asc" });
+  ascBox.checked = ascProbe.available;
+  ascBox.disabled = !ascProbe.available;
+  state.showAsc = ascProbe.available;
+  const ascLabel = el("label", {
+    class: "lr-toggle-lbl",
+    title: ascProbe.available
+      ? "Overlay relative Trust Ascension (Alter Ego Points) and Celestite progress on the 6-axis radar charts"
+      : "Alter Ego Points and Celestite are not captured or unlocked for this character",
+  }, ascBox, "Show Ascension / Celestite layer");
+
+  const overlayBox = el("input", { type: "checkbox", id: "lineup-overlay-script", disabled: true });
+  const overlayLabel = el("label", {
+    class: "lr-toggle-lbl",
+    title: "Draw the selected Windower script's base radar polygon as a dashed outline on top of every lineup card",
+  }, overlayBox, "Overlay script on lineups");
+
+  const radarLegend = el("div", { class: "lr-legend small" },
+    el("span", { class: "lr-leg-item" }, el("span", { class: "lr-swatch lr-swatch-base" }), "Base lineup"),
+    el("span", { class: "lr-leg-item" }, el("span", { class: "lr-swatch lr-swatch-asc" }), "Ascension / Celestite"),
+    el("span", { class: "lr-leg-item" }, el("span", { class: "lr-swatch lr-swatch-overlay" }), "Script overlay")
+  );
+  const radarBar = el("div", { class: "lr-controls-bar" }, ascLabel, overlayLabel, radarLegend);
+
+  // v1.3.0: Windower script folder picker + Compare script controls
+  const dirInput = el("input", {
+    type: "text",
+    id: "scripts-dir-input",
+    class: "scripts-dir-input",
+    placeholder: "e.g. Windower4\\scripts",
+    "aria-label": "Windower scripts folder",
+  });
+  const dirSaveBtn = el("button", { type: "button", id: "scripts-dir-save", class: "btn", text: "Save folder" });
+  const dirStatus = el("span", { id: "scripts-dir-status", class: "small scripts-status", role: "status", "aria-live": "polite" });
+  const scriptSel = el("select", { id: "scripts-file-select", class: "scripts-file-select", "aria-label": "Compare Windower trust script", disabled: true },
+    el("option", { value: "", text: "Select a script to compare…" }));
+  const ignoredNote = el("span", { id: "scripts-ignored-note", class: "small scripts-ignored", hidden: true });
+  const scriptsBar = el("div", { class: "scripts-bar" },
+    el("div", { class: "scripts-bar-row" },
+      el("label", { class: "scripts-dir-lbl", for: "scripts-dir-input", text: "Windower scripts folder" }),
+      dirInput,
+      dirSaveBtn,
+      dirStatus
+    ),
+    el("div", { class: "scripts-bar-row" },
+      el("label", { class: "scripts-sel-lbl", for: "scripts-file-select", text: "Compare script" }),
+      scriptSel,
+      ignoredNote
+    )
+  );
+  const compareHost = el("div", { id: "compare-script-host", class: "compare-script-host", hidden: true });
+
   const levelNote = el("p", { class: "small lineup-levels", role: "status" });
   const exBoxes = new Map();
   const exList = el("div", { class: "lineup-exlist" });
@@ -134,6 +206,9 @@ async function init(host, { rows, char, data, api = {} }) {
   footText();
   host.replaceChildren(
     el("div", { class: "toolbar" }, el("label", {}, "Main job", jobSel), el("label", {}, "Situation", sitSel), modeLabel, unityLabel, exDetails),
+    radarBar,
+    scriptsBar,
+    compareHost,
     caveats, levelNote, note, out,
     foot,
     el("details", { class: "lineup-howto small" }, el("summary", {}, "How Refresh and the farming mode count"),
@@ -142,8 +217,211 @@ async function init(host, { rows, char, data, api = {} }) {
       el("p", { text: "Farming mode works in open-field situations only. Mass farming turns the AoE pull-risk penalty into a bonus; linking camps and dungeons make it stronger. In battlefields and other closed content the situation's own setting is used." })));
 
   let seq = 0;
-  const swaps = new Map();   // lineup number -> { base: the suggested picks, names: your swapped picks }; kept across a data refresh
-  /** keep = a data refresh: no "Building…" flash, the swaps you made stay while the suggested lineup is the same, scroll and focus stay. */
+  let lastCtx = null;
+  let lastPlayer = null;
+  const swaps = new Map();
+  let cardControllers = [];
+  let selectedScript = null; // { name, text, trusts, radarResult }
+
+  const activeOverlay = () => (state.overlayScript && selectedScript?.radarResult ? selectedScript.radarResult.base : null);
+  const activeOverlayLabel = () => (selectedScript?.name || "Selected script");
+
+  function redrawAllRadars() {
+    for (const ctrl of cardControllers) ctrl.redrawRadar();
+    if (selectedScript) renderCompareCard();
+  }
+
+  function renderCompareCard() {
+    if (!selectedScript) {
+      compareHost.hidden = true;
+      compareHost.replaceChildren();
+      overlayBox.disabled = true;
+      overlayBox.checked = false;
+      state.overlayScript = false;
+      return;
+    }
+    const job = jobs.find((j) => j.job === state.job) || null;
+    const parsed = parseTrustScript(selectedScript.text);
+    const matched = [];
+    const unrecognized = [];
+    const unlearned = [];
+    for (const rawName of parsed.trusts) {
+      const rec = featuresByLower.get(rawName.toLowerCase()) || null;
+      if (!rec) {
+        unrecognized.push(rawName);
+      } else {
+        matched.push(rec);
+        if (!learned.has(rec.id) && !learned.has(rec.name)) unlearned.push(rec.name);
+      }
+    }
+    const radarRes = scoreLineupRadar(matched, {
+      jobProfile: job,
+      jobCode: state.job,
+      player: lastPlayer,
+      synergySpec: spec.synergy,
+      factors: spec.factors,
+      aepDoc,
+      celestiteDoc,
+    });
+    selectedScript.radarResult = radarRes;
+    overlayBox.disabled = matched.length === 0;
+
+    let scoreText = "";
+    let countNote = "";
+    if (lastCtx && matched.length === 5 && isLegal(matched) && matched.every((r) => lastCtx.byname.has(r.name))) {
+      const explained = explainLineup(lastCtx, matched.map((r) => r.name));
+      scoreText = `score ${explained.score}`;
+    } else if (matched.length === 5 && unlearned.length > 0) {
+      countNote = "Contains unlearned trust(s); radar shown from reference traits (full lineup score requires learned trusts).";
+    } else if (matched.length !== 5) {
+      countNote = `${matched.length} recognized trust${matched.length === 1 ? "" : "s"} in script (5 needed for full lineup score).`;
+    } else {
+      countNote = "Contains duplicate character or multiple Unity Concord trusts (illegal lineup).";
+    }
+
+    const warnings = [
+      ...unrecognized.map((u) => el("span", { class: "scripts-warn-chip is-err", text: `Unrecognized: ${u}` })),
+      ...unlearned.map((u) => el("span", { class: "scripts-warn-chip is-warn", text: `Unlearned: ${u}` })),
+    ];
+
+    const clearBtn = el("button", { type: "button", class: "btn", text: "Clear" });
+    clearBtn.addEventListener("click", () => {
+      scriptSel.value = "";
+      selectedScript = null;
+      renderCompareCard();
+      redrawAllRadars();
+    });
+
+    const cardEl = el("article", { class: "lineup-card lineup-compare-card", "data-compare-script": selectedScript.name },
+      el("div", { class: "lineup-head" },
+        el("h4", {}, `Compare script: ${selectedScript.name} `, scoreText ? el("span", { class: "small lineup-score", text: scoreText }) : null),
+        el("div", { class: "btn-row" }, clearBtn)
+      ),
+      warnings.length ? el("div", { class: "scripts-warn-row" }, ...warnings) : null,
+      countNote ? el("p", { class: "small lineup-warn", text: countNote }) : null,
+      el("div", { class: "compare-card-body" },
+        el("div", { class: "compare-card-radar" },
+          synergyBadgeEl(radarRes.synergy, radarRes.ascension.qualitativeBadges),
+          renderLineupRadar(radarRes, {
+            showAscension: state.showAsc,
+            overlayScores: null,
+            title: `6-axis radar chart for Windower script ${selectedScript.name}`,
+          })
+        ),
+        el("div", { class: "compare-card-list" },
+          el("ol", { class: "lineup-members" },
+            parsed.trusts.length
+              ? parsed.trusts.map((rawName) => {
+                  const rec = featuresByLower.get(rawName.toLowerCase());
+                  if (!rec) {
+                    return el("li", { class: "role-unknown" },
+                      el("span", { class: "lm-name", text: rawName }),
+                      el("span", { class: "lm-role", text: " unrecognized" })
+                    );
+                  }
+                  const isUnl = !learned.has(rec.id) && !learned.has(rec.name);
+                  return el("li", { class: `role-${String(rec.role).toLowerCase().replace(/[^a-z]+/g, "-")}`, "data-trust": rec.name },
+                    el("span", { class: "lm-name", text: rec.name }),
+                    el("span", { class: "lm-role", text: ` ${rec.role} ${rec.mainJob}/${rec.subJob}${isUnl ? " · unlearned" : ""}` })
+                  );
+                })
+              : [el("li", { class: "small", text: "No input /ma Trust lines found in this script." })]
+          )
+        )
+      )
+    );
+    compareHost.hidden = false;
+    compareHost.replaceChildren(cardEl);
+  }
+
+  function applyScriptsList(doc) {
+    dirInput.value = doc.scripts_dir || "";
+    const files = Array.isArray(doc.files) ? doc.files : [];
+    const prev = scriptSel.value;
+    scriptSel.replaceChildren(
+      el("option", { value: "", text: files.length ? "Select a script to compare…" : "No matching scripts found" }),
+      ...files.map((f) => el("option", {
+        value: f.name,
+        text: `${f.name} (${f.job} · ${f.situation}${f.index > 1 ? " #" + f.index : ""})`,
+      }))
+    );
+    scriptSel.disabled = files.length === 0;
+    const ign = Number(doc.ignored_count) || 0;
+    if (ign > 0) {
+      ignoredNote.textContent = `${ign} ${ign === 1 ? "file" : "files"} ignored (non-standard name)`;
+      ignoredNote.hidden = false;
+    } else {
+      ignoredNote.textContent = "";
+      ignoredNote.hidden = true;
+    }
+    if (prev && files.some((f) => f.name === prev)) scriptSel.value = prev;
+  }
+
+  async function loadScriptsConfig() {
+    try {
+      const res = await fetch("/api/scripts/config", { cache: "no-store", headers: { Accept: "application/json" } });
+      if (!res.ok) return;
+      const doc = await res.json();
+      applyScriptsList(doc);
+    } catch (e) { /* offline / unavailable */ }
+  }
+
+  dirSaveBtn.addEventListener("click", async () => {
+    dirStatus.textContent = "Saving…";
+    try {
+      const res = await fetch("/api/scripts/config", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "X-FFXI-Site": "1" },
+        body: JSON.stringify({ scripts_dir: dirInput.value.trim() }),
+      });
+      const doc = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        dirStatus.textContent = doc.error ? `Error: ${doc.error}` : `Failed (HTTP ${res.status})`;
+        return;
+      }
+      applyScriptsList(doc);
+      dirStatus.textContent = doc.scripts_dir ? `Saved (${doc.files.length} scripts).` : "Cleared.";
+      selectedScript = null;
+      renderCompareCard();
+      redrawAllRadars();
+    } catch (e) {
+      dirStatus.textContent = "Could not save folder.";
+    }
+  });
+
+  scriptSel.addEventListener("change", async () => {
+    const name = scriptSel.value;
+    if (!name) {
+      selectedScript = null;
+      renderCompareCard();
+      redrawAllRadars();
+      return;
+    }
+    try {
+      const res = await fetch(`/api/scripts/file?name=${encodeURIComponent(name)}`, { cache: "no-store", headers: { Accept: "application/json" } });
+      const doc = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        dirStatus.textContent = doc.error ? `Error: ${doc.error}` : `Could not read ${name}`;
+        return;
+      }
+      selectedScript = { name: doc.name, text: doc.text, radarResult: null };
+      renderCompareCard();
+      redrawAllRadars();
+    } catch (e) {
+      dirStatus.textContent = `Could not read ${name}.`;
+    }
+  });
+
+  ascBox.addEventListener("change", () => {
+    state.showAsc = ascBox.checked;
+    redrawAllRadars();
+  });
+
+  overlayBox.addEventListener("change", () => {
+    state.overlayScript = overlayBox.checked;
+    redrawAllRadars();
+  });
+
   async function draw({ keep = false } = {}) {
     if (!keep) swaps.clear();
     state.job = jobSel.value; state.sit = sitSel.value; state.unity = unityBox.checked; state.mode = modeSel.value;
@@ -162,13 +440,15 @@ async function init(host, { rows, char, data, api = {} }) {
     if (!keep) out.replaceChildren(el("p", { class: "empty", text: "Building lineups…" }));
     let eff;
     try { eff = await loadEffectiveWeights(spec.defaults); } catch (e) { note.textContent = "Could not read the scoring weights."; return; }
-    if (mine !== seq) return; // a newer pick is already drawing
-    await new Promise((r) => setTimeout(r, 0)); // let the "Building…" text paint before the search runs
+    if (mine !== seq) return;
+    await new Promise((r) => setTimeout(r, 0));
     const skip = new Set(excluded);
     if (!state.unity) for (const r of pool) if (r.unity_concord) skip.add(r.name);
     const player = status ? playerFromStatus(status, state.job, spec.factors) : null;
     const res = buildLineups(spec, state.job, state.sit, { exclude: [...skip], weights: eff.weights, learned, player, mode: state.mode });
     if (mine !== seq) return;
+    lastCtx = res.c;
+    lastPlayer = player;
     drawLevels(res.c, player);
     modeSel.disabled = !res.c.openField;
     modeLabel.title = res.c.openField ? (FM.modes[state.mode].explain || "") : `${sit.name} is not an open-field situation, so the farming mode does not change its scores.`;
@@ -179,7 +459,11 @@ async function init(host, { rows, char, data, api = {} }) {
     const panel = host.closest(".tabpanel");
     const top = panel ? panel.scrollTop : 0;
     const focus = keep ? captureFocus(host) : null;
-    out.replaceChildren(...(lineups.length ? lineups.map((l, i) => card(l, i + 1, res.c, keep)) : [el("p", { class: "empty", text: "Not enough learned trusts left to fill five legal slots for this job and situation." })]));
+    cardControllers = [];
+    if (selectedScript) renderCompareCard();
+    out.replaceChildren(...(lineups.length
+      ? lineups.map((l, i) => card(l, i + 1, res.c, job, player, keep))
+      : [el("p", { class: "empty", text: "Not enough learned trusts left to fill five legal slots for this job and situation." })]));
     if (keep) { if (panel) panel.scrollTop = top; restoreFocus(focus, host); }
   }
 
@@ -204,7 +488,6 @@ async function init(host, { rows, char, data, api = {} }) {
     return true;
   };
 
-  /** Plain status text: the levels used and what the player's own Refresh counts for. */
   function drawLevels(c, player) {
     const jobName = c.job.job;
     const parts = [];
@@ -238,7 +521,7 @@ async function init(host, { rows, char, data, api = {} }) {
     caveats.hidden = !items.length;
   }
 
-  function card(l, n, c, keep = false) {
+  function card(l, n, c, jobProfile, player, keep = false) {
     const host = el("article", { class: "lineup-card", "data-lineup": String(n) });
     const sitName = sits.find((s) => s.id === state.sit).name;
     const fname = scriptFilename(char?.name || char?.key, state.job, sitName, n);
@@ -249,11 +532,35 @@ async function init(host, { rows, char, data, api = {} }) {
     const saveBtn = el("button", { type: "button", class: "btn primary", "data-act": "save", text: "Save…" });
     copyBtn.addEventListener("click", async () => { status.textContent = (await copyText(script)) ? "Copied." : "Copy failed; select the script and copy it."; });
     saveBtn.addEventListener("click", async () => { status.textContent = await saveText(fname, script); });
-    // swap: one pick out, another learned trust of the same positional category in; the lineup is rescored at once
     const outSel = el("select", { class: "lineup-swap-out", "aria-label": `Lineup ${n}: trust to swap out` });
     const inSel = el("select", { class: "lineup-swap-in", "aria-label": `Lineup ${n}: trust to swap in` });
     const undoBtn = el("button", { type: "button", class: "btn", "data-act": "undo", text: "Undo swaps", hidden: true });
     const change = el("p", { class: "small lineup-change", role: "status", "aria-live": "polite" });
+    const radarBox = el("div", { class: "lineup-radar-box" });
+
+    const drawCardRadar = () => {
+      const recs = cur.picks.map((p) => c.byname.get(p.trust)).filter(Boolean);
+      const radarRes = scoreLineupRadar(recs, {
+        jobProfile,
+        jobCode: state.job,
+        player,
+        synergySpec: spec.synergy,
+        factors: spec.factors,
+        aepDoc,
+        celestiteDoc,
+      });
+      radarBox.replaceChildren(
+        synergyBadgeEl(radarRes.synergy, radarRes.ascension.qualitativeBadges),
+        renderLineupRadar(radarRes, {
+          showAscension: state.showAsc,
+          overlayScores: activeOverlay(),
+          overlayLabel: activeOverlayLabel(),
+          title: `Lineup ${n} 6-axis radar chart`,
+        })
+      );
+    };
+    cardControllers.push({ redrawRadar: drawCardRadar });
+
     const fillIn = () => {
       const names = cur.picks.map((p) => p.trust);
       const opts = swapOptions(c, names, outSel.value);
@@ -300,9 +607,11 @@ async function init(host, { rows, char, data, api = {} }) {
       if (uc.length) lineupNotes.push(`${uc[0]} is a Unity Concord trust and can lapse; untick Allow Unity Concord trusts if yours has.`);
       const community = cur.picks.flatMap((p) => p.drivers).filter((d) => /^(synergy|job synergy|anti-synergy): /.test(d) && prettyDriver(d, spec).text.endsWith("(community practice)"));
       if (community.length) lineupNotes.push("Part of this score rests on community practice, not documented game behavior.");
+      drawCardRadar();
 
       host.replaceChildren(
         el("div", { class: "lineup-head" }, el("h4", {}, `Lineup ${n} `, el("span", { class: "small lineup-score", title: Object.entries(cur.parts).map(([k, v]) => `${words(k)} ${v}`).join(", "), text: `score ${cur.score}` }), swapped ? el("span", { class: "small lineup-was", text: `swapped; suggested ${l.score}` }) : null), el("div", { class: "btn-row" }, copyBtn, saveBtn)),
+        radarBox,
         el("ol", { class: "lineup-members" }, cur.picks.map((p) => {
           const rec = c.byname.get(p.trust);
           return el("li", { class: `role-${String(rec.role).toLowerCase().replace(/[^a-z]+/g, "-")}`, "data-trust": p.trust },
@@ -312,19 +621,20 @@ async function init(host, { rows, char, data, api = {} }) {
         })),
         el("div", { class: "lineup-swap small" }, el("span", { text: "Swap" }), outSel, inSel, undoBtn),
         change,
-        ...(lineupNotes.length ? [el("p", { class: "small lineup-warn", text: lineupNotes.join(" ") })] : []),   // replaceChildren() would print a bare null as text
+        ...(lineupNotes.length ? [el("p", { class: "small lineup-warn", text: lineupNotes.join(" ") })] : []),
         el("pre", { class: "lineup-script", "data-script": "1", text: script }),
-        el("p", { class: "small lineup-fname", text: fname }),
-        status);
+        el("p", { class: "small lineup-fname" }, "Suggested filename: ", el("code", { text: fname }), " ", status)
+      );
     }
     render(null);
     return host;
   }
-  [jobSel, sitSel, modeSel, unityBox, exList].forEach((x) => x.addEventListener("change", () => draw()));
-  draw();
+
+  for (const ctl of [jobSel, sitSel, unityBox, modeSel]) ctl.addEventListener("change", () => draw());
+  exList.addEventListener("change", () => draw());
+  await Promise.all([draw(), loadScriptsConfig()]);
 }
 
-/** Copy to the clipboard; falls back to a hidden textarea where the Clipboard API is not allowed. */
 export async function copyText(text) {
   try {
     if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return true; }
@@ -339,10 +649,6 @@ export async function copyText(text) {
   return ok;
 }
 
-/**
- * Save through the File System Access API (the user picks the folder and name); where that is missing or refused,
- * the browser downloads the file instead. Returns a short status message. No server write is involved.
- */
 export async function saveText(filename, text) {
   if (typeof window.showSaveFilePicker === "function") {
     try {
@@ -353,7 +659,6 @@ export async function saveText(filename, text) {
       return `Saved as ${handle.name || filename}.`;
     } catch (e) {
       if (e && e.name === "AbortError") return "Save cancelled.";
-      // any other failure (blocked picker, no permission): use the download fallback below
     }
   }
   const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));

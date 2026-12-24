@@ -114,7 +114,7 @@ def scenario_real(pw):
         pg.wait_for_selector("#bs-q2", timeout=20000)
         pg.wait_for_timeout(300)
         check("nav has a Battle Stats tab and it is current", pg.locator("nav.site-nav a[aria-current=page]").inner_text() == "Battle Stats")
-        check("version 1.2.0 in the footer", "v1.2.0" in pg.inner_text("footer.foot") if pg.locator("footer.foot").count() else True)
+        check("version 1.3.0 in the footer", "v1.3.0" in pg.inner_text("footer.foot") if pg.locator("footer.foot").count() else True)
         h1 = pg.locator("#bs-q1 .bs-headline").inner_text()
         check("Q1 explains no timestamped fights when log has NULL timestamps", "no timestamped fights" in h1, h1)
         check("Q1 shows skipped NULL-timestamp count chip", pg.locator("#bs-q1-chip-skipped").count() == 1 and "skipped" in pg.locator("#bs-q1-chip-skipped").inner_text())

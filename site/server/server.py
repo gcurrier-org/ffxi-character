@@ -73,13 +73,17 @@ MAGIC = {
 RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
 BAD_CHARS = set('/\\:*?"<>|')
 DATA_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
-SITE_VERSION = "1.2.0"
+SITE_VERSION = "1.3.0"
 MAX_NAME = 100
 MAX_PATH_DEPTH = 8
 MAX_REL_PATH = 200
 # The one file besides notes the site may write: the Lineups scoring weights (edited on the Scoring page).
 WEIGHTS_PATH = "/ref/lineups/weights.json"
 WEIGHTS_SCHEMA = "ffxi-lineups-weights/1"
+
+# Windower trust scripts comparison picker (v1.3.0): strict <character>-<mainjob>-<situation>[-n].txt format.
+SCRIPT_NAME_RE = re.compile(r"^[a-z0-9]+-[a-z0-9]+-[a-z0-9-]+(?:-[2-9]\d*)?\.txt$")
+MAX_SCRIPT_BYTES = 64 * 1024
 MAX_WEIGHTS_BYTES = 64 * 1024
 
 
@@ -235,6 +239,8 @@ def load_config(path=None):
     cfg.setdefault("host", "127.0.0.1")
     cfg.setdefault("port", 8765)
     cfg.setdefault("logDir", default_log_dir(cfg))
+    cfg.setdefault("scriptsDir", "")
+    cfg["_config_path"] = os.path.abspath(path)
     # The reference database (recipes, items). Optional override: "refDb" in config.json, relative to the config file.
     rdb = cfg.get("refDb")
     cfg["refDb"] = os.path.realpath(os.path.join(base, rdb)) if rdb else os.path.join(cfg["webRoot"], "ref", "ref.db")
@@ -645,6 +651,12 @@ class Handler:
             return self.get_battle(path[len("/api/battle-stats/"):], urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query))
         if path == "/api/logs/archive":
             return self.get_logs_archive(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query))
+        if path == "/api/scripts/config":
+            return self.get_scripts_config()
+        if path == "/api/scripts/list":
+            return self.get_scripts_list()
+        if path == "/api/scripts/file":
+            return self.get_scripts_file(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query))
         if path == "/api/characters":
             return self.get_characters_api()
         if path.startswith("/api/character/"):
@@ -808,6 +820,8 @@ class Handler:
         raw = parts.path
         if raw == WEIGHTS_PATH:
             return self.put_weights()
+        if raw == "/api/scripts/config":
+            return self.put_scripts_config()
         if raw.startswith("/api/battle-stats/"):
             return self.put_battle_log(urllib.parse.unquote(raw[len("/api/battle-stats/"):]))
         if not raw.startswith("/api/notes/"):
@@ -825,6 +839,10 @@ class Handler:
             return self.post_ingest_log_batch()
         if raw == "/api/ingest/import-logs":
             return self.post_ingest_import_logs()
+        if raw == "/api/scripts/config":
+            if not self.check_write():
+                return
+            return self.put_scripts_config()
         if raw == "/api/logs/archive/clear":
             if not self.check_write():
                 return
@@ -1689,6 +1707,152 @@ class Handler:
             return self.fail(500, "could not delete")
         return self.send_json(200, {"ok": True, "path": "/".join(segs), "files": removed[0], "folders": removed[1]})
 
+    def _scan_scripts_dir(self):
+        raw = str(self.cfg.get("scriptsDir") or "").strip()
+        if not raw:
+            return {"scripts_dir": "", "exists": False, "files": [], "ignored_count": 0}
+        if "\x00" in raw or not os.path.isdir(raw):
+            return {"scripts_dir": raw, "exists": False, "files": [], "ignored_count": 0}
+        real_dir = os.path.realpath(raw)
+        files = []
+        ignored = 0
+        try:
+            with os.scandir(real_dir) as it:
+                for entry in it:
+                    if entry.is_dir(follow_symlinks=False):
+                        continue
+                    try:
+                        real_entry = os.path.realpath(entry.path)
+                    except OSError:
+                        ignored += 1
+                        continue
+                    if os.path.dirname(real_entry) != real_dir or not os.path.isfile(real_entry):
+                        ignored += 1
+                        continue
+                    name = entry.name
+                    if not SCRIPT_NAME_RE.match(name):
+                        ignored += 1
+                        continue
+                    stem = name[:-4]
+                    parts = stem.split("-")
+                    character = parts[0]
+                    job = parts[1].upper()
+                    rest = parts[2:]
+                    index = 1
+                    if len(rest) >= 2 and re.match(r"^[2-9]\d*$", rest[-1]):
+                        index = int(rest.pop())
+                    situation = "-".join(rest)
+                    try:
+                        size = os.path.getsize(real_entry)
+                    except OSError:
+                        size = 0
+                    files.append({
+                        "name": name,
+                        "character": character,
+                        "job": job,
+                        "situation": situation,
+                        "index": index,
+                        "size": size,
+                    })
+        except OSError:
+            return {"scripts_dir": real_dir, "exists": False, "files": [], "ignored_count": 0}
+        files.sort(key=lambda x: x["name"])
+        return {"scripts_dir": real_dir, "exists": True, "files": files, "ignored_count": ignored}
+
+    def _persist_scripts_dir(self, value):
+        self.cfg["scriptsDir"] = value
+        cfg_path = self.cfg.get("_config_path")
+        if not cfg_path:
+            return
+        target = cfg_path
+        if os.path.basename(target) == "config.default.json":
+            target = os.path.join(os.path.dirname(target), "config.json")
+        doc = {}
+        read_src = target if os.path.isfile(target) else cfg_path
+        try:
+            with open(read_src, encoding="utf-8") as f:
+                loaded = json.load(f)
+                if isinstance(loaded, dict):
+                    doc = loaded
+        except (OSError, ValueError):
+            doc = {}
+        doc["scriptsDir"] = value
+        tmp = target + ".tmp"
+        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(doc, f, indent=2)
+            f.write("\n")
+        os.replace(tmp, target)
+        self.cfg["_config_path"] = target
+
+    def get_scripts_config(self):
+        """GET /api/scripts/config: saved scripts_dir + current listing."""
+        return self.send_json(200, self._scan_scripts_dir())
+
+    def get_scripts_list(self):
+        """GET /api/scripts/list: list strictly compliant Windower trust scripts in scripts_dir."""
+        return self.send_json(200, self._scan_scripts_dir())
+
+    def put_scripts_config(self):
+        """PUT/POST /api/scripts/config: validate and persist scripts_dir (local-only, never creates dirs)."""
+        if self.client_host not in ("127.0.0.1", "::1", "localhost", None, "testclient"):
+            return self.fail(403, "loopback only")
+        try:
+            doc = json.loads(self._raw_body.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            return self.fail(400, "invalid json")
+        if not isinstance(doc, dict) or "scripts_dir" not in doc:
+            return self.fail(400, "missing scripts_dir")
+        raw = doc.get("scripts_dir")
+        if not isinstance(raw, str) or "\x00" in raw:
+            return self.fail(400, "invalid scripts_dir")
+        raw = raw.strip()
+        if not raw:
+            try:
+                self._persist_scripts_dir("")
+            except OSError:
+                return self.fail(500, "could not save config")
+            return self.send_json(200, self._scan_scripts_dir())
+        if not os.path.exists(raw):
+            return self.fail(400, "directory does not exist")
+        if not os.path.isdir(raw):
+            return self.fail(400, "path is not a directory")
+        real_dir = os.path.realpath(raw)
+        try:
+            self._persist_scripts_dir(real_dir)
+        except OSError:
+            return self.fail(500, "could not save config")
+        return self.send_json(200, self._scan_scripts_dir())
+
+    def get_scripts_file(self, qs):
+        """GET /api/scripts/file?name=<filename>: read one validated Windower trust script."""
+        raw_dir = str(self.cfg.get("scriptsDir") or "").strip()
+        if not raw_dir or "\x00" in raw_dir or not os.path.isdir(raw_dir):
+            return self.fail(400, "scripts directory not configured")
+        name = (qs.get("name") or [""])[0]
+        if not isinstance(name, str) or not name:
+            return self.fail(400, "missing script name")
+        if "/" in name or "\\" in name or ".." in name or "\x00" in name or not SCRIPT_NAME_RE.match(name):
+            return self.fail(400, "invalid script filename")
+        real_dir = os.path.realpath(raw_dir)
+        candidate = os.path.join(real_dir, name)
+        real_file = os.path.realpath(candidate)
+        if os.path.dirname(real_file) != real_dir:
+            return self.fail(403, "path escapes scripts directory")
+        if not os.path.isfile(real_file):
+            return self.fail(404, "script not found")
+        try:
+            size = os.path.getsize(real_file)
+        except OSError:
+            return self.fail(404, "script not found")
+        if size > MAX_SCRIPT_BYTES:
+            return self.fail(413, "script file too large")
+        try:
+            with open(real_file, "r", encoding="utf-8", errors="replace") as f:
+                text = f.read()
+        except OSError:
+            return self.fail(500, "could not read script")
+        return self.send_json(200, {"name": name, "text": text, "size": size})
+
     def put_weights(self):
         """PUT /ref/lineups/weights.json: validate, then replace the file in place (atomic rename, no backup)."""
         if self.headers.get("Transfer-Encoding"):
@@ -1837,6 +2001,8 @@ async def _asgi_app(scope, receive, send):
         if cl is not None and str(cl).isdigit():
             if raw_path == WEIGHTS_PATH:
                 limit = MAX_WEIGHTS_BYTES
+            elif raw_path == "/api/scripts/config":
+                limit = 16 * 1024
             elif raw_path.startswith("/api/battle-stats/"):
                 limit = int(cfg.get("maxLogBytes") or 32 * 1024 * 1024)
             else:

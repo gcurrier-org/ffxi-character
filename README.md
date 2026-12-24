@@ -11,7 +11,12 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 **Guides:** [Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Addon](https://github.com/gcurrier-org/ffxi-character/wiki/Addon-Installation), and [Usage](https://github.com/gcurrier-org/ffxi-character/wiki/Site-Usage). Full docs are on the [wiki](https://github.com/gcurrier-org/ffxi-character/wiki).
 
-Current versions: site **1.2.0**, CharacterInfo addon **0.5.0**.
+Current versions: site **1.3.0**, CharacterInfo addon **0.5.0**.
+
+**Trust Lineup Radar Graphs & Windower Script Comparison Picker (site 1.3.0):**
+- **6-axis lineup radar charts + Synergy badge:** Every generated trust lineup card on **Trusts → Lineups** renders a shared `0–100` 6-axis SVG radar (**Survivability**, **Healing & Recovery**, **Buffs & Support**, **Physical Offense**, **Magic Offense & MB**, **Utility & Control**) with deduplicated buffs (e.g. redundant Haste II does not double-count), a **Synergy badge** (documented trust pairs, SC→MB chains, and job reactions), and live redraws whenever you swap a trust in or out.
+- **Optional Ascension & Celestite relative progress layer:** Toggles a teal relative progress layer from captured Alter Ego Points (`0x08E`) and Celestite (`0x08F`) with honest axis mapping (e.g. Healer `Celestite (M. Def.)` boosts Survivability rather than Healing, `Combat Skills +0` adds `0`, non-combat `Special` trusts receive no Celestite, and `Fervor`/`Conceal` display as qualitative badges) plus raw hover readouts. Falls back cleanly to Base-only when Ascension is missing or locked.
+- **Windower script folder picker & Compare script card:** Persist a local Windower scripts folder (`scriptsDir` in `config.json` via `/api/scripts/config`), scan only strictly compliant `<character>-<mainjob>-<situation>[-n].txt` filenames (reporting ignored non-standard files), parse `input /ma "<Trust>" <me>` lines with unlearned/unrecognized warning chips, render a **Compare script** radar card, and optionally overlay the selected script as a dashed outline on top of every lineup card's radar.
 
 **Battle Stats Q1 — Per-mob synced fight timeline (site 1.2.0):**
 - **Per-mob synced timeline (`t = 0:00`):** Battle Stats Q1 now aligns every timestamped fight against a selected enemy to elapsed fight time from first combat event (`t = 0:00`), with adaptive time bins (`5s` for `<2m`, `15s` for `2–5m`, `20s` for `5–10m`, `30s` for `10m+`) averaged by `active_fights(t)`. Fights without timestamps are skipped with an explicit count, and an optional short-kill filter excludes brief outlier kills.
