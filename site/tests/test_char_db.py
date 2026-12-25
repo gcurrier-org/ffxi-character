@@ -398,3 +398,124 @@ class TestPerCharacterDBAndMigrationV110(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLogDedupAndFightSplit(unittest.TestCase):
+    """v1.3.2: live log pushes and file imports of the same lines must count once, in log order."""
+
+    DAY = [
+        "[23:21:47] [CharacterInfo] zone: Escha - Ru'Aun (289)",
+        "[23:21:55] Scratcht starts casting Dia III on the Eschan Il'aern.",
+        "[23:22:00] The Eschan Il'aern hits Scratcht for 164 points of damage.",
+        "[23:22:02] Scratcht hits the Eschan Il'aern for 1500 points of damage.",
+        "[23:22:02] Scratcht hits the Eschan Il'aern for 1500 points of damage.",
+        "[23:22:10] Scratcht defeats the Eschan Il'aern.",
+        "[23:22:30] Scratcht starts casting Dia III on the Eschan Il'aern.",
+        "[23:22:34] Scratcht hits the Eschan Il'aern for 900 points of damage.",
+        "[23:22:50] Scratcht defeats the Eschan Il'aern.",
+        "[23:23:05] Scratcht starts casting Dia III on the Eschan Il'aern.",
+        "[23:23:09] Scratcht hits the Eschan Il'aern for 800 points of damage.",
+        "[23:23:20] Scratcht defeats the Eschan Il'aern.",
+    ]
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="ffxi-dedup-")
+        self.db = char_db.CharacterDB(os.path.join(self.tmp, "Scratcht.db"))
+        self.db.upsert_character("scratcht", name="Scratcht")
+
+    def tearDown(self):
+        self.db.close()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def live(self, lines, name="Scratcht_2026.12.24.log"):
+        return self.db.ingest_log_lines("scratcht", name, [{"text": l} for l in lines], ref=REF, char_name="Scratcht")
+
+    def filed(self, lines, name="Scratcht_2026.12.24.log", size=None):
+        return self.db.ingest_log_lines("scratcht", name, list(lines), ref=REF, char_name="Scratcht",
+                                        base_line_no=1, size_bytes=size)
+
+    def canonical(self, name="Scratcht_2026.12.24.log"):
+        return [r["raw_text"] for r in self.db._canonical_rows_locked("scratcht", name)]
+
+    def fights(self, name="Scratcht_2026.12.24.log"):
+        parsed = self.db.get_parsed_logs("scratcht", ref=REF, names=[name])
+        return parsed[0]["fights"] if parsed else []
+
+    def test_live_then_file_import_counts_each_line_once(self):
+        self.live(self.DAY[:6])
+        self.filed(self.DAY[:6], size=400)
+        self.live(self.DAY[6:])
+        self.filed(self.DAY, size=800)
+        self.assertEqual(self.canonical(), self.DAY)
+        # identical same-second hits are legitimate repeats and stay
+        self.assertEqual(self.canonical().count(self.DAY[3]), 2)
+        fights = self.fights()
+        self.assertEqual([f["kills"] for f in fights], [1, 1, 1])
+        self.assertTrue(all(f["end_ts"] > f["start_ts"] for f in fights))
+
+    def test_file_import_then_live_push_of_same_lines(self):
+        self.filed(self.DAY, size=800)
+        self.live(self.DAY)
+        self.assertEqual(self.canonical(), self.DAY)
+        self.assertEqual(len(self.fights()), 3)
+
+    def test_lines_only_one_path_saw_are_kept(self):
+        # file import saw a line the live push missed (server offline), and vice versa
+        self.live(self.DAY[:3] + self.DAY[4:8])
+        self.filed(self.DAY[:9], size=600)
+        self.assertEqual(self.canonical(), self.DAY[:9])
+
+    def test_restarted_file_after_archive_keeps_order(self):
+        self.live(self.DAY)
+        self.filed(self.DAY, size=800)
+        tail = ["[23:59:44] (Party) hello"]
+        self.live(tail)
+        self.filed(tail, size=30)  # new file of the same name, line numbers start again at 1
+        self.assertEqual(self.canonical(), self.DAY + tail)
+
+    def test_existing_duplicated_db_is_repaired_on_read(self):
+        # simulate rows written by v1.3.1: both copies stored, fights built in line_no order
+        self.live(self.DAY[:6])
+        self.filed(self.DAY[:6], size=400)
+        self.live(self.DAY[6:])
+        self.filed(self.DAY, size=800)
+        stored = self.db._conn.execute("SELECT COUNT(*) FROM log_events").fetchone()[0]
+        self.assertGreater(stored, len(self.DAY))
+        rows = self.db._conn.execute("SELECT raw_text FROM log_events ORDER BY line_no, id").fetchall()
+        bad = battle_stats.parse_log("\n".join(r[0] for r in rows), "Scratcht", REF)
+        self.db._conn.execute("DELETE FROM fights")
+        self.db._conn.commit()
+        self.db._dup_repaired = False
+        fights = self.fights()
+        self.assertEqual([f["kills"] for f in fights], [1, 1, 1])
+        self.assertFalse(any(f["kills"] == 0 and f["combat_events"] <= 1 for f in fights))
+        self.assertGreaterEqual(len(bad["fights"]), 1)
+        lc = self.db._conn.execute("SELECT line_count FROM ingested_logs").fetchone()[0]
+        self.assertEqual(lc, len(self.DAY))
+
+    def test_size_and_archived_path_survive_small_later_chunk(self):
+        self.filed(self.DAY, size=225589)
+        self.db._conn.execute("UPDATE ingested_logs SET archived_path = 'Scratcht_2026.12.24.log'")
+        self.db._conn.commit()
+        self.live(["[23:59:44] (Party) hello"])
+        self.filed(["[23:59:44] (Party) hello"], size=35)
+        row = self.db._conn.execute("SELECT size_bytes, archived_path FROM ingested_logs").fetchone()
+        self.assertEqual(row[0], 225589 + 35)
+        # re-importing the same tiny chunk adds nothing new and does not grow the size
+        self.filed(["[23:59:44] (Party) hello"], size=35)
+        row = self.db._conn.execute("SELECT size_bytes FROM ingested_logs").fetchone()
+        self.assertEqual(row[0], 225589 + 35)
+
+    def test_timeline_includes_both_days_and_no_duplicate_markers(self):
+        self.live(self.DAY)
+        self.filed(self.DAY, size=800)
+        d23 = [l.replace("[23:", "[22:") for l in self.DAY[1:]]
+        self.filed(d23, name="Scratcht_2026.12.23.log", size=500)
+        parsed = self.db.get_parsed_logs("scratcht", ref=REF)
+        le = self.db.get_timeline_log_events("scratcht")
+        tl = battle_stats.build_timeline(parsed, "Scratcht", REF, enemy="Eschan Il'aern", log_events_by_file=le)
+        self.assertEqual(tl["summary"]["included_fights"], 6)
+        area = battle_stats.build_timeline(parsed, "Scratcht", REF, enemy="Eschan Il'aern", log_events_by_file=le,
+                                           enc="area:Escha - Ru'Aun")
+        # the 12.23 log records no zone, so an Escha - Ru'Aun area filter only sees 12.24
+        self.assertEqual(area["summary"]["included_fights"], 3)

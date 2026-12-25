@@ -11,7 +11,13 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 **Guides:** [Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Addon](https://github.com/gcurrier-org/ffxi-character/wiki/Addon-Installation), and [Usage](https://github.com/gcurrier-org/ffxi-character/wiki/Site-Usage). Full docs are on the [wiki](https://github.com/gcurrier-org/ffxi-character/wiki).
 
-Current versions: site **1.3.1**, CharacterInfo addon **0.5.0**.
+Current versions: site **1.3.2**, CharacterInfo addon **0.5.0**.
+
+**Battle Stats log deduplication & fight splitting (site 1.3.2):**
+- CharacterInfo pushes each log line live (`POST /api/ingest/log-batch`) and also writes it to `<Name>-data/logs/<Name>_YYYY.MM.DD.log`. Battle Stats reads import a pending log file without archiving it, so the same lines were stored a second time under different line numbers. Ordering by line number then interleaved the two copies: timestamps went backwards, several kills were merged into one long fight, and stray one-event fragments appeared (the `Eschan Il'aern` synced timeline showed one 16:45 fight).
+- Battle Stats now reads each log once, in log order, by aligning the live-pushed copy with the file-imported copy. Lines only one copy has are kept, and identical repeated lines inside one copy (same-second multi-hits, repeated NPC lines) stay repeated. Databases that already contain the doubled lines are repaired automatically the first time Battle Stats reads them: derived fights are rebuilt and the stored line count is corrected. The raw stored lines are left in place, and no re-import is needed.
+- When a day's log is archived and the addon starts a new file with the same name (archived as `<name> (2).log`), the recorded size no longer drops to the size of that small later file, and the recorded archive name stays the first archived file.
+- Encounter filter note: logs that never recorded a zone (for example a log started mid-session, before any `=== Area: ... ===` or `[CharacterInfo] zone:` line) are listed as "Zone not recorded in the log". Choosing an area such as `Escha - Ru'Aun` therefore leaves those fights out; choose **All** encounters to include them.
 
 **Compare script picker filter (site 1.3.1):**
 - The **Trusts → Lineups** Compare script dropdown lists only the active character's trust scripts: `<character>-<job>-<situation>[-n].txt`, where `<character>` is the active character and `<job>` is one of the 22 three-letter FFXI job abbreviations (`war`, `mnk`, `whm`, `blm`, `rdm`, `thf`, `pld`, `drk`, `bst`, `brd`, `rng`, `sam`, `nin`, `drg`, `smn`, `blu`, `cor`, `pup`, `dnc`, `sch`, `geo`, `run`). Scripts for every job of that character stay selectable, whatever the current main job. The page passes the active character as `?character=<key>` to `/api/scripts/list` (optional; when omitted, the job-code and content checks still apply, and an invalid value is rejected with HTTP 400).
