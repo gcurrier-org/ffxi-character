@@ -99,7 +99,7 @@ def main():
             pg.wait_for_selector("#builder", timeout=15000)
             pg.wait_for_selector("#cb-slot-1", timeout=15000)
 
-            check("footer shows v1.4.0", "v1.4.0" in pg.locator("footer.foot").inner_text())
+            check("footer shows v1.4.1", "v1.4.1" in pg.locator("footer.foot").inner_text())
             check("pinned You slot present", pg.locator("[data-party-slot='you']").count() == 1)
             role_opts = pg.locator("#cb-your-role option").all_inner_texts()
             check("Your role offers all 6 roles including Support", len(role_opts) == 6 and "Support" in role_opts, str(role_opts))

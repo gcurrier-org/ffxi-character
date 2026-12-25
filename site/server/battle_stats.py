@@ -411,6 +411,8 @@ def parse_log(text, char, ref=None, file_name="", file_date=None):
             continue
         if P_BF_CLEAR.match(a):
             close_fight()
+            if state["bf"] is None:
+                _recover_mid_entry_feared(st, state)
             state["bf"] = None
             continue
         if P_BANTER.match(a):
@@ -751,6 +753,49 @@ def _cast_result(st, state, add, party, ts, ln, x, spell, b):
             add("enf", ts, ln, a=x, e=y, nm=spell, out="land")
         return
     return
+
+
+# ★One to Be Feared (High-Tier Mission Battlefield, Sealion's Den) is fought against Omega and then Ultima.
+# Sources: https://ffxiclopedia.fandom.com/wiki/%E2%98%85One_to_be_Feared (Zone: Sealion's Den; Enemies: Omega, Ultima)
+# and the recorded runs whose log contains "Entering the battlefield for ★One to Be Feared!".
+FEARED_BF_NAME = "★One to Be Feared"
+FEARED_BF_AREA = "Sealion's Den"
+
+
+def _recover_mid_entry_feared(st, state):
+    """Group Omega then Ultima as ★One to Be Feared when the entry banner was not logged.
+
+    When chat logging starts after the party has already entered the battlefield, the
+    "Entering the battlefield for ..." line is missing, so the defeat of Omega closes its
+    fight and Ultima becomes a separate named-enemy fight. The clear line still arrives.
+    Only the conservative case is merged: no battlefield name is known, the zone is
+    Sealion's Den or was never recorded, and the last two fights of this zone are an
+    Omega-only fight followed by an Ultima-only fight, closed by this clear line.
+    """
+    if state["area"] not in (None, FEARED_BF_AREA):
+        return
+    fights = st.fights
+    if len(fights) < 2:
+        return
+    first, second = fights[-2], fights[-1]
+    if first["bf"] or second["bf"]:
+        return
+    if first["area_n"] != state["area_n"] or second["area_n"] != state["area_n"]:
+        return
+    if first["area"] != state["area"] or second["area"] != state["area"]:
+        return
+    if set(first["enemies"]) != {"Omega"} or set(second["enemies"]) != {"Ultima"}:
+        return
+    for e in st.events:
+        if e.get("f") == second["id"]:
+            e["f"] = first["id"]
+    first["enemies"].update(second["enemies"])
+    first["last_i"] = max(first["last_i"], second["last_i"])
+    first["bf"] = FEARED_BF_NAME
+    first["closed"] = True
+    fights.pop()
+    if state["fight"] is second:
+        state["fight"] = first
 
 
 def _finish_fights(st, ev, has_ts):

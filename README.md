@@ -11,7 +11,12 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 **Guides:** [Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Addon](https://github.com/gcurrier-org/ffxi-character/wiki/Addon-Installation), and [Usage](https://github.com/gcurrier-org/ffxi-character/wiki/Site-Usage). Full docs are on the [wiki](https://github.com/gcurrier-org/ffxi-character/wiki).
 
-Current versions: site **1.4.0**, CharacterInfo addon **0.5.0**.
+Current versions: site **1.4.1**, CharacterInfo addon **0.5.0**.
+
+**Battle Stats mid-battlefield grouping (site 1.4.1):**
+- When chat logging is turned on after the party has already entered ★One to Be Feared, the `Entering the battlefield for ...` line is missing. Omega and Ultima were then stored as two separate named-enemy fights, even though the log still ends with `Battlefield clear time:`. If no battlefield name is known, the zone is Sealion's Den or was not recorded, and the last two fights before that clear line are an Omega-only fight followed by an Ultima-only fight, they are grouped as one ★One to Be Feared battlefield fight. Runs that logged the entry banner are unchanged. (★One to Be Feared is fought in Sealion's Den against Omega and Ultima: [FFXIclopedia](https://ffxiclopedia.fandom.com/wiki/%E2%98%85One_to_be_Feared).)
+- The first Battle Stats read rebuilds the derived fights of every stored log once, so runs already saved by an earlier site version are regrouped. Raw stored log lines are not changed, and no re-import is needed.
+- Log lines from 2026-12-25 were checked for duplicates. The raw `log_events` table keeps both the live-pushed copy and the file-imported copy, and the live copy's line numbers are 5 higher because four earlier lines from 00:00–00:01 were logged before the day's file was started again at 13:04. Battle Stats reads the canonical sequence, which keeps each of those lines once and keeps the game's three `Battlefield clear time:` lines. No deduplication change was needed.
 
 **Custom Lineup Builder, Windower script export & Battle Stats Q1/Q2 refinements (site 1.4.0):**
 - **Custom Lineup Builder (Trusts → Lineups):** Build, preview, save, edit, delete, and export custom 5-trust lineups. The party list mirrors the in-game party order: a pinned top **You** slot (Party Slot 1 — never consumes a trust slot) with a **Your role** selector covering all 6 combat roles (`Tank`, `Melee`, `Ranged`, `Offensive Caster / Magic`, `Healer`, `Support`), followed by 5 Trust slots in summon order (`1st` through `5th`) with role-grouped learned-trust dropdowns, duplicate prevention, and accessible Up/Down reorder buttons.
