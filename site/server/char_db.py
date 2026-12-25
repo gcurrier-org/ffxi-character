@@ -1086,10 +1086,10 @@ class CharacterDB:
         return canonical_log_rows(character_key, source_file, rows)
 
     def repair_duplicated_logs(self, character_key=None, ref=None):
-        """Rebuild derived fights for logs whose stored lines are duplicated or out of order
-        (live pushes plus file imports of the same lines). Raw log_events rows are kept as stored;
-        reads use the canonical sequence. Also corrects line_count to the canonical line count.
-        Returns the number of source files rebuilt."""
+        """Rebuild derived fights from the canonical (deduplicated, log-ordered) lines of every log.
+        Raw log_events rows are kept as stored; reads use the canonical sequence. Also corrects
+        line_count to the canonical line count. Runs once per process on the first Battle Stats read,
+        so fights stored by an earlier parser are refreshed. Returns the number of source files rebuilt."""
         rebuilt = 0
         with self._lock:
             if character_key:
@@ -1103,14 +1103,10 @@ class CharacterDB:
                 ).fetchall()
             for lr in logs:
                 ck, sf = lr["character_key"], lr["source_file"]
-                stored = self._conn.execute(
-                    "SELECT COUNT(*) AS n FROM log_events WHERE character_key = ? AND source_file = ?", (ck, sf)
-                ).fetchone()["n"]
                 canon = self._canonical_rows_locked(ck, sf)
-                if len(canon) == int(stored) and int(lr["line_count"]) == len(canon):
-                    by_ln = [r["id"] for r in sorted(canon, key=lambda r: (int(r["line_no"]), int(r["id"])))]
-                    if by_ln == [r["id"] for r in canon]:
-                        continue
+                # Derived fights are rebuilt for every log once per process, not only for duplicated
+                # logs, so a parser change (site 1.4.1 mid-battlefield grouping) is applied to fights
+                # that were stored by an earlier site version. Raw log_events rows are not changed.
                 ch = self.get_character(ck)
                 cname = ch["name"] if ch else ck
                 date_str = lr["log_date"] or battle_stats.log_date_from_name(sf)
