@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  fmtInt, fmtPct, fmtClock, fmtDur, plural, joinNames, xLabel, whereText, syncText, q1Conclusion, curveGeometry, pathOf, areaOf, niceMax, tickIndexes,
+  fmtInt, fmtPct, fmtClock, fmtDur, plural, joinNames, xLabel, whereText, syncText, q1Conclusion, curveGeometry, pathOf, areaOf, niceMax, tickIndexes, timelineTickIndexes, q2EnemySummary,
   q2Conclusion, q2Intro, q3Leader, q3Overview, q4Conclusion, reliability, q5Conclusion, encounterGroups, encounterText, fightText, logPrecheck, buildQuery, fmtElapsed, timelineEnemyOptionText, dotHeatClass, dotLabel, timelineGeometry, q1TimelineConclusion, formatBinReadout, TIMESTAMP_TIP,
 } from '../web/js/lib/battle_stats.js';
 
@@ -242,4 +242,43 @@ test('v1.2.0 Q1 timeline helpers format elapsed times, heat classes, labels, and
   assert.match(cEmpty.lines[0], /5 fights skipped/);
   const r = formatBinReadout({ t_start: 15, t_end: 20, active_fights: 10, party_total: 1500, physical: 900, magical: 400, addl: 100, sc: 100, enemy: 200, mb_count: 1, mb_avg: 400, mb: [{ actor: 'Scratcht', ability: 'Blizzard IV', value: 400, t: 17 }], sc_count: 0, sc_events: [] });
   assert.match(r, /0:15–0:20.*10 active fights.*MB \(1, avg 400\): Scratcht Blizzard IV 400 @0:17/);
+});
+
+test("v1.4.0 timelineTickIndexes preserves 0:20 on 5s bins and keeps uniform strides", () => {
+  // 0:00..0:45 (10 buckets of 5s) -> index 4 is 0:20, must NOT be skipped
+  const t10 = timelineTickIndexes(10, 12);
+  assert.deepEqual(t10, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.ok(t10.includes(4), "0:20 bucket (index 4) must be included");
+  // 15s, 20s, 30s bin counts > 12 -> strictly uniform stride
+  for (const n of [16, 20, 25, 30]) {
+    const idxs = timelineTickIndexes(n, 12);
+    assert.ok(idxs.length <= 12 && idxs[0] === 0);
+    const step = idxs[1] - idxs[0];
+    for (let i = 1; i < idxs.length; i++) assert.equal(idxs[i] - idxs[i - 1], step);
+  }
+});
+
+test("v1.4.0 q2EnemySummary is descriptive, never recommends, and reports skipped untimestamped fights", () => {
+  const one = q2EnemySummary({
+    enemy: "Eschan Il'aern",
+    metric: "seconds per kill",
+    skipped_no_ts: 29,
+    lineups: [{ trusts: ["Valaineral", "Apururu (UC)"], fights: 32, kills: 32, median_secs_per_kill: 35, secs_per_kill: 32.7, taken_per_kill: 1200, deaths: 0 }],
+  });
+  assert.equal(one.heading, "Lineup results vs. Eschan Il'aern");
+  assert.match(one.headline, /Only 1 lineup recorded against this enemy/);
+  assert.ok(one.lines.some((l) => l.includes("29 fights without timestamps skipped")));
+  assert.equal(/works best|would have been/i.test(one.headline), false);
+
+  const two = q2EnemySummary({
+    enemy: "Eschan Il'aern",
+    metric: "seconds per kill",
+    skipped_no_ts: 0,
+    lineups: [
+      { trusts: ["Valaineral", "Zeid II"], fights: 10, kills: 10, median_secs_per_kill: 28, secs_per_kill: 29, taken_per_kill: 900, deaths: 0 },
+      { trusts: ["Mnejing", "Cherukiki"], fights: 8, kills: 8, median_secs_per_kill: 36, secs_per_kill: 37, taken_per_kill: 1100, deaths: 1 },
+    ],
+  });
+  assert.match(two.headline, /In your logs, Valaineral and Zeid II had a median kill time 8s faster than Mnejing and Cherukiki across 18 fights/);
+  assert.equal(/works best|would have been/i.test(two.headline), false);
 });

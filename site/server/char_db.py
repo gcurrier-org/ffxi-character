@@ -26,7 +26,7 @@ import threading
 
 import battle_stats
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 SECTION_NAMES = {
     "abilities", "alter_ego_points", "celestite", "currencies", "equipment",
@@ -623,6 +623,33 @@ class CharacterDB:
             c.execute(
                 "INSERT INTO schema_version (version, applied_at) VALUES (?, ?)",
                 (1, _utc_now()),
+            )
+            c.commit()
+            cur = 1
+        if cur < 2:
+            c.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS custom_lineups (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    character_key TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    job TEXT NOT NULL,
+                    slug TEXT NOT NULL,
+                    your_role TEXT NOT NULL,
+                    trusts_json TEXT NOT NULL,
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE UNIQUE INDEX IF NOT EXISTS idx_custom_lineups_char_job_slug
+                    ON custom_lineups (character_key, job, slug);
+                CREATE INDEX IF NOT EXISTS idx_custom_lineups_char
+                    ON custom_lineups (character_key, updated_at DESC);
+                """
+            )
+            c.execute(
+                "INSERT INTO schema_version (version, applied_at) VALUES (?, ?)",
+                (2, _utc_now()),
             )
             c.commit()
 
@@ -1339,6 +1366,127 @@ class CharacterDB:
             return grouped
 
     # -------------------------------------------------------------- disk import + archiving
+    # --------------------------------------------------------- custom_lineups
+    @staticmethod
+    def _row_to_custom_lineup(row):
+        try:
+            trusts = json.loads(row["trusts_json"])
+        except Exception:
+            trusts = []
+        if not isinstance(trusts, list):
+            trusts = []
+        return {
+            "id": int(row["id"]),
+            "character_key": row["character_key"],
+            "name": row["name"],
+            "job": row["job"],
+            "slug": row["slug"],
+            "your_role": row["your_role"],
+            "trusts": trusts,
+            "notes": row["notes"] or "",
+            "created_at": row["created_at"],
+            "updated_at": row["updated_at"],
+        }
+
+    def list_custom_lineups(self, character_key):
+        ckey = (character_key or "").strip().lower()
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT id, character_key, name, job, slug, your_role, trusts_json, notes, created_at, updated_at
+                FROM custom_lineups
+                WHERE character_key = ?
+                ORDER BY updated_at DESC, id DESC
+                """,
+                (ckey,),
+            ).fetchall()
+            return [self._row_to_custom_lineup(r) for r in rows]
+
+    def get_custom_lineup(self, character_key, lineup_id):
+        ckey = (character_key or "").strip().lower()
+        with self._lock:
+            row = self._conn.execute(
+                """
+                SELECT id, character_key, name, job, slug, your_role, trusts_json, notes, created_at, updated_at
+                FROM custom_lineups
+                WHERE character_key = ? AND id = ?
+                """,
+                (ckey, int(lineup_id)),
+            ).fetchone()
+            return self._row_to_custom_lineup(row) if row else None
+
+    def create_custom_lineup(self, character_key, name, job, slug, your_role, trusts, notes=""):
+        ckey = (character_key or "").strip().lower()
+        if not valid_character_key(ckey):
+            raise ValueError("invalid character_key")
+        now = _utc_now()
+        trusts_s = json.dumps(list(trusts), ensure_ascii=False)
+        with self._lock:
+            try:
+                cur = self._conn.execute(
+                    """
+                    INSERT INTO custom_lineups
+                        (character_key, name, job, slug, your_role, trusts_json, notes, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (ckey, name, job, slug, your_role, trusts_s, notes or "", now, now),
+                )
+                self._conn.commit()
+            except sqlite3.IntegrityError as exc:
+                self._conn.rollback()
+                raise ValueError("duplicate custom lineup slug for this job") from exc
+            row = self._conn.execute(
+                """
+                SELECT id, character_key, name, job, slug, your_role, trusts_json, notes, created_at, updated_at
+                FROM custom_lineups WHERE id = ?
+                """,
+                (cur.lastrowid,),
+            ).fetchone()
+            return self._row_to_custom_lineup(row)
+
+    def update_custom_lineup(self, character_key, lineup_id, name, job, slug, your_role, trusts, notes=""):
+        ckey = (character_key or "").strip().lower()
+        now = _utc_now()
+        trusts_s = json.dumps(list(trusts), ensure_ascii=False)
+        with self._lock:
+            exists = self._conn.execute(
+                "SELECT id FROM custom_lineups WHERE character_key = ? AND id = ?",
+                (ckey, int(lineup_id)),
+            ).fetchone()
+            if not exists:
+                return None
+            try:
+                self._conn.execute(
+                    """
+                    UPDATE custom_lineups
+                    SET name = ?, job = ?, slug = ?, your_role = ?, trusts_json = ?, notes = ?, updated_at = ?
+                    WHERE character_key = ? AND id = ?
+                    """,
+                    (name, job, slug, your_role, trusts_s, notes or "", now, ckey, int(lineup_id)),
+                )
+                self._conn.commit()
+            except sqlite3.IntegrityError as exc:
+                self._conn.rollback()
+                raise ValueError("duplicate custom lineup slug for this job") from exc
+            row = self._conn.execute(
+                """
+                SELECT id, character_key, name, job, slug, your_role, trusts_json, notes, created_at, updated_at
+                FROM custom_lineups WHERE character_key = ? AND id = ?
+                """,
+                (ckey, int(lineup_id)),
+            ).fetchone()
+            return self._row_to_custom_lineup(row) if row else None
+
+    def delete_custom_lineup(self, character_key, lineup_id):
+        ckey = (character_key or "").strip().lower()
+        with self._lock:
+            cur = self._conn.execute(
+                "DELETE FROM custom_lineups WHERE character_key = ? AND id = ?",
+                (ckey, int(lineup_id)),
+            )
+            self._conn.commit()
+            return cur.rowcount > 0
+
     def import_character_dir(self, character_key, data_dir, ref=None, char_info=None, archive_logs=True):
         """Idempotently import all *.json, bags/*.json, and logs/*.log from a character's data dir.
         Once a .log file is fully committed into SQLite with 0 errors and archive_logs=True,
@@ -1894,6 +2042,33 @@ class CharacterDBManager:
     def rebuild_fights(self, character_key, source_file, ref=None, char_name=None):
         db = self.get_db(character_key, create=False)
         return db.rebuild_fights(character_key.strip().lower(), source_file, ref=ref, char_name=char_name) if db else 0
+
+    def list_custom_lineups(self, character_key):
+        ckey = character_key.strip().lower()
+        db = self.get_db(ckey, create=False)
+        return db.list_custom_lineups(ckey) if db else []
+
+    def get_custom_lineup(self, character_key, lineup_id):
+        ckey = character_key.strip().lower()
+        db = self.get_db(ckey, create=False)
+        return db.get_custom_lineup(ckey, lineup_id) if db else None
+
+    def create_custom_lineup(self, character_key, name, job, slug, your_role, trusts, notes=""):
+        ckey = character_key.strip().lower()
+        db = self.get_db(ckey, create=False)
+        if not db:
+            raise LookupError("unknown character")
+        return db.create_custom_lineup(ckey, name, job, slug, your_role, trusts, notes=notes)
+
+    def update_custom_lineup(self, character_key, lineup_id, name, job, slug, your_role, trusts, notes=""):
+        ckey = character_key.strip().lower()
+        db = self.get_db(ckey, create=False)
+        return db.update_custom_lineup(ckey, lineup_id, name, job, slug, your_role, trusts, notes=notes) if db else None
+
+    def delete_custom_lineup(self, character_key, lineup_id):
+        ckey = character_key.strip().lower()
+        db = self.get_db(ckey, create=False)
+        return db.delete_custom_lineup(ckey, lineup_id) if db else False
 
     def get_revision(self, character_key):
         db = self.get_db(character_key, create=False)

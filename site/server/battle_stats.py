@@ -867,7 +867,7 @@ def _rnd(x, d=1):
     return None if x is None else round(x, d)
 
 
-def build_stats(logs, char, ref=None, enc="all"):
+def build_stats(logs, char, ref=None, enc="all", enemy=None):
     """logs: parsed logs (already ordered and filtered by the caller; each may carry 'job'). enc: 'all' | 'area:<name>' | 'bf:<name>' | 'enemy:<name>'.
     Returns the full payload: summary, encounters, fights (for the Q1 picker) and q2..q5. Q1 comes from build_curve()."""
     sel = _select(logs, enc)
@@ -879,7 +879,7 @@ def build_stats(logs, char, ref=None, enc="all"):
     evs = sel["events"]                    # [(log, event, fight)]
     out["summary"] = _summary(fl, evs, ref, logs)
     out["fights"] = [_fight_row(lg, f, i) for i, (lg, f) in enumerate(fl)]
-    out["q2"] = _q2(fl, evs, char, ref)
+    out["q2"] = _q2(fl, evs, char, ref, enemy=enemy)
     out["q3"] = _q3(fl, evs, char, ref)
     out["q4"] = _q4(fl, evs, char, ref)
     out["q5"] = _q5(fl, evs, ref)
@@ -1589,6 +1589,7 @@ def build_timeline(logs, char, ref=None, enemy=None, min_dur=0, log_events_by_fi
             "sc_count": total_sc,
             "sc_avg": _rnd(sum(all_sc_vals) / len(all_sc_vals), 1) if all_sc_vals else 0,
         },
+        "q2": _q2(sel["fights"], sel["events"], char, ref, enemy=chosen_rec["name"]),
     }
 
 
@@ -1676,12 +1677,82 @@ def _member_stats(events, ref):
     return M
 
 
-# ---------------- Q2: trust lineup synergy
-def _q2(fl, evs, char, ref):
+# ---------------- Q2: lineup results (v1.4.0: per-enemy, timestamped-only when available, descriptive)
+def _build_lineup_entry(key, rr, ck, char, ref):
+    allev = [e for r in rr for e in r["events"]]
+    M = _member_stats(allev, ref)
+    tot_dmg = sum(m["dmg"] for m in M.values())
+    members = []
+    for name, m in sorted(M.items(), key=lambda kv: -kv[1]["dmg"]):
+        is_char = pkey(name) == ck
+        if not is_char and dname(name, ref) not in key:
+            continue
+        faced = m["melee_hits"] + m["avoided"]
+        tref = _trust_of(name, ref, rr[0]["lg"].get("summoned"))
+        members.append({
+            "name": dname(name, ref), "is_char": is_char,
+            "job": _lineup_char_job(rr) if is_char else _job_of(name, rr[0]["lg"], rr[0]["f"], char, ref),
+            "ref_role": tref["role"] if tref else None, "leads": [], "dmg": m["dmg"],
+            "dmg_pct": _rnd(100.0 * m["dmg"] / tot_dmg) if tot_dmg else 0,
+            "taken": m["taken"], "avoided": m["avoided"], "faced": faced,
+            "healed": m["healed"], "heal_casts": m["heal_casts"], "support": m["support"],
+            "ws": m["ws"], "sc": m["sc"], "mb": m["mb"], "removals": m["removals"],
+        })
+    if len(members) >= 2:
+        for fld, text in (
+            ("dmg", "most damage"),
+            ("taken", "drew the most damage"),
+            ("healed", "most healing"),
+            ("support", "most buffs and debuffs"),
+            ("ws", "most weapon skills"),
+        ):
+            top = max(members, key=lambda x: x[fld])
+            if top[fld] > 0 and sum(1 for x in members if x[fld] == top[fld]) == 1:
+                top["leads"].append(text)
+    paces = [r["pace"] for r in rr if r["pace"] is not None]
+    secs = [r["secs"] for r in rr if r["secs"] is not None]
+    nk = sum(r["kills"] for r in rr)
+    deaths = sum(r["deaths"] for r in rr)
+    return {
+        "trusts": list(key),
+        "fights": len(rr),
+        "kills": nk,
+        "pace": _rnd(sum(paces) / len(paces)) if paces else None,
+        "secs_per_kill": _rnd(sum(secs) / len(secs)) if secs else None,
+        "median_secs_per_kill": _rnd(_median(secs)) if secs else None,
+        "taken_per_kill": _rnd(sum(r["taken"] for r in rr) / max(nk, 1), 0),
+        "dmg_per_kill": _rnd(sum(r["f"]["party_dmg"] for r in rr) / max(nk, 1), 0),
+        "deaths": deaths,
+        "enemies": [e for e, _ in collections.Counter(en for r in rr for en in r["f"]["enemies"]).most_common(4)],
+        "members": members,
+    }
+
+
+def _q2(fl, evs, char, ref, enemy=None):
     byf = _by_fight(evs)
-    rows = []
     ck = pkey(char)
+    enemy_key = clean_target_name(enemy).lower() if enemy else None
+    enemy_label = None
+
+    filtered_fl = []
     for lg, f in fl:
+        if enemy_key:
+            matched = None
+            for en in f.get("enemies") or []:
+                if clean_target_name(en).lower() == enemy_key:
+                    matched = en
+                    break
+            if not matched:
+                continue
+            if enemy_label is None:
+                enemy_label = matched
+        filtered_fl.append((lg, f))
+
+    if enemy_key and enemy_label is None:
+        enemy_label = enemy
+
+    all_rows = []
+    for lg, f in filtered_fl:
         evf = byf.get(f["uid"], [])
         if isinstance(f.get("trusts"), list):
             trusts = sorted(set(f["trusts"]))
@@ -1689,56 +1760,47 @@ def _q2(fl, evs, char, ref):
             pres = _present(evf, char)
             trusts = sorted({dname(n, ref) for n, c in pres.items() if pkey(n) != ck and c >= MIN_PRESENT})
         kills = max(f["kills"], 0)
+        if not kills:
+            continue
         taken = f["enemy_dmg"]
         dur = (f["end_ts"] - f["start_ts"]) if (f["start_ts"] is not None and f["end_ts"] is not None) else None
-        rows.append({"f": f, "lg": lg, "trusts": trusts, "kills": kills, "pace": f["combat_events"] / max(kills, 1) if kills else None,
-                     "secs": (dur / max(kills, 1)) if (dur is not None and kills) else None, "taken": taken, "events": evf})
+        deaths = sum(1 for e in evf if e.get("k") == "ko")
+        all_rows.append({
+            "f": f, "lg": lg, "trusts": trusts, "kills": kills,
+            "pace": f["combat_events"] / max(kills, 1),
+            "secs": (dur / max(kills, 1)) if dur is not None else None,
+            "taken": taken, "deaths": deaths, "events": evf,
+        })
+
+    timed_rows = [r for r in all_rows if r["secs"] is not None]
+    untimed_rows = [r for r in all_rows if r["secs"] is None]
+    # v1.4.0: use timestamped fights whenever at least one fight has timestamps;
+    # only fall back to battle events per kill if zero fights have timestamps.
+    if timed_rows:
+        use_time = True
+        rows = timed_rows
+        skipped_no_ts = len(untimed_rows)
+    else:
+        use_time = False
+        rows = all_rows
+        skipped_no_ts = 0
+
+    sort_key = (
+        (lambda x: (x["median_secs_per_kill"] if x["median_secs_per_kill"] is not None else 1e9, -x["fights"], x["taken_per_kill"]))
+        if use_time
+        else (lambda x: (x["pace"] if x["pace"] is not None else 1e9, -x["fights"], x["taken_per_kill"]))
+    )
+
     tiers = []
-    use_time = bool(rows) and all(r["secs"] is not None for r in rows if r["kills"])
     for tier in TIER_ORDER:
-        tr = [r for r in rows if r["f"]["tier"] == tier and r["kills"]]
+        tr = [r for r in rows if r["f"]["tier"] == tier]
         if not tr:
             continue
         lin = collections.defaultdict(list)
         for r in tr:
             lin[tuple(r["trusts"])].append(r)
-        lineups = []
-        for key, rr in lin.items():
-            allev = [e for r in rr for e in r["events"]]
-            M = _member_stats(allev, ref)
-            tot_dmg = sum(m["dmg"] for m in M.values())
-            members = []
-            for name, m in sorted(M.items(), key=lambda kv: -kv[1]["dmg"]):
-                is_char = pkey(name) == ck
-                if not is_char and dname(name, ref) not in key:
-                    continue
-                faced = m["melee_hits"] + m["avoided"]
-                tref = _trust_of(name, ref, rr[0]["lg"].get("summoned"))
-                members.append({"name": dname(name, ref), "is_char": is_char, "job": _lineup_char_job(rr) if is_char else _job_of(name, rr[0]["lg"], rr[0]["f"], char, ref),
-                                "ref_role": tref["role"] if tref else None, "leads": [], "dmg": m["dmg"],
-                                "dmg_pct": _rnd(100.0 * m["dmg"] / tot_dmg) if tot_dmg else 0, "taken": m["taken"], "avoided": m["avoided"],
-                                "faced": faced, "healed": m["healed"], "heal_casts": m["heal_casts"], "support": m["support"],
-                                "ws": m["ws"], "sc": m["sc"], "mb": m["mb"], "removals": m["removals"]})
-            if len(members) >= 2:
-                for fld, text in (("dmg", "most damage"), ("taken", "drew the most damage"), ("healed", "most healing"), ("support", "most buffs and debuffs"), ("ws", "most weapon skills")):
-                    top = max(members, key=lambda x: x[fld])
-                    if top[fld] > 0 and sum(1 for x in members if x[fld] == top[fld]) == 1:
-                        top["leads"].append(text)
-            paces = [r["pace"] for r in rr if r["pace"] is not None]
-            secs = [r["secs"] for r in rr if r["secs"] is not None]
-            nk = sum(r["kills"] for r in rr)
-            lineups.append({
-                "trusts": list(key), "fights": len(rr), "kills": nk,
-                "pace": _rnd(sum(paces) / len(paces)) if paces else None,
-                "secs_per_kill": _rnd(sum(secs) / len(secs)) if secs else None,
-                "taken_per_kill": _rnd(sum(r["taken"] for r in rr) / max(nk, 1), 0),
-                "dmg_per_kill": _rnd(sum(r["f"]["party_dmg"] for r in rr) / max(nk, 1), 0),
-                "enemies": [e for e, _ in collections.Counter(en for r in rr for en in r["f"]["enemies"]).most_common(4)],
-                "members": members,
-            })
-        key_fn = (lambda x: (x["fights"] < 2, x["secs_per_kill"] if x["secs_per_kill"] is not None else 1e9, x["taken_per_kill"])) if use_time else \
-                 (lambda x: (x["fights"] < 2, x["pace"] if x["pace"] is not None else 1e9, x["taken_per_kill"]))
-        lineups.sort(key=key_fn)
+        lineups = [_build_lineup_entry(key, rr, ck, char, ref) for key, rr in lin.items()]
+        lineups.sort(key=sort_key)
         # per-enemy comparison (same enemy, at least two different lineups)
         by_enemy = []
         for en in [e for e, _ in collections.Counter(en for r in tr for en in r["f"]["enemies"][:1]).most_common(8)]:
@@ -1752,16 +1814,43 @@ def _q2(fl, evs, char, ref):
             for key, rr in g.items():
                 paces = [r["pace"] for r in rr if r["pace"] is not None]
                 secs = [r["secs"] for r in rr if r["secs"] is not None]
-                L.append({"trusts": list(key), "fights": len(rr), "pace": _rnd(sum(paces) / len(paces)) if paces else None,
-                          "secs_per_kill": _rnd(sum(secs) / len(secs)) if secs else None,
-                          "taken_per_kill": _rnd(sum(r["taken"] for r in rr) / max(sum(r["kills"] for r in rr), 1), 0)})
-            L.sort(key=lambda x: (x["fights"] < 2, (x["secs_per_kill"] if use_time and x["secs_per_kill"] is not None else x["pace"] or 1e9), x["taken_per_kill"]))
+                L.append({
+                    "trusts": list(key), "fights": len(rr),
+                    "pace": _rnd(sum(paces) / len(paces)) if paces else None,
+                    "secs_per_kill": _rnd(sum(secs) / len(secs)) if secs else None,
+                    "median_secs_per_kill": _rnd(_median(secs)) if secs else None,
+                    "taken_per_kill": _rnd(sum(r["taken"] for r in rr) / max(sum(r["kills"] for r in rr), 1), 0),
+                    "deaths": sum(r["deaths"] for r in rr),
+                })
+            L.sort(key=sort_key)
             by_enemy.append({"enemy": en, "lineups": L})
-        tiers.append({"tier": tier, "label": TIER_LABEL[tier], "fights": len(tr), "kills": sum(r["kills"] for r in tr), "lineups": lineups,
-                      "by_enemy": by_enemy, "metric": "secs_per_kill" if use_time else "pace"})
-    cj = _char_jobs(fl)
-    return {"tiers": tiers, "metric": "seconds per kill" if use_time else "battle events per kill", "main_job": cj[0] if cj else None, "char_jobs": cj}
+        tiers.append({
+            "tier": tier, "label": TIER_LABEL[tier], "fights": len(tr),
+            "kills": sum(r["kills"] for r in tr), "lineups": lineups,
+            "by_enemy": by_enemy, "metric": "secs_per_kill" if use_time else "pace",
+        })
 
+    # Flat lineup list across all tiers (used for per-enemy Q2 view)
+    flat_lin = collections.defaultdict(list)
+    for r in rows:
+        flat_lin[tuple(r["trusts"])].append(r)
+    flat_lineups = [_build_lineup_entry(key, rr, ck, char, ref) for key, rr in flat_lin.items()]
+    flat_lineups.sort(key=sort_key)
+
+    cj = _char_jobs(filtered_fl)
+    return {
+        "tiers": tiers,
+        "lineups": flat_lineups,
+        "enemy": enemy_label,
+        "metric": "seconds per kill" if use_time else "battle events per kill",
+        "skipped_no_ts": skipped_no_ts,
+        "timed_fights": len(timed_rows),
+        "total_fights": len(all_rows),
+        "fights": len(rows),
+        "kills": sum(r["kills"] for r in rows),
+        "main_job": cj[0] if cj else None,
+        "char_jobs": cj,
+    }
 
 # ---------------- Q3: best damage type by job
 def _cat_of(e):

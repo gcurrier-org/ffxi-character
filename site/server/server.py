@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import io
 import json
+import tempfile
 import logging
 import os
 import re
@@ -73,7 +74,7 @@ MAGIC = {
 RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
 BAD_CHARS = set('/\\:*?"<>|')
 DATA_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
-SITE_VERSION = "1.3.2"
+SITE_VERSION = "1.4.0"
 MAX_NAME = 100
 MAX_PATH_DEPTH = 8
 MAX_REL_PATH = 200
@@ -91,6 +92,39 @@ FFXI_JOB_CODES = (
 SCRIPT_NAME_RE = re.compile(
     r"^[a-z0-9]+-(?:" + "|".join(FFXI_JOB_CODES) + r")-[a-z0-9-]+(?:-[2-9]\d*)?\.txt$"
 )
+CUSTOM_LINEUP_ROLES = (
+    "Tank",
+    "Melee Fighter",
+    "Ranged Fighter",
+    "Offensive Caster",
+    "Healer",
+    "Support",
+)
+CUSTOM_LINEUP_ROLE_SET = frozenset(CUSTOM_LINEUP_ROLES)
+LINEUP_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+LINEUP_CHAR_RE = re.compile(r"^[a-z0-9]{1,32}$")
+FFXI_JOB_CODE_SET = frozenset(FFXI_JOB_CODES)
+
+
+def validate_trust_name(val):
+    if not isinstance(val, str):
+        return None
+    s = val.strip()
+    if not s or len(s) > 64:
+        return None
+    if any(ch in s for ch in ('\r', '\n', '\x00', '"', "'", ';', '/', '\\')):
+        return None
+    return s
+
+
+def format_windower_script(trusts):
+    """Render exact Windower trust exec script (UTF-8 no BOM, LF, wait 6 between trusts, no trailing wait 6)."""
+    lines = []
+    for idx, t in enumerate(trusts):
+        lines.append(f'input /ma "{t}" <me>')
+        if idx < len(trusts) - 1:
+            lines.append("wait 6")
+    return "\n".join(lines) + "\n"
 # Optional ?character=<key> filter: lowercase alphanumeric only (no separators, so no traversal or regex injection).
 SCRIPT_CHARACTER_RE = re.compile(r"^[a-z0-9]+$")
 # Same trust-summon line pattern as parseTrustScript() in site/web/js/lib/lineup-radar.js.
@@ -699,6 +733,8 @@ class Handler:
             return self.get_scripts_list(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query, keep_blank_values=True))
         if path == "/api/scripts/file":
             return self.get_scripts_file(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query))
+        if path.startswith("/api/custom-lineups/"):
+            return self.get_custom_lineups(urllib.parse.unquote(path[len("/api/custom-lineups/"):]))
         if path == "/api/characters":
             return self.get_characters_api()
         if path.startswith("/api/character/"):
@@ -864,6 +900,8 @@ class Handler:
             return self.put_weights()
         if raw == "/api/scripts/config":
             return self.put_scripts_config()
+        if raw.startswith("/api/custom-lineups/"):
+            return self.put_custom_lineup(urllib.parse.unquote(raw[len("/api/custom-lineups/"):]))
         if raw.startswith("/api/battle-stats/"):
             return self.put_battle_log(urllib.parse.unquote(raw[len("/api/battle-stats/"):]))
         if not raw.startswith("/api/notes/"):
@@ -885,6 +923,14 @@ class Handler:
             if not self.check_write():
                 return
             return self.put_scripts_config()
+        if raw == "/api/scripts/save":
+            if not self.check_write():
+                return
+            return self.post_scripts_save()
+        if raw.startswith("/api/custom-lineups/"):
+            if not self.check_write():
+                return
+            return self.post_custom_lineup(urllib.parse.unquote(raw[len("/api/custom-lineups/"):]))
         if raw == "/api/logs/archive/clear":
             if not self.check_write():
                 return
@@ -898,6 +944,8 @@ class Handler:
         raw = parts.path
         if raw == "/api/logs/archive":
             return self.clear_logs_archive(urllib.parse.parse_qs(parts.query))
+        if raw.startswith("/api/custom-lineups/"):
+            return self.delete_custom_lineup(urllib.parse.unquote(raw[len("/api/custom-lineups/"):]))
         if not raw.startswith("/api/notes/"):
             return self.fail(405, "method not allowed")
         qs = urllib.parse.parse_qs(parts.query)
@@ -1076,7 +1124,10 @@ class Handler:
             ))
         if what == "curve":
             return self.send_json(200, battle_stats.build_curve(parsed, name, store.ref, enc, fight))
-        return self.send_json(200, battle_stats.build_stats(parsed, name, store.ref, enc))
+        enemy_q = one("enemy", 120)
+        if enemy_q is None:
+            return self.fail(400, "bad query")
+        return self.send_json(200, battle_stats.build_stats(parsed, name, store.ref, enc, enemy=enemy_q or None))
 
     def put_battle_log(self, rest):
         """PUT /api/battle-stats/<key>/logs/<name>.log: add a Windower Logger file. Never overwrites (a clash gets ' (2)')."""
@@ -1934,6 +1985,202 @@ class Handler:
             return self.fail(400, "not a trust script")
         return self.send_json(200, {"name": name, "text": text, "size": size})
 
+    def post_scripts_save(self):
+        """POST /api/scripts/save: export a validated 5-trust lineup as a Windower script to scriptsDir (atomic, 409 on exists)."""
+        if self.client_host not in ("127.0.0.1", "::1", "localhost", None, "testclient"):
+            return self.fail(403, "loopback only")
+        raw_dir = str(self.cfg.get("scriptsDir") or "").strip()
+        if not raw_dir or "\x00" in raw_dir or not os.path.isdir(raw_dir):
+            return self.fail(400, "scripts directory not configured")
+        try:
+            doc = json.loads(self._raw_body.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            return self.fail(400, "invalid json")
+        if not isinstance(doc, dict):
+            return self.fail(400, "invalid payload")
+
+        char_slug = str(doc.get("character") or "").strip().lower()
+        if not LINEUP_CHAR_RE.match(char_slug):
+            return self.fail(400, "invalid character")
+        job = str(doc.get("job") or "").strip().lower()
+        if job not in FFXI_JOB_CODE_SET:
+            return self.fail(400, "invalid job code")
+        slug = str(doc.get("slug") or "").strip().lower()
+        if not LINEUP_SLUG_RE.match(slug) or ".." in slug:
+            return self.fail(400, "invalid lineup slug")
+        raw_trusts = doc.get("trusts")
+        if not isinstance(raw_trusts, list) or len(raw_trusts) != 5:
+            return self.fail(400, "exactly 5 trusts required")
+        trusts = []
+        seen = set()
+        for t in raw_trusts:
+            clean = validate_trust_name(t)
+            if not clean:
+                return self.fail(400, "invalid trust name")
+            low = clean.lower()
+            if low in seen:
+                return self.fail(400, "duplicate trust in lineup")
+            seen.add(low)
+            trusts.append(clean)
+
+        overwrite = bool(doc.get("overwrite", False))
+        filename = f"{char_slug}-{job}-{slug}.txt"
+        if "/" in filename or "\\" in filename or ".." in filename or not SCRIPT_NAME_RE.match(filename):
+            return self.fail(400, "invalid script filename")
+
+        real_dir = os.path.realpath(raw_dir)
+        dest = os.path.join(real_dir, filename)
+        if os.path.islink(dest) or os.path.isdir(dest):
+            return self.fail(400, "refusing to overwrite non-regular file")
+        real_dest = os.path.realpath(dest)
+        if os.path.dirname(real_dest) != real_dir:
+            return self.fail(403, "path escapes scripts directory")
+
+        if os.path.lexists(dest) and not overwrite:
+            return self.send_json(409, {"error": "file already exists", "exists": True, "name": filename})
+
+        content = format_windower_script(trusts)
+        data = content.encode("utf-8")
+        tmp_path = None
+        try:
+            fd, tmp_path = tempfile.mkstemp(prefix=".tmp_script_", suffix=".part", dir=real_dir)
+            with os.fdopen(fd, "wb") as f:
+                f.write(data)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp_path, dest)
+            tmp_path = None
+        except OSError:
+            if tmp_path:
+                try:
+                    os.unlink(tmp_path)
+                except OSError:
+                    pass
+            return self.fail(500, "could not write script file")
+
+        return self.send_json(200, {"ok": True, "name": filename, "path": dest, "bytes": len(data)})
+
+    def _validate_custom_lineup_payload(self, doc):
+        if not isinstance(doc, dict):
+            return None, "invalid payload"
+        name = str(doc.get("name") or "").strip()
+        if not name or len(name) > 80 or any(c in name for c in ("\r", "\n", "\x00")):
+            return None, "invalid lineup name"
+        job = str(doc.get("job") or "").strip().lower()
+        if job not in FFXI_JOB_CODE_SET:
+            return None, "invalid job code"
+        slug = str(doc.get("slug") or "").strip().lower()
+        if not LINEUP_SLUG_RE.match(slug) or ".." in slug:
+            return None, "invalid lineup slug"
+        your_role = str(doc.get("your_role") or "").strip()
+        if your_role not in CUSTOM_LINEUP_ROLE_SET:
+            return None, "invalid your_role"
+        raw_trusts = doc.get("trusts")
+        if not isinstance(raw_trusts, list) or len(raw_trusts) != 5:
+            return None, "exactly 5 trusts required"
+        trusts = []
+        seen = set()
+        for t in raw_trusts:
+            clean = validate_trust_name(t)
+            if not clean:
+                return None, "invalid trust name"
+            low = clean.lower()
+            if low in seen:
+                return None, "duplicate trust in lineup"
+            seen.add(low)
+            trusts.append(clean)
+        notes = str(doc.get("notes") or "").strip()
+        if len(notes) > 500 or "\x00" in notes:
+            return None, "invalid notes"
+        return {
+            "name": name,
+            "job": job,
+            "slug": slug,
+            "your_role": your_role,
+            "trusts": trusts,
+            "notes": notes,
+        }, None
+
+    def get_custom_lineups(self, rest):
+        """GET /api/custom-lineups/<key>: list saved custom lineups for a character."""
+        key = rest.strip("/")
+        if not key or "/" in key or not char_db.valid_character_key(key.casefold()):
+            return self.fail(400, "invalid character key")
+        if self.char_by_key(key) is None:
+            return self.fail(404, "unknown character")
+        lineups = self.get_char_db().list_custom_lineups(key.casefold())
+        return self.send_json(200, {"character": key.casefold(), "lineups": lineups})
+
+    def post_custom_lineup(self, rest):
+        """POST /api/custom-lineups/<key>: save a new custom lineup in SQLite."""
+        key = rest.strip("/")
+        if not key or "/" in key or not char_db.valid_character_key(key.casefold()):
+            return self.fail(400, "invalid character key")
+        if self.char_by_key(key) is None:
+            return self.fail(404, "unknown character")
+        try:
+            doc = json.loads(self._raw_body.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            return self.fail(400, "invalid json")
+        data, err = self._validate_custom_lineup_payload(doc)
+        if err:
+            return self.fail(400, err)
+        try:
+            created = self.get_char_db().create_custom_lineup(
+                key.casefold(),
+                data["name"], data["job"], data["slug"],
+                data["your_role"], data["trusts"], notes=data["notes"],
+            )
+        except LookupError:
+            return self.fail(404, "unknown character")
+        except ValueError as exc:
+            return self.fail(409, str(exc))
+        return self.send_json(201, {"ok": True, "lineup": created})
+
+    def put_custom_lineup(self, rest):
+        """PUT /api/custom-lineups/<key>/<id>: update an existing saved custom lineup."""
+        parts = [p for p in rest.strip("/").split("/") if p]
+        if len(parts) != 2 or not parts[1].isdigit():
+            return self.fail(400, "bad path")
+        key, raw_id = parts
+        if not char_db.valid_character_key(key.casefold()):
+            return self.fail(400, "invalid character key")
+        if self.char_by_key(key) is None:
+            return self.fail(404, "unknown character")
+        try:
+            doc = json.loads(self._raw_body.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            return self.fail(400, "invalid json")
+        data, err = self._validate_custom_lineup_payload(doc)
+        if err:
+            return self.fail(400, err)
+        try:
+            updated = self.get_char_db().update_custom_lineup(
+                key.casefold(), int(raw_id),
+                data["name"], data["job"], data["slug"],
+                data["your_role"], data["trusts"], notes=data["notes"],
+            )
+        except ValueError as exc:
+            return self.fail(409, str(exc))
+        if not updated:
+            return self.fail(404, "lineup not found")
+        return self.send_json(200, {"ok": True, "lineup": updated})
+
+    def delete_custom_lineup(self, rest):
+        """DELETE /api/custom-lineups/<key>/<id>: remove a saved custom lineup."""
+        parts = [p for p in rest.strip("/").split("/") if p]
+        if len(parts) != 2 or not parts[1].isdigit():
+            return self.fail(400, "bad path")
+        key, raw_id = parts
+        if not char_db.valid_character_key(key.casefold()):
+            return self.fail(400, "invalid character key")
+        if self.char_by_key(key) is None:
+            return self.fail(404, "unknown character")
+        deleted = self.get_char_db().delete_custom_lineup(key.casefold(), int(raw_id))
+        if not deleted:
+            return self.fail(404, "lineup not found")
+        return self.send_json(200, {"ok": True, "deleted": True})
+
     def put_weights(self):
         """PUT /ref/lineups/weights.json: validate, then replace the file in place (atomic rename, no backup)."""
         if self.headers.get("Transfer-Encoding"):
@@ -2084,6 +2331,8 @@ async def _asgi_app(scope, receive, send):
                 limit = MAX_WEIGHTS_BYTES
             elif raw_path == "/api/scripts/config":
                 limit = 16 * 1024
+            elif raw_path.startswith("/api/custom-lineups/"):
+                limit = 64 * 1024
             elif raw_path.startswith("/api/battle-stats/"):
                 limit = int(cfg.get("maxLogBytes") or 32 * 1024 * 1024)
             else:

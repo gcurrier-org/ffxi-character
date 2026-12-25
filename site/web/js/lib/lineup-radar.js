@@ -214,6 +214,7 @@ export function scoreBaseAxes(trustRecords, { jobProfile = null, player = null, 
   if (anyTag("indi_precision")) buffs += 9;
   if (anyTag("indi_acumen")) buffs += 9;
   if (list.some((r) => r.role === "Support" || r.role === "Special")) buffs += 6;
+  if (archetype === "support") buffs += 12;
 
   // 4. Physical Offense
   let phys = 0;
@@ -571,4 +572,124 @@ export function parseTrustScript(text) {
 /** True when the script text has at least one trust-summon `input /ma "<Trust Name>" <me>` line. */
 export function hasTrustSummonLine(text) {
   return parseTrustScript(text).trusts.length > 0;
+}
+
+/** All 6 combat roles available for the pinned "You" party slot in the Custom Lineup Builder. */
+export const PLAYER_ROLES = Object.freeze([
+  { id: "Tank", label: "Tank" },
+  { id: "Melee Fighter", label: "Melee" },
+  { id: "Ranged Fighter", label: "Ranged" },
+  { id: "Offensive Caster", label: "Offensive Caster / Magic" },
+  { id: "Healer", label: "Healer" },
+  { id: "Support", label: "Support" },
+]);
+
+export const PLAYER_ROLE_IDS = new Set(PLAYER_ROLES.map((r) => r.id));
+
+/**
+ * Pick a sensible default "Your role" from a job profile's archetype while keeping all 6 roles selectable.
+ */
+export function defaultPlayerRoleForJob(jobProfile) {
+  const arch = jobProfile?.archetype?.value || "";
+  if (arch === "tank") return "Tank";
+  if (arch === "healer") return "Healer";
+  if (arch === "ranged_dd") return "Ranged Fighter";
+  if (arch === "caster_dd" || arch === "pet_caster") return "Offensive Caster";
+  if (arch === "hybrid_support" || arch === "support") return "Support";
+  return "Melee Fighter";
+}
+
+/**
+ * Build an effective job profile reflecting the player's chosen "Your role" in Party Slot 1.
+ * Allows all 6 roles (including Support-only) to influence the 6-axis lineup radar honestly.
+ */
+export function playerRoleProfile(roleId, baseJobProfile = null) {
+  const job = baseJobProfile?.job || "";
+  const baseCovers = baseJobProfile?.covers && typeof baseJobProfile.covers === "object"
+    ? { ...baseJobProfile.covers }
+    : {};
+  switch (roleId) {
+    case "Tank":
+      return {
+        job,
+        archetype: { value: "tank" },
+        covers: { ...baseCovers, tank: { level: "full", by: ["player_role"] } },
+      };
+    case "Melee Fighter":
+      return {
+        job,
+        archetype: { value: "melee_dd" },
+        covers: baseCovers,
+      };
+    case "Ranged Fighter":
+      return {
+        job,
+        archetype: { value: "ranged_dd" },
+        covers: baseCovers,
+      };
+    case "Offensive Caster":
+      return {
+        job,
+        archetype: { value: "caster_dd" },
+        covers: baseCovers,
+      };
+    case "Healer":
+      return {
+        job,
+        archetype: { value: "healer" },
+        covers: { ...baseCovers, healing: { level: "full", by: ["player_role"] } },
+      };
+    case "Support":
+      return {
+        job,
+        archetype: { value: "support" },
+        covers: {
+          ...baseCovers,
+          haste_supply: baseCovers.haste_supply || { level: "full", by: ["haste_ii"] },
+          refresh_supply: baseCovers.refresh_supply || { level: "full", by: ["refresh_ii"] },
+          enfeebles: baseCovers.enfeebles || { level: "full", by: ["player_role"] },
+          dispel: baseCovers.dispel || { level: "full", by: ["player_role"] },
+        },
+      };
+    default:
+      return baseJobProfile || null;
+  }
+}
+
+/** Convert a lineup display name into a valid Windower filename slug (lowercase [a-z0-9-]). */
+export function slugifyLineupName(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
+}
+
+/** Return unique lowercased display names of any trust selected more than once in the 5 slots. */
+export function findDuplicateTrusts(trustNames) {
+  const seen = new Map();
+  const dups = [];
+  for (const raw of trustNames || []) {
+    const clean = String(raw || "").trim();
+    if (!clean) continue;
+    const low = clean.toLowerCase();
+    if (seen.has(low)) {
+      if (!dups.some((d) => d.toLowerCase() === low)) dups.push(seen.get(low));
+    } else {
+      seen.set(low, clean);
+    }
+  }
+  return dups;
+}
+
+/** Format 5 trusts in summon order into exact Windower exec script text (LF, wait 6 between, no trailing wait 6). */
+export function formatWindowerScript(trusts) {
+  const clean = (trusts || []).map((t) => String(t || "").trim()).filter(Boolean);
+  if (!clean.length) return "";
+  const lines = [];
+  clean.forEach((t, idx) => {
+    lines.push(`input /ma "${t}" <me>`);
+    if (idx < clean.length - 1) lines.push("wait 6");
+  });
+  return lines.join("\n") + "\n";
 }

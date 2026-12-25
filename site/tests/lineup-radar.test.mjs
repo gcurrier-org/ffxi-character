@@ -22,6 +22,11 @@ import {
   scriptCharacterKey,
   isScriptForCharacter,
   hasTrustSummonLine,
+  PLAYER_ROLES,
+  playerRoleProfile,
+  findDuplicateTrusts,
+  formatWindowerScript,
+  slugifyLineupName,
 } from "../web/js/lib/lineup-radar.js";
 import { scriptFilename, execScript } from "../web/js/lib/lineups.js";
 
@@ -259,4 +264,28 @@ test("v1.3.1: hasTrustSummonLine detects trust-summon lines and ignores comments
   assert.equal(hasTrustSummonLine("input /equipset 5\n"), false);
   assert.equal(hasTrustSummonLine('// input /ma "Valaineral" <me>\n'), false);
   assert.equal(hasTrustSummonLine('input /ma "Valaineral" <t>\n'), false);
+});
+
+test("v1.4.0 PLAYER_ROLES includes all 6 roles including Support and affects radar honestly", () => {
+  const ids = PLAYER_ROLES.map((r) => r.id);
+  assert.deepEqual(ids, ["Tank", "Melee Fighter", "Ranged Fighter", "Offensive Caster", "Healer", "Support"]);
+  const sample = [
+    { name: "Valaineral", role: "Tank", tags: { enmity_tools: true, tank_defensive: true } },
+    { name: "Apururu (UC)", role: "Healer", tags: { cure_tier_6: true, curaga: true, na_spells: true } },
+    { name: "Zeid II", role: "Melee Fighter", tags: { sc_ws: true, stun: true } },
+  ];
+  const sup = scoreLineupRadar(sample, { jobProfile: playerRoleProfile("Support", { job: "RDM" }), jobCode: "RDM" });
+  const mel = scoreLineupRadar(sample, { jobProfile: playerRoleProfile("Melee Fighter", { job: "RDM" }), jobCode: "RDM" });
+  assert.ok(sup.base.buffs > mel.base.buffs, "Support role lifts Buffs & Support");
+  assert.ok(mel.base.physical > sup.base.physical, "Melee role lifts Physical Offense");
+});
+
+test("v1.4.0 findDuplicateTrusts, slugifyLineupName, and formatWindowerScript", () => {
+  assert.deepEqual(findDuplicateTrusts(["Mnejing", "Valaineral", "mnejing", "Zeid II", "Cherukiki"]), ["Mnejing"]);
+  assert.deepEqual(findDuplicateTrusts(["Mnejing", "Valaineral", "Apururu (UC)", "Cherukiki", "Zeid II"]), []);
+  assert.equal(slugifyLineupName("Escha Zi'Tah Solo!"), "escha-zi-tah-solo");
+  const txt = formatWindowerScript(["Mnejing", "Valaineral", "Apururu (UC)", "Cherukiki", "Zeid II"]);
+  assert.equal(txt.endsWith('input /ma "Zeid II" <me>\n'), true);
+  assert.equal(txt.includes("wait 6\n\n"), false);
+  assert.equal(txt.split("wait 6").length - 1, 4);
 });

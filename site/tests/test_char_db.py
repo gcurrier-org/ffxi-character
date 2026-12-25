@@ -38,14 +38,14 @@ class TestCharDBUnit(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def test_schema_wal_and_migrations(self):
-        self.assertEqual(self.db.schema_version(), 1)
+        self.assertEqual(self.db.schema_version(), 2)
         mode = self.db._conn.execute("PRAGMA journal_mode").fetchone()[0]
         self.assertEqual(mode.lower(), "wal")
         fk = self.db._conn.execute("PRAGMA foreign_keys").fetchone()[0]
         self.assertEqual(fk, 1)
         tables = {r[0] for r in self.db._conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
         for req in ("schema_version", "characters", "section_snapshots", "section_history",
-                    "ingested_logs", "log_events", "fights", "fight_participants", "fight_enemies"):
+                    "ingested_logs", "log_events", "fights", "fight_participants", "fight_enemies", "custom_lineups"):
             self.assertIn(req, tables)
 
     def test_snapshots_history_and_multi_character_isolation(self):
@@ -519,3 +519,45 @@ class TestLogDedupAndFightSplit(unittest.TestCase):
                                            enc="area:Escha - Ru'Aun")
         # the 12.23 log records no zone, so an Escha - Ru'Aun area filter only sees 12.24
         self.assertEqual(area["summary"]["included_fights"], 3)
+
+    def test_v140_schema_v2_migration_and_custom_lineups_crud(self):
+        """v1.4.0: opening a v1.3.2 DB (schema_version=1, no custom_lineups) upgrades cleanly and supports CRUD."""
+        import sqlite3
+        legacy_path = os.path.join(self.tmp, "legacy_v132.db")
+        # Create a minimal v1.3.2 DB with schema_version=1 and no custom_lineups table
+        conn = sqlite3.connect(legacy_path)
+        conn.execute("CREATE TABLE schema_version (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)")
+        conn.execute("INSERT INTO schema_version VALUES (1, '2026-12-24T00:00:00+00:00')")
+        conn.execute("CREATE TABLE characters (character_key TEXT PRIMARY KEY, name TEXT NOT NULL, server TEXT, folder_name TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, meta_json TEXT NOT NULL DEFAULT '{}')")
+        conn.commit()
+        conn.close()
+
+        db = char_db.CharacterDB(legacy_path)
+        try:
+            self.assertEqual(db.schema_version(), 2)
+            tables = {r[0] for r in db._conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+            self.assertIn("custom_lineups", tables)
+
+            trusts = ["Mnejing", "Valaineral", "Apururu (UC)", "Cherukiki", "Zeid II"]
+            created = db.create_custom_lineup("scratcht", "Escha Solo", "rdm", "escha-solo", "Support", trusts, notes="Test note")
+            self.assertEqual(created["job"], "rdm")
+            self.assertEqual(created["your_role"], "Support")
+            self.assertEqual(created["trusts"], trusts)
+
+            # Duplicate (character_key, job, slug) raises ValueError
+            with self.assertRaises(ValueError):
+                db.create_custom_lineup("scratcht", "Dup", "rdm", "escha-solo", "Melee Fighter", trusts)
+
+            listed = db.list_custom_lineups("scratcht")
+            self.assertEqual(len(listed), 1)
+            self.assertEqual(listed[0]["id"], created["id"])
+
+            updated = db.update_custom_lineup("scratcht", created["id"], "Escha Updated", "rdm", "escha-solo", "Healer", list(reversed(trusts)), notes="Updated")
+            self.assertEqual(updated["name"], "Escha Updated")
+            self.assertEqual(updated["your_role"], "Healer")
+            self.assertEqual(updated["trusts"], list(reversed(trusts)))
+
+            self.assertTrue(db.delete_custom_lineup("scratcht", created["id"]))
+            self.assertEqual(db.list_custom_lineups("scratcht"), [])
+        finally:
+            db.close()
