@@ -157,6 +157,20 @@ export function tickIndexes(n, want = 6) {
   return [...new Set(out)];
 }
 
+/**
+ * Evenly spaced x-axis bucket indexes for the Q1 synced timeline chart (v1.4.0).
+ * Uses a uniform integer stride so evenly-spaced time labels (like 0:20 on 5s bins) are never skipped.
+ */
+export function timelineTickIndexes(n, maxTicks = 12) {
+  if (n <= 0) return [];
+  const cap = Math.max(2, Number(maxTicks) || 12);
+  if (n <= cap) return Array.from({ length: n }, (_, i) => i);
+  const stride = Math.max(1, Math.ceil((n - 1) / (cap - 1)));
+  const out = [];
+  for (let i = 0; i < n; i += stride) out.push(i);
+  return out;
+}
+
 // ---------- Q2 ----------
 export function lineupName(trusts) {
   return joinNames(trusts);
@@ -209,6 +223,60 @@ export function q2Intro(q2) {
     : "This log has no timestamps, so lineups are ranked by battle events per kill, a rough speed measure.";
 }
 
+
+/**
+ * Descriptive, strictly historical summary for Battle Stats Q2 ("Lineup results vs. <mob>").
+ * Never claims a lineup "works best" or "would have been better/quicker".
+ */
+export function q2EnemySummary(q2) {
+  const enemy = q2?.enemy || null;
+  const heading = enemy ? "Lineup results vs. " + enemy : "Lineup results";
+  const lineups = Array.isArray(q2?.lineups) ? q2.lineups : [];
+  const isTime = q2?.metric === "seconds per kill";
+  const skipped = Number(q2?.skipped_no_ts) || 0;
+  const lines = [];
+
+  if (skipped > 0) {
+    lines.push(plural(skipped, "fight") + " without timestamps skipped.");
+  }
+  if (!isTime && lineups.length > 0) {
+    lines.push("None of the recorded fights against " + (enemy || "this enemy") + " have timestamps, so results are shown in battle events per kill.");
+  }
+
+  let headline;
+  if (!lineups.length) {
+    headline = enemy
+      ? "No kills recorded against " + enemy + " in this selection yet."
+      : "No kills recorded in this selection yet.";
+  } else if (lineups.length === 1) {
+    headline = "Only 1 lineup recorded against this enemy — nothing to compare yet.";
+  } else {
+    const first = lineups[0];
+    const second = lineups[1];
+    if (isTime && first.median_secs_per_kill !== null && second.median_secs_per_kill !== null) {
+      const diff = Math.round((second.median_secs_per_kill - first.median_secs_per_kill) * 10) / 10;
+      const totalFights = first.fights + second.fights;
+      if (diff > 0) {
+        headline = "In your logs, " + lineupName(first.trusts) + " had a median kill time " + diff + "s faster than " +
+          lineupName(second.trusts) + " across " + plural(totalFights, "fight") + " (" +
+          first.median_secs_per_kill + "s vs " + second.median_secs_per_kill + "s).";
+      } else {
+        headline = "In your logs, " + lineupName(first.trusts) + " and " + lineupName(second.trusts) +
+          " recorded the same median kill time (" + first.median_secs_per_kill + "s) across " + plural(totalFights, "fight") + ".";
+      }
+    } else if (first.pace !== null && second.pace !== null) {
+      const diff = Math.round((second.pace - first.pace) * 10) / 10;
+      const totalFights = first.fights + second.fights;
+      headline = "In your logs, " + lineupName(first.trusts) + " averaged " + fmtInt(first.pace) +
+        " battle events per kill vs " + fmtInt(second.pace) + " for " + lineupName(second.trusts) +
+        " across " + plural(totalFights, "fight") + (diff > 0 ? " (" + diff + " fewer events/kill)." : ".");
+    } else {
+      headline = plural(lineups.length, "lineup") + " recorded against " + (enemy || "this enemy") + " in your logs.";
+    }
+  }
+
+  return { heading, headline, lines, isTime, skipped, enemy, lineups };
+}
 // ---------- Q3 ----------
 export function q3Leader(cat) {
   if (!cat.rank.length) return { headline: "No " + cat.label.toLowerCase() + " damage in this selection.", lines: [] };

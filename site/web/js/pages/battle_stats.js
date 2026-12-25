@@ -5,8 +5,8 @@
 import { el, initPage, card, callout, badge } from "../ui.js";
 import { dataTable } from "../table.js";
 import {
-  TIER_LABEL, fmtInt, fmtPct, plural, pathOf, tickIndexes,
-  lineupName, metricUnit, q2Conclusion, q2Intro, encounterGroups, encounterText,
+  TIER_LABEL, fmtInt, fmtPct, plural, pathOf, timelineTickIndexes,
+  lineupName, q2EnemySummary, encounterGroups, encounterText,
   logPrecheck, buildQuery, TIMESTAMP_TIP, MAX_LOG_BYTES_DEFAULT,
   fmtElapsed, timelineEnemyOptionText, dotHeatClass, dotLabel, timelineGeometry,
   q1TimelineConclusion, formatBinReadout,
@@ -145,7 +145,7 @@ function drawTimeline(tl, headline, onHover) {
   // X-axis ticks (elapsed time m:ss)
   const xAxisY = H - Q1_PAD.bottom;
   s.append(svg("line", { class: "bs-axisline", x1: Q1_PAD.left, x2: Q1_W - Q1_PAD.right, y1: xAxisY, y2: xAxisY }));
-  const ticks = tickIndexes(B.length, 9);
+  const ticks = timelineTickIndexes(B.length, 12);
   for (const i of ticks) {
     const cx = g.centerX(i);
     s.append(svg("line", { class: "bs-tick", x1: cx, x2: cx, y1: xAxisY, y2: xAxisY + 4 }));
@@ -432,12 +432,16 @@ initPage("battle_stats", async ({ main, char }) => {
       m(fmtInt(S.party_damage), "Damage dealt", "by your whole party"),
       m(fmtInt(S.enemy_damage), "Damage taken", "by your whole party"),
       m(S.enemies.length ? S.enemies[0].name : "—", "Most fought enemy", S.enemies.length ? plural(S.enemies[0].fights, "fight") : ""));
-    results.replaceChildren(metrics, q1Section(stats, curve0), q2Section(stats));
+    const q2Host = el("div", { id: "bs-q2-host" }, q2Section(curve0 && curve0.q2 ? curve0.q2 : stats.q2));
+    const onTimelineUpdate = (tl) => {
+      q2Host.replaceChildren(q2Section(tl && tl.q2 ? tl.q2 : stats.q2));
+    };
+    results.replaceChildren(metrics, q1Section(stats, curve0, onTimelineUpdate), q2Host);
   }
   const m = (val, label, detail) => el("div", { class: "metric" }, el("div", { class: "metric-val", text: val }), el("div", { class: "metric-label", text: label }), el("div", { class: "metric-detail", text: detail }));
 
   // ---- Q1 (v1.2.0: Per-mob synced fight timeline)
-  function q1Section(stats, tl0) {
+  function q1Section(stats, tl0, onTimelineUpdate) {
     const host = el("div", { class: "bs-q1-body" });
     const enemySel = el("select", { id: "bs-q1-enemy", "aria-label": "Enemy" });
     const fillEnemies = (tl) => {
@@ -539,7 +543,9 @@ initPage("battle_stats", async ({ main, char }) => {
         min_dur: state.q1ShortOn ? state.q1ShortSec : 0,
       });
       try {
-        paint(await getJSON(api(key, "timeline", q)));
+        const tl = await getJSON(api(key, "timeline", q));
+        paint(tl);
+        if (onTimelineUpdate) onTimelineUpdate(tl);
       } catch (e) {
         showMsg("warn", "Could not read the logs.", String(e.message || e));
       }
@@ -560,42 +566,89 @@ initPage("battle_stats", async ({ main, char }) => {
       host);
   }
 
-  // ---- Q2
-  function q2Section(stats) {
-    const q2 = stats.q2;
-    const kids = [el("p", { class: "small bs-ask", text: "Which trusts pair best with your job, split by the kind of content. " + q2Intro(q2) })];
-    if (!q2.tiers.length) kids.push(el("p", { class: "empty", text: "No kills in this selection yet, so there is no lineup to compare." }));
-    for (const tier of q2.tiers) {
-      const c = q2Conclusion(tier, q2, q2.main_job);
-      const unit = metricUnit(q2);
-      const rows = tier.lineups.map((l, i) => ({ rank: i + 1, lineup: lineupName(l.trusts), fights: l.fights, kills: l.kills,
-        pace: q2.metric === "seconds per kill" ? l.secs_per_kill : l.pace, taken: l.taken_per_kill, enemies: l.enemies.slice(0, 2).join(", ") }));
-      const block = el("div", { class: "bs-tier", "data-tier": tier.tier },
-        el("h4", { class: "bs-tier-title" }, TIER_LABEL[tier.tier], " ", badge(plural(tier.fights, "fight") + " · " + plural(tier.kills, "kill"), "mute")),
-        conclusion(c),
-        dataTable([{ key: "rank", label: "#", num: true }, { key: "lineup", label: "Trust lineup" }, { key: "fights", label: "Fights", num: true }, { key: "kills", label: "Kills", num: true },
-          { key: "pace", label: unit.charAt(0).toUpperCase() + unit.slice(1) + " per kill", num: true, render: (r) => fmtInt(r.pace) }, { key: "taken", label: "Damage taken per kill", num: true, render: (r) => fmtInt(r.taken) },
-          { key: "enemies", label: "Against" }], rows));
-      tier.lineups.slice(0, 4).forEach((l, i) => {
-        const mem = l.members.map((x) => ({ ...x }));
-        block.append(el("details", { class: "bs-details bs-lineup", open: i === 0 }, el("summary", { text: "Who did what: " + lineupName(l.trusts) }),
-          dataTable([
-            { key: "name", label: "Member", render: (r) => r.name + (r.is_char ? " (you)" : "") },
-            { key: "job", label: "Job", render: (r) => r.job || "—" },
-            { key: "ref_role", label: "Trust type", render: (r) => r.ref_role || "—" },
-            { key: "leads", label: "Leads the lineup in", render: (r) => (r.leads || []).join(", ") || "—" },
-            { key: "dmg", label: "Damage", num: true, render: (r) => fmtInt(r.dmg) + " (" + fmtPct(r.dmg_pct) + ")" },
-            { key: "taken", label: "Damage taken", num: true, render: (r) => fmtInt(r.taken) },
-            { key: "avoided", label: "Attacks avoided", num: true, render: (r) => fmtInt(r.avoided) },
-            { key: "healed", label: "HP healed", num: true, render: (r) => fmtInt(r.healed) },
-            { key: "support", label: "Buffs / debuffs cast", num: true, render: (r) => fmtInt(r.support) },
-            { key: "ws", label: "Weapon skills", num: true, render: (r) => fmtInt(r.ws) },
-            { key: "sc", label: "Skillchains", num: true, render: (r) => fmtInt(r.sc) },
-          ], mem)));
-      });
-      kids.push(block);
+  // ---- Q2 (v1.4.0: descriptive per-enemy lineup results, timestamped-only when available)
+  function q2Section(q2) {
+    const info = q2EnemySummary(q2);
+    const trustsHref = "trusts.html?c=" + encodeURIComponent(key) + "#lineups";
+    const kids = [
+      el("p", { class: "small bs-ask" },
+        "Recorded trust lineup results from your logs for ",
+        el("strong", { text: info.enemy || "this selection" }),
+        info.isTime ? " (timestamped fights only). " : " (events per kill fallback). ",
+        el("a", { href: trustsHref, class: "bs-trusts-link", text: "Plan and compare theoretical lineups on the Trusts page →" })
+      ),
+    ];
+
+    if (info.skipped > 0) {
+      kids.push(el("div", { class: "bs-chips bs-q2-chips" },
+        el("span", { class: "bs-chip", id: "bs-q2-chip-fights" }, el("strong", { text: plural(q2.fights || 0, "fight") }), " included"),
+        el("span", { class: "bs-chip bs-chip-warn", id: "bs-q2-chip-skipped" }, el("strong", { text: String(info.skipped) }), " without timestamps skipped")
+      ));
     }
-    return section("bs-q2", "2", "Which trust lineup works best" + (q2.main_job ? " for " + q2.main_job : "") + "?", ...kids);
+
+    if (!info.lineups.length) {
+      kids.push(el("p", { class: "empty", text: info.headline }));
+      return section("bs-q2", "2", info.heading, ...kids);
+    }
+
+    const concl = { headline: info.headline, lines: info.lines.filter((l) => !l.includes("without timestamps skipped")) };
+    const block = el("div", { class: "bs-tier", "data-enemy": info.enemy || "" }, conclusion(concl, "bs-q2-conclusion"));
+
+    const cols = info.isTime
+      ? [
+          { key: "rank", label: "#", num: true },
+          { key: "lineup", label: "Trust lineup" },
+          { key: "fights", label: "Fights", num: true },
+          { key: "kills", label: "Kills", num: true },
+          { key: "median_secs", label: "Median s / kill", num: true, render: (r) => r.median_secs !== null && r.median_secs !== undefined ? r.median_secs + "s" : "—" },
+          { key: "avg_secs", label: "Avg s / kill", num: true, render: (r) => r.avg_secs !== null && r.avg_secs !== undefined ? r.avg_secs + "s" : "—" },
+          { key: "taken", label: "Damage taken / kill", num: true, render: (r) => fmtInt(r.taken) },
+          { key: "deaths", label: "Deaths", num: true, render: (r) => fmtInt(r.deaths) },
+        ]
+      : [
+          { key: "rank", label: "#", num: true },
+          { key: "lineup", label: "Trust lineup" },
+          { key: "fights", label: "Fights", num: true },
+          { key: "kills", label: "Kills", num: true },
+          { key: "pace", label: "Battle events / kill", num: true, render: (r) => fmtInt(r.pace) },
+          { key: "taken", label: "Damage taken / kill", num: true, render: (r) => fmtInt(r.taken) },
+          { key: "deaths", label: "Deaths", num: true, render: (r) => fmtInt(r.deaths) },
+        ];
+
+    const rows = info.lineups.map((l, i) => ({
+      rank: i + 1,
+      lineup: lineupName(l.trusts),
+      fights: l.fights,
+      kills: l.kills,
+      median_secs: l.median_secs_per_kill,
+      avg_secs: l.secs_per_kill,
+      pace: l.pace,
+      taken: l.taken_per_kill,
+      deaths: l.deaths || 0,
+    }));
+    block.append(dataTable(cols, rows));
+
+    info.lineups.slice(0, 4).forEach((l, i) => {
+      const mem = (l.members || []).map((x) => ({ ...x }));
+      block.append(el("details", { class: "bs-details bs-lineup", open: i === 0 },
+        el("summary", { text: "Who did what: " + lineupName(l.trusts) }),
+        dataTable([
+          { key: "name", label: "Member", render: (r) => r.name + (r.is_char ? " (you)" : "") },
+          { key: "job", label: "Job", render: (r) => r.job || "—" },
+          { key: "ref_role", label: "Trust type", render: (r) => r.ref_role || "—" },
+          { key: "leads", label: "Leads the lineup in", render: (r) => (r.leads || []).join(", ") || "—" },
+          { key: "dmg", label: "Damage", num: true, render: (r) => fmtInt(r.dmg) + " (" + fmtPct(r.dmg_pct) + ")" },
+          { key: "taken", label: "Damage taken", num: true, render: (r) => fmtInt(r.taken) },
+          { key: "avoided", label: "Attacks avoided", num: true, render: (r) => fmtInt(r.avoided) },
+          { key: "healed", label: "HP healed", num: true, render: (r) => fmtInt(r.healed) },
+          { key: "support", label: "Buffs / debuffs cast", num: true, render: (r) => fmtInt(r.support) },
+          { key: "ws", label: "Weapon skills", num: true, render: (r) => fmtInt(r.ws) },
+          { key: "sc", label: "Skillchains", num: true, render: (r) => fmtInt(r.sc) },
+        ], mem)));
+    });
+
+    kids.push(block);
+    return section("bs-q2", "2", info.heading, ...kids);
   }
 
   // ---- start

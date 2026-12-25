@@ -9,6 +9,7 @@ import { buildLineups, scriptFilename, execScript, playerFromStatus, refreshLear
 import { loadSpec, loadEffectiveWeights } from "../lib/lineup-data.js";
 import { scoreLineupRadar, parseTrustScript, scriptCharacterKey } from "../lib/lineup-radar.js";
 import { renderLineupRadar } from "../lib/radar-svg.js";
+import { createCustomLineupBuilder } from "./trust-builder.js";
 
 const lsKey = (charKey, what) => `ffxi.lineups.${charKey || "-"}.${what}`;
 const readLS = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
@@ -204,12 +205,16 @@ async function init(host, { rows, char, data, api = {} }) {
   const foot = el("p", { class: "small lineup-foot" });
   const footText = () => { foot.textContent = `Dismiss your current trusts first (/refa all), then run the script; it doesn't dismiss. ${learnedRows.length} learned trusts; scored with the weights on the Scoring page. Swap any pick for another learned trust of the same kind (tank, healer, support, damage). Sources: BG-Wiki and FFXIclopedia, Category:Trust.`; };
   footText();
+  let builder = null;
+  const builderHost = el("div", { class: "cb-mount" });
+
   host.replaceChildren(
     el("div", { class: "toolbar" }, el("label", {}, "Main job", jobSel), el("label", {}, "Situation", sitSel), modeLabel, unityLabel, exDetails),
     radarBar,
     scriptsBar,
     compareHost,
     caveats, levelNote, note, out,
+    builderHost,
     foot,
     el("details", { class: "lineup-howto small" }, el("summary", {}, "How Refresh and the farming mode count"),
       el("p", { text: "Refresh: each trust's Refresh, Ballad, Evoker's Roll or Devotion counts only for the jobs its wiki entry names. Your own Refresh comes first: from your main job it counts in full once your level reaches the level the job learns Refresh (BG-Wiki: Red Mage 41, Rune Fencer 62); from your support job it counts at the share set on the Scoring page once the support job level reaches it. The more your own Refresh covers, the less a trust's Refresh for you is worth. Levels come from your character data." }),
@@ -285,6 +290,10 @@ async function init(host, { rows, char, data, api = {} }) {
     ];
 
     const clearBtn = el("button", { type: "button", class: "btn", text: "Clear" });
+    const loadCmpBtn = el("button", { type: "button", class: "btn", "data-act": "load-builder", text: "Load in builder" });
+    loadCmpBtn.addEventListener("click", () => {
+      if (builder) builder.loadFromLineup({ name: selectedScript.name.replace(/\.txt$/i, ""), job: state.job, trusts: parsed.trusts });
+    });
     clearBtn.addEventListener("click", () => {
       scriptSel.value = "";
       selectedScript = null;
@@ -295,7 +304,7 @@ async function init(host, { rows, char, data, api = {} }) {
     const cardEl = el("article", { class: "lineup-card lineup-compare-card", "data-compare-script": selectedScript.name },
       el("div", { class: "lineup-head" },
         el("h4", {}, `Compare script: ${selectedScript.name} `, scoreText ? el("span", { class: "small lineup-score", text: scoreText }) : null),
-        el("div", { class: "btn-row" }, clearBtn)
+        el("div", { class: "btn-row" }, loadCmpBtn, clearBtn)
       ),
       warnings.length ? el("div", { class: "scripts-warn-row" }, ...warnings) : null,
       countNote ? el("p", { class: "small lineup-warn", text: countNote }) : null,
@@ -341,6 +350,7 @@ async function init(host, { rows, char, data, api = {} }) {
   function applyScriptsList(doc) {
     dirInput.value = doc.scripts_dir || "";
     const files = Array.isArray(doc.files) ? doc.files : [];
+    if (builder) builder.setScriptsList(files);
     const prev = scriptSel.value;
     scriptSel.replaceChildren(
       el("option", { value: "", text: files.length ? "Select a script to compare…" : "No matching scripts found" }),
@@ -375,6 +385,29 @@ async function init(host, { rows, char, data, api = {} }) {
       applyScriptsList(doc);
     } catch (e) { /* offline / unavailable */ }
   }
+
+  builder = createCustomLineupBuilder({
+    char,
+    spec,
+    getPool: () => pool,
+    getFeaturesByLower: () => featuresByLower,
+    getAscDocs: () => ({ aepDoc, celestiteDoc }),
+    getPlayer: () => lastPlayer,
+    getShowAsc: () => state.showAsc,
+    onToggleAsc: (on) => {
+      state.showAsc = Boolean(on);
+      ascBox.checked = state.showAsc;
+      redrawAllRadars();
+    },
+    onScriptSaved: async (savedName) => {
+      await loadScriptsConfig();
+      if (savedName && [...scriptSel.options].some((o) => o.value === savedName)) {
+        scriptSel.value = savedName;
+        scriptSel.dispatchEvent(new Event("change"));
+      }
+    },
+  });
+  builderHost.replaceChildren(builder.element);
 
   dirSaveBtn.addEventListener("click", async () => {
     dirStatus.textContent = "Saving…";
@@ -425,6 +458,7 @@ async function init(host, { rows, char, data, api = {} }) {
   ascBox.addEventListener("change", () => {
     state.showAsc = ascBox.checked;
     redrawAllRadars();
+    if (builder) builder.setShowAsc(state.showAsc);
   });
 
   overlayBox.addEventListener("change", () => {
@@ -474,6 +508,13 @@ async function init(host, { rows, char, data, api = {} }) {
     out.replaceChildren(...(lineups.length
       ? lineups.map((l, i) => card(l, i + 1, res.c, job, player, keep))
       : [el("p", { class: "empty", text: "Not enough learned trusts left to fill five legal slots for this job and situation." })]));
+    if (builder) {
+      builder.setGeneratedLineups(lineups.map((l, i) => ({
+        label: `Lineup ${i + 1} (${state.job} · ${sit.name})`,
+        job: state.job.toLowerCase(),
+        trusts: l.picks.map((p) => p.trust),
+      })));
+    }
     if (keep) { if (panel) panel.scrollTop = top; restoreFocus(focus, host); }
   }
 
@@ -495,6 +536,7 @@ async function init(host, { rows, char, data, api = {} }) {
     }
     if (!moved) return false;
     await draw({ keep: true });
+    if (builder) builder.refreshPool();
     return true;
   };
 
@@ -540,6 +582,10 @@ async function init(host, { rows, char, data, api = {} }) {
     let script = execScript(l.picks.map((p) => p.trust));
     const copyBtn = el("button", { type: "button", class: "btn", "data-act": "copy", text: "Copy" });
     const saveBtn = el("button", { type: "button", class: "btn primary", "data-act": "save", text: "Save…" });
+    const loadBtn = el("button", { type: "button", class: "btn", "data-act": "load-builder", text: "Edit in builder" });
+    loadBtn.addEventListener("click", () => {
+      if (builder) builder.loadFromLineup({ name: `${sitName} ${n}`, job: state.job, trusts: cur.picks.map((p) => p.trust) });
+    });
     copyBtn.addEventListener("click", async () => { status.textContent = (await copyText(script)) ? "Copied." : "Copy failed; select the script and copy it."; });
     saveBtn.addEventListener("click", async () => { status.textContent = await saveText(fname, script); });
     const outSel = el("select", { class: "lineup-swap-out", "aria-label": `Lineup ${n}: trust to swap out` });
@@ -620,7 +666,7 @@ async function init(host, { rows, char, data, api = {} }) {
       drawCardRadar();
 
       host.replaceChildren(
-        el("div", { class: "lineup-head" }, el("h4", {}, `Lineup ${n} `, el("span", { class: "small lineup-score", title: Object.entries(cur.parts).map(([k, v]) => `${words(k)} ${v}`).join(", "), text: `score ${cur.score}` }), swapped ? el("span", { class: "small lineup-was", text: `swapped; suggested ${l.score}` }) : null), el("div", { class: "btn-row" }, copyBtn, saveBtn)),
+        el("div", { class: "lineup-head" }, el("h4", {}, `Lineup ${n} `, el("span", { class: "small lineup-score", title: Object.entries(cur.parts).map(([k, v]) => `${words(k)} ${v}`).join(", "), text: `score ${cur.score}` }), swapped ? el("span", { class: "small lineup-was", text: `swapped; suggested ${l.score}` }) : null), el("div", { class: "btn-row" }, loadBtn, copyBtn, saveBtn)),
         radarBox,
         el("ol", { class: "lineup-members" }, cur.picks.map((p) => {
           const rec = c.byname.get(p.trust);
