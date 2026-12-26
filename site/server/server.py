@@ -102,6 +102,20 @@ CUSTOM_LINEUP_ROLES = (
 )
 CUSTOM_LINEUP_ROLE_SET = frozenset(CUSTOM_LINEUP_ROLES)
 LINEUP_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+
+
+def normalize_lineup_slug(raw_slug, character="", job=""):
+    """Normalize a lineup slug, stripping optional trailing .txt and leading <char>-<job>- prefix (case-insensitive)."""
+    s = str(raw_slug or "").strip().lower()
+    if s.endswith(".txt"):
+        s = s[:-4]
+    char_clean = str(character or "").strip().lower()
+    job_clean = str(job or "").strip().lower()
+    if char_clean and job_clean:
+        prefix = f"{char_clean}-{job_clean}-"
+        while s.startswith(prefix):
+            s = s[len(prefix):]
+    return s
 LINEUP_CHAR_RE = re.compile(r"^[a-z0-9]{1,32}$")
 FFXI_JOB_CODE_SET = frozenset(FFXI_JOB_CODES)
 
@@ -2005,7 +2019,7 @@ class Handler:
         job = str(doc.get("job") or "").strip().lower()
         if job not in FFXI_JOB_CODE_SET:
             return self.fail(400, "invalid job code")
-        slug = str(doc.get("slug") or "").strip().lower()
+        slug = normalize_lineup_slug(doc.get("slug"), char_slug, job)
         if not LINEUP_SLUG_RE.match(slug) or ".." in slug:
             return self.fail(400, "invalid lineup slug")
         raw_trusts = doc.get("trusts")
@@ -2050,13 +2064,14 @@ class Handler:
                 os.fsync(f.fileno())
             os.replace(tmp_path, dest)
             tmp_path = None
-        except OSError:
+        except OSError as exc:
             if tmp_path:
                 try:
                     os.unlink(tmp_path)
                 except OSError:
                     pass
-            return self.fail(500, "could not write script file")
+            detail = exc.strerror or str(exc) or "write error"
+            return self.fail(500, f"could not write script file ({detail})")
 
         return self.send_json(200, {"ok": True, "name": filename, "path": dest, "bytes": len(data)})
 

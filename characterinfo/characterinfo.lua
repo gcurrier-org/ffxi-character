@@ -18,7 +18,7 @@ and it never exports the server id, account data or the character's entity id.
 ]]
 _addon.name = 'CharacterInfo'
 _addon.author = 'FFXI Character Info contributors'
-_addon.version = '0.5.0'
+_addon.version = '0.6.0'
 _addon.commands = {'ci', 'characterinfo'}
 
 ---------------------------------------------------------------- debug trace (data/trace.log, only with debug = true)
@@ -131,6 +131,9 @@ crumb('require packets done')
 crumb('require extdata')
 local has_extdata, extdata = pcall(require, 'extdata')
 crumb('require extdata done')
+crumb('require slips')
+local has_slips, slips = pcall(require, 'slips')
+crumb('require slips done')
 crumb('require ci_json')
 local J = require('ci_json')
 crumb('require ci_json done')
@@ -155,7 +158,7 @@ local ING = require('ci_ingest')
 
 ---------------------------------------------------------------- settings
 local SECTION_ORDER = {'status', 'profile_stats', 'skills', 'equipment', 'merits', 'job_points', 'currencies',
-  'weaponskills', 'abilities', 'key_items', 'spells', 'trusts', 'alter_ego_points', 'celestite', 'missions', 'quests', 'travel'}
+  'weaponskills', 'abilities', 'key_items', 'spells', 'trusts', 'alter_ego_points', 'celestite', 'storage_slips', 'missions', 'quests', 'travel'}
 local defaults = {
   output_root = '../FFXI-Character',      -- relative to windower_path (=> sibling of Windower4) or absolute
   auto_update_zone = true, auto_update_login = true, auto_update_job_change = true,
@@ -435,7 +438,7 @@ local function build_ctx(trigger)
   return {res = res, J = J, iso = T.iso, version = _addon.version, trigger = trigger, now = os.time(),
     char = {name = ch.name, key = ch.key}, player = windower.ffxi.get_player(), info = windower.ffxi.get_info(),
     items = items, spells = windower.ffxi.get_spells(), key_items = windower.ffxi.get_key_items(),
-    abilities = windower.ffxi.get_abilities(), extdata = has_extdata and extdata or nil, state = ch.state, live_seen = live_seen, settings = settings,
+    abilities = windower.ffxi.get_abilities(), extdata = has_extdata and extdata or nil, slips = has_slips and slips or nil, state = ch.state, live_seen = live_seen, settings = settings,
     user_names = load_user_names(),
     prev_ids = function(sec, key)   -- ids already on disk, so a partial get_spells() never replaces a fuller list
       local old = J.decode(read_file(ch.dir .. '/' .. section_path(sec)) or '')
@@ -1241,7 +1244,7 @@ local function section_key(s)
   s = s:lower()
   for _, k in ipairs(SECTION_ORDER) do if k == s or k:sub(1, #s) == s then return k end end
   if s == 'bags' then return 'bags' end
-  local alias = {stats = 'profile_stats', jp = 'job_points', ki = 'key_items', ws = 'weaponskills', currency = 'currencies', mission = 'missions', quest = 'quests', bag = 'bags', aep = 'alter_ego_points', alter_ego = 'alter_ego_points', ascension = 'celestite'}
+  local alias = {stats = 'profile_stats', jp = 'job_points', ki = 'key_items', ws = 'weaponskills', currency = 'currencies', mission = 'missions', quest = 'quests', bag = 'bags', aep = 'alter_ego_points', alter_ego = 'alter_ego_points', ascension = 'celestite', slips = 'storage_slips', slip = 'storage_slips', porter = 'storage_slips'}
   return alias[s]
 end
 local function cmd_update(args)

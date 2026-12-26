@@ -372,5 +372,27 @@ class ScriptsFilterV131Tests(unittest.TestCase):
         self.assertEqual(d["ignored_count"], 3)
 
 
+    def test_save_script_strips_duplicate_char_job_prefix(self):
+        """v1.5.0: Entering scratcht-rdm-htm2(.txt) or SCRATCHT-RDM-htm2 must not double-prepend scratcht-rdm-."""
+        self.assertEqual(server.normalize_lineup_slug("htm2", "scratcht", "rdm"), "htm2")
+        self.assertEqual(server.normalize_lineup_slug("scratcht-rdm-htm2", "scratcht", "rdm"), "htm2")
+        self.assertEqual(server.normalize_lineup_slug("scratcht-rdm-htm2.txt", "scratcht", "rdm"), "htm2")
+        self.assertEqual(server.normalize_lineup_slug("SCRATCHT-RDM-htm2", "scratcht", "rdm"), "htm2")
+        self.assertEqual(server.normalize_lineup_slug("scratcht-rdm-scratcht-rdm-htm2.txt", "scratcht", "rdm"), "htm2")
+        for idx, raw_slug in enumerate(["htm2", "scratcht-rdm-htm2", "scratcht-rdm-htm2.txt", "SCRATCHT-RDM-htm2"]):
+            payload = json.dumps({
+                "character": "scratcht",
+                "job": "rdm",
+                "slug": raw_slug,
+                "trusts": ["Amchuchu", "Valaineral", "Apururu (UC)", "Joachim", "Shantotto II"],
+                "overwrite": idx > 0,
+            })
+            code, raw = self.req("POST", "/api/scripts/save", payload, self.write_hdrs())
+            body = json.loads(raw) if raw else {}
+            self.assertEqual(code, 200, f"raw_slug={raw_slug}: {body}")
+            self.assertEqual(body["name"], "scratcht-rdm-htm2.txt")
+        self.assertTrue(os.path.isfile(os.path.join(self.scripts_dir, "scratcht-rdm-htm2.txt")))
+        self.assertFalse(os.path.exists(os.path.join(self.scripts_dir, "scratcht-rdm-scratcht-rdm-htm2.txt")))
+
 if __name__ == "__main__":
     unittest.main()

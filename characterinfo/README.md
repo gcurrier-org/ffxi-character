@@ -1,4 +1,4 @@
-# CharacterInfo 0.5.0 (Windower 4 addon)
+# CharacterInfo 0.6.0 (Windower 4 addon)
 
 Writes one character's data as JSON files for the FFXI-Character site, following **CharacterInfo data spec v0.2**
 (`schemaVersion "0.2"`; schemas in `spec/schemas/`). It is meant to replace fullstatdump, fullcurrdump,
@@ -6,8 +6,7 @@ fullinvdump and the NavRouter dump. Until it matches them, it runs **next to** t
 (`//ci`), its own settings and cache folder (`addons/CharacterInfo/data/`) and its own output tree, so it does not
 conflict with the old addons.
 
-Status: **0.5.0**, unchanged by site release v1.1.0 (site-only). After updating the addon files, reload it in game
-with `//lua reload characterinfo` and run a capture (`//ci update`, or the next login or zone change).
+Status: **0.6.0** (adds local Porter Moogle Storage Slip 01–33 decoding via Windower `libs/slips.lua`, zero extra packets). After updating the addon files, reload it in game with `//lua reload characterinfo` and run a capture (`//ci update`, or the next login or zone change).
 
 ## Site storage (site v1.1.0)
 
@@ -32,7 +31,7 @@ durable spool. On the site side, the local server stores what it receives in **o
     manifest.json                    one entry per existing file: key, path, schemaVersion, updatedAt, status
     status.json profile_stats.json skills.json equipment.json merits.json job_points.json currencies.json
     weaponskills.json abilities.json key_items.json spells.json trusts.json missions.json quests.json travel.json
-    alter_ego_points.json celestite.json
+    alter_ego_points.json celestite.json storage_slips.json
     job_history.json                 (since 0.4.0) append-only list of main/sub job with the local time, on login and job change
     logs/<Name>_YYYY.MM.DD.log       (since 0.4.0, only after `//ci log on`) the chat/battle log, one stamped line per message
     bags/<api>.json                  inventory safe storage temporary locker satchel sack case wardrobe safe2

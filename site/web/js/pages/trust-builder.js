@@ -12,6 +12,7 @@ import {
   playerRoleProfile,
   scoreLineupRadar,
   slugifyLineupName,
+  normalizeLineupSlug,
   findDuplicateTrusts,
   formatWindowerScript,
   parseTrustScript,
@@ -180,7 +181,9 @@ export function createCustomLineupBuilder({
   }
 
   function updateFilenamePreview() {
-    const slug = slugInput.value.trim().toLowerCase() || "my-lineup";
+    const raw = slugInput.value.trim();
+    const norm = raw ? normalizeLineupSlug(raw, charSlug || charKey, form.job) : "my-lineup";
+    const slug = norm || "my-lineup";
     const fn = (charSlug || "character") + "-" + form.job + "-" + slug + ".txt";
     fnamePreview.textContent = "File: " + fn;
   }
@@ -574,7 +577,7 @@ export function createCustomLineupBuilder({
 
   function validateForm() {
     const name = nameInput.value.trim();
-    const slug = slugInput.value.trim().toLowerCase();
+    const slug = normalizeLineupSlug(slugInput.value, charSlug || charKey, form.job);
     const trusts = form.trusts.map((t) => String(t || "").trim());
     if (!name) return { err: "Enter a lineup name first." };
     if (!slug || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(slug)) {

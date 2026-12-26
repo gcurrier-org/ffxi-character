@@ -15,7 +15,7 @@ const pretty = (k) => k.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())
 const KEYS = [
   "status", "profile_stats", "skills", "equipment",
   "merits", "job_points", "currencies", "spells",
-  "alter_ego_points", "celestite",
+  "alter_ego_points", "celestite", "storage_slips",
 ];
 
 // Which sections each tab is drawn from (partial refresh redraws only affected tabs)
@@ -25,7 +25,7 @@ const TAB_DEPS = {
   spells: ["spells", "status"],
   equipment: ["equipment"],
   merits: ["merits", "job_points", "status"],
-  currencies: ["currencies"],
+  currencies: ["currencies", "storage_slips"],
 };
 
 const TAB_LABELS = {
@@ -51,7 +51,7 @@ initPage("stats", async ({ main, data, char, onUpdate }) => {
     history.replaceState(null, "", location.pathname + location.search + "#overview");
   }
 
-  let [status, profile, skills, equipment, merits, jp, currencies, spells, aep, cel] =
+  let [status, profile, skills, equipment, merits, jp, currencies, spells, aep, cel, storageSlips] =
     await Promise.all(KEYS.map((k) => data.section(k)));
 
   let enums = null;
@@ -208,7 +208,7 @@ initPage("stats", async ({ main, data, char, onUpdate }) => {
       zero.addEventListener("change", () => tables.forEach((t) => t.setRows(visible(t._all))));
       curBody.append(g);
     } else curBody.append(missing(currencies, "Currencies"));
-    curBody.append(renderNpcStorageCard(npcStorageRef, currencies.data));
+    curBody.append(renderNpcStorageCard(npcStorageRef, currencies.data, storageSlips?.data || null));
 
     return T;
   };
@@ -242,7 +242,7 @@ initPage("stats", async ({ main, data, char, onUpdate }) => {
   onUpdate(async ({ changed }) => {
     const tabs = Object.keys(TAB_DEPS).filter((k) => TAB_DEPS[k].some((d) => changed.has(d)));
     if (!tabs.length) return [];
-    [status, profile, skills, equipment, merits, jp, currencies, spells, aep, cel] =
+    [status, profile, skills, equipment, merits, jp, currencies, spells, aep, cel, storageSlips] =
       await Promise.all(KEYS.map((k) => data.section(k)));
     const next = bodies();
     const done = [];
@@ -974,7 +974,61 @@ function formatStoredSummary(keys, curByKey) {
   return { text: prefix + parts.join(" · "), hasStock: true };
 }
 
-function renderNpcStorageCard(npcRef, curData) {
+function renderPorterSlipsBlock(slipsData, needle) {
+  if (!slipsData || !Array.isArray(slipsData.slips)) {
+    return {
+      node: el("div", { class: "npc-stored-line", text: "Reload CharacterInfo 0.6.0+ to decode Storage Slip contents." }),
+      searchText: "",
+    };
+  }
+  const slips = slipsData.slips;
+  const totalItems = typeof slipsData.total_items === "number"
+    ? slipsData.total_items
+    : slips.reduce((n, s) => n + (Array.isArray(s.items) ? s.items.length : 0), 0);
+  const nonEmpty = slips.filter((s) => Array.isArray(s.items) && s.items.length > 0);
+  const emptySlips = slips.filter((s) => !Array.isArray(s.items) || s.items.length === 0);
+
+  const searchParts = [];
+  for (const s of slips) {
+    searchParts.push(s.slip_name || "");
+    for (const it of s.items || []) searchParts.push(it.name || "");
+  }
+  const searchText = searchParts.join(" ").toLowerCase();
+
+  if (totalItems === 0) {
+    const extra = emptySlips.length ? " · Owned empty slips: " + emptySlips.map((s) => s.slip_name).join(", ") : "";
+    return {
+      node: el("div", { class: "npc-stored-line", text: "Stored: 0 items" + extra }),
+      searchText,
+    };
+  }
+
+  const slipSummary = nonEmpty.map((s) => `${s.slip_name} (${s.items.length})`).join(" · ");
+  const headerText = `Stored (${fmtNum(totalItems)} item${totalItems === 1 ? "" : "s"} across ${nonEmpty.length} slip${nonEmpty.length === 1 ? "" : "s"}): ${slipSummary}`;
+  const details = el("details", { class: "npc-slips-details" });
+  if (needle && searchText.includes(needle)) details.open = true;
+  details.append(el("summary", { class: "npc-slips-summary", text: `Show stored items (${fmtNum(totalItems)})` }));
+  const listWrap = el("div", { class: "npc-slips-list" });
+  for (const s of nonEmpty) {
+    const names = (s.items || []).map((it) => it.name).join(", ");
+    const loc = s.bag_name || s.bag ? ` [${s.bag_name || s.bag}]` : "";
+    listWrap.append(el("div", { class: "npc-slip-group" },
+      el("strong", { text: `${s.slip_name}${loc} (${s.items.length}): ` }),
+      el("span", { text: names })
+    ));
+  }
+  if (emptySlips.length) {
+    listWrap.append(el("div", { class: "npc-slip-empty", text: "Empty owned slips: " + emptySlips.map((s) => s.slip_name).join(", ") }));
+  }
+  details.append(listWrap);
+  const wrap = el("div", { class: "npc-porter-wrap" },
+    el("div", { class: "npc-stored-line has-stock", text: headerText }),
+    details
+  );
+  return { node: wrap, searchText };
+}
+
+function renderNpcStorageCard(npcRef, curData, slipsData = null) {
   const sec = el("section", { class: "card npc-storage-card", id: "npc-storage-reference" });
   const records = Array.isArray(npcRef?.records) ? npcRef.records : [];
   const curByKey = new Map();
@@ -1012,10 +1066,14 @@ function renderNpcStorageCard(npcRef, curData) {
     tbody
   );
 
+  const porterSearchExtra = renderPorterSlipsBlock(slipsData, "").searchText;
   const renderRows = (q) => {
     const needle = String(q || "").trim().toLowerCase();
     const filtered = needle
-      ? records.filter((r) => `${r.who} ${r.where} ${r.stores} ${r.does} ${r.category || ""}`.toLowerCase().includes(needle))
+      ? records.filter((r) => {
+          const extra = r.id === "porter-moogle" ? " " + porterSearchExtra : "";
+          return `${r.who} ${r.where} ${r.stores} ${r.does} ${r.category || ""}${extra}`.toLowerCase().includes(needle);
+        })
       : records;
     countBadge.textContent = needle ? `${filtered.length} of ${records.length} NPCs` : `${records.length} NPCs`;
     tbody.replaceChildren();
@@ -1030,9 +1088,11 @@ function renderNpcStorageCard(npcRef, curData) {
       );
       const whereCell = el("td", { class: "npc-col-where", text: r.where });
       const summary = formatStoredSummary(r.currency_keys, curByKey);
+      const porterBlock = r.id === "porter-moogle" ? renderPorterSlipsBlock(slipsData, needle) : null;
       const storesCell = el("td", { class: "npc-col-stores" },
         el("div", { text: r.stores }),
-        summary ? el("div", { class: summary.hasStock ? "npc-stored-line has-stock" : "npc-stored-line", text: summary.text }) : null
+        summary ? el("div", { class: summary.hasStock ? "npc-stored-line has-stock" : "npc-stored-line", text: summary.text }) : null,
+        porterBlock ? porterBlock.node : null
       );
       const doesCell = el("td", { class: "npc-col-does", text: r.does });
       tbody.append(el("tr", { "data-npc-id": r.id }, whoCell, whereCell, storesCell, doesCell));

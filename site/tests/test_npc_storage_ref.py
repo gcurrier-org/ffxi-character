@@ -101,5 +101,67 @@ class NpcStorageRefTests(unittest.TestCase):
             self.assertGreaterEqual(len(r["sources"]), 1)
 
 
+
+class StorageSlipsIngestTests(unittest.TestCase):
+    def test_storage_slips_section_ingest_and_api(self):
+        import os, shutil, sys, tempfile, threading, urllib.request, urllib.error
+        sys.path.insert(0, str(REPO / "site" / "server"))
+        import char_db, server as srv_mod
+
+        self.assertTrue(char_db.valid_section_name("storage_slips"))
+        tmp = tempfile.mkdtemp(prefix="ffxi-slips-test-")
+        try:
+            data_root = os.path.join(tmp, "data")
+            os.makedirs(os.path.join(data_root, "Scratcht-data"), exist_ok=True)
+            cfg_path = os.path.join(tmp, "config.json")
+            with open(cfg_path, "w", encoding="utf-8") as f:
+                json.dump({"host": "127.0.0.1", "port": 0, "dataRoot": data_root, "webRoot": str(REPO / "site" / "web"), "campaignTicker": False}, f)
+            srv = srv_mod.make_server(srv_mod.load_config(cfg_path))
+            t = threading.Thread(target=srv.serve_forever, daemon=True)
+            t.start()
+            self.assertTrue(srv.wait_ready(timeout=5))
+            base = f"http://127.0.0.1:{srv.port}"
+            try:
+                # Before ingest -> 404
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    urllib.request.urlopen(f"{base}/api/character/scratcht/storage_slips")
+                self.assertEqual(ctx.exception.code, 404)
+
+                # Ingest storage_slips snapshot -> 200
+                payload = {
+                    "schemaVersion": "0.2",
+                    "section": "storage_slips",
+                    "character": {"key": "scratcht", "name": "Scratcht"},
+                    "generator": {"addon": "CharacterInfo", "version": "0.6.0"},
+                    "updatedAt": "2026-12-26T14:00:00+01:00",
+                    "source": "windower-slips",
+                    "total_slips": 2,
+                    "total_items": 2,
+                    "slips": [
+                        {"slip_number": 4, "slip_id": 29315, "slip_name": "Storage Slip 04", "bag": "inventory", "bag_name": "Inventory", "slot": 40, "count": 0, "items": []},
+                        {"slip_number": 11, "slip_id": 29322, "slip_name": "Storage Slip 11", "bag": "safe", "bag_name": "Mog Safe", "slot": 5, "count": 2, "items": [{"id": 27667, "name": "Atrophy Chapeau +1"}, {"id": 27811, "name": "Atrophy Tabard +1"}]},
+                    ],
+                }
+                req = urllib.request.Request(
+                    f"{base}/api/ingest/snapshot",
+                    data=json.dumps({"character": "scratcht", "name": "Scratcht", "section": "storage_slips", "payload": payload}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req) as resp:
+                    self.assertEqual(resp.status, 200)
+
+                # Read back via GET /api/character/scratcht/storage_slips
+                with urllib.request.urlopen(f"{base}/api/character/scratcht/storage_slips") as resp:
+                    self.assertEqual(resp.status, 200)
+                    got = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(got["total_slips"], 2)
+                self.assertEqual(got["total_items"], 2)
+                self.assertEqual(got["slips"][1]["items"][0]["name"], "Atrophy Chapeau +1")
+            finally:
+                srv.shutdown()
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
 if __name__ == "__main__":
     unittest.main()

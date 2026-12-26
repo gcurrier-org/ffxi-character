@@ -693,3 +693,19 @@ export function formatWindowerScript(trusts) {
   });
   return lines.join("\n") + "\n";
 }
+
+/**
+ * Normalize a user-entered lineup slug so entering <char>-<job>-<slug>[.txt] never double-prepends <char>-<job>-.
+ * Bare suffixes like "htm2" stay "htm2".
+ */
+export function normalizeLineupSlug(rawSlug, character = "", job = "") {
+  let s = String(rawSlug || "").trim().toLowerCase();
+  if (s.endsWith(".txt")) s = s.slice(0, -4);
+  const c = scriptCharacterKey(character);
+  const j = String(job || "").trim().toLowerCase();
+  if (c && j) {
+    const prefix = c + "-" + j + "-";
+    while (s.startsWith(prefix)) s = s.slice(prefix.length);
+  }
+  return s;
+}

@@ -1273,3 +1273,28 @@ mark { background: #5a4a1a; color: var(--ink); border-radius: 2px; padding: 0 1p
     max-height: 60vh;
   }
 }
+
+/* Porter Moogle Storage Slips (v1.5.0) */
+.npc-porter-wrap { margin-top: 4px; }
+.npc-slips-details { margin-top: 4px; }
+.npc-slips-summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--ink-dim);
+  user-select: none;
+}
+.npc-slips-summary:hover { color: var(--gold); }
+.npc-slips-list {
+  margin-top: 4px;
+  padding: 6px 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-dim);
+}
+.npc-slip-group + .npc-slip-group { margin-top: 4px; }
+.npc-slip-group strong { color: var(--ink); font-weight: 600; }
+.npc-slip-empty { margin-top: 4px; color: var(--ink-mute); font-style: italic; }
+.slips-empty-note { margin: 4px 0 8px; color: var(--ink-dim); }
