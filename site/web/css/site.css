@@ -1298,3 +1298,8 @@ mark { background: #5a4a1a; color: var(--ink); border-radius: 2px; padding: 0 1p
 .npc-slip-group strong { color: var(--ink); font-weight: 600; }
 .npc-slip-empty { margin-top: 4px; color: var(--ink-mute); font-style: italic; }
 .slips-empty-note { margin: 4px 0 8px; color: var(--ink-dim); }
+
+/* Battle Stats DB-first date filters (v1.5.0) */
+.bs-clear-dates { justify-content: flex-end; }
+.bs-clear-dates .btn[hidden] { display: none; }
+.bs-archive-note { margin: 8px 0 0; color: var(--ink-dim); }
