@@ -98,7 +98,7 @@ check('zone marker forwarded to on_lines', #hook_lines == 1 and hook_lines[1]:fi
 -- 6. Source checks on characterinfo.lua and UTF-8 without BOM
 local f = assert(io.open('characterinfo/characterinfo.lua', 'rb'))
 local src = f:read('*a'); f:close()
-check('characterinfo.lua version 0.5.0', src:find("_addon.version = '0.5.0'", 1, true) ~= nil)
+check('characterinfo.lua version 0.6.0', src:find("_addon.version = '0.6.0'", 1, true) ~= nil)
 check('characterinfo.lua requires ci_ingest', src:find("require('ci_ingest')", 1, true) ~= nil)
 check('characterinfo.lua no UTF-8 BOM', src:sub(1, 3) ~= string.char(0xEF, 0xBB, 0xBF))
 

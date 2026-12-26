@@ -4,7 +4,7 @@
 1) Real Windower Logger file (no timestamps): five question sections with conclusions, SVG charts, encounter and fight switchers, filters, nothing from
    outside the battle lines on the page, no inline styles, 0 console / page / CSP / network errors
 2) The same file with '[HH:MM:SS] ' stamps: real clock labels on the Q1 x-axis, no timestamp tip
-3) Empty state (no logs yet) with guidance, then an upload from the page, and a refused upload
+3) Empty state (no logs yet) with guidance, and no log-file picker, Upload, or Import buttons
 Each scenario runs against its own temporary server on a free 127.0.0.1 port.
 Usage: e2e_battle_stats.py [--shots DIR]   (screenshots only when DIR is given)"""
 import json, os, re, shutil, sys, tempfile
@@ -114,7 +114,7 @@ def scenario_real(pw):
         pg.wait_for_selector("#bs-q2", timeout=20000)
         pg.wait_for_timeout(300)
         check("nav has a Battle Stats tab and it is current", pg.locator("nav.site-nav a[aria-current=page]").inner_text() == "Battle Stats")
-        check("version 1.4.1 in the footer", "v1.4.1" in pg.inner_text("footer.foot") if pg.locator("footer.foot").count() else True)
+        check("version 1.5.0 in the footer", "v1.5.0" in pg.inner_text("footer.foot") if pg.locator("footer.foot").count() else True)
         h1 = pg.locator("#bs-q1 .bs-headline").inner_text()
         check("Q1 explains no timestamped fights when log has NULL timestamps", "no timestamped fights" in h1, h1)
         check("Q1 shows skipped NULL-timestamp count chip", pg.locator("#bs-q1-chip-skipped").count() == 1 and "skipped" in pg.locator("#bs-q1-chip-skipped").inner_text())
@@ -126,6 +126,13 @@ def scenario_real(pw):
         check("Q2 breaks a lineup down by member", pg.locator("#bs-q2 details.bs-lineup").count() >= 2)
         check("Q3, Q4, Q5 are removed from display in v1.1.0", pg.locator("#bs-q3, #bs-q4, #bs-q5").count() == 0)
         check("archived logs strip is visible", pg.locator("#bs-archive-strip").count() == 1 and "1 file" in pg.locator("#bs-archive-info").inner_text())
+        check("log-file picker is absent", pg.locator("#bs-log").count() == 0)
+        check("Upload button is absent", pg.locator("#bs-upload").count() == 0 and pg.locator("#bs-file").count() == 0)
+        check("Import pending logs button is absent", pg.locator("#bs-import-logs").count() == 0)
+        check("From and To date filters are present and start unfiltered", pg.locator("#bs-from").count() == 1 and pg.locator("#bs-to").count() == 1 and pg.input_value("#bs-from") == "" and pg.input_value("#bs-to") == "")
+        check("Clear dates is hidden while unfiltered", pg.locator("#bs-clear-dates").is_hidden())
+        check("Clear archived logs is present", pg.locator("#bs-clear-archive").count() == 1)
+        check("archive note says archived logs are no longer read once ingested", "no longer read" in pg.locator("#bs-archive-note").inner_text() and "SQLite" in pg.locator("#bs-archive-note").inner_text())
         pg.click("#bs-clear-archive")
         pg.wait_for_selector("#bs-archive-confirm:not(.hidden)", timeout=5000)
         check("clear archived logs opens inline confirmation dialog", "Delete 1 archived .log file" in pg.locator("#bs-archive-confirm-text").inner_text())
@@ -170,6 +177,12 @@ def scenario_real(pw):
         pg.fill("#bs-from", "")
         pg.wait_for_selector("#bs-q2")
         check("clearing the period brings everything back", pg.locator("#bs-status").inner_text() == before)
+        pg.fill("#bs-from", "2030-01-01")
+        pg.wait_for_selector("text=No fights in this selection.")
+        check("Clear dates appears once a date is set", pg.locator("#bs-clear-dates").is_visible())
+        pg.click("#bs-clear-dates")
+        pg.wait_for_selector("#bs-q2")
+        check("Clear dates resets From/To and restores all fights", pg.input_value("#bs-from") == "" and pg.input_value("#bs-to") == "" and pg.locator("#bs-status").inner_text() == before and pg.locator("#bs-clear-dates").is_hidden())
         clean_page(pg, w, "real log")
         b.close()
     finally:
@@ -221,7 +234,7 @@ def scenario_timestamps(pw):
 
 
 def scenario_empty_and_upload(pw):
-    print("== 3) empty state and upload")
+    print("== 3) empty state without log picker, Upload, or Import")
     tmp = tempfile.mkdtemp(prefix="ffxi-bs-e2e-")
     proc = None
     try:
@@ -233,36 +246,19 @@ def scenario_empty_and_upload(pw):
         pg.goto(base + "/battle_stats.html?c=scratcht")
         pg.wait_for_selector("#bs-empty", timeout=20000)
         txt = pg.inner_text("#app")
-        check("empty state explains what to do", "No battle logs yet for Scratcht" in txt and "Scratcht-data/logs" in txt and "Upload" in txt)
-        check("empty state points to //ci log on first, then to Logger files and upload", "//ci log on" in txt and "Windower's Logger" in txt and "Upload" in txt and txt.index("//ci log on") < txt.index("Windower's Logger"), txt[:400])
+        check("empty state explains what to do", "No battle logs yet for Scratcht" in txt and "Scratcht-data/logs" in txt)
+        check("empty state points to //ci log on and automatic database ingest", "//ci log on" in txt and "database" in txt and "Upload" not in txt, txt[:400])
         check("empty state names the file CharacterInfo writes", "Scratcht_YYYY.MM.DD.log" in txt and "//lua reload characterinfo" in txt)
         check("empty state still carries the standalone Logger timestamp tip", "<AddTimestamp>true</AddTimestamp>" in txt and "<TimestampFormat>" in txt)
-        check("upload button is there", pg.locator("#bs-upload").is_visible())
+        check("empty state has no log picker, Upload, or Import buttons", pg.locator("#bs-log").count() == 0 and pg.locator("#bs-upload").count() == 0 and pg.locator("#bs-import-logs").count() == 0)
+        check("empty state still offers From and To date filters", pg.locator("#bs-from").count() == 1 and pg.locator("#bs-to").count() == 1)
         check("no question sections yet", pg.locator("#bs-q1").count() == 0)
         if SHOTS:
             pg.screenshot(path=os.path.join(SHOTS, "06-empty-state.png"), full_page=True, clip={"x": 0, "y": 0, "width": 1280, "height": 760})
-        # a refused file first
-        bad = os.path.join(tmp, "notes.txt")
-        open(bad, "w").write("hello")
-        pg.set_input_files("#bs-file", bad)
-        pg.wait_for_selector("#bs-msg .callout.warn")
-        check("a non-.log file is refused with a clear message", "only .log files (saved by CharacterInfo or Windower's Logger)" in pg.locator("#bs-msg").inner_text())
-        check("nothing was written for the refused file", not os.path.isdir(os.path.join(ddir, "logs")) or not os.listdir(os.path.join(ddir, "logs")))
-        # then a real upload
-        good = os.path.join(tmp, "Scratcht_2026.12.20.log")
-        with open(good, "wb") as f:
-            f.write(open(REAL, "rb").read() if REAL else tb.synthetic().encode())
-        pg.set_input_files("#bs-file", good)
-        pg.wait_for_selector("#bs-q2", timeout=20000)
-        check("uploading a log fills the page", len(pg.locator("#bs-q1 .bs-headline").inner_text()) > 20 and pg.locator("#bs-q2").count() == 1)
-        check("the file landed in <Name>-data/logs (or archived into logs/archive)", os.path.isfile(os.path.join(ddir, "logs", "Scratcht_2026.12.20.log")) or os.path.isfile(os.path.join(ddir, "logs", "archive", "Scratcht_2026.12.20.log")))
-        check("the log picker lists the new file", any("Scratcht_2026.12.20.log" in o for o in pg.locator("#bs-log option").all_inner_texts()))
-        check("an upload confirmation is shown", "1 log added" in pg.locator("#bs-msg").inner_text())
-        # refused uploads are 4xx on purpose: those two network errors are the expected ones, nothing else
-        errs = [e for e in w.all() if not (e[0].startswith("http 4") or (e[0] == "console.error" and "status of 4" in e[1]))]
-        check("empty state + upload: 0 console / page / CSP errors", not errs, errs[:5])
+        errs = w.all()
+        check("empty state: 0 console / page / CSP errors", not errs, errs[:5])
         sty = pg.evaluate("[...document.querySelectorAll('[style]')].filter(n => n.getAttribute('style').trim() !== '').length")  # Playwright screenshots leave an empty style="" on focused inputs
-        check("empty state + upload: no inline style attributes", sty == 0, sty)
+        check("empty state: no inline style attributes", sty == 0, sty)
         b.close()
     finally:
         if proc:
@@ -289,7 +285,7 @@ def scenario_jobs(pw):
         q2 = pg.locator("#bs-q2").inner_text()
         check("Q2 names the character's job from status.json although the log is months after the capture", re.search(r"Scratcht \(you\)\s+RDM", q2) is not None, q2[:300])
         check("a job file next to the logs is ignored (no WAR anywhere in Q2)", not re.search(r"\bWAR\b", q2), q2[:300])
-        check("a jobs.json file is not listed as a log", pg.locator("#bs-log option").count() == 2 and "jobs" not in " ".join(pg.locator("#bs-log option").all_inner_texts()).lower())
+        check("no log-file picker is shown", pg.locator("#bs-log").count() == 0)
         check("Q3-Q5 remain absent", pg.locator("#bs-q3, #bs-q4, #bs-q5").count() == 0)
         low = pg.inner_text("body").lower()
         check("no mention of a job sidecar file on the page", "jobs.json" not in low and "capture day" not in low)
@@ -316,14 +312,21 @@ def scenario_swap(pw):
         w = Watch(pg)
         pg.goto(base + "/battle_stats.html?c=scratcht")
         pg.wait_for_selector("#bs-q2", timeout=20000)
-        # the page starts on every log; pick the timestamped one so the swap sits inside it
-        pg.select_option("#bs-log", label=next(o for o in pg.locator("#bs-log option").all_inner_texts() if "2026.12.20" in o))
-        wait_until(pg, "document.querySelector('#bs-q2') !== null")
+        # the page starts on every stored log; narrow to 2026-12-20 with the date filters
+        all_status = pg.locator("#bs-status").inner_text()
+        pg.fill("#bs-from", "2026-12-20")
+        pg.fill("#bs-to", "2026-12-20")
+        wait_until(pg, "document.getElementById('bs-status').innerText !== " + json.dumps(all_status))
+        pg.wait_for_selector("#bs-q2", timeout=20000)
+        day_status = pg.locator("#bs-status").inner_text()
+        check("From/To on one day narrows the fight count below all stored fights", day_status != all_status, all_status + " -> " + day_status)
         q2 = pg.locator("#bs-q2").inner_text()
         check("Q2 member tables carry one of the two jobs for the character", re.search(r"Scratcht \(you\)\s+(RDM|WHM)", q2) is not None, q2[:300])
         st_swap = pg.evaluate("async () => (await fetch('/api/battle-stats/scratcht/stats?logs=Scratcht_2026.12.20.log')).json()")
         check("API credits fights before the swap to RDM and after it to WHM", st_swap["q2"]["char_jobs"] == ["RDM", "WHM"], str(st_swap["q2"]["char_jobs"]))
-        pg.select_option("#bs-log", label=next(o for o in pg.locator("#bs-log option").all_inner_texts() if "2026.12.19" in o))
+        pg.fill("#bs-from", "2026-12-19")
+        pg.fill("#bs-to", "2026-12-19")
+        pg.wait_for_timeout(400)
         st_19 = pg.evaluate("async () => (await fetch('/api/battle-stats/scratcht/stats?logs=Scratcht_2026.12.19.log')).json()")
         check("an untimestamped log falls back to the status.json job", st_19["q2"]["char_jobs"] == ["RDM"], str(st_19["q2"]["char_jobs"]))
         clean_page(pg, w, "job swap")

@@ -7,7 +7,7 @@ import { dataTable } from "../table.js";
 import {
   TIER_LABEL, fmtInt, fmtPct, plural, pathOf, timelineTickIndexes,
   lineupName, q2EnemySummary, encounterGroups, encounterText,
-  logPrecheck, buildQuery, TIMESTAMP_TIP, MAX_LOG_BYTES_DEFAULT,
+  buildQuery, TIMESTAMP_TIP, MAX_LOG_BYTES_DEFAULT,
   fmtElapsed, timelineEnemyOptionText, dotHeatClass, dotLabel, timelineGeometry,
   q1TimelineConclusion, formatBinReadout,
 } from "../lib/battle_stats.js";
@@ -239,49 +239,46 @@ initPage("battle_stats", async ({ main, char }) => {
 
   main.append(el("div", { class: "page-intro" },
     el("h2", { class: "page-title", text: "Battle Stats" }),
-    el("p", { class: "small", text: "Combat analysis for " + char.name + " — fight intensity over time (Q1) and trust lineup synergy (Q2), stored in the local character database from CharacterInfo (//ci log on) or uploaded Windower Logger .log files." })));
+    el("p", { class: "small", text: "Combat analysis for " + char.name + " — fight intensity over time (Q1) and trust lineup synergy (Q2), read from the local character database. Battle logs are ingested into SQLite automatically." })));
 
   const status = el("p", { class: "small bs-status", id: "bs-status", "aria-live": "polite" });
   const results = el("div", { id: "bs-results" });
   const msg = el("div", { id: "bs-msg" });
 
   // ---- controls
-  const selLog = el("select", { id: "bs-log", "aria-label": "Log file" });
   const inFrom = el("input", { type: "date", id: "bs-from", "aria-label": "From date" });
   const inTo = el("input", { type: "date", id: "bs-to", "aria-label": "To date" });
+  const clearDatesBtn = el("button", { type: "button", class: "btn", id: "bs-clear-dates", text: "Clear dates", hidden: true });
   const selEnc = el("select", { id: "bs-enc", "aria-label": "Encounter" });
-  const fileIn = el("input", { type: "file", id: "bs-file", class: "hidden", multiple: true, accept: ".log" });
-  const upBtn = el("button", { type: "button", class: "btn primary", id: "bs-upload", text: "Upload .log file" });
-  upBtn.addEventListener("click", () => fileIn.click());
-  fileIn.addEventListener("change", () => { const files = [...fileIn.files]; fileIn.value = ""; upload(files); });
   const fmtBytes = (b) => {
     const n = Number(b) || 0;
     if (n < 1024) return n + " B";
     if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
     return (n / (1024 * 1024)).toFixed(2) + " MB";
   };
+  const archiveNote = "Archived .log files are no longer read once they have been ingested into SQLite. Clearing them frees disk space and does not remove any Battle Stats data.";
   const archInfo = el("span", { class: "small bs-archive-info", id: "bs-archive-info", text: "Archived logs: checking…" });
-  const importBtn = el("button", { type: "button", class: "btn", id: "bs-import-logs", text: "Import pending logs" });
-  const clearArchBtn = el("button", { type: "button", class: "btn danger", id: "bs-clear-archive", text: "Clear archived logs", disabled: true });
+  const clearArchBtn = el("button", { type: "button", class: "btn danger", id: "bs-clear-archive", text: "Clear archived logs", disabled: true, title: archiveNote });
   const confirmText = el("span", { class: "small", id: "bs-archive-confirm-text" });
   const confirmYes = el("button", { type: "button", class: "btn danger", id: "bs-confirm-clear", text: "Delete archived files" });
   const confirmNo = el("button", { type: "button", class: "btn", id: "bs-cancel-clear", text: "Cancel" });
   const confirmBar = el("div", { class: "bs-archive-confirm hidden", id: "bs-archive-confirm", role: "alertdialog", "aria-label": "Confirm clearing archived logs" },
     confirmText, el("div", { class: "bs-archive-confirm-actions" }, confirmYes, confirmNo));
   const archiveStrip = el("div", { class: "bs-archive-strip", id: "bs-archive-strip" },
-    archInfo, el("div", { class: "bs-archive-actions" }, importBtn, clearArchBtn));
+    archInfo, el("div", { class: "bs-archive-actions" }, clearArchBtn));
 
   const controls = el("section", { class: "card bs-controls", id: "bs-controls" },
     el("div", { class: "bs-control-row" },
-      el("label", { class: "bs-field" }, el("span", { text: "Log" }), selLog),
       el("label", { class: "bs-field" }, el("span", { text: "From" }), inFrom),
       el("label", { class: "bs-field" }, el("span", { text: "To" }), inTo),
-      el("label", { class: "bs-field bs-field-wide" }, el("span", { text: "Encounter" }), selEnc),
-      el("div", { class: "bs-field" }, el("span", { text: "Add logs" }), upBtn, fileIn)),
+      el("div", { class: "bs-field bs-clear-dates" }, clearDatesBtn),
+      el("label", { class: "bs-field bs-field-wide" }, el("span", { text: "Encounter" }), selEnc)),
     archiveStrip,
+    el("p", { class: "small bs-archive-note", id: "bs-archive-note", text: archiveNote }),
     confirmBar,
     status);
   main.append(controls, msg, results);
+
 
   function renderArchiveStrip(arch) {
     const cnt = arch?.count || 0;
@@ -293,27 +290,10 @@ initPage("battle_stats", async ({ main, char }) => {
     if (cnt === 0) confirmBar.classList.add("hidden");
   }
 
-  importBtn.addEventListener("click", async () => {
-    clearMsg();
-    importBtn.disabled = true;
-    try {
-      const r = await fetch("/api/ingest/import-logs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-FFXI-Site": "1" },
-        body: JSON.stringify({ character: key }),
-      });
-      if (!r.ok) { showMsg("warn", "Import failed.", "Server returned " + r.status + "."); return; }
-      const d = await r.json();
-      await refreshLogs();
-      showMsg("info", "Import complete.", plural(d.logs_imported || 0, "log") + " imported and " + plural(d.logs_archived || 0, "file") + " archived.");
-    } catch (e) { showMsg("warn", "Import failed.", "Could not reach the site."); }
-    finally { importBtn.disabled = false; }
-  });
-
   clearArchBtn.addEventListener("click", () => {
     const arch = logInfo.archive || { count: 0, totalBytes: 0 };
     if (!arch.count) return;
-    confirmText.textContent = "Delete " + plural(arch.count, "archived .log file") + " (" + fmtBytes(arch.totalBytes) + ") from " + char.name + "-data/logs/archive? Battle stats in the database are kept.";
+    confirmText.textContent = "Delete " + plural(arch.count, "archived .log file") + " (" + fmtBytes(arch.totalBytes) + ") from " + char.name + "-data/logs/archive? These files are no longer read once ingested into SQLite, so Battle Stats data is kept.";
     confirmBar.classList.remove("hidden");
   });
   confirmNo.addEventListener("click", () => confirmBar.classList.add("hidden"));
@@ -337,30 +317,13 @@ initPage("battle_stats", async ({ main, char }) => {
   const showMsg = (kind, title, text) => msg.replaceChildren(callout(kind, title, text));
   const clearMsg = () => msg.replaceChildren();
 
-  async function upload(files) {
-    clearMsg();
-    let ok = 0;
-    for (const f of files) {
-      const bad = logPrecheck(f, logInfo.maxBytes || MAX_LOG_BYTES_DEFAULT);
-      if (bad) { showMsg("warn", "That file was not added.", bad); continue; }
-      try {
-        const r = await fetch(api(key, "logs/" + encodeURIComponent(f.name)), { method: "PUT", body: f, headers: { "X-FFXI-Site": "1" } });
-        if (!r.ok) {
-          const txt = r.status === 413 ? "it is larger than the limit" : r.status === 415 ? "it does not look like a text log" : "the site refused it (" + r.status + ")";
-          showMsg("warn", "That file was not added.", f.name + ": " + txt + ".");
-        } else ok++;
-      } catch (e) { showMsg("warn", "That file was not added.", f.name + ": could not reach the site."); }
-    }
-    if (ok) { await refreshLogs(); showMsg("info", plural(ok, "log") + " added.", "The charts below now include " + (ok === 1 ? "it" : "them") + "."); }
+  function fillDateBounds() {
+    const dates = logInfo.logs.map((l) => l.date).filter(Boolean).sort();
+    if (dates.length) { inFrom.min = inTo.min = dates[0]; inFrom.max = inTo.max = dates[dates.length - 1]; }
   }
 
-  function fillLogSelect() {
-    const L = logInfo.logs;
-    selLog.replaceChildren(el("option", { value: "all", text: "All logs (" + L.length + ")" }),
-      ...L.map((l) => el("option", { value: l.name, text: l.name + (l.date ? " · " + l.date : "") + (l.timestamps ? " · timestamps" : "") })));
-    selLog.value = state.logs.length === 1 ? state.logs[0] : "all";
-    const dates = L.map((l) => l.date).filter(Boolean).sort();
-    if (dates.length) { inFrom.min = inTo.min = dates[0]; inFrom.max = inTo.max = dates[dates.length - 1]; }
+  function syncClearDates() {
+    clearDatesBtn.hidden = !(state.from || state.to);
   }
 
   function fillEncSelect(encs) {
@@ -374,24 +337,34 @@ initPage("battle_stats", async ({ main, char }) => {
   async function refreshLogs() {
     logInfo = await getJSON(api(key, "logs"));
     renderArchiveStrip(logInfo.archive);
-    fillLogSelect();
+    fillDateBounds();
+    syncClearDates();
     await refresh();
   }
 
-  selLog.addEventListener("change", () => { state.logs = selLog.value === "all" ? [] : [selLog.value]; state.enc = "all"; state.q1Enemy = ""; refresh(); });
-  inFrom.addEventListener("change", () => { state.from = inFrom.value; state.enc = "all"; state.q1Enemy = ""; refresh(); });
-  inTo.addEventListener("change", () => { state.to = inTo.value; state.enc = "all"; state.q1Enemy = ""; refresh(); });
+  inFrom.addEventListener("change", () => { state.from = inFrom.value; state.enc = "all"; state.q1Enemy = ""; syncClearDates(); refresh(); });
+  inTo.addEventListener("change", () => { state.to = inTo.value; state.enc = "all"; state.q1Enemy = ""; syncClearDates(); refresh(); });
+  clearDatesBtn.addEventListener("click", () => {
+    state.from = "";
+    state.to = "";
+    inFrom.value = "";
+    inTo.value = "";
+    state.enc = "all";
+    state.q1Enemy = "";
+    syncClearDates();
+    refresh();
+  });
   selEnc.addEventListener("change", () => { state.enc = selEnc.value; state.q1Enemy = ""; refresh(false); });
 
   function emptyState() {
     results.replaceChildren(
       callout("info", "No battle logs yet for " + char.name + ".",
-        "Type //ci log on in game and CharacterInfo saves every chat and battle line to " + logInfo.folder + " as you play, with timestamps and no other addon. Log files from Windower's Logger plugin work too: upload them with the button above or copy them into that folder."),
+        "Type //ci log on in game and CharacterInfo saves every chat and battle line to " + logInfo.folder + " as you play. The site ingests those logs into the local character database automatically."),
       el("section", { class: "card bs-empty", id: "bs-empty" },
         el("h3", { text: "How to get your first answers" }),
         el("ol", { class: "bs-steps" },
           el("li", { text: "In game, type //ci log on once (it stays on until you type //ci log off), then play a few fights. Update CharacterInfo and reload it with //lua reload characterinfo first if the command is unknown." }),
-          el("li", { text: "The log " + char.name + "_YYYY.MM.DD.log appears in " + logInfo.folder + "; reload this page to see it. Already have Windower Logger .log files? Upload them here or drop them into the same folder." }),
+          el("li", { text: "The log " + char.name + "_YYYY.MM.DD.log appears in " + logInfo.folder + " and is ingested into the database; reload this page to see it." }),
           el("li", { text: "This page then shows when your fights heated up (Q1) and which trust lineups work best (Q2)." })),
         el("p", { class: "small", text: TIMESTAMP_TIP })));
     status.textContent = "No logs found.";
@@ -401,8 +374,8 @@ initPage("battle_stats", async ({ main, char }) => {
   async function refresh(refit = true) {
     const token = ++state.token;
     if (!logInfo.logs.length) { emptyState(); return; }
-    const qStats = buildQuery({ logs: state.logs, from: state.from, to: state.to, enc: state.enc });
-    const qTl = buildQuery({ logs: state.logs, from: state.from, to: state.to, enc: state.enc, enemy: state.q1Enemy, min_dur: state.q1ShortOn ? state.q1ShortSec : 0 });
+    const qStats = buildQuery({ logs: [], from: state.from, to: state.to, enc: state.enc });
+    const qTl = buildQuery({ logs: [], from: state.from, to: state.to, enc: state.enc, enemy: state.q1Enemy, min_dur: state.q1ShortOn ? state.q1ShortSec : 0 });
     let stats, timeline;
     try {
       [stats, timeline] = await Promise.all([getJSON(api(key, "stats", qStats)), getJSON(api(key, "timeline", qTl))]);
@@ -411,7 +384,7 @@ initPage("battle_stats", async ({ main, char }) => {
     clearMsg();
     if (refit) {
       // the encounter list always reflects the chosen logs / period, not the chosen encounter
-      const base = buildQuery({ logs: state.logs, from: state.from, to: state.to });
+      const base = buildQuery({ logs: [], from: state.from, to: state.to });
       const all = state.enc === "all" ? stats : await getJSON(api(key, "stats", base));
       if (token !== state.token) return;
       fillEncSelect(all.encounters);
@@ -424,7 +397,7 @@ initPage("battle_stats", async ({ main, char }) => {
     status.textContent = plural(S.fights, "fight") + " · " + plural(S.kills, "kill") + " · " + fmtInt(S.party_damage) + " damage dealt · " + fmtInt(S.enemy_damage) + " damage taken · " +
       (S.timestamps ? "real clock time on the charts" : "battle-event steps on the charts");
     if (!S.fights) {
-      results.replaceChildren(callout("info", "No fights in this selection.", "Pick another log, period or encounter above."));
+      results.replaceChildren(callout("info", "No fights in this selection.", "Pick another period or encounter above."));
       return;
     }
     const metrics = el("div", { class: "metrics compact bs-metrics", id: "bs-metrics" },
@@ -535,7 +508,7 @@ initPage("battle_stats", async ({ main, char }) => {
       state.q1ShortSec = Number(shortSec.value) || 15;
       shortSec.disabled = !state.q1ShortOn;
       const q = buildQuery({
-        logs: state.logs,
+        logs: [],
         from: state.from,
         to: state.to,
         enc: state.enc,
@@ -656,6 +629,7 @@ initPage("battle_stats", async ({ main, char }) => {
     logInfo = await getJSON(api(key, "logs"));
   } catch (e) { showMsg("warn", "Could not read the logs folder.", String(e.message || e)); return; }
   renderArchiveStrip(logInfo.archive);
-  fillLogSelect();
+  fillDateBounds();
+  syncClearDates();
   await refresh();
 }, { autoRefresh: false });

@@ -909,4 +909,102 @@ function M.bag_decision(o)
   return 'write'
 end
 
+---------------------------------------------------------------- storage_slips (0.6.0, Windower libs/slips.lua; zero packets)
+-- Decodes Porter Moogle Storage Slips (01-33) from local bag item extdata via Windower's slips library.
+-- Owned slips with 0 stored items are still listed (count = 0, items = []) so the site knows which slips you carry.
+function M.storage_slips(ctx)
+  local J, slips_lib = ctx.J, ctx.slips
+  if type(slips_lib) ~= 'table' or type(slips_lib.get_player_items) ~= 'function' then return nil end
+  local ok, raw = pcall(slips_lib.get_player_items)
+  if not ok or type(raw) ~= 'table' then return nil end
+
+  -- Map slip_id -> {bag, bag_name, slot} by scanning bags for owned slip items
+  local owned = {}
+  local bag_map = {}
+  for bid = 0, 17 do
+    local rb = ctx.res.bags and ctx.res.bags[bid]
+    if rb and rb.api then bag_map[rb.api] = {id = bid, key = rb.api, name = rb.en or rb.api} end
+  end
+  local all_items = ctx.items()
+  if type(all_items) == 'table' then
+    local storages = slips_lib.default_storages or {'inventory', 'safe', 'storage', 'locker', 'satchel', 'sack', 'case', 'wardrobe', 'safe2', 'wardrobe2', 'wardrobe3', 'wardrobe4', 'wardrobe5', 'wardrobe6', 'wardrobe7', 'wardrobe8'}
+    for _, bkey in ipairs(storages) do
+      local bag = all_items[bkey]
+      if type(bag) == 'table' then
+        local bmax = tonumber(bag.max) or #bag
+        for slot = 1, bmax do
+          local it = bag[slot]
+          if type(it) == 'table' and type(it.id) == 'number' and it.id > 0 then
+            local snum = type(slips_lib.get_slip_number_by_id) == 'function' and slips_lib.get_slip_number_by_id(it.id) or nil
+            if type(snum) == 'number' and not owned[it.id] then
+              local bm = bag_map[bkey]
+              owned[it.id] = {slip_number = snum, bag = bkey, bag_name = bm and bm.name or bkey, slot = slot}
+            end
+          end
+        end
+      end
+    end
+  end
+
+  -- Collect every owned slip plus any slip that has decoded items in raw
+  local seen = {}
+  local slip_list = J.array({})
+  local total_items = 0
+
+  local function add_slip(slip_id, loc, item_ids)
+    if seen[slip_id] then return end
+    seen[slip_id] = true
+    local snum = (loc and loc.slip_number)
+      or (type(slips_lib.get_slip_number_by_id) == 'function' and slips_lib.get_slip_number_by_id(slip_id))
+      or 0
+    local sres = ctx.res.items and ctx.res.items[slip_id]
+    local sname = (sres and sres.en) or string.format('Storage Slip %02d', snum)
+    local items = J.array({})
+    if type(item_ids) == 'table' then
+      for _, iid in ipairs(item_ids) do
+        if type(iid) == 'number' and iid > 0 then
+          local ir = ctx.res.items and ctx.res.items[iid]
+          items[#items + 1] = {id = iid, name = (ir and ir.en) or ('Item #' .. tostring(iid))}
+        end
+      end
+    end
+    table.sort(items, function(a, b)
+      if a.name ~= b.name then return a.name < b.name end
+      return a.id < b.id
+    end)
+    total_items = total_items + #items
+    slip_list[#slip_list + 1] = {
+      slip_number = snum,
+      slip_id = slip_id,
+      slip_name = sname,
+      bag = loc and loc.bag or J.null,
+      bag_name = loc and loc.bag_name or J.null,
+      slot = loc and loc.slot or J.null,
+      count = #items,
+      items = items,
+    }
+  end
+
+  for slip_id, loc in pairs(owned) do
+    add_slip(slip_id, loc, raw[slip_id])
+  end
+  for slip_id, item_ids in pairs(raw) do
+    if type(slip_id) == 'number' and type(item_ids) == 'table' and #item_ids > 0 and not seen[slip_id] then
+      add_slip(slip_id, nil, item_ids)
+    end
+  end
+
+  table.sort(slip_list, function(a, b)
+    if a.slip_number ~= b.slip_number then return a.slip_number < b.slip_number end
+    return a.slip_id < b.slip_id
+  end)
+
+  local d = header(ctx, 'storage_slips')
+  d.source = 'windower-slips'
+  d.total_slips = #slip_list
+  d.total_items = total_items
+  d.slips = slip_list
+  return d, 'ok'
+end
+
 return M

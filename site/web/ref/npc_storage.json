@@ -1,0 +1,630 @@
+{
+  "schema": "ffxi-ref/1",
+  "dataset": "npc_storage",
+  "generatedAt": "2026-12-26",
+  "notes": "Retail Final Fantasy XI NPCs that store currencies or items for safekeeping, plus Nomad Moogle remote Mog House clarification. Regular Beastcoins have no storage NPC in retail FFXI. Verified against BG-Wiki and Windower 4 res/regions.lua.",
+  "sources": [
+    {
+      "id": "bgw:Category:Storage_NPC",
+      "kind": "bg-wiki",
+      "url": "https://www.bg-wiki.com/ffxi/Category:Storage_NPC"
+    },
+    {
+      "id": "bgw:Category:Areas",
+      "kind": "bg-wiki",
+      "url": "https://www.bg-wiki.com/ffxi/Category:Areas"
+    },
+    {
+      "id": "windower:res/regions.lua",
+      "kind": "windower-res",
+      "url": "https://github.com/Windower/Resources/blob/master/resources_data/regions.lua"
+    }
+  ],
+  "records": [
+    {
+      "id": "shami",
+      "who": "Shami",
+      "where": "Port Jeuno (Jeuno) (H-8)",
+      "locations": [
+        {
+          "zone": "Port Jeuno",
+          "region": "Jeuno",
+          "grid": "H-8"
+        }
+      ],
+      "stores": "Beastmen's Seals, Kindred's Seals, Kindred's Crests, High Kindred's Crests, and Sacred Kindred's Crests (multiple types can be traded at once).",
+      "does": "Exchanges stored seals and crests for BCNM, KSNM, KCNM, HKCNM, and SKCNM orbs (Cloudy through Macrocosmic Orbs). Counterpart Shemo at Port Jeuno (Jeuno) (H-8) exchanges seals and crests between types (3:1 normally, 2:1 during campaigns).",
+      "category": "Seals & Crests",
+      "currency_keys": [
+        "beastman_seals",
+        "kindred_seals",
+        "kindred_crests",
+        "high_kindred_crests",
+        "sacred_kindred_crests"
+      ],
+      "sources": [
+        "https://www.bg-wiki.com/ffxi/Shami",
+        "https://www.bg-wiki.com/ffxi/Shemo"
+      ]
+    },
+    {
+      "id": "ephemeral-moogle",
+      "who": "Ephemeral Moogle",
+      "where": "Southern San d'Oria (San d'Oria) (D-9); Northern San d'Oria (San d'Oria) (E-3), (E-6); Bastok Markets (Bastok) (H-8); Bastok Mines (Bastok) (K-6); Windurst Waters (Windurst) (E-9); Windurst Woods (Windurst) (G-12), (H-13); Mog Garden (The Adoulin Islands) (with Shimmering Invitation)",
+      "locations": [
+        {
+          "zone": "Southern San d'Oria",
+          "region": "San d'Oria",
+          "grid": "D-9"
+        },
+        {
+          "zone": "Northern San d'Oria",
+          "region": "San d'Oria",
+          "grid": "E-3"
+        },
+        {
+          "zone": "Northern San d'Oria",
+          "region": "San d'Oria",
+          "grid": "E-6"
+        },
+        {
+          "zone": "Bastok Markets",
+          "region": "Bastok",
+          "grid": "H-8"
+        },
+        {
+          "zone": "Bastok Mines",
+          "region": "Bastok",
+          "grid": "K-6"
+        },
+        {
+          "zone": "Windurst Waters",
+          "region": "Windurst",
+          "grid": "E-9"
+        },
+        {
+          "zone": "Windurst Woods",
+          "region": "Windurst",
+          "grid": "G-12"
+        },
+        {
+          "zone": "Windurst Woods",
+          "region": "Windurst",
+          "grid": "H-13"
+        },
+        {
+          "zone": "Mog Garden",
+          "region": "The Adoulin Islands",
+          "grid": "Mog Garden",
+          "note": "requires Shimmering Invitation"
+        }
+      ],
+      "stores": "Standard Fire, Ice, Wind, Earth, Lightning, Water, Light, and Dark synthesis crystals and clusters (up to 5,000 per element; 1 cluster = 12 crystals; no HQ or Analysis crystals).",
+      "does": "Free safekeeping and withdrawal at crafting guilds. Withdrawals return 1 cluster per 12 crystals plus any remainder as individual crystals.",
+      "category": "Crafting & Crystals",
+      "currency_keys": [
+        "fire_crystals",
+        "ice_crystals",
+        "wind_crystals",
+        "earth_crystals",
+        "lightning_crystals",
+        "water_crystals",
+        "light_crystals",
+        "dark_crystals"
+      ],
+      "sources": [
+        "https://www.bg-wiki.com/ffxi/Ephemeral_Moogle"
+      ]
+    },
+    {
+      "id": "monisette",
+      "who": "Monisette",
+      "where": "Port Jeuno (Jeuno) (I-8)",
+      "locations": [
+        {
+          "zone": "Port Jeuno",
+          "region": "Jeuno",
+          "grid": "I-8"
+        }
+      ],
+      "stores": "Rem's Tale Chapters 1-10 (up to 255 of each chapter; multiple chapters can be traded at once; requires speaking with Sagheera once to unlock storage).",
+      "does": "Reforges Artifact, Relic, and Empyrean armor to iLvl 109 and iLvl 119 (+1) using stored or traded Rem's Tale chapters and upgrade materials.",
+      "category": "Armor & Reforging",
+      "currency_keys": [
+        "rems_tale_chapter_1",
+        "rems_tale_chapter_2",
+        "rems_tale_chapter_3",
+        "rems_tale_chapter_4",
+        "rems_tale_chapter_5",
+        "rems_tale_chapter_6",
+        "rems_tale_chapter_7",
+        "rems_tale_chapter_8",
+        "rems_tale_chapter_9",
+        "rems_tale_chapter_10"
+      ],
+      "sources": [
+        "https://www.bg-wiki.com/ffxi/Monisette"
+      ]
+    },
+    {
+      "id": "sagheera",
+      "who": "Sagheera",
+      "where": "Port Jeuno (Jeuno) (I-8)",
+      "locations": [
+        {
+          "zone": "Port Jeuno",
+          "region": "Jeuno",
+          "grid": "I-8"
+        }
+      ],
+      "stores": "Ancient Beastcoins (up to 9,999; retrievable after deposit; requires Limbus / Al'Taieu access). Regular Beastcoins have no storage NPC in retail FFXI.",
+      "does": "Exchanges Ancient Beastcoins for Limbus accessories (Brutal Earring, Loquacious Earring, etc.) and upgrades classic Artifact and Relic armor to +1.",
+      "category": "Limbus & Upgrades",
+      "currency_keys": [
+        "ancient_beastcoins"
+      ],
+      "sources": [
+        "https://www.bg-wiki.com/ffxi/Sagheera",
+        "https://www.bg-wiki.com/ffxi/Beastcoin"
+      ]
+    },
+    {
+      "id": "divainy-gamainy",
+      "who": "Divainy-Gamainy",
+      "where": "Western Adoulin (The Sacred City of Adoulin) (J-10)",
+      "locations": [
+        {
+          "zone": "Western Adoulin",
+          "region": "The Sacred City of Adoulin",
+          "grid": "J-10"
+        }
+      ],
+      "stores": "Skirmish and Alluvion Skirmish augment stones: Ghastly, Verdigris, Wailing, Snowslit/Snowtip/Snowdim/Snoworb, Leafslit/Leaftip/Leafdim/Leaforb, and Duskslit/Dusktip/Duskdim/Duskorb Stones (NQ, +1, and +2).",
+      "does": "Augments Skirmish and Alluvion Skirmish weapons and armor using stored stones and Bayld, and transmutes Skirmish gear with Vials of Translurry or Transmelange.",
+      "category": "Augment Stones",
+      "currency_keys": [
+        "ghastly_stones_stored",
+        "ghastly_stones_1_stored",
+        "ghastly_stones_2_stored",
+        "verdigris_stones_stored",
+        "verdigris_stones_1_stored",
+        "verdigris_stones_2_stored",
+        "wailing_stones_stored",
+        "wailing_stones_1_stored",
+        "wailing_stones_2_stored",
+        "snowslit_stones_stored",
+        "snowslit_stones_1_stored",
+        "snowslit_stones_2_stored",
+        "snowtip_stones_stored",
+        "snowtip_stones_1_stored",
+        "snowtip_stones_2_stored",
+        "snowdim_stones_stored",
+        "snowdim_stones_1_stored",
+        "snowdim_stones_2_stored",
+        "snoworb_stones_stored",
+        "snoworb_stones_1_stored",
+        "snoworb_stones_2_stored",
+        "leafslit_stones_stored",
+        "leafslit_stones_1_stored",
+        "leafslit_stones_2_stored",
+        "leaftip_stones_stored",
+        "leaftip_stones_1_stored",
+        "leaftip_stones_2_stored",
+        "leafdim_stones_stored",
+        "leafdim_stones_1_stored",
+        "leafdim_stones_2_stored",
+        "leaforb_stones_stored",
+        "leaforb_stones_1_stored",
+        "leaforb_stones_2_stored",
+        "duskslit_stones_stored",
+        "duskslit_stones_1_stored",
+        "duskslit_stones_2_stored",
+        "dusktip_stones_stored",
+        "dusktip_stones_1_stored",
+        "dusktip_stones_2_stored",
+        "duskdim_stones_stored",
+        "duskdim_stones_1_stored",
+        "duskdim_stones_2_stored",
+        "duskorb_stones_stored",
+        "duskorb_stones_1_stored",
+        "duskorb_stones_2_stored"
+      ],
+      "sources": [
+        "https://www.bg-wiki.com/ffxi/Divainy-Gamainy"
+      ]
+    },
+    {
+      "id": "oseem",
+      "who": "Oseem",
+      "where": "Norg (Elshimo Lowlands) (I-7)",
+      "locations": [
+        {
+          "zone": "Norg",
+          "region": "Elshimo Lowlands",
+          "grid": "I-7"
+        }
+      ],
+      "stores": "Reisenjima Arcane Glyptics augment stones: Pellucid Stones, Fern Stones, and Taupe Stones.",
+      "does": "Inscribes Arcane Glyptics augments onto Reisenjima armor and weapons using stored stones.",
+      "category": "Augment Stones",
+      "currency_keys": [
+        "pellucid_stones_stored",
+        "fern_stones_stored",
+        "taupe_stones_stored"
+      ],
+      "sources": [
+        "https://www.bg-wiki.com/ffxi/Category:Escha_Rewards/Arcane_Glyptics_Inscription"
+      ]
+    },
+    {
+      "id": "roe-npcs",
+      "who": "Rolandienne, Isakoth, Fhelm Jobeizat, Eternal Flame",
+      "where": "Southern San d'Oria (San d'Oria) (G-10); Bastok Markets (Bastok) (E-11); Windurst Woods (Windurst) (J-10); Western Adoulin (The Sacred City of Adoulin) (H-11)",
+      "locations": [
+        {
+          "zone": "Southern San d'Oria",
+          "region": "San d'Oria",
+          "grid": "G-10",
+          "note": "Rolandienne"
+        },
+        {
+          "zone": "Bastok Markets",
+          "region": "Bastok",
+          "grid": "E-11",
+          "note": "Isakoth"
+        },
+        {
+          "zone": "Windurst Woods",
+          "region": "Windurst",
+          "grid": "J-10",
+          "note": "Fhelm Jobeizat"
+        },
+        {
+          "zone": "Western Adoulin",
+          "region": "The Sacred City of Adoulin",
+          "grid": "H-11",
+          "note": "Eternal Flame"
+        }
+      ],
+      "stores": "Copper A.M.A.N. Vouchers (up to 999 stored in a shared pool across all four Records of Eminence NPCs).",
+      "does": "Exchanges stored Copper Vouchers for currencies (Sparks of Eminence, Conquest Points, Imperial Standing, Allied Notes, Cruor, Bayld, Kinetic Units, Unity Accolades, etc.) and REMA upgrade materials (Plutons, Beitetsu, Riftborn Boulders).",
+      "category": "Vouchers & Entry Stones",
+      "currency_keys": [
+        "a_m_a_n_vouchers_stored"
+      ],
+      "sources": [
+        "https://www.bg-wiki.com/ffxi/Copper_Voucher",
+        "https://www.bg-wiki.com/ffxi/Rolandienne",
+        "https://www.bg-wiki.com/ffxi/Isakoth",
+        "https://www.bg-wiki.com/ffxi/Fhelm_Jobeizat",
+        "https://www.bg-wiki.com/ffxi/Eternal_Flame"
+      ]
+    },
+    {
+      "id": "greyson",
+      "who": "Greyson",
+      "where": "Lower Jeuno (Jeuno) (G-11)",
+      "locations": [
+        {
+          "zone": "Lower Jeuno",
+          "region": "Jeuno",
+          "grid": "G-11"
+        }
+      ],
+      "stores": "Silver A.M.A.N. Vouchers (also sells up to 5 per month for 100,000 gil each).",
+      "does": "Exchanges stored Silver A.M.A.N. Vouchers for Mars Orbs (6 vouchers) and Venus Orbs (10 vouchers) to enter A.M.A.N. Trove battlefields (requires 45+ days since character creation).",
+      "category": "Vouchers & Entry Stones",
+      "currency_keys": [
+        "silver_a_m_a_n_vouchers_stored"
+      ],
+      "sources": [
+        "https://www.bg-wiki.com/ffxi/Greyson",
+        "https://www.bg-wiki.com/ffxi/Silver_Voucher",
+        "https://www.bg-wiki.com/ffxi/A.M.A.N._Trove"
+      ]
+    },
+    {
+      "id": "voidwatch-officers",
+      "who": "Voidwatch Officers",
+      "where": "Southern San d'Oria (San d'Oria) (F-9); Bastok Markets (Bastok) (D-11); Windurst Waters (Windurst) (G-5); Southern San d'Oria (S) (The Ronfaure Front) (L-9); Bastok Markets (S) (The Gustaberg Front) (G-5); Windurst Waters (S) (The Sarutabaruta Front) (G-5); Batallia Downs (Norvallen) (K-8); Rolanberry Fields (Derfland) (J-5); Sauromugue Champaign (Aragoneu) (F-6); Batallia Downs (S) (The Norvallen Front) (K-8); Rolanberry Fields (S) (The Derfland Front) (J-5); Sauromugue Champaign (S) (The Aragoneu Front) (E-6)",
+      "locations": [
+        {
+          "zone": "Southern San d'Oria",
+          "region": "San d'Oria",
+          "grid": "F-9"
+        },
+        {
+          "zone": "Bastok Markets",
+          "region": "Bastok",
+          "grid": "D-11"
+        },
+        {
+          "zone": "Windurst Waters",
+          "region": "Windurst",
+          "grid": "G-5"
+        },
+        {
+          "zone": "Southern San d'Oria (S)",
+          "region": "The Ronfaure Front",
+          "grid": "L-9"
+        },
+        {
+          "zone": "Bastok Markets (S)",
+          "region": "The Gustaberg Front",
+          "grid": "G-5"
+        },
+        {
+          "zone": "Windurst Waters (S)",
+          "region": "The Sarutabaruta Front",
+          "grid": "G-5"
+        },
+        {
+          "zone": "Batallia Downs",
+          "region": "Norvallen",
+          "grid": "K-8"
+        },
+        {
+          "zone": "Rolanberry Fields",
+          "region": "Derfland",
+          "grid": "J-5"
+        },
+        {
+          "zone": "Sauromugue Champaign",
+          "region": "Aragoneu",
+          "grid": "F-6"
+        },
+        {
+          "zone": "Batallia Downs (S)",
+          "region": "The Norvallen Front",
+          "grid": "K-8"
+        },
+        {
+          "zone": "Rolanberry Fields (S)",
+          "region": "The Derfland Front",
+          "grid": "J-5"
+        },
+        {
+          "zone": "Sauromugue Champaign (S)",
+          "region": "The Aragoneu Front",
+          "grid": "E-6"
+        }
+      ],
+      "stores": "Voidstones accrued in stock over time (players can hold 3-6 as temporary key items or draw directly from stock).",
+      "does": "Issues Voidstones, Stratum Abyssites, Voidwatch Ops, and sells periapts and alignment-enhancing ascent items for Cruor.",
+      "category": "Vouchers & Entry Stones",
+      "currency_keys": [
+        "voidstones"
+      ],
+      "sources": [
+        "https://www.bg-wiki.com/ffxi/Voidwatch_Officer",
+        "https://www.bg-wiki.com/ffxi/Voidstone"
+      ]
+    },
+    {
+      "id": "joachim",
+      "who": "Joachim",
+      "where": "Port Jeuno (Jeuno) (H-8)",
+      "locations": [
+        {
+          "zone": "Port Jeuno",
+          "region": "Jeuno",
+          "grid": "H-8"
+        }
+      ],
+      "stores": "Traverser Stones accrued in stock over time (players can carry 3-6 at once depending on Abyssites of Avarice).",
+      "does": "Issues Traverser Stones used to enter Abyssea and extend time inside Abyssea zones (30+ minutes per stone depending on Abyssites of Sojourn).",
+      "category": "Vouchers & Entry Stones",
+      "currency_keys": [
+        "traverser_stones"
+      ],
+      "sources": [
+        "https://www.bg-wiki.com/ffxi/Joachim",
+        "https://www.bg-wiki.com/ffxi/Traverser_stone"
+      ]
+    },
+    {
+      "id": "lola",
+      "who": "Lola",
+      "where": "Eastern Adoulin (The Sacred City of Adoulin) (G-8)",
+      "locations": [
+        {
+          "zone": "Eastern Adoulin",
+          "region": "The Sacred City of Adoulin",
+          "grid": "G-8"
+        }
+      ],
+      "stores": "Lebondopt Wings (Yorcia Weald Skirmish, up to 999) and Pulchridopt Wings (Outer Ra'Kaznar Skirmish, up to 999).",
+      "does": "Exchanges stored wings for Skirmish armor pieces (Cizin, Gendewitha, Hagondes, Iuitl, Otronif, etc.) and Outer Ra'Kaznar Skirmish weapons.",
+      "category": "Skirmish Wings",
+      "currency_keys": [
+        "lebondopt_wings_stored",
+        "pulchridopt_wings_stored"
+      ],
+      "sources": [
+        "https://www.bg-wiki.com/ffxi/Lola",
+        "https://www.bg-wiki.com/ffxi/Lebondopt_Wing"
+      ]
+    },
+    {
+      "id": "lorissa",
+      "who": "Lorissa",
+      "where": "Yorcia Weald (East Ulbuka Territory) (I-10) (via ???)",
+      "locations": [
+        {
+          "zone": "Yorcia Weald",
+          "region": "East Ulbuka Territory",
+          "grid": "I-10",
+          "note": "via ???"
+        }
+      ],
+      "stores": "Mellidopt Wings (Yorcia Alluvion Skirmish).",
+      "does": "Exchanges stored Mellidopt Wings for Alluvion Skirmish weapons, armor, and augment stones.",
+      "category": "Skirmish Wings",
+      "currency_keys": [
+        "mellidopt_wings_stored"
+      ],
+      "sources": [
+        "https://www.bg-wiki.com/ffxi/Mellidopt_Wing"
+      ]
+    },
+    {
+      "id": "porter-moogle",
+      "who": "Porter Moogle",
+      "where": "Northern San d'Oria (San d'Oria) (K-8); Bastok Markets (Bastok) (I-9); Port Windurst (Windurst) (L-6); Lower Jeuno (Jeuno) (I-6); Tavnazian Safehold (Tavnazian Archipelago) (F-8); Aht Urhgan Whitegate (West Aht Urhgan) (I-11); Western Adoulin (The Sacred City of Adoulin) (H-11); Selbina (Zulkheim) (I-9); Mhaura (Kolshushu) (I-8); Rabao (Kuzotz) (G-8); Kazham (Elshimo Lowlands) (H-9); Norg (Elshimo Lowlands) (G-7); Nashmau (Arrapago Islands) (H-6); Southern San d'Oria (S) (The Ronfaure Front) (M-5); Bastok Markets (S) (The Gustaberg Front) (H-7); Windurst Waters (S) (The Sarutabaruta Front) (L-10); Mog Garden (The Adoulin Islands)",
+      "locations": [
+        {
+          "zone": "Northern San d'Oria",
+          "region": "San d'Oria",
+          "grid": "K-8"
+        },
+        {
+          "zone": "Bastok Markets",
+          "region": "Bastok",
+          "grid": "I-9"
+        },
+        {
+          "zone": "Port Windurst",
+          "region": "Windurst",
+          "grid": "L-6"
+        },
+        {
+          "zone": "Lower Jeuno",
+          "region": "Jeuno",
+          "grid": "I-6"
+        },
+        {
+          "zone": "Tavnazian Safehold",
+          "region": "Tavnazian Archipelago",
+          "grid": "F-8"
+        },
+        {
+          "zone": "Aht Urhgan Whitegate",
+          "region": "West Aht Urhgan",
+          "grid": "I-11"
+        },
+        {
+          "zone": "Western Adoulin",
+          "region": "The Sacred City of Adoulin",
+          "grid": "H-11"
+        },
+        {
+          "zone": "Selbina",
+          "region": "Zulkheim",
+          "grid": "I-9"
+        },
+        {
+          "zone": "Mhaura",
+          "region": "Kolshushu",
+          "grid": "I-8"
+        },
+        {
+          "zone": "Rabao",
+          "region": "Kuzotz",
+          "grid": "G-8"
+        },
+        {
+          "zone": "Kazham",
+          "region": "Elshimo Lowlands",
+          "grid": "H-9"
+        },
+        {
+          "zone": "Norg",
+          "region": "Elshimo Lowlands",
+          "grid": "G-7"
+        },
+        {
+          "zone": "Nashmau",
+          "region": "Arrapago Islands",
+          "grid": "H-6"
+        },
+        {
+          "zone": "Southern San d'Oria (S)",
+          "region": "The Ronfaure Front",
+          "grid": "M-5"
+        },
+        {
+          "zone": "Bastok Markets (S)",
+          "region": "The Gustaberg Front",
+          "grid": "H-7"
+        },
+        {
+          "zone": "Windurst Waters (S)",
+          "region": "The Sarutabaruta Front",
+          "grid": "L-10"
+        },
+        {
+          "zone": "Mog Garden",
+          "region": "The Adoulin Islands",
+          "grid": "Mog Garden"
+        }
+      ],
+      "stores": "Eligible armor, weapons, furnishings, and event items on Storage Slips 01-33 (1,000 gil one-time fee per slip; free deposits and withdrawals). CharacterInfo 0.6.0+ decodes stored items on Storage Slips 01-33 locally via Windower libs/slips.lua (zero extra packets).",
+      "does": "Safekeeping for set gear (Artifact, Relic, Empyrean, Ambuscade, JSE, event items, etc.) outside regular inventory slots; trading an item alone reveals which slip stores it.",
+      "category": "Gear & Moogle Services",
+      "currency_keys": [],
+      "sources": [
+        "https://www.bg-wiki.com/ffxi/Porter_Moogle",
+        "https://www.bg-wiki.com/ffxi/Category:Storage_Slip"
+      ]
+    },
+    {
+      "id": "nomad-moogle",
+      "who": "Nomad Moogle",
+      "where": "Selbina (Zulkheim) (J-9); Mhaura (Kolshushu) (H-8); Rabao (Kuzotz) (G-8); Kazham (Elshimo Lowlands) (H-9), (I-10); Norg (Elshimo Lowlands) (G-7); Tavnazian Safehold (Tavnazian Archipelago) (F-8); Nashmau (Arrapago Islands) (H-7), (G-6)",
+      "locations": [
+        {
+          "zone": "Selbina",
+          "region": "Zulkheim",
+          "grid": "J-9"
+        },
+        {
+          "zone": "Mhaura",
+          "region": "Kolshushu",
+          "grid": "H-8"
+        },
+        {
+          "zone": "Rabao",
+          "region": "Kuzotz",
+          "grid": "G-8"
+        },
+        {
+          "zone": "Kazham",
+          "region": "Elshimo Lowlands",
+          "grid": "H-9"
+        },
+        {
+          "zone": "Kazham",
+          "region": "Elshimo Lowlands",
+          "grid": "I-10"
+        },
+        {
+          "zone": "Norg",
+          "region": "Elshimo Lowlands",
+          "grid": "G-7"
+        },
+        {
+          "zone": "Tavnazian Safehold",
+          "region": "Tavnazian Archipelago",
+          "grid": "F-8"
+        },
+        {
+          "zone": "Nashmau",
+          "region": "Arrapago Islands",
+          "grid": "H-7"
+        },
+        {
+          "zone": "Nashmau",
+          "region": "Arrapago Islands",
+          "grid": "G-6"
+        }
+      ],
+      "stores": "No separate NPC storage pool — provides remote Mog House access to your own Mog Safe, Safe 2, Locker, Satchel, Sack, Case, Wardrobes, and Delivery Box (no Storage, Gardening, or Furniture Layout).",
+      "does": "Grants Mog House inventory access, Delivery Box access, and Job Selection in towns without residential areas. (A separate Nomad Moogle in Ru'Lude Gardens (Jeuno) (H-5) handles Limit Break and Merit Point services.)",
+      "category": "Gear & Moogle Services",
+      "currency_keys": [],
+      "sources": [
+        "https://www.bg-wiki.com/ffxi/Nomad_Moogle"
+      ]
+    }
+  ]
+}

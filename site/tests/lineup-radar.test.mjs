@@ -27,6 +27,7 @@ import {
   findDuplicateTrusts,
   formatWindowerScript,
   slugifyLineupName,
+  normalizeLineupSlug,
 } from "../web/js/lib/lineup-radar.js";
 import { scriptFilename, execScript } from "../web/js/lib/lineups.js";
 
@@ -288,4 +289,12 @@ test("v1.4.0 findDuplicateTrusts, slugifyLineupName, and formatWindowerScript", 
   assert.equal(txt.endsWith('input /ma "Zeid II" <me>\n'), true);
   assert.equal(txt.includes("wait 6\n\n"), false);
   assert.equal(txt.split("wait 6").length - 1, 4);
+});
+
+test("normalizeLineupSlug strips duplicate <char>-<job>- prefix and .txt (v1.5.0)", () => {
+  assert.equal(normalizeLineupSlug("htm2", "Scratcht", "rdm"), "htm2");
+  assert.equal(normalizeLineupSlug("scratcht-rdm-htm2", "Scratcht", "rdm"), "htm2");
+  assert.equal(normalizeLineupSlug("scratcht-rdm-htm2.txt", "Scratcht", "rdm"), "htm2");
+  assert.equal(normalizeLineupSlug("SCRATCHT-RDM-htm2", "Scratcht", "rdm"), "htm2");
+  assert.equal(normalizeLineupSlug("scratcht-rdm-scratcht-rdm-htm2.txt", "Scratcht", "rdm"), "htm2");
 });

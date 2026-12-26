@@ -15,7 +15,7 @@ const pretty = (k) => k.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())
 const KEYS = [
   "status", "profile_stats", "skills", "equipment",
   "merits", "job_points", "currencies", "spells",
-  "alter_ego_points", "celestite",
+  "alter_ego_points", "celestite", "storage_slips",
 ];
 
 // Which sections each tab is drawn from (partial refresh redraws only affected tabs)
@@ -25,7 +25,7 @@ const TAB_DEPS = {
   spells: ["spells", "status"],
   equipment: ["equipment"],
   merits: ["merits", "job_points", "status"],
-  currencies: ["currencies"],
+  currencies: ["currencies", "storage_slips"],
 };
 
 const TAB_LABELS = {
@@ -51,7 +51,7 @@ initPage("stats", async ({ main, data, char, onUpdate }) => {
     history.replaceState(null, "", location.pathname + location.search + "#overview");
   }
 
-  let [status, profile, skills, equipment, merits, jp, currencies, spells, aep, cel] =
+  let [status, profile, skills, equipment, merits, jp, currencies, spells, aep, cel, storageSlips] =
     await Promise.all(KEYS.map((k) => data.section(k)));
 
   let enums = null;
@@ -65,6 +65,12 @@ initPage("stats", async ({ main, data, char, onUpdate }) => {
     meritRef = await loadRef("merit_points");
   } catch (e) {
     meritRef = null;
+  }
+  let npcStorageRef = null;
+  try {
+    npcStorageRef = await loadRef("npc_storage");
+  } catch (e) {
+    npcStorageRef = null;
   }
 
   const missing = (sec, what) => el("p", {
@@ -179,37 +185,44 @@ initPage("stats", async ({ main, data, char, onUpdate }) => {
       mj.append(card("Job Points", null, missing(jp, "Job points")));
     }
 
-    // ---- 6. Currencies (unchanged)
-    const curBody = (T.currencies = el("div"));
+    // ---- 6. Currencies + NPC Storage Reference (v1.5.0 viewport-fitted layout)
+    const curBody = (T.currencies = el("div", { class: "currencies-layout" }));
     if (currencies.data) {
       if (currencies.entry?.status === "stale") curBody.append(callout("warn", "Currency figures are stale.", `Last received ${fmtTime(currencies.entry.updatedAt)} (${age(currencies.entry.updatedAt)}). Open the Currencies menu in game to refresh them.`));
       const groups = currencyGroups(currencies.data);
       const search = el("input", { type: "search", placeholder: "Filter currencies…", "aria-label": "Filter currencies" });
       const zero = el("input", { type: "checkbox", id: "show-zero" });
-      curBody.append(el("div", { class: "toolbar" }, search, el("label", { for: "show-zero" }, zero, "Show zero balances")));
-      const g = el("div", { class: "grid cols-3" });
+      curBody.append(el("div", { class: "toolbar currencies-toolbar" }, search, el("label", { for: "show-zero" }, zero, "Show zero balances")));
+      const g = el("div", { class: "grid cols-3 currencies-cols" });
       const tables = [];
       const visible = (list) => (zero.checked ? list : list.filter((r) => r.value !== 0));
       for (const grp of groups) {
         const t = dataTable([{ key: "display", label: "Currency" }, { key: "value", label: "Amount", num: true, sort: (r) => r.value, render: (r) => (typeof r.shown === "number" ? fmtNum(r.shown) : na(r.shown)) }], visible(grp.list), { empty: "All zero (tick Show zero balances)." });
         t._all = grp.list;
         tables.push(t);
-        g.append(card(grp.label, grp.capturedAt ? el("span", { class: "src", text: `received ${age(grp.capturedAt)}` }) : el("span", { class: "src", text: "windower-api" }), t));
+        const c = card(grp.label, grp.capturedAt ? el("span", { class: "src", text: `received ${age(grp.capturedAt)}` }) : el("span", { class: "src", text: "windower-api" }), el("div", { class: "cur-col-scroll" }, t));
+        c.classList.add("cur-col-card");
+        g.append(c);
       }
       search.addEventListener("input", () => tables.forEach((t) => t.setFilter(search.value)));
       zero.addEventListener("change", () => tables.forEach((t) => t.setRows(visible(t._all))));
       curBody.append(g);
     } else curBody.append(missing(currencies, "Currencies"));
+    curBody.append(renderNpcStorageCard(npcStorageRef, currencies.data, storageSlips?.data || null));
 
     return T;
   };
 
   let T = bodies();
   const tabFn = (k) => (k === "spells" ? (ctx) => T.spells(ctx) : () => T[k]);
+  const syncCurrenciesFit = (key) => {
+    document.documentElement.classList.toggle("stats-currencies-fit", key === "currencies");
+  };
   const strip = makeTabs({
     page: "stats",
     charKey: char.key,
     label: "Stats sections",
+    onChange: (key) => syncCurrenciesFit(key),
     tabs: [
       { key: "overview", label: "Character Stats", build: tabFn("overview") },
       { key: "trust-ascension", label: "Trust Ascension", build: tabFn("trust-ascension") },
@@ -220,6 +233,7 @@ initPage("stats", async ({ main, data, char, onUpdate }) => {
     ],
   });
   mountTabs(main, strip);
+  syncCurrenciesFit(strip.active());
 
   window.addEventListener("hashchange", () => {
     if (location.hash === "#skills") strip.select("overview", true);
@@ -228,7 +242,7 @@ initPage("stats", async ({ main, data, char, onUpdate }) => {
   onUpdate(async ({ changed }) => {
     const tabs = Object.keys(TAB_DEPS).filter((k) => TAB_DEPS[k].some((d) => changed.has(d)));
     if (!tabs.length) return [];
-    [status, profile, skills, equipment, merits, jp, currencies, spells, aep, cel] =
+    [status, profile, skills, equipment, merits, jp, currencies, spells, aep, cel, storageSlips] =
       await Promise.all(KEYS.map((k) => data.section(k)));
     const next = bodies();
     const done = [];
@@ -931,4 +945,162 @@ function unlearnedBody(j) {
 
 function metric(val, label, detail) {
   return el("div", { class: "metric" }, el("div", { class: "metric-val", text: String(val) }), el("div", { class: "metric-label", text: label }), el("div", { class: "metric-detail", text: detail || "" }));
+}
+
+// ---- NPC Storage Reference card (site v1.5.0)
+function formatStoredSummary(keys, curByKey) {
+  if (!Array.isArray(keys) || !keys.length || !curByKey.size) return null;
+  const matched = [];
+  let sum = 0;
+  for (const k of keys) {
+    const entry = curByKey.get(k);
+    if (!entry) continue;
+    const val = typeof entry.value === "number" ? entry.value : null;
+    if (val != null) sum += val;
+    matched.push({ key: k, label: entry.label || k, value: val });
+  }
+  if (!matched.length) return null;
+  const nonZero = matched.filter((m) => typeof m.value === "number" && m.value > 0);
+  if (!nonZero.length) return { text: "Stored: 0", hasStock: false };
+  if (matched.length === 1) return { text: `Stored: ${fmtNum(nonZero[0].value)}`, hasStock: true };
+  const compactLabel = (lbl) => lbl
+    .replace(/\s+Stored$/i, "")
+    .replace(/\s+Crystals$/i, "")
+    .replace(/^Rems Tale Chapter\s+/i, "Ch.")
+    .replace(/\s+Stones$/i, "");
+  const parts = nonZero.slice(0, 8).map((m) => `${compactLabel(m.label)} ${fmtNum(m.value)}`);
+  if (nonZero.length > 8) parts.push(`+${nonZero.length - 8} more`);
+  const prefix = matched.length > 1 ? `Stored (${fmtNum(sum)} total): ` : "Stored: ";
+  return { text: prefix + parts.join(" · "), hasStock: true };
+}
+
+function renderPorterSlipsBlock(slipsData, needle) {
+  if (!slipsData || !Array.isArray(slipsData.slips)) {
+    return {
+      node: el("div", { class: "npc-stored-line", text: "Reload CharacterInfo 0.6.0+ to decode Storage Slip contents." }),
+      searchText: "",
+    };
+  }
+  const slips = slipsData.slips;
+  const totalItems = typeof slipsData.total_items === "number"
+    ? slipsData.total_items
+    : slips.reduce((n, s) => n + (Array.isArray(s.items) ? s.items.length : 0), 0);
+  const nonEmpty = slips.filter((s) => Array.isArray(s.items) && s.items.length > 0);
+  const emptySlips = slips.filter((s) => !Array.isArray(s.items) || s.items.length === 0);
+
+  const searchParts = [];
+  for (const s of slips) {
+    searchParts.push(s.slip_name || "");
+    for (const it of s.items || []) searchParts.push(it.name || "");
+  }
+  const searchText = searchParts.join(" ").toLowerCase();
+
+  if (totalItems === 0) {
+    const extra = emptySlips.length ? " · Owned empty slips: " + emptySlips.map((s) => s.slip_name).join(", ") : "";
+    return {
+      node: el("div", { class: "npc-stored-line", text: "Stored: 0 items" + extra }),
+      searchText,
+    };
+  }
+
+  const slipSummary = nonEmpty.map((s) => `${s.slip_name} (${s.items.length})`).join(" · ");
+  const headerText = `Stored (${fmtNum(totalItems)} item${totalItems === 1 ? "" : "s"} across ${nonEmpty.length} slip${nonEmpty.length === 1 ? "" : "s"}): ${slipSummary}`;
+  const details = el("details", { class: "npc-slips-details" });
+  if (needle && searchText.includes(needle)) details.open = true;
+  details.append(el("summary", { class: "npc-slips-summary", text: `Show stored items (${fmtNum(totalItems)})` }));
+  const listWrap = el("div", { class: "npc-slips-list" });
+  for (const s of nonEmpty) {
+    const names = (s.items || []).map((it) => it.name).join(", ");
+    const loc = s.bag_name || s.bag ? ` [${s.bag_name || s.bag}]` : "";
+    listWrap.append(el("div", { class: "npc-slip-group" },
+      el("strong", { text: `${s.slip_name}${loc} (${s.items.length}): ` }),
+      el("span", { text: names })
+    ));
+  }
+  if (emptySlips.length) {
+    listWrap.append(el("div", { class: "npc-slip-empty", text: "Empty owned slips: " + emptySlips.map((s) => s.slip_name).join(", ") }));
+  }
+  details.append(listWrap);
+  const wrap = el("div", { class: "npc-porter-wrap" },
+    el("div", { class: "npc-stored-line has-stock", text: headerText }),
+    details
+  );
+  return { node: wrap, searchText };
+}
+
+function renderNpcStorageCard(npcRef, curData, slipsData = null) {
+  const sec = el("section", { class: "card npc-storage-card", id: "npc-storage-reference" });
+  const records = Array.isArray(npcRef?.records) ? npcRef.records : [];
+  const curByKey = new Map();
+  for (const c of curData?.currencies || []) {
+    if (c && c.key) curByKey.set(c.key, c);
+  }
+
+  const filterInput = el("input", {
+    type: "search",
+    class: "npc-storage-filter",
+    placeholder: "Filter NPCs, zones, or items…",
+    "aria-label": "Filter NPC storage",
+  });
+  const countBadge = el("span", { class: "badge mute npc-storage-count", text: `${records.length} NPCs` });
+  const right = el("div", { class: "npc-storage-head-right" },
+    filterInput,
+    countBadge,
+    el("span", { class: "src", text: "offline ref · BG-Wiki / Windower res" })
+  );
+  sec.append(el("div", { class: "card-head npc-storage-head" }, el("h3", { text: "NPC Storage Reference" }), right));
+
+  if (!records.length) {
+    sec.append(el("p", { class: "empty", text: "NPC storage reference data (ref/npc_storage.json) is not available." }));
+    return sec;
+  }
+
+  const tbody = el("tbody");
+  const table = el("table", { class: "npc-storage-table" },
+    el("thead", null, el("tr", null,
+      el("th", { scope: "col", class: "npc-col-who", text: "Who" }),
+      el("th", { scope: "col", class: "npc-col-where", text: "Where" }),
+      el("th", { scope: "col", class: "npc-col-stores", text: "What they store" }),
+      el("th", { scope: "col", class: "npc-col-does", text: "What they do with it" })
+    )),
+    tbody
+  );
+
+  const porterSearchExtra = renderPorterSlipsBlock(slipsData, "").searchText;
+  const renderRows = (q) => {
+    const needle = String(q || "").trim().toLowerCase();
+    const filtered = needle
+      ? records.filter((r) => {
+          const extra = r.id === "porter-moogle" ? " " + porterSearchExtra : "";
+          return `${r.who} ${r.where} ${r.stores} ${r.does} ${r.category || ""}${extra}`.toLowerCase().includes(needle);
+        })
+      : records;
+    countBadge.textContent = needle ? `${filtered.length} of ${records.length} NPCs` : `${records.length} NPCs`;
+    tbody.replaceChildren();
+    if (!filtered.length) {
+      tbody.append(el("tr", null, el("td", { colspan: "4", class: "empty", text: "No matching storage NPCs." })));
+      return;
+    }
+    for (const r of filtered) {
+      const whoCell = el("td", { class: "npc-col-who" },
+        el("div", { class: "npc-who-name", text: r.who }),
+        r.category ? el("span", { class: "npc-cat-tag", text: r.category }) : null
+      );
+      const whereCell = el("td", { class: "npc-col-where", text: r.where });
+      const summary = formatStoredSummary(r.currency_keys, curByKey);
+      const porterBlock = r.id === "porter-moogle" ? renderPorterSlipsBlock(slipsData, needle) : null;
+      const storesCell = el("td", { class: "npc-col-stores" },
+        el("div", { text: r.stores }),
+        summary ? el("div", { class: summary.hasStock ? "npc-stored-line has-stock" : "npc-stored-line", text: summary.text }) : null,
+        porterBlock ? porterBlock.node : null
+      );
+      const doesCell = el("td", { class: "npc-col-does", text: r.does });
+      tbody.append(el("tr", { "data-npc-id": r.id }, whoCell, whereCell, storesCell, doesCell));
+    }
+  };
+
+  renderRows("");
+  filterInput.addEventListener("input", () => renderRows(filterInput.value));
+  sec.append(el("div", { class: "npc-storage-scroll", tabindex: "0", "aria-label": "NPC Storage Reference table" }, table));
+  return sec;
 }

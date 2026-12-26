@@ -1074,3 +1074,232 @@ mark { background: #5a4a1a; color: var(--ink); border-radius: 2px; padding: 0 1p
 .cb-saved-empty { margin: 0; color: var(--ink-dim); }
 .bs-trusts-link { color: #7ca8ff; text-decoration: underline; }
 .bs-q2-chips { margin-bottom: 8px; }
+
+/* ===================== Stats -> Currencies viewport fit & NPC Storage Reference (v1.5.0) ===================== */
+.currencies-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.currencies-toolbar {
+  margin: 0;
+  flex: 0 0 auto;
+}
+.currencies-cols {
+  gap: 12px;
+}
+.cur-col-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cur-col-card .card-head {
+  flex: 0 0 auto;
+}
+.cur-col-card .cur-col-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.cur-col-card table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--card);
+}
+.npc-storage-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.npc-storage-head {
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.npc-storage-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.npc-storage-filter {
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 13px;
+  width: 230px;
+  max-width: 100%;
+  color: var(--ink);
+}
+.npc-storage-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+}
+.npc-storage-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.npc-storage-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--card-2);
+  color: var(--gold);
+  text-align: left;
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.npc-storage-table tbody td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  color: var(--ink);
+}
+.npc-storage-table tbody tr:hover {
+  background: rgba(212, 180, 90, 0.05);
+}
+.npc-col-who { width: 17%; }
+.npc-col-where { width: 25%; color: var(--ink-dim); }
+.npc-col-stores { width: 30%; }
+.npc-col-does { width: 28%; color: var(--ink-dim); }
+.npc-who-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+.npc-cat-tag {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: var(--chip);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 7px;
+  color: var(--ink-dim);
+}
+.npc-stored-line {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ink-mute);
+}
+.npc-stored-line.has-stock {
+  color: var(--gold);
+}
+
+@media (min-width: 960px) {
+  html.stats-currencies-fit,
+  html.stats-currencies-fit body {
+    height: 100vh;
+    overflow: hidden;
+  }
+  html.stats-currencies-fit #app {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  html.stats-currencies-fit .site-head {
+    flex: 0 0 auto;
+  }
+  html.stats-currencies-fit main.wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    padding-bottom: 6px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  html.stats-currencies-fit .tabs-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  html.stats-currencies-fit .tablist {
+    flex: 0 0 auto;
+  }
+  html.stats-currencies-fit .tabpanel.fit[data-tab="currencies"] {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none !important;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+  }
+  html.stats-currencies-fit .currencies-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  html.stats-currencies-fit .currencies-cols {
+    flex: 1 1 46%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  html.stats-currencies-fit .cur-col-card {
+    min-height: 0;
+    overflow: hidden;
+  }
+  html.stats-currencies-fit .npc-storage-card {
+    flex: 1 1 54%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  html.stats-currencies-fit .foot {
+    flex: 0 0 auto;
+    margin-top: 4px;
+    padding: 6px 20px;
+  }
+}
+
+@media (max-width: 959px) {
+  .currencies-cols {
+    grid-template-columns: 1fr;
+  }
+  .npc-storage-scroll {
+    max-height: 60vh;
+  }
+}
+
+/* Porter Moogle Storage Slips (v1.5.0) */
+.npc-porter-wrap { margin-top: 4px; }
+.npc-slips-details { margin-top: 4px; }
+.npc-slips-summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--ink-dim);
+  user-select: none;
+}
+.npc-slips-summary:hover { color: var(--gold); }
+.npc-slips-list {
+  margin-top: 4px;
+  padding: 6px 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-dim);
+}
+.npc-slip-group + .npc-slip-group { margin-top: 4px; }
+.npc-slip-group strong { color: var(--ink); font-weight: 600; }
+.npc-slip-empty { margin-top: 4px; color: var(--ink-mute); font-style: italic; }
+.slips-empty-note { margin: 4px 0 8px; color: var(--ink-dim); }
+
+/* Battle Stats DB-first date filters (v1.5.0) */
+.bs-clear-dates { justify-content: flex-end; }
+.bs-clear-dates .btn[hidden] { display: none; }
+.bs-archive-note { margin: 8px 0 0; color: var(--ink-dim); }

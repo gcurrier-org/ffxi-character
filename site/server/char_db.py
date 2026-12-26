@@ -32,7 +32,7 @@ SECTION_NAMES = {
     "abilities", "alter_ego_points", "celestite", "currencies", "equipment",
     "job_history", "job_points", "key_items", "manifest", "merits",
     "missions", "profile_stats", "quests", "skills", "spells",
-    "status", "travel", "trusts", "weaponskills",
+    "status", "storage_slips", "travel", "trusts", "weaponskills",
 }
 BAG_SECTION_RE = re.compile(r"^bag:[a-z0-9_]{1,32}$")
 CHAR_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
