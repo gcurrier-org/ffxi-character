@@ -35,7 +35,7 @@ export function dataTable(columns, rows, opts = {}) {
         if (c.compare) return (c.compare(a, b) * dir) || (opts.tieBreak ? opts.tieBreak(a, b, sortKey, dir) || 0 : 0);
         if (x == null) return 1;
         if (y == null) return -1;
-        const d = (c.compare ? c.compare(a, b) : (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y)))) * dir;
+        const d = (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y))) * dir;
         return d || (opts.tieBreak ? opts.tieBreak(a, b, sortKey, dir) || 0 : 0);
       });
     }

@@ -70,24 +70,61 @@ test("v1.5.2: spellElements lists only elements present, in enums order", () => 
   assert.deepEqual(spellElements([{ element: "Zzz" }, { element: "Fire" }], enums), ["Fire", "Zzz"]);
 });
 
-test("v1.5.2: real reference data, Scratcht copy - counts and elements", async () => {
-  const fs = await import("node:fs");
-  const dir = "/workspace/v152/data/";
-  if (!fs.existsSync(dir + "spells.json")) return;
+test("v1.5.2: repo reference data with a synthetic learned set and job levels", () => {
   const spells = ref("spells.json"), en = ref("enums.json");
-  const spj = JSON.parse(fs.readFileSync(dir + "spells.json", "utf8"));
-  const st = JSON.parse(fs.readFileSync(dir + "status.json", "utf8"));
-  assert.equal(spj.spellIds.length, 188);
-  const levels = new Map(st.jobLevels.map((x) => [x.id, x.level]));
-  const j = joinSpells(spells, new Set(spj.spellIds), en, levels);
-  const got = Object.fromEntries(j.jobs.map((g) => [g.abbr, g.buyable + " of " + g.spells.length]));
-  assert.equal(got.RDM, "25 of 36");
-  assert.equal(got.BLM, "21 of 59");
-  assert.equal(got.WHM, "13 of 47");
-  assert.equal(got.NIN, "14 of 31");
-  assert.deepEqual(j.jobs.filter((g) => opensByDefault(g, st.mainJob.id)).map((g) => g.abbr), ["RDM"]);
-  for (const g of j.jobs) for (const s of g.spells) assert.match(s.jobsText, /^[A-Z]{3} \d+( · [A-Z]{3} \d+)*$/);
-  const unl = spellElements(j.jobs.flatMap((g) => g.spells), en);
-  assert.ok(unl.length >= 2 && unl.every((e) => typeof e === "string"));
-  console.log("Scratcht unlearned elements:", unl.join(", "));
+  // Synthetic character: every spell whose id is not divisible by 3 is learned; main job BLM.
+  const learned = new Set(spells.records.filter((r) => r.type !== "Trust" && r.id % 3 !== 0).map((r) => r.id));
+  const levels = new Map([[3, 40], [4, 50], [5, 60], [13, 30]]);
+  const j = joinSpells(spells, learned, en, levels);
+  const jobAbbr = new Set(Object.values(en.records.jobs).map((x) => x.abbr));
+  const elemNames = new Set(Object.values(en.records.elements).map((x) => x.en));
+
+  // Usable By: every unlearned spell lists every job that learns it, with that job's level, lowest level first
+  const byId = new Map(spells.records.map((r) => [r.id, r]));
+  let checked = 0;
+  for (const g of j.jobs) for (const s of g.spells) {
+    assert.ok(!learned.has(s.id));
+    const parts = s.jobsText.split(" · ").map((p) => p.split(" "));
+    assert.equal(parts.length, Object.keys(byId.get(s.id).levels).length, s.name);
+    for (const [abbr, lvl] of parts) {
+      assert.ok(jobAbbr.has(abbr), abbr);
+      const id = Object.keys(en.records.jobs).find((k) => en.records.jobs[k].abbr === abbr);
+      assert.equal(Number(lvl), byId.get(s.id).levels[id], s.name + " " + abbr);
+    }
+    const lv = parts.map((p) => Number(p[1]));
+    assert.deepEqual(lv, lv.slice().sort((a, b) => a - b), s.name);
+    assert.equal(s.jobsText, s.jobs.map((x) => x.abbr + " " + x.level).join(" · "));
+    assert.ok(parts.some(([abbr]) => abbr === g.abbr), s.name + " listed under " + g.abbr);
+    checked++;
+  }
+  assert.ok(checked > 0);
+  // the same text the learned tabs show for a learned spell
+  for (const c of j.categories) for (const r of c.rows) assert.equal(r.jobsText, r.jobs.map((x) => x.abbr + " " + x.level).join(" · "));
+
+  // element list: only elements present, each a known element name, in enums element order
+  const order = new Map(Object.entries(en.records.elements).map(([id, e]) => [e.en, Number(id)]));
+  const unlearned = j.jobs.flatMap((g) => g.spells);
+  const lists = [spellElements(unlearned, en), ...j.categories.map((c) => spellElements(c.rows, en))];
+  for (const [k, list] of lists.entries()) {
+    const rows = k === 0 ? unlearned : j.categories[k - 1].rows;
+    assert.deepEqual(new Set(list), new Set(rows.map((r) => r.element).filter(Boolean)));
+    assert.ok(list.every((e) => elemNames.has(e)));
+    const ids = list.map((e) => order.get(e));
+    assert.deepEqual(ids, ids.slice().sort((a, b) => a - b));
+  }
+  assert.deepEqual(spellElements([], en), []);
+
+  // main-job-only opening
+  const open = (jj, main) => jj.jobs.filter((g) => opensByDefault(g, main)).map((g) => g.abbr);
+  assert.ok(j.jobs.filter((g) => g.buyable > 0).length > 1, "several jobs have spells at or under level");
+  assert.deepEqual(open(j, 4), ["BLM"]);
+  assert.deepEqual(open(j, 3), ["WHM"]);
+  assert.deepEqual(open(j, null), []);
+  // main job PLD with every PLD spell learned: PLD has no unlearned group, so none opens
+  const pldIds = spells.records.filter((r) => r.type !== "Trust" && r.levels && r.levels["7"] !== undefined).map((r) => r.id);
+  assert.ok(pldIds.length > 0);
+  const pldDone = joinSpells(spells, new Set([...learned, ...pldIds]), en, new Map([[7, 50]]));
+  assert.ok(!pldDone.jobs.some((g) => g.abbr === "PLD"));
+  assert.ok(pldDone.jobs.length > 0, "other jobs still have unlearned spells");
+  assert.deepEqual(open(pldDone, 7), []);
 });
