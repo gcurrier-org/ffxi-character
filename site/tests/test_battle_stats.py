@@ -1106,5 +1106,159 @@ class TestBattleStatsQ1Timeline(unittest.TestCase):
         self.assertEqual(tl_null["summary"]["skipped_null_ts"], 1)
 
 
+def selh_lineup_log():
+    """Made-up Logger file: Scratcht with Valaineral, Apururu (UC), Koru-Moru, Selh'teus and Ullegore fights
+    three Harpimaira in a row. Selh'teus and Ullegore take damage, and each fight has a full resist line
+    ("The Harpimaira completely resists the spell.")."""
+    A = BEL
+    L = [
+        "[21:00:00] === Area: Walk of Echoes ===",
+        "[21:00:01] Scratcht casts Valaineral.",
+        "[21:00:07] Scratcht casts Apururu (UC).",
+        "[21:00:13] Scratcht casts Koru-Moru.",
+        "[21:00:19] Scratcht casts Selh'teus.",
+        "[21:00:25] Scratcht casts Ullegore.",
+    ]
+
+    def fight(t, killer):
+        return [
+            "[%s] The Harpimaira hits Valaineral for 30 points of damage." % t,
+            "[%s] Scratcht casts Paralyze II.%s\u2192The Harpimaira completely resists the spell." % (t, A),
+            "[%s] Selh'teus hits the Harpimaira for 352 points of damage." % t,
+            "[%s] The Harpimaira uses Thunderstrike.%sValaineral takes 24 points of damage." % (t, A),
+            "[%s] Ullegore takes 22 points of damage." % t,
+            "[%s] Selh'teus takes 22 points of damage." % t,
+            "[%s] Ullegore scores a critical hit!%sThe Harpimaira takes 408 points of damage." % (t, A),
+            "[%s] %s defeats the Harpimaira." % (t, killer),
+        ]
+
+    L += fight("21:00:52", "Valaineral")
+    L += ["[21:01:10] Scratcht casts Cure IV.%sApururu (UC) recovers 300 HP." % A]
+    L += fight("21:02:09", "Selh'teus")
+    L += fight("21:06:52", "Scratcht")
+    return "\n".join(L) + "\n"
+
+
+def _fight_rows(db, key="testchar"):
+    rows = db._conn.execute(
+        "SELECT enemies_json FROM fights WHERE character_key = ? ORDER BY fight_no", (key,)
+    ).fetchall()
+    out = []
+    for r in rows:
+        en = json.loads(r[0])
+        out.append([e.get("name") if isinstance(e, dict) else e for e in en] if isinstance(en, list) else en)
+    return out
+
+
+class TestResistCompletelyAndReflessRebuild(unittest.TestCase):
+    """v1.5.1: 'completely resists' names the real enemy, and imports without ref cannot merge fights."""
+
+    def setUp(self):
+        import char_db
+        self.char_db = char_db
+        self.tmp = tempfile.mkdtemp(prefix="ffxi-v151-bs-")
+        self.root = os.path.join(self.tmp, "data")
+        self.ddir = bh.make_root(self.root, name="Testchar", job="RDM", status_day="2026-12-27")
+        self.logs = os.path.join(self.ddir, "logs")
+        os.makedirs(self.logs, exist_ok=True)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def write_log(self, text, name="Testchar_2026.12.27.log"):
+        with open(os.path.join(self.logs, name), "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+
+    def test_completely_resists_is_a_resist_on_the_enemy(self):
+        p = bs.parse_log(selh_lineup_log(), "Scratcht", REF, file_name="Testchar_2026.12.27.log", file_date="2026-12-27")
+        self.assertEqual(len(p["fights"]), 3)
+        for f in p["fights"]:
+            self.assertEqual(f["enemies"], ["Harpimaira"], f["enemies"])
+        resists = [e for e in p["events"] if e.get("out") == "resist"]
+        self.assertEqual(len(resists), 3)
+        self.assertTrue(all(e.get("e") == "Harpimaira" for e in resists), resists)
+        self.assertIsNotNone(bs.P_RESISTS.match("Harpimaira resists the spell."))
+        self.assertEqual(bs.P_RESISTS.match("The Harpimaira completely resists the spell.").group(1), "The Harpimaira")
+
+    def _server(self):
+        cfg_path = os.path.join(self.tmp, "server-config.json")
+        with open(cfg_path, "w", encoding="utf-8") as f:
+            json.dump({"host": "127.0.0.1", "port": 0, "dataRoot": self.root,
+                       "webRoot": os.path.join(SITE, "web"), "archiveImportedLogs": False}, f)
+        cfg = server.load_config(cfg_path)
+        srv = server.make_server(cfg)
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        self.assertTrue(srv.wait_ready(timeout=10))
+        return cfg, srv
+
+    def get(self, port, path):
+        c = http.client.HTTPConnection("127.0.0.1", port, timeout=15)
+        c.request("GET", path, headers={"Host": "127.0.0.1:%d" % port})
+        r = c.getresponse()
+        data = r.read()
+        c.close()
+        return r.status, json.loads(data)
+
+    def test_version_sync_import_keeps_ref_and_five_fights_stay_separate(self):
+        self.write_log(selh_lineup_log())
+        cfg, srv = self._server()
+        try:
+            db = srv.cfg["_char_db"]
+            before = _fight_rows(db.get_db("testchar"))
+            self.assertEqual(before, [["Harpimaira"]] * 3, before)
+            # New lines arrive in the pending log, then the page polls /api/version (the auto-refresh sync).
+            with open(os.path.join(self.logs, "Testchar_2026.12.27.log"), "a", encoding="utf-8", newline="\n") as f:
+                f.write("[21:07:30] Scratcht casts Cure IV.%sApururu (UC) recovers 200 HP.\n" % BEL)
+            for path in ("/api/version/testchar", "/api/version"):
+                st, _ = self.get(srv.port, path)
+                self.assertEqual(st, 200)
+                after = _fight_rows(db.get_db("testchar"))
+                self.assertEqual(after, [["Harpimaira"]] * 3, (path, after))
+            st, doc = self.get(srv.port, "/api/battle-stats/testchar/stats")
+            self.assertEqual(st, 200)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+    def test_refless_rebuild_does_not_overwrite_good_fights_and_first_read_repairs_bad_ones(self):
+        cdb = self.char_db
+        path = os.path.join(self.tmp, "Testchar.db")
+        db = cdb.CharacterDB(path)
+        try:
+            db.upsert_character("testchar", name="Testchar")
+            lines = selh_lineup_log().splitlines()
+            db.ingest_log_lines("testchar", "Testchar_2026.12.27.log", lines, ref=REF, log_date="2026-12-27", char_name="Testchar")
+            good = _fight_rows(db)
+            self.assertEqual(good, [["Harpimaira"]] * 3, good)
+            # A ref-less rebuild (no default ref) keeps the stored fights.
+            db.rebuild_fights("testchar", "Testchar_2026.12.27.log", ref=None)
+            self.assertEqual(_fight_rows(db), good)
+            db.ingest_log_lines("testchar", "Testchar_2026.12.27.log", lines + ["[21:07:30] Scratcht says hello."],
+                                ref=None, log_date="2026-12-27", char_name="Testchar")
+            self.assertEqual(_fight_rows(db), good)
+            # With the default ref set, a caller that passes no ref still rebuilds with trust names.
+            db.set_default_ref(REF)
+            db.rebuild_fights("testchar", "Testchar_2026.12.27.log", ref=None)
+            self.assertEqual(_fight_rows(db), good)
+        finally:
+            db.close()
+
+        # Already-stored bad derived fights (built without ref by an earlier version) are rebuilt on the first read.
+        path2 = os.path.join(self.tmp, "Testchar2.db")
+        db = cdb.CharacterDB(path2)
+        try:
+            db.upsert_character("testchar", name="Testchar")
+            db.ingest_log_lines("testchar", "Testchar_2026.12.27.log", selh_lineup_log().splitlines(), ref=None,
+                                log_date="2026-12-27", char_name="Testchar")
+            bad = _fight_rows(db)
+            self.assertLess(len(bad), 3, bad)
+            self.assertTrue(any("Selh'teus" in en or "Ullegore" in en for en in bad), bad)
+            db.get_parsed_logs("testchar", ref=REF)
+            self.assertEqual(_fight_rows(db), [["Harpimaira"]] * 3)
+        finally:
+            db.close()
+
+
 if __name__ == "__main__":
     unittest.main()
