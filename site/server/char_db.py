@@ -1661,6 +1661,7 @@ class CharacterDBManager:
         self._dbs = {}
         self._paths = {}
         self.default_ref = None
+        self.discover_dbs()
 
     def set_default_ref(self, ref):
         """Reference data for fight rebuilds when a caller passes no ref (applied to every character DB)."""
@@ -1675,7 +1676,6 @@ class CharacterDBManager:
         if self.default_ref is not None:
             db.set_default_ref(self.default_ref)
         return db
-        self.discover_dbs()
 
     @property
     def data_root(self):
