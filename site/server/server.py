@@ -74,7 +74,7 @@ MAGIC = {
 RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
 BAD_CHARS = set('/\\:*?"<>|')
 DATA_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
-SITE_VERSION = "1.5.0"
+SITE_VERSION = "1.5.1"
 MAX_NAME = 100
 MAX_PATH_DEPTH = 8
 MAX_REL_PATH = 200
@@ -126,7 +126,8 @@ def validate_trust_name(val):
     s = val.strip()
     if not s or len(s) > 64:
         return None
-    if any(ch in s for ch in ('\r', '\n', '\x00', '"', "'", ';', '/', '\\')):
+    # Apostrophes are allowed: Selh'teus is written as input /ma "Selh'teus" <me>, inside double quotes.
+    if any(ch in s for ch in ('\r', '\n', '\x00', '"', ';', '/', '\\')):
         return None
     return s
 

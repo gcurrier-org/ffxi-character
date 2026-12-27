@@ -298,3 +298,18 @@ test("normalizeLineupSlug strips duplicate <char>-<job>- prefix and .txt (v1.5.0
   assert.equal(normalizeLineupSlug("SCRATCHT-RDM-htm2", "Scratcht", "rdm"), "htm2");
   assert.equal(normalizeLineupSlug("scratcht-rdm-scratcht-rdm-htm2.txt", "Scratcht", "rdm"), "htm2");
 });
+
+test("v1.5.1: Selh'teus survives formatWindowerScript -> parseTrustScript round trip", () => {
+  const names = ["Valaineral", "Apururu (UC)", "Koru-Moru", "Selh'teus", "Ullegore"];
+  const text = formatWindowerScript(names);
+  const expected = [
+    'input /ma "Valaineral" <me>', "wait 6",
+    'input /ma "Apururu (UC)" <me>', "wait 6",
+    'input /ma "Koru-Moru" <me>', "wait 6",
+    'input /ma "Selh\'teus" <me>', "wait 6",
+    'input /ma "Ullegore" <me>', "",
+  ].join("\n");
+  assert.equal(text, expected);
+  assert.deepEqual(parseTrustScript(text).trusts, names);
+  assert.equal(hasTrustSummonLine(text), true);
+});

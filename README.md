@@ -11,7 +11,10 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 **Guides:** [Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Addon](https://github.com/gcurrier-org/ffxi-character/wiki/Addon-Installation), and [Usage](https://github.com/gcurrier-org/ffxi-character/wiki/Site-Usage). Full docs are on the [wiki](https://github.com/gcurrier-org/ffxi-character/wiki).
 
-Current versions: site **1.5.0**, CharacterInfo addon **0.6.0**.
+Current versions: site **1.5.1**, CharacterInfo addon **0.6.0**.
+
+**Selh'teus lineup save fix (site 1.5.1):**
+- **Custom Lineup Builder:** **Save as script** and **Save draft** no longer fail with "invalid trust name" when Selh'teus is in the lineup. The server's trust-name check rejected apostrophes; it now allows them, because script lines wrap each trust name in double quotes (`input /ma "Selh'teus" <me>`). The other checks that block script injection (double quotes, semicolons, slashes, backslashes, line breaks and NUL) are unchanged, and all 122 trust names in Windower's `res/spells.lua` pass validation. The CharacterInfo addon stays **0.6.0**.
 
 **NPC Storage Reference & viewport-fitted Currencies tab (site 1.5.0):**
 - **NPC Storage Reference (Stats → Currencies):** Adds an offline reference table beneath the three currency columns (`site/web/ref/npc_storage.json`) listing retail FFXI NPCs that store currencies or items for safekeeping — **Who**, **Where** (zone, in-game region, and grid coordinate verified against BG-Wiki and Windower `res/regions.lua`), **What they store**, and **What they do with it** — including Shami, Ephemeral Moogles, Monisette, Sagheera, Divainy-Gamainy, Oseem, Records of Eminence NPCs (Copper A.M.A.N. Vouchers), Greyson (Silver A.M.A.N. Vouchers), Voidwatch Officers, Joachim, Lola, Lorissa, Porter Moogles (Storage Slips 01–33), and a Nomad Moogle remote Mog House access clarification. Where `CharacterInfo` captures live stored counts in `currencies.json`, the character's current stored counts appear directly alongside each entry.
