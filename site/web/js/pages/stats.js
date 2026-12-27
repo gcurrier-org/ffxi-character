@@ -4,7 +4,7 @@ import { el, initPage, card, srcLine, callout, badge, na, statusBadge } from "..
 import { loadRef } from "../lib/data.js";
 import { normalizeState } from "../lib/state.js";
 import { fmtNum, fmtTime, age } from "../lib/format.js";
-import { skillsByCategory, currencyGroups, enchantmentBadge, joinSpells } from "../lib/joins.js";
+import { skillsByCategory, currencyGroups, enchantmentBadge, joinSpells, compareUsableBy, spellElements, opensByDefault } from "../lib/joins.js";
 import { dataTable } from "../table.js";
 import { attributeLayers, layerBreakdown, layerTooltip } from "../lib/attrs.js";
 import { summarizeAep, summarizeCelestite } from "../lib/ascension.js";
@@ -888,21 +888,24 @@ function renderJobPointsCard(jpData, entry, mainId, mainAbbr) {
   return c;
 }
 
-// ---- Spells tab (unchanged)
+// ---- Spells tab
+// Site 1.5.2: element filter (All + the elements present in that tab), Usable By column and sorting in Unlearned by job,
+// and only the current main job's unlearned spells open automatically.
 function spellsTab({ spells, status, enums, char, ctx }) {
   const wrap = el("div");
   if (!spells.data) {
-    wrap.append(el("p", { class: "empty", text: spells.error === "missing" ? "Spells have not been captured yet." : `Spells could not be read (${spells.error}). Reload in a moment.` }));
+    wrap.append(el("p", { class: "empty", text: spells.error === "missing" ? "Spells have not been captured yet." : "Spells could not be read (" + spells.error + "). Reload in a moment." }));
     return wrap;
   }
   const st = normalizeState({ status: status.data, spells: spells.data });
   const levels = st.jobs.levels || new Map([st.jobs.main, st.jobs.sub].filter((j) => j && typeof j.level === "number").map((j) => [j.id, j.level]));
+  const mainJobId = Number.isInteger(status.data?.mainJob?.id) ? status.data.mainJob.id : (Number.isInteger(st.jobs.main?.id) ? st.jobs.main.id : null);
   const host = el("div", {}, el("p", { class: "small" }, srcLine(spells.data.source, spells.entry?.updatedAt)));
   wrap.append(host);
   loadRef("spells").then((ref) => {
     const j = joinSpells(ref, st.learnedSpells, enums, levels);
-    const tabs = j.categories.map((c) => ({ key: c.type.toLowerCase(), label: `${c.label} (${c.rows.length})`, build: () => categoryBody(c) }));
-    tabs.push({ key: "unlearned", label: "Unlearned by job", build: () => unlearnedBody(j) });
+    const tabs = j.categories.map((c) => ({ key: c.type.toLowerCase(), label: c.label + " (" + c.rows.length + ")", build: () => categoryBody(c, enums) }));
+    tabs.push({ key: "unlearned", label: "Unlearned by job", build: () => unlearnedBody(j, mainJobId, enums) });
     const t = makeTabs({ page: "stats", charKey: char.key, label: "Spell categories", tabs, level: ctx.parent ? ctx.parent.level + 1 : 0, parent: ctx.parent, parentKey: ctx.parentKey, fit: true });
     host.append(t.root);
     t.start();
@@ -910,36 +913,82 @@ function spellsTab({ spells, status, enums, char, ctx }) {
   return wrap;
 }
 
-function categoryBody(c) {
-  if (!c.rows.length) return el("p", { class: "empty", text: `No ${c.label} learned.` });
-  return el("div", {}, el("p", { class: "small", text: `${c.rows.length} of ${c.total} ${c.label} spells learned. Level and job are the level each job learns the spell at.` }),
-    dataTable([
-      { key: "name", label: "Spell" },
-      { key: "minLevel", label: "Level · job", sort: (r) => r.minLevel, render: (r) => r.jobsText || na("no job listed") },
-      { key: "element", label: "Element" },
-      { key: "mp", label: "MP", num: true, render: (r) => (r.mp === null ? "—" : fmtNum(r.mp)) },
-      { key: "cast", label: "Cast time", num: true, render: (r) => (r.cast === null ? "—" : `${r.cast}s`) },
-    ], c.rows, { initialSort: { key: "minLevel", dir: 1 } }));
+/** "Element" select: All plus the elements present in rows. onPick gets the chosen element name, or "" for All. */
+function elementFilter(rows, enums, label, onPick) {
+  const elements = spellElements(rows, enums);
+  const sel = el("select", { "aria-label": label },
+    el("option", { value: "", text: "All" }),
+    elements.map((e) => el("option", { value: e, text: e })));
+  sel.addEventListener("change", () => onPick(sel.value));
+  const bar = el("div", { class: "toolbar spell-element-filter" }, el("label", {}, "Element", sel));
+  return { bar, sel, elements };
 }
 
-function unlearnedBody(j) {
+function categoryBody(c, enums) {
+  if (!c.rows.length) return el("p", { class: "empty", text: "No " + c.label + " learned." });
+  const info = el("p", { class: "small", text: c.rows.length + " of " + c.total + " " + c.label + " spells learned. Level and job are the level each job learns the spell at." });
+  const table = dataTable([
+    { key: "name", label: "Spell" },
+    { key: "minLevel", label: "Level · job", sort: (r) => r.minLevel, render: (r) => r.jobsText || na("no job listed") },
+    { key: "element", label: "Element" },
+    { key: "mp", label: "MP", num: true, render: (r) => (r.mp === null ? "—" : fmtNum(r.mp)) },
+    { key: "cast", label: "Cast time", num: true, render: (r) => (r.cast === null ? "—" : r.cast + "s") },
+  ], c.rows, { initialSort: { key: "minLevel", dir: 1 }, empty: "No spells of this element." });
+  const f = elementFilter(c.rows, enums, "Filter " + c.label + " by element", (pick) => {
+    const rows = pick ? c.rows.filter((r) => r.element === pick) : c.rows;
+    table.setRows(rows);
+    info.textContent = pick
+      ? rows.length + " of " + c.rows.length + " learned " + c.label + " spells are " + pick + ". Level and job are the level each job learns the spell at."
+      : c.rows.length + " of " + c.total + " " + c.label + " spells learned. Level and job are the level each job learns the spell at.";
+  });
+  return el("div", {}, info, f.bar, table);
+}
+
+function unlearnedBody(j, mainJobId, enums) {
   if (!j.jobs.length) return el("p", { class: "empty", text: "No unlearned spells." });
-  const body = el("div", {}, el("p", { class: "small", text: "Spells not yet learned, by job and learn level. A spell shows once under every job that learns it. Marked rows are at or under the current level in that job." }));
+  const body = el("div", {}, el("p", { class: "small", text: "Spells not yet learned, by job and learn level. A spell shows once under every job that learns it. Usable By lists every job that learns the spell, with the level it learns it at. Marked rows are at or under the current level in that job." }));
+  const all = j.jobs.flatMap((g) => g.spells);
+  const groups = [];
+  const f = elementFilter(all, enums, "Filter unlearned spells by element", (pick) => {
+    for (const g of groups) g.apply(pick);
+  });
+  body.append(f.bar);
+  const byName = (a, b) => String(a.name).localeCompare(String(b.name));
   for (const g of j.jobs) {
-    const lvl = g.level === null ? "level unknown" : `level ${g.level}`;
-    const sum = `${g.name} (${g.abbr}) · ${lvl} · ${g.spells.length} unlearned${g.buyable ? ` · ${g.buyable} at or under level` : ""}`;
-    const d = el("details", { class: "spell-job", open: g.buyable > 0 }, el("summary", { text: sum }),
-      dataTable([
-        { key: "level", label: "Learn level", num: true },
-        { key: "name", label: "Spell" },
-        { key: "category", label: "Category" },
-        { key: "element", label: "Element" },
-        { key: "mp", label: "MP", num: true, render: (r) => (r.mp === null ? "—" : fmtNum(r.mp)) },
-        { key: "buyable", label: "", sort: (r) => (r.buyable ? 0 : 1), render: (r) => (r.buyable ? badge("level reached", "ok") : "") },
-      ], g.spells, { rowClass: (r) => (r.buyable ? "buy" : null), initialSort: { key: "level", dir: 1 } }));
+    const lvl = g.level === null ? "level unknown" : "level " + g.level;
+    const sum = el("summary", { text: g.name + " (" + g.abbr + ") · " + lvl + " · " + g.spells.length + " unlearned" + (g.buyable ? " · " + g.buyable + " at or under level" : "") });
+    const table = dataTable([
+      { key: "level", label: "Learn level", num: true },
+      { key: "name", label: "Spell" },
+      { key: "category", label: "Category" },
+      { key: "usableBy", label: "Usable By", compare: compareUsableBy, render: (r) => r.jobsText || na("no job listed") },
+      { key: "element", label: "Element" },
+      { key: "mp", label: "MP", num: true, render: (r) => (r.mp === null ? "—" : fmtNum(r.mp)) },
+      { key: "buyable", label: "", sort: (r) => (r.buyable ? 0 : 1), render: (r) => (r.buyable ? badge("level reached", "ok") : "") },
+    ], g.spells, {
+      rowClass: (r) => (r.buyable ? "buy" : null),
+      initialSort: { key: "level", dir: 1 },
+      empty: "No unlearned spells of this element for this job.",
+      // Learn level ties: Usable By, then spell name. Usable By ties: Learn level, then spell name. Other columns: spell name.
+      tieBreak: (a, b, key) => (key === "level" ? compareUsableBy(a, b) || byName(a, b)
+        : key === "usableBy" ? (a.level - b.level) || byName(a, b)
+        : byName(a, b)),
+    });
+    const d = el("details", { class: "spell-job", open: opensByDefault(g, mainJobId) }, sum, table);
+    groups.push({
+      g, sum,
+      apply: (pick) => {
+        const rows = pick ? g.spells.filter((s) => s.element === pick) : g.spells;
+        table.setRows(rows);
+        const buy = rows.filter((s) => s.buyable).length;
+        sum.textContent = pick
+          ? g.name + " (" + g.abbr + ") · " + lvl + " · " + rows.length + " of " + g.spells.length + " unlearned (" + pick + ")" + (buy ? " · " + buy + " at or under level" : "")
+          : g.name + " (" + g.abbr + ") · " + lvl + " · " + g.spells.length + " unlearned" + (g.buyable ? " · " + g.buyable + " at or under level" : "");
+      },
+    });
     body.append(d);
   }
-  if (j.noJob) body.append(el("p", { class: "small", text: `${j.noJob} unlearned spell${j.noJob === 1 ? " has" : "s have"} no job level in the reference data and ${j.noJob === 1 ? "is" : "are"} not listed.` }));
+  if (j.noJob) body.append(el("p", { class: "small", text: j.noJob + " unlearned spell" + (j.noJob === 1 ? " has" : "s have") + " no job level in the reference data and " + (j.noJob === 1 ? "is" : "are") + " not listed." }));
   return body;
 }
 

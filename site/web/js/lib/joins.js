@@ -318,6 +318,7 @@ export const SPELL_CATEGORIES = [
  * -> { categories: [{type, label, total, rows}], jobs: [{id, abbr, name, level, spells, buyable}], noJob }
  *   rows: learned spells of that category, lowest learn level first.
  *   jobs: unlearned spells grouped by job id; each spell lists that job's learn level, lowest first.
+ *     Since 1.5.2 each unlearned spell also carries jobs / jobsText (every job that learns it, same format as the learned rows).
  *   `buyable` marks a learn level at or under the character's current level in that job (needs levelByJob).
  *   noJob: unlearned spells whose record names no job (not listed).
  */
@@ -351,7 +352,8 @@ export function joinSpells(spellsRef, learned, enums, levelByJob) {
       }
       const buy = g.level !== null && j.level <= g.level;
       if (buy) g.buyable++;
-      g.spells.push({ id: s.id, name: s.en, type: s.type, category: cat.label, level: j.level, element: elems[String(s.element)]?.en ?? null, mp: s.mp_cost ?? null, buyable: buy });
+      g.spells.push({ id: s.id, name: s.en, type: s.type, category: cat.label, level: j.level, element: elems[String(s.element)]?.en ?? null, mp: s.mp_cost ?? null, buyable: buy,
+        jobs: jl, jobsText: jl.map((x) => `${x.abbr} ${x.level}`).join(` · `) });
     }
   }
   const byLevel = (a, b) => a.level - b.level || a.name.localeCompare(b.name);
@@ -359,4 +361,34 @@ export function joinSpells(spellsRef, learned, enums, levelByJob) {
   const jobs = [...groups.values()].sort((a, b) => a.id - b.id);
   for (const g of jobs) g.spells.sort(byLevel);
   return { categories: cats, jobs, noJob };
+}
+
+/**
+ * Site 1.5.2: order for the "Usable By" column. Compares the jobs that learn the spell in the order they are shown
+ * (lowest learn level first, then job id): level by level, then job id, then the shorter list first.
+ * Rows without job data sort last. -> negative / 0 / positive.
+ */
+export function compareUsableBy(a, b) {
+  const A = Array.isArray(a?.jobs) ? a.jobs : [], B = Array.isArray(b?.jobs) ? b.jobs : [];
+  if (!A.length || !B.length) return (A.length ? 0 : 1) - (B.length ? 0 : 1);
+  for (let i = 0; i < Math.min(A.length, B.length); i++) {
+    const d = (A[i].level - B[i].level) || (A[i].id - B[i].id);
+    if (d) return d;
+  }
+  return A.length - B.length;
+}
+
+/** Site 1.5.2: element names present in the rows (row.element), in the order of the enums element ids; unknown names last, A-Z. */
+export function spellElements(rows, enums) {
+  const order = new Map(Object.entries(enums?.records?.elements || {}).map(([id, e]) => [e?.en, Number(id)]));
+  const present = [...new Set((rows || []).map((r) => r?.element).filter((e) => typeof e === "string" && e))];
+  return present.sort((a, b) => {
+    const x = order.has(a) ? order.get(a) : Infinity, y = order.has(b) ? order.get(b) : Infinity;
+    return (x - y) || a.localeCompare(b);
+  });
+}
+
+/** Site 1.5.2: true when the unlearned job group g is the character's current main job and has unlearned spells. */
+export function opensByDefault(g, mainJobId) {
+  return !!g && Number.isInteger(mainJobId) && g.id === mainJobId && Array.isArray(g.spells) && g.spells.length > 0;
 }

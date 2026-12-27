@@ -4,8 +4,9 @@
 import { el } from "./ui.js";
 
 /**
- * columns: [{key, label, num?, sort?:(row)=>value, render?:(row)=>Node|string}]
- * opts: {filterText?:string, rowClass?:(row)=>string, empty?:string, initialSort?:{key,dir}}
+ * columns: [{key, label, num?, sort?:(row)=>value, compare?:(a, b)=>number, render?:(row)=>Node|string}]   compare (1.5.2): own ascending order for the column.
+ * opts: {filterText?:string, rowClass?:(row)=>string, empty?:string, initialSort?:{key,dir},
+ *        tieBreak?:(a, b, sortKey, dir)=>number}   tieBreak (1.5.2): orders rows the sorted column leaves equal; not reversed with dir.
  */
 export function dataTable(columns, rows, opts = {}) {
   let sortKey = opts.initialSort?.key || null, dir = opts.initialSort?.dir || 1, filter = "";
@@ -30,10 +31,12 @@ export function dataTable(columns, rows, opts = {}) {
       const c = columns.find((x) => x.key === sortKey);
       list = list.slice().sort((a, b) => {
         const x = val(c, a), y = val(c, b);
-        if (x == null && y == null) return 0;
+        if (!c.compare && x == null && y == null) return 0;
+        if (c.compare) return (c.compare(a, b) * dir) || (opts.tieBreak ? opts.tieBreak(a, b, sortKey, dir) || 0 : 0);
         if (x == null) return 1;
         if (y == null) return -1;
-        return (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y))) * dir;
+        const d = (c.compare ? c.compare(a, b) : (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y)))) * dir;
+        return d || (opts.tieBreak ? opts.tieBreak(a, b, sortKey, dir) || 0 : 0);
       });
     }
     tbody.replaceChildren(...(list.length ? list.map((r) => el("tr", { class: opts.rowClass ? opts.rowClass(r) : null },

@@ -99,7 +99,7 @@ def main():
             pg.wait_for_selector("#npc-storage-reference .npc-storage-table tbody tr", timeout=10000)
 
             footer_txt = pg.locator("footer.foot").inner_text()
-            check("footer shows v1.5.1", "v1.5.1" in footer_txt, footer_txt)
+            check("footer shows v1.5.2", "v1.5.2" in footer_txt, footer_txt)
             check("3 currency column cards rendered", pg.locator(".currencies-cols .cur-col-card").count() == 3)
             cols_box = pg.locator(".currencies-cols").bounding_box()
             npc_box = pg.locator("#npc-storage-reference").bounding_box()
