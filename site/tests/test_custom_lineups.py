@@ -227,5 +227,117 @@ class TestBattleStatsQ2Reframe(unittest.TestCase):
         self.assertEqual(len(q2["lineups"]), 1)
 
 
+# All 122 distinct English trust names (type="Trust") in Windower's res/spells.lua, read 2026-12-27.
+SPELLS_LUA_TRUST_NAMES = [
+    "AAEV", "AAGK", "AAHM", "AAMR", "AATT", "Abenzio", "Abquhbah", "Adelheid", "Ajido-Marujido", "Aldo",
+    "Aldo (UC)", "Amchuchu", "Apururu (UC)", "Arciela", "Arciela II", "Areuhat", "August", "Ayame",
+    "Ayame (UC)", "Babban", "Balamor", "Brygid", "Chacharoon", "Cherukiki", "Cid", "Cornelia", "Curilla",
+    "D. Shantotto", "Darrcuiln", "Elivira", "Excenmille", "Excenmille [S]", "Fablinix", "Ferreous Coffin",
+    "Flaviria (UC)", "Gadalar", "Gessho", "Gilgamesh", "Halver", "I. Shield (UC)", "Ingrid", "Ingrid II",
+    "Iroha", "Iroha II", "Iron Eater", "Jakoh (UC)", "Joachim", "Karaha-Baruha", "Kayeel-Payeel",
+    "King of Hearts", "Klara", "Koru-Moru", "Kukki-Chebukki", "Kupipi", "Kupofried", "Kuyin Hathdenna",
+    "Lehko Habhoka", "Leonoyne", "Lhe Lhangavo", "Lhu Mhakaracca", "Lilisette", "Lilisette II", "Lion",
+    "Lion II", "Luzaf", "Maat", "Maat (UC)", "Makki-Chebukki", "Margret", "Matsui-P", "Maximilian",
+    "Mayakov", "Mihli Aliapoh", "Mildaurion", "Mnejing", "Monberaux", "Moogle", "Morimar", "Mumor",
+    "Mumor II", "Naja (UC)", "Naja Salaheem", "Najelith", "Naji", "Nanaa Mihgo", "Nashmeira",
+    "Nashmeira II", "Noillurie", "Ovjang", "Pieuje (UC)", "Prishe", "Prishe II", "Qultada", "Rahal",
+    "Rainemard", "Robel-Akbel", "Romaa Mihgo", "Rongelouts", "Rosulatia", "Rughadjeen", "Sakura",
+    "Selh'teus", "Semih Lafihna", "Shantotto", "Shantotto II", "Shikaree Z", "Star Sibyl", "Sylvie (UC)",
+    "Tenzen", "Tenzen II", "Teodor", "Trion", "Uka Totlihn", "Ullegore", "Ulmia", "Valaineral", "Volker",
+    "Ygnas", "Yoran-Oran (UC)", "Zazarg", "Zeid", "Zeid II",
+]
+SELH_LINEUP = ["Valaineral", "Apururu (UC)", "Koru-Moru", "Selh'teus", "Ullegore"]
+
+
+def server_parse_trust_script(text):
+    """Server-side mirror of parseTrustScript(): names from input /ma lines via server.TRUST_MA_LINE_RE."""
+    out = []
+    for raw in str(text or "").splitlines():
+        trimmed = raw.strip()
+        if not trimmed or trimmed.startswith("//") or trimmed.startswith("#") or trimmed.startswith(";") \
+                or server._WAIT_LINE_RE.match(trimmed):
+            continue
+        m = server.TRUST_MA_LINE_RE.match(raw)
+        if m:
+            name = (m.group(1) or m.group(2) or m.group(3) or "").strip()
+            if name:
+                out.append(name)
+    return out
+
+
+class TestTrustNameApostrophe(unittest.TestCase):
+    """v1.5.1: Selh'teus (spell id 979) must save as a script and as a draft."""
+
+    setUp = TestCustomLineupsAndScriptSave.setUp
+    tearDown = TestCustomLineupsAndScriptSave.tearDown
+    req = TestCustomLineupsAndScriptSave.req
+
+    def test_every_spells_lua_trust_name_passes_validation(self):
+        self.assertEqual(len(SPELLS_LUA_TRUST_NAMES), 122)
+        rejected = [n for n in SPELLS_LUA_TRUST_NAMES if server.validate_trust_name(n) != n]
+        self.assertEqual(rejected, [])
+        with_banned = [n for n in SPELLS_LUA_TRUST_NAMES if any(c in n for c in ('"', "'", ";", "/", "\\"))]
+        self.assertEqual(with_banned, ["Selh'teus"])
+
+    def test_injection_characters_still_rejected(self):
+        for bad in ('Selh"teus', 'A;input /shutdown', 'A\\B', 'A/B', 'A\rB', 'A\nB', 'A\x00B', '', '   ', 'x' * 65, None, 5):
+            self.assertIsNone(server.validate_trust_name(bad), repr(bad))
+        self.assertEqual(server.validate_trust_name("  Selh'teus "), "Selh'teus")
+
+    def test_save_script_with_selhteus(self):
+        st, doc = self.req("POST", "/api/scripts/save", {
+            "character": "testchar", "job": "rdm", "slug": "selh", "trusts": SELH_LINEUP,
+        })
+        self.assertEqual(st, 200, doc)
+        self.assertEqual(doc["name"], "testchar-rdm-selh.txt")
+        with open(os.path.join(self.scripts_dir, "testchar-rdm-selh.txt"), "rb") as f:
+            raw = f.read()
+        self.assertEqual(raw, (
+            'input /ma "Valaineral" <me>\n'
+            "wait 6\n"
+            'input /ma "Apururu (UC)" <me>\n'
+            "wait 6\n"
+            'input /ma "Koru-Moru" <me>\n'
+            "wait 6\n"
+            'input /ma "Selh\'teus" <me>\n'
+            "wait 6\n"
+            'input /ma "Ullegore" <me>\n'
+        ).encode("utf-8"))
+        st_l, doc_l = self.req("GET", "/api/scripts/list?character=testchar")
+        self.assertEqual(st_l, 200)
+        self.assertIn("testchar-rdm-selh.txt", [x["name"] for x in doc_l["files"]])
+        st_f, doc_f = self.req("GET", "/api/scripts/file?name=testchar-rdm-selh.txt&character=testchar")
+        self.assertEqual(st_f, 200, doc_f)
+        self.assertEqual(server_parse_trust_script(doc_f["text"]), SELH_LINEUP)
+
+    def test_save_draft_with_selhteus(self):
+        st, doc = self.req("POST", "/api/custom-lineups/testchar", {
+            "name": "Selh lineup", "job": "rdm", "slug": "selh", "your_role": "Support",
+            "trusts": SELH_LINEUP, "notes": "",
+        })
+        self.assertEqual(st, 201, doc)
+        self.assertEqual(doc["lineup"]["trusts"], SELH_LINEUP)
+        lid = doc["lineup"]["id"]
+        st_u, doc_u = self.req("PUT", f"/api/custom-lineups/testchar/{lid}", {
+            "name": "Selh lineup edited", "job": "rdm", "slug": "selh", "your_role": "Healer",
+            "trusts": list(reversed(SELH_LINEUP)), "notes": "",
+        })
+        self.assertEqual(st_u, 200, doc_u)
+        st_g, doc_g = self.req("GET", "/api/custom-lineups/testchar")
+        self.assertEqual(st_g, 200)
+        saved = [x for x in doc_g["lineups"] if x["id"] == lid]
+        self.assertEqual(len(saved), 1)
+        self.assertEqual(saved[0]["trusts"], list(reversed(SELH_LINEUP)))
+
+    def test_draft_still_rejects_quote_and_semicolon(self):
+        for bad_name in ('Selh"teus', "A;B"):
+            st, doc = self.req("POST", "/api/custom-lineups/testchar", {
+                "name": "Bad", "job": "rdm", "slug": "bad", "your_role": "Support",
+                "trusts": ["Valaineral", "Apururu (UC)", "Koru-Moru", bad_name, "Ullegore"],
+            })
+            self.assertEqual(st, 400, doc)
+            self.assertEqual(doc.get("error"), "invalid trust name")
+
+
 if __name__ == "__main__":
     unittest.main()

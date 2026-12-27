@@ -45,7 +45,7 @@ function section(id, num, title, ...kids) {
 const Q1_W = 960;
 const Q1_PAD = { left: 108, right: 48, top: 22, bottom: 40 };
 
-function drawTimeline(tl, headline, onHover) {
+function drawTimeline(tl, headline, onHover, includedFights) {
   const H = 330;
   const B = tl.buckets || [];
   const g = timelineGeometry(tl, Q1_W, H, Q1_PAD);
@@ -76,13 +76,14 @@ function drawTimeline(tl, headline, onHover) {
 
   // Y-axis section captions
   s.append(svg("text", { class: "bs-axis bs-axis-title", x: Q1_PAD.left, y: Q1_PAD.top - 8, "text-anchor": "start" },
-    document.createTextNode("Party dmg / active fight (stacked)")));
+    document.createTextNode("Average party damage per fight (stacked)")));
   s.append(svg("text", { class: "bs-axis bs-axis-enemy", x: Q1_PAD.left, y: H - 4, "text-anchor": "start" },
-    document.createTextNode("Enemy dmg / active fight (below 0)")));
+    document.createTextNode("Average enemy damage per fight (below 0)")));
 
   // Right Y-axis for active_fights(t)
-  s.append(svg("text", { class: "bs-axis bs-axis-active", x: Q1_W - Q1_PAD.right + 6, y: Q1_PAD.top + 4, "text-anchor": "start" },
-    document.createTextNode("n=" + g.maxActive)));
+  // Right-aligned at the SVG edge so "5 fights" / "1 fight" is never clipped by the 48px right padding.
+  s.append(svg("text", { class: "bs-axis bs-axis-active", x: Q1_W - 4, y: Q1_PAD.top + 4, "text-anchor": "end" },
+    document.createTextNode(g.maxActive + (g.maxActive === 1 ? " fight" : " fights"))));
   s.append(svg("text", { class: "bs-axis bs-axis-active", x: Q1_W - Q1_PAD.right + 6, y: g.zeroY + 4, "text-anchor": "start" },
     document.createTextNode("0")));
 
@@ -155,7 +156,7 @@ function drawTimeline(tl, headline, onHover) {
 
   // Interactive hover columns (CSP-clean: updates readout bar + native SVG <title>)
   B.forEach((b, i) => {
-    const tip = formatBinReadout(b);
+    const tip = formatBinReadout(b, includedFights);
     const col = svg("rect", {
       class: "bs-hover",
       x: Q1_PAD.left + i * g.slot,
@@ -475,10 +476,10 @@ initPage("battle_stats", async ({ main, char }) => {
         return;
       }
 
-      const readout = el("div", { class: "bs-hover-readout", id: "bs-q1-readout", text: "Hover or focus any time bin to inspect per-active-fight damage, Magic Bursts, Skillchains, and DoT uptime." });
+      const readout = el("div", { class: "bs-hover-readout", id: "bs-q1-readout", text: "Hover or focus any time bin to inspect the average damage per fight, Magic Bursts, Skillchains, and DoT uptime." });
       const setReadout = (txt) => { readout.textContent = txt; };
 
-      const chartWrap = el("div", { class: "bs-chart-wrap" }, drawTimeline(tl, c.headline, setReadout));
+      const chartWrap = el("div", { class: "bs-chart-wrap" }, drawTimeline(tl, c.headline, setReadout, s.included_fights));
       const dotSvg = drawDotStrip(tl, setReadout);
       if (dotSvg) {
         chartWrap.append(dotSvg);
@@ -493,11 +494,12 @@ initPage("battle_stats", async ({ main, char }) => {
         el("span", { class: "bs-key addl", text: "Additional effect" }),
         el("span", { class: "bs-key sc-layer", text: "Skillchain" }),
         el("span", { class: "bs-key enemy", text: "Enemy damage dealt" }),
-        el("span", { class: "bs-key active-line", text: "Active fights n(t)" }),
+        el("span", { class: "bs-key active-line", text: "Fights in average" }),
         el("span", { class: "bs-key mb-mk", text: "Magic Burst" }),
         el("span", { class: "bs-key sc-mk", text: "Skillchain marker" })));
 
-      kids.push(el("p", { class: "small bs-note", id: "bs-dot-note", text: "Bins are averaged by active_fights(t) — fights still running at elapsed time t. DoT uptime is derived from cast / infliction to wear-off / defeat log lines; FFXI battle logs do not emit periodic DoT tick damage lines." }));
+      kids.push(el("p", { class: "small bs-note", id: "bs-avg-note", text: "Every fight starts at 0:00, and each bar shows the average damage per fight during those " + tl.step + " seconds. The dashed line shows how many fights that average is based on. A higher line means the bar reflects more fights. A lower line means it reflects fewer, so a single big hit has more influence." }));
+      kids.push(el("p", { class: "small bs-note", id: "bs-dot-note", text: "DoT uptime is derived from cast / infliction to wear-off / defeat log lines; FFXI battle logs do not emit periodic DoT tick damage lines." }));
 
       host.replaceChildren(...kids);
     };
@@ -530,7 +532,7 @@ initPage("battle_stats", async ({ main, char }) => {
 
     paint(tl0);
     return section("bs-q1", "1", "Per-mob synced fight timeline",
-      el("p", { class: "small bs-ask", text: "Every timestamped fight against the selected enemy aligned to t = 0:00, averaged by active fights at each elapsed bin, with Magic Burst / Skillchain markers and DoT uptime." }),
+      el("p", { class: "small bs-ask", text: "Every timestamped fight against the selected enemy, each starting at 0:00. Each bar shows the average damage per fight during that time span, with Magic Burst / Skillchain markers and DoT uptime." }),
       el("div", { class: "bs-q1-controls" },
         el("label", { class: "bs-field bs-field-wide" }, el("span", { text: "Enemy" }), enemySel),
         el("div", { class: "bs-short-filter" },

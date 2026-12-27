@@ -465,6 +465,15 @@ class CharacterDB:
             self._conn.execute("PRAGMA foreign_keys=ON")
             self._migrate()
         self._dup_repaired = False
+        # Reference data (trust names etc.) used when a caller rebuilds fights without passing ref.
+        self.default_ref = None
+
+    def set_default_ref(self, ref):
+        if ref:
+            self.default_ref = ref
+
+    def _fight_ref(self, ref):
+        return ref if ref is not None else self.default_ref
 
     def close(self):
         with self._lock:
@@ -927,6 +936,7 @@ class CharacterDB:
         if not source_file or "/" in source_file or "\\" in source_file or ".." in source_file:
             raise ValueError("invalid source_file")
         date_str = log_date or battle_stats.log_date_from_name(source_file) or datetime.date.today().isoformat()
+        ref = self._fight_ref(ref)
         with self._lock:
             ch = self.get_character(character_key)
             if not ch:
@@ -1064,6 +1074,7 @@ class CharacterDB:
 
     def rebuild_fights(self, character_key, source_file, ref=None, char_name=None):
         """Deterministically rebuild derived fights, fight_participants, fight_enemies from log_events."""
+        ref = self._fight_ref(ref)
         with self._lock:
             ch = self.get_character(character_key)
             cname = char_name or (ch["name"] if ch else character_key)
@@ -1091,6 +1102,7 @@ class CharacterDB:
         line_count to the canonical line count. Runs once per process on the first Battle Stats read,
         so fights stored by an earlier parser are refreshed. Returns the number of source files rebuilt."""
         rebuilt = 0
+        ref = self._fight_ref(ref)
         with self._lock:
             if character_key:
                 logs = self._conn.execute(
@@ -1122,6 +1134,14 @@ class CharacterDB:
     def _rebuild_fights_locked(self, character_key, source_file, char_name, date_str, ref):
         rows = self._canonical_rows_locked(character_key, source_file)
         text = "\n".join(r["raw_text"] for r in rows)
+        if ref is None and not self._fights_missing(character_key, source_file):
+            # No trust reference data: a rebuild would treat trusts such as Selh'teus or Ullegore as
+            # enemies and merge fights. Keep the stored derived fights instead of overwriting them.
+            fc = self._conn.execute(
+                "SELECT COUNT(*) AS n FROM fights WHERE character_key = ? AND source_file = ?",
+                (character_key, source_file),
+            ).fetchone()
+            return int(fc["n"])
         parsed = battle_stats.parse_log(text, char_name, ref, file_name=source_file, file_date=date_str)
         resolver = self.job_resolver(character_key)
         parsed["job"] = resolver.char_job
@@ -1241,7 +1261,10 @@ class CharacterDB:
 
     def get_parsed_logs(self, character_key, ref=None, names=None, date_from=None, date_to=None):
         """Reconstruct battle_stats.parse_log-compatible dicts directly from SQLite (no raw .log file reads)."""
-        if not self._dup_repaired:
+        ref = self._fight_ref(ref)
+        if not self._dup_repaired and ref is not None:
+            # Only mark done once a rebuild with reference data ran, so a ref-less read cannot
+            # use up the once-per-process rebuild and leave fights parsed without trust names.
             self._dup_repaired = True
             self.repair_duplicated_logs(ref=ref)
         with self._lock:
@@ -1637,7 +1660,22 @@ class CharacterDBManager:
         self._lock = threading.RLock()
         self._dbs = {}
         self._paths = {}
+        self.default_ref = None
         self.discover_dbs()
+
+    def set_default_ref(self, ref):
+        """Reference data for fight rebuilds when a caller passes no ref (applied to every character DB)."""
+        if not ref:
+            return
+        self.default_ref = ref
+        with self._lock:
+            for db in self._dbs.values():
+                db.set_default_ref(ref)
+
+    def _apply_default_ref(self, db):
+        if self.default_ref is not None:
+            db.set_default_ref(self.default_ref)
+        return db
 
     @property
     def data_root(self):
@@ -1729,7 +1767,7 @@ class CharacterDBManager:
                 return self._dbs[ckey]
             self.discover_dbs()
             if ckey in self._paths and os.path.isfile(self._paths[ckey]):
-                db = CharacterDB(self._paths[ckey])
+                db = self._apply_default_ref(CharacterDB(self._paths[ckey]))
                 self._dbs[ckey] = db
                 return db
             if not create:
@@ -1738,7 +1776,7 @@ class CharacterDBManager:
             os.makedirs(os.path.dirname(dbp), exist_ok=True)
             if not _safe_within(self._data_root, os.path.dirname(dbp)):
                 raise ValueError("character dir escapes dataRoot")
-            db = CharacterDB(dbp)
+            db = self._apply_default_ref(CharacterDB(dbp))
             self._paths[ckey] = dbp
             self._dbs[ckey] = db
             return db
@@ -1768,7 +1806,7 @@ class CharacterDBManager:
                         self._paths[ckey] = dbp
                     continue
                 os.makedirs(os.path.dirname(dbp), exist_ok=True)
-                dst = CharacterDB(dbp)
+                dst = self._apply_default_ref(CharacterDB(dbp))
                 try:
                     counts = self._copy_character_rows(src, dst, ckey)
                     migrated.append({"character_key": ckey, "db_path": dbp, "counts": counts})

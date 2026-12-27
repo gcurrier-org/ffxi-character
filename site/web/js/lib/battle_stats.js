@@ -489,7 +489,7 @@ export function q1TimelineConclusion(tl) {
   for (let i = 1; i < B.length; i++) if (B[i].party_total > B[peakIdx].party_total) peakIdx = i;
   const peak = B[peakIdx];
   const headline = tl.enemy + " synced timeline across " + plural(s.included_fights, "fight") + " (" + tl.step + "s bins): party peaked at "
-    + fmtElapsed(peak.t_start) + "–" + fmtElapsed(peak.t_end) + " (" + fmtInt(Math.round(peak.party_total)) + " avg dmg / active fight).";
+    + fmtElapsed(peak.t_start) + "–" + fmtElapsed(peak.t_end) + " (" + fmtInt(Math.round(peak.party_total)) + " average party damage per fight).";
   const lines = [
     "Duration: median " + fmtElapsed(s.median_dur) + ", avg " + fmtElapsed(s.avg_dur) + ", range " + fmtElapsed(s.min_dur) + "–" + fmtElapsed(s.max_dur) + ".",
   ];
@@ -507,10 +507,11 @@ export function q1TimelineConclusion(tl) {
   return { headline, lines };
 }
 
-export function formatBinReadout(b) {
+export function formatBinReadout(b, includedFights) {
   const win = fmtElapsed(b.t_start) + "–" + fmtElapsed(b.t_end);
+  const total = Number(includedFights) > 0 ? Number(includedFights) : Number(b.active_fights) || 0;
   const parts = [
-    win + " (" + plural(b.active_fights, "active fight") + ")",
+    win + " (average across " + b.active_fights + " of " + total + (total === 1 ? " fight)" : " fights)"),
     "Party avg: " + fmtInt(Math.round(b.party_total))
       + " [Phys " + fmtInt(Math.round(b.physical))
       + " · Mag " + fmtInt(Math.round(b.magical))

@@ -74,7 +74,7 @@ MAGIC = {
 RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
 BAD_CHARS = set('/\\:*?"<>|')
 DATA_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
-SITE_VERSION = "1.5.0"
+SITE_VERSION = "1.5.1"
 MAX_NAME = 100
 MAX_PATH_DEPTH = 8
 MAX_REL_PATH = 200
@@ -126,7 +126,8 @@ def validate_trust_name(val):
     s = val.strip()
     if not s or len(s) > 64:
         return None
-    if any(ch in s for ch in ('\r', '\n', '\x00', '"', "'", ';', '/', '\\')):
+    # Apostrophes are allowed: Selh'teus is written as input /ma "Selh'teus" <me>, inside double quotes.
+    if any(ch in s for ch in ('\r', '\n', '\x00', '"', ';', '/', '\\')):
         return None
     return s
 
@@ -676,6 +677,13 @@ class Handler:
             else:
                 db = char_db.CharacterDBManager(self.cfg["dataRoot"])
             self.cfg["_char_db"] = db
+        # Fight rebuilds need the trust reference data; give the DB the loaded ref so a caller that
+        # passes no ref (or a future one) cannot rebuild fights with ref=None.
+        if getattr(db, "default_ref", None) is None:
+            try:
+                db.set_default_ref(self.battle_store().ref)
+            except Exception:
+                pass
         return db
 
     def characters(self):
@@ -775,7 +783,7 @@ class Handler:
             def _compute_all():
                 if os.path.isfile(idx_path) and hasattr(db, "import_data_root"):
                     try:
-                        db.import_data_root(self.cfg["dataRoot"], archive_logs=False)
+                        db.import_data_root(self.cfg["dataRoot"], ref=self.battle_store().ref, archive_logs=False)
                     except Exception:
                         pass
                 rev = db.get_all_revision() if hasattr(db, "get_all_revision") else ""
@@ -802,7 +810,7 @@ class Handler:
             def _compute_char():
                 if ddir and os.path.isdir(ddir) and files:
                     try:
-                        db.import_character_dir(ckey, ddir, char_info=char, archive_logs=False)
+                        db.import_character_dir(ckey, ddir, ref=self.battle_store().ref, char_info=char, archive_logs=False)
                     except Exception:
                         pass
                 rev = db.get_revision(ckey) if hasattr(db, "get_revision") else None

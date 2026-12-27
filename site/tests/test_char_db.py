@@ -561,3 +561,25 @@ class TestLogDedupAndFightSplit(unittest.TestCase):
             self.assertEqual(db.list_custom_lineups("scratcht"), [])
         finally:
             db.close()
+
+
+class TestManagerDiscoversExistingDbs(unittest.TestCase):
+    """v1.5.1: a new CharacterDBManager registers existing <Name>-data/<Name>.db files in __init__."""
+
+    def test_new_manager_has_discovered_existing_dbs(self):
+        tmp = tempfile.mkdtemp(prefix="ffxi-mgr-discover-")
+        try:
+            for name in ("Scratcht", "Testchar"):
+                d = os.path.join(tmp, name + "-data")
+                os.makedirs(d)
+                db = char_db.CharacterDB(os.path.join(d, name + ".db"))
+                db.upsert_character(name.lower(), name=name)
+                db.close()
+            mgr = char_db.CharacterDBManager(tmp)
+            try:
+                self.assertEqual(sorted(mgr._paths), ["scratcht", "testchar"])
+                self.assertEqual(mgr._paths["scratcht"], os.path.join(tmp, "Scratcht-data", "Scratcht.db"))
+            finally:
+                mgr.close()
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)

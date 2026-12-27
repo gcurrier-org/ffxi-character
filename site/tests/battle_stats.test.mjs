@@ -241,7 +241,7 @@ test('v1.2.0 Q1 timeline helpers format elapsed times, heat classes, labels, and
   assert.match(cEmpty.headline, /Bathyal Gigas has no timestamped fights/);
   assert.match(cEmpty.lines[0], /5 fights skipped/);
   const r = formatBinReadout({ t_start: 15, t_end: 20, active_fights: 10, party_total: 1500, physical: 900, magical: 400, addl: 100, sc: 100, enemy: 200, mb_count: 1, mb_avg: 400, mb: [{ actor: 'Scratcht', ability: 'Blizzard IV', value: 400, t: 17 }], sc_count: 0, sc_events: [] });
-  assert.match(r, /0:15–0:20.*10 active fights.*MB \(1, avg 400\): Scratcht Blizzard IV 400 @0:17/);
+  assert.match(r, /0:15–0:20 \(average across 10 of 10 fights\).*MB \(1, avg 400\): Scratcht Blizzard IV 400 @0:17/);
 });
 
 test("v1.4.0 timelineTickIndexes preserves 0:20 on 5s bins and keeps uniform strides", () => {
@@ -281,4 +281,13 @@ test("v1.4.0 q2EnemySummary is descriptive, never recommends, and reports skippe
   });
   assert.match(two.headline, /In your logs, Valaineral and Zeid II had a median kill time 8s faster than Mnejing and Cherukiki across 18 fights/);
   assert.equal(/works best|would have been/i.test(two.headline), false);
+});
+
+test("v1.5.1: bin readout says 'average across n of N fights' with the included fight total", () => {
+  const b = { t_start: 70, t_end: 75, active_fights: 3, party_total: 900, physical: 900, magical: 0, addl: 0, sc: 0, enemy: 100, mb_count: 0, mb: [], sc_count: 0, sc_events: [] };
+  assert.ok(formatBinReadout(b, 5).startsWith("1:10–1:15 (average across 3 of 5 fights)"));
+  assert.ok(formatBinReadout({ ...b, active_fights: 1 }, 1).startsWith("1:10–1:15 (average across 1 of 1 fight)"));
+  const c = q1TimelineConclusion({ enemy: "Harpimaira", step: 5, summary: { included_fights: 5 }, buckets: [{ ...b, t_start: 0, t_end: 5 }] });
+  assert.match(c.headline, /average party damage per fight/);
+  assert.doesNotMatch(c.headline, /active fight/);
 });
