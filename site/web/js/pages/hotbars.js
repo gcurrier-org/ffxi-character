@@ -214,6 +214,8 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
     lastSeenFingerprint: "",
     lastKnownSync: { files: {}, settingsSig: "", iconsSig: "" },
     ackConflictHashes: {}, // filename -> acknowledged disk sha256
+    savingInProgress: false,
+    editorDraft: null, // { key: "file::section::env::bar::slot", file, dirtyFields: { type?, action?, target?, title?, icon? } }
     weaponAutoApplied: false,
     diskChangedBanner: false,
     statusMsg: null, // { kind, text }
@@ -246,7 +248,9 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
   }
 
   function _maybeApplyEquippedWeapon(doc) {
-    if (state.weaponAutoApplied || state.weapon) return;
+    if (state.weaponAutoApplied) return;
+    state.weaponAutoApplied = true;
+    if (state.weapon) return;
     const settings = doc && doc.settings;
     const eq = doc && doc.equippedWeapon;
     if (!settings || !settings.enableWeaponSwitching || !eq || !eq.weapon) return;
@@ -255,7 +259,6 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
     if (!jf || !Array.isArray(jf.sections)) return;
     if (jf.sections.some((s) => s && s.name === eq.weapon)) {
       state.weapon = eq.weapon;
-      state.weaponAutoApplied = true;
     }
   }
 
@@ -353,6 +356,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
     }
     sec.entries = kept;
     state.dirtyFiles.add(fileObj.filename);
+    state.editorDraft = null;
   }
 
   function moveOrSwapSlot(targetEnv, targetBar, targetSlot, swapMode) {
@@ -384,7 +388,24 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
     return true;
   }
 
-  // Merge non-dirty server updates (icons, settings, scripts, clean files) without disturbing dirty drafts
+  function _diskShaToken(diskHashes, fn) {
+    return Object.prototype.hasOwnProperty.call(diskHashes || {}, fn) ? (diskHashes[fn] || "") : "__DELETED__";
+  }
+
+  function hasUnackedDirtyConflict(diskHashes) {
+    return [...state.dirtyFiles].some((fn) => {
+      const baseSha = (state.baseFiles[fn] && state.baseFiles[fn].sha256) || "";
+      const diskSha = _diskShaToken(diskHashes, fn);
+      if (diskSha === baseSha) return false;
+      if (Object.prototype.hasOwnProperty.call(state.ackConflictHashes, fn) && state.ackConflictHashes[fn] === diskSha) {
+        return false;
+      }
+      return true;
+    });
+  }
+
+  // Merge non-dirty server updates (icons, settings, scripts, clean files) without disturbing dirty drafts;
+  // also re-checks unacked dirty-file changes so creating a job file or merging never swallows a pending conflict.
   function mergeCleanFromServerDoc(doc) {
     if (!doc) return;
     if (state.serverData) {
@@ -412,31 +433,23 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
     }
     const sync = doc.sync || {};
     const fp = sync.fingerprint || "";
+    const diskHashes = sync.files || {};
     state.syncFingerprint = fp;
     state.lastSeenFingerprint = fp;
     state.lastKnownSync = {
-      files: { ...(sync.files || {}) },
+      files: { ...diskHashes },
       settingsSig: sync.settingsSig || "",
       iconsSig: sync.iconsSig || "",
     };
+    if (hasUnackedDirtyConflict(diskHashes)) {
+      state.diskChangedBanner = true;
+    }
   }
 
-  const PRESERVED_INPUT_FIELDS = [
-    "Action or command",
-    "Button label",
-    "Custom icon name",
-    "Filter custom icons",
-    "Search picker",
-  ];
-
-  function renderAllPreservingInputs() {
-    const savedVals = new Map();
-    for (const label of PRESERVED_INPUT_FIELDS) {
-      const inp = main.querySelector('input[aria-label="' + label + '"]');
-      if (inp) savedVals.set(label, inp.value);
-    }
+  function renderAllPreservingFocus() {
     const active = document.activeElement;
-    const activeLabel = (active && active.tagName === "INPUT" && main.contains(active))
+    const activeTag = active ? active.tagName : null;
+    const activeLabel = (active && (activeTag === "INPUT" || activeTag === "SELECT" || activeTag === "TEXTAREA") && main.contains(active))
       ? active.getAttribute("aria-label")
       : null;
     let selStart = null;
@@ -446,21 +459,12 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
       selEnd = active.selectionEnd;
     }
     renderAll();
-    for (const [label, val] of savedVals.entries()) {
-      const inp = main.querySelector('input[aria-label="' + label + '"]');
-      if (inp && inp.value !== val) {
-        inp.value = val;
-        if (label === "Filter custom icons" || label === "Search picker") {
-          inp.dispatchEvent(new Event("input"));
-        }
-      }
-    }
     if (activeLabel) {
-      const inp = main.querySelector('input[aria-label="' + activeLabel + '"]');
-      if (inp) {
-        inp.focus({ preventScroll: true });
-        if (selStart !== null && typeof inp.setSelectionRange === "function") {
-          try { inp.setSelectionRange(selStart, selEnd); } catch (e) { /* unsupported on input type */ }
+      const elFocus = main.querySelector(activeTag.toLowerCase() + '[aria-label="' + activeLabel + '"]');
+      if (elFocus) {
+        elFocus.focus({ preventScroll: true });
+        if (selStart !== null && typeof elFocus.setSelectionRange === "function") {
+          try { elFocus.setSelectionRange(selStart, selEnd); } catch (e) { /* unsupported on input type */ }
         }
       }
     }
@@ -479,6 +483,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
           class: "btn",
           text: "Load disk version",
           onclick: async () => {
+            state.editorDraft = null;
             await loadFromServer();
             setStatus("info", "Loaded the latest files from disk.");
           },
@@ -491,7 +496,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
             const diskHashes = (state.lastKnownSync && state.lastKnownSync.files) || {};
             for (const fn of state.dirtyFiles) {
               const baseSha = (state.baseFiles[fn] && state.baseFiles[fn].sha256) || "";
-              const diskSha = diskHashes[fn] || "";
+              const diskSha = _diskShaToken(diskHashes, fn);
               if (diskSha !== baseSha) {
                 state.ackConflictHashes[fn] = diskSha;
               }
@@ -508,7 +513,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
   function renderConflictBanner() {
     const host = main.querySelector("#htb-conflict-host");
     if (!host) {
-      renderAllPreservingInputs();
+      renderAllPreservingFocus();
       return;
     }
     const node = buildConflictBannerNode();
@@ -519,7 +524,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
   // Live sync watcher (handles each fingerprint once; per-dirty-file conflict ack; non-disruptive banner & quiet merges)
   let pollTimer = null;
   async function checkLiveSync() {
-    if (document.hidden || !state.serverData || !state.serverData.config || !state.serverData.config.valid) return;
+    if (document.hidden || state.savingInProgress || !state.serverData || !state.serverData.config || !state.serverData.config.valid) return;
     try {
       const st = await fetchJSON("/api/hotbars/state?character=" + encodeURIComponent(char.key));
       if (!st || !st.fingerprint) return;
@@ -527,11 +532,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
 
       const diskHashes = st.files || {};
       const prevSync = state.lastKnownSync || { files: {}, settingsSig: "", iconsSig: "" };
-      const unackedDirtyChanged = [...state.dirtyFiles].some((fn) => {
-        const baseSha = (state.baseFiles[fn] && state.baseFiles[fn].sha256) || "";
-        const diskSha = diskHashes[fn] || "";
-        return diskSha !== baseSha && diskSha !== (state.ackConflictHashes[fn] || "");
-      });
+      const unackedDirtyChanged = hasUnackedDirtyConflict(diskHashes);
 
       const nonDirtyChanged =
         (st.settingsSig || "") !== (prevSync.settingsSig || "") ||
@@ -548,17 +549,40 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
       };
 
       if (state.dirtyFiles.size === 0) {
-        await loadFromServer();
-        setStatus("info", "Hotbar files updated on disk — refreshed automatically.");
+        const freshDoc = await fetchJSON("/api/hotbars/data?character=" + encodeURIComponent(char.key));
+        const draftFile = state.editorDraft && state.editorDraft.file;
+        const draftFileChanged = Boolean(
+          draftFile && _diskShaToken(diskHashes, draftFile) !== _diskShaToken(prevSync.files, draftFile)
+        );
+        initDraftsFromServer(freshDoc);
+        if (draftFileChanged) {
+          state.statusMsg = {
+            kind: "warn",
+            text: draftFile + " changed on disk while you have uncommitted Slot Editor edits. Review your form before clicking Update slot.",
+          };
+        } else {
+          state.statusMsg = { kind: "info", text: "Hotbar files updated on disk — refreshed automatically." };
+        }
+        renderAllPreservingFocus();
         return;
       }
 
       if (nonDirtyChanged) {
         // Quietly absorb icons, settings.xml, scripts, or non-dirty .lua changes without losing unsaved edits or typed input
         const freshDoc = await fetchJSON("/api/hotbars/data?character=" + encodeURIComponent(char.key));
+        const draftFile = state.editorDraft && state.editorDraft.file;
+        const draftFileChanged = Boolean(
+          draftFile && !state.dirtyFiles.has(draftFile) && _diskShaToken(diskHashes, draftFile) !== _diskShaToken(prevSync.files, draftFile)
+        );
         mergeCleanFromServerDoc(freshDoc);
+        if (draftFileChanged) {
+          state.statusMsg = {
+            kind: "warn",
+            text: draftFile + " changed on disk while you have uncommitted Slot Editor edits. Review your form before clicking Update slot.",
+          };
+        }
         if (!state.modal) {
-          renderAllPreservingInputs();
+          renderAllPreservingFocus();
         }
       }
 
@@ -873,43 +897,71 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
               onclick: async () => {
                 m.saving = true;
                 m.error = "";
+                state.savingInProgress = true;
                 renderAll();
                 const savedNames = [];
-                for (const p of m.previews) {
-                  if (p.error || p.readOnly || p.saved) continue;
-                  const sectionsToSave = p.rebasedSections || (state.draftFiles[p.filename] && state.draftFiles[p.filename].sections) || [];
-                  const expectedSha = p.previewSha256 != null ? p.previewSha256 : ((state.baseFiles[p.filename] && state.baseFiles[p.filename].sha256) || "");
-                  const r = await apiWrite("/api/hotbars/save", "POST", {
-                    character: char.key,
-                    filename: p.filename,
-                    expectedSha256: expectedSha,
-                    sections: sectionsToSave,
-                  });
-                  if (!r.ok) {
-                    m.saving = false;
-                    if (r.status === 409) {
-                      m.error = p.filename + " changed again on disk after preview. Close and reopen Save to rebase onto the newer disk version.";
-                      state.diskChangedBanner = true;
-                    } else {
-                      m.error = "Save failed for " + p.filename + ": " + ((r.doc && r.doc.error) || r.status);
+                try {
+                  for (const p of m.previews) {
+                    if (p.error || p.readOnly || p.saved) continue;
+                    const sectionsToSave = p.rebasedSections || (state.draftFiles[p.filename] && state.draftFiles[p.filename].sections) || [];
+                    const expectedSha = p.previewSha256 != null ? p.previewSha256 : ((state.baseFiles[p.filename] && state.baseFiles[p.filename].sha256) || "");
+                    const r = await apiWrite("/api/hotbars/save", "POST", {
+                      character: char.key,
+                      filename: p.filename,
+                      expectedSha256: expectedSha,
+                      sections: sectionsToSave,
+                    });
+                    if (!r.ok) {
+                      m.saving = false;
+                      if (r.status === 409) {
+                        m.error = p.filename + " changed again on disk after preview. Close and reopen Save to rebase onto the newer disk version.";
+                        state.diskChangedBanner = true;
+                      } else {
+                        m.error = "Save failed for " + p.filename + ": " + ((r.doc && r.doc.error) || r.status);
+                      }
+                      renderAll();
+                      return;
                     }
-                    renderAll();
-                    return;
+                    // Reload freshly-parsed file from disk so sha256 AND origLine numbers are exact even if a later file fails
+                    p.saved = true;
+                    savedNames.push(p.filename);
+                    state.dirtyFiles.delete(p.filename);
+                    delete state.ackConflictHashes[p.filename];
+                    try {
+                      const freshAfter = await fetchJSON("/api/hotbars/data?character=" + encodeURIComponent(char.key));
+                      if (freshAfter && freshAfter.files && freshAfter.files[p.filename]) {
+                        state.baseFiles[p.filename] = _tagOrigLines(freshAfter.files[p.filename]);
+                        state.draftFiles[p.filename] = _tagOrigLines(freshAfter.files[p.filename]);
+                      }
+                      if (freshAfter && freshAfter.sync) {
+                        state.syncFingerprint = freshAfter.sync.fingerprint || state.syncFingerprint;
+                        state.lastSeenFingerprint = freshAfter.sync.fingerprint || state.lastSeenFingerprint;
+                        state.lastKnownSync = {
+                          files: { ...(freshAfter.sync.files || {}) },
+                          settingsSig: freshAfter.sync.settingsSig || "",
+                          iconsSig: freshAfter.sync.iconsSig || "",
+                        };
+                      }
+                    } catch (e) {
+                      if (state.draftFiles[p.filename]) {
+                        state.draftFiles[p.filename].sha256 = r.doc.sha256 || "";
+                        state.draftFiles[p.filename].sections = deepClone(sectionsToSave);
+                        state.baseFiles[p.filename] = deepClone(state.draftFiles[p.filename]);
+                      }
+                    }
                   }
-                  // Update this file's saved state immediately so a later file's failure never leaves a stale hash
-                  p.saved = true;
-                  savedNames.push(p.filename);
-                  state.dirtyFiles.delete(p.filename);
-                  delete state.ackConflictHashes[p.filename];
-                  if (state.draftFiles[p.filename]) {
-                    state.draftFiles[p.filename].sha256 = r.doc.sha256 || "";
-                    state.draftFiles[p.filename].sections = deepClone(sectionsToSave);
-                    state.baseFiles[p.filename] = deepClone(state.draftFiles[p.filename]);
+                  const skippedNames = m.previews.filter((p) => !p.saved).map((p) => p.filename);
+                  state.modal = null;
+                  const freshDoc = await fetchJSON("/api/hotbars/data?character=" + encodeURIComponent(char.key));
+                  mergeCleanFromServerDoc(freshDoc);
+                  if (skippedNames.length > 0) {
+                    setStatus("warn", "Saved " + savedNames.join(", ") + ". Not saved (still dirty): " + skippedNames.join(", ") + ". Run //htb reload in game to apply saved changes.");
+                  } else {
+                    setStatus("info", "Saved " + savedNames.join(", ") + ". Run //htb reload in game to apply your changes.");
                   }
+                } finally {
+                  state.savingInProgress = false;
                 }
-                state.modal = null;
-                await loadFromServer();
-                setStatus("info", "Saved " + savedNames.join(", ") + ". Run //htb reload in game to apply your changes.");
               },
             }) : null,
             el("button", { type: "button", class: "btn", text: "Close", onclick: () => { state.modal = null; renderAll(); } })
@@ -1142,7 +1194,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
         WEAPON_SECTIONS.map((w) => el("option", { value: w, selected: w === state.weapon ? "selected" : null, text: w }))
       )
     );
-    weaponSel.addEventListener("change", () => { state.weapon = weaponSel.value; renderAll(); });
+    weaponSel.addEventListener("change", () => { state.weaponAutoApplied = true; state.weapon = weaponSel.value; renderAll(); });
 
     let stanceField = null;
     if (stanceMeta.options.length) {
@@ -1213,7 +1265,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
               type: "button",
               class: "btn",
               text: "Discard",
-              onclick: async () => { await loadFromServer(); setStatus("info", "Discarded unsaved edits."); },
+              onclick: async () => { state.editorDraft = null; await loadFromServer(); setStatus("info", "Discarded unsaved edits."); },
             })
           : null,
         el("button", {
@@ -1296,7 +1348,8 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
                 setStatus("warn", "Could not create " + state.mainJob + ".lua: " + ((r.doc && r.doc.error) || r.status));
                 return;
               }
-              await loadFromServer();
+              const freshDoc = await fetchJSON("/api/hotbars/data?character=" + encodeURIComponent(char.key));
+              mergeCleanFromServerDoc(freshDoc);
               setStatus("info", "Created " + state.mainJob + ".lua.");
             },
           })
@@ -1518,45 +1571,82 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
       const [fn, sn] = secSelect.value.split("::");
       state.editLayerFile = fn;
       state.editLayerSection = sn;
+      state.editorDraft = null;
       renderAll();
     });
     panel.append(el("label", { class: "htb-field" }, el("span", { text: "Section" }), secSelect));
 
-    // Form inputs for the active entry (or top entry of stack)
+    // Form inputs for the active entry (or top entry of stack), preserving only user-touched fields via state.editorDraft
+    const slotFormKey = (curFileObj ? curFileObj.filename : "") + "::" + curSecName + "::" + env + "::" + bar + "::" + slot;
+    if (state.editorDraft && state.editorDraft.key !== slotFormKey) {
+      state.editorDraft = null;
+    }
+    const committedFields = {
+      type: firstEntry.type || "ma",
+      action: firstEntry.action || "",
+      target: firstEntry.target || "",
+      title: firstEntry.title || "",
+      icon: firstEntry.icon || "",
+    };
+    const draftFields = (state.editorDraft && state.editorDraft.key === slotFormKey) ? state.editorDraft.dirtyFields : {};
+    const curVal = (field) => (Object.prototype.hasOwnProperty.call(draftFields, field) ? draftFields[field] : committedFields[field]);
+    const markDraftField = (field, val) => {
+      if (!curFileObj || isReadOnly) return;
+      if (!state.editorDraft || state.editorDraft.key !== slotFormKey) {
+        state.editorDraft = { key: slotFormKey, file: curFileObj.filename, dirtyFields: {} };
+      }
+      if (val === committedFields[field]) {
+        delete state.editorDraft.dirtyFields[field];
+        if (Object.keys(state.editorDraft.dirtyFields).length === 0) state.editorDraft = null;
+      } else {
+        state.editorDraft.dirtyFields[field] = val;
+      }
+    };
+
     const typeSel = el("select", { class: "htb-select", "aria-label": "Action type", disabled: isReadOnly ? "disabled" : null },
-      ACTION_TYPES.map((t) => el("option", { value: t, selected: t === firstEntry.type ? "selected" : null, text: ACTION_TYPE_LABELS[t] || t }))
+      ACTION_TYPES.map((t) => el("option", { value: t, selected: t === curVal("type") ? "selected" : null, text: ACTION_TYPE_LABELS[t] || t }))
     );
+    typeSel.addEventListener("change", () => markDraftField("type", typeSel.value));
+
     const actionInput = el("input", {
       type: "text",
       class: "htb-input",
-      value: firstEntry.action || "",
+      value: curVal("action"),
       placeholder: "Spell / ability / WS / command",
       disabled: isReadOnly ? "disabled" : null,
       "aria-label": "Action or command",
     });
+    actionInput.addEventListener("input", () => markDraftField("action", actionInput.value));
+
+    const curTargetVal = curVal("target");
     const targetSel = el("select", { class: "htb-select", "aria-label": "Target", disabled: isReadOnly ? "disabled" : null },
-      [...new Set([...TARGET_OPTIONS, firstEntry.target || ""])].map((t) => el("option", {
+      [...new Set([...TARGET_OPTIONS, committedFields.target, curTargetVal])].map((t) => el("option", {
         value: t,
-        selected: t === (firstEntry.target || "") ? "selected" : null,
+        selected: t === curTargetVal ? "selected" : null,
         text: (t in TARGET_LABELS) ? TARGET_LABELS[t] : (t || "(None)"),
       }))
     );
+    targetSel.addEventListener("change", () => markDraftField("target", targetSel.value));
+
     const titleInput = el("input", {
       type: "text",
       class: "htb-input",
-      value: firstEntry.title || "",
+      value: curVal("title"),
       placeholder: "Short button label",
       disabled: isReadOnly ? "disabled" : null,
       "aria-label": "Button label",
     });
+    titleInput.addEventListener("input", () => markDraftField("title", titleInput.value));
+
     const iconInput = el("input", {
       type: "text",
       class: "htb-input",
-      value: firstEntry.icon || "",
+      value: curVal("icon"),
       placeholder: "(default icon) or custom icon name",
       disabled: isReadOnly ? "disabled" : null,
       "aria-label": "Custom icon name",
     });
+    iconInput.addEventListener("input", () => markDraftField("icon", iconInput.value));
 
     // Simple searchable custom icon list
     const iconSearch = el("input", {
@@ -1577,7 +1667,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
     };
     populateIconList();
     iconSearch.addEventListener("input", () => { state.iconFilter = iconSearch.value; populateIconList(); });
-    iconSelect.addEventListener("change", () => { iconInput.value = iconSelect.value; });
+    iconSelect.addEventListener("change", () => { iconInput.value = iconSelect.value; markDraftField("icon", iconInput.value); });
 
     const addIconBtn = el("button", {
       type: "button",
@@ -1596,6 +1686,8 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
               const updated = deepClone(slotStack);
               updated[0].icon = newName;
               replaceSlotStackInSection(curFileObj, curSecName, env, bar, slot, updated);
+            } else {
+              markDraftField("icon", newName);
             }
           },
         };

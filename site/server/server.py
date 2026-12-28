@@ -2420,15 +2420,6 @@ class Handler:
             db = self.get_char_db()
             st_doc = db.get_snapshot_payload(key_low, "status") if hasattr(db, "get_snapshot_payload") else None
             eq_doc = db.get_snapshot_payload(key_low, "equipment") if hasattr(db, "get_snapshot_payload") else None
-            if (not st_doc or not eq_doc) and isinstance(c, dict) and c.get("dataDir"):
-                ddir = self.data_dir(c.get("dataDir"))
-                if ddir:
-                    if not st_doc and os.path.isfile(os.path.join(ddir, "status.json")):
-                        with open(os.path.join(ddir, "status.json"), encoding="utf-8") as f:
-                            st_doc = json.load(f)
-                    if not eq_doc and os.path.isfile(os.path.join(ddir, "equipment.json")):
-                        with open(os.path.join(ddir, "equipment.json"), encoding="utf-8") as f:
-                            eq_doc = json.load(f)
             if not isinstance(st_doc, dict) or not isinstance(eq_doc, dict):
                 return None
             main_job = str((st_doc.get("mainJob") or {}).get("abbr") or "").strip().upper()

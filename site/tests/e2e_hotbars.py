@@ -349,6 +349,77 @@ def main():
             page.get_by_label("Overwrite conflicting disk slot(s) with my edits").check()
             check("Save changes enabled after conflict checkbox checked", not page.get_by_role("button", name="Save changes").is_disabled())
             page.get_by_role("button", name="Close").click()
+            # Gap 1: Missing-job-file "Create <JOB>.lua" button preserves unsaved edits
+            # Currently we have unsaved edits in orig_job (from same-slot conflict test above); switch to MNK (no file)
+            page.locator('select[aria-label="Main job"]').select_option("MNK")
+            page.wait_for_selector("button:has-text('Create MNK.lua')", timeout=5000)
+            page.get_by_role("button", name="Create MNK.lua").click()
+            page.wait_for_timeout(400)
+            check("missing-job-file Create MNK.lua preserves unsaved edits", page.get_by_role("button", name="Save (1)").is_visible())
+            page.locator('select[aria-label="Main job"]').select_option(orig_job)
+            page.wait_for_timeout(200)
+            page.get_by_role("button", name="Discard").click()
+            page.wait_for_timeout(400)
+
+            # Gap 2: Partial multi-file save (save A=General.lua, fail B=job file with 409) -> edit A again -> next save of A succeeds with fresh origLine
+            page.locator('.htb-slot[data-bar="2"][data-slot="1"]').click()
+            page.locator('select[aria-label="Target file and section"]').select_option("General.lua::Root")
+            page.locator('input[aria-label="Action or command"]').fill("Cure")
+            page.locator('input[aria-label="Button label"]').fill("GenA1")
+            page.get_by_role("button", name="Update slot").click()
+            page.locator('.htb-slot[data-bar="1"][data-slot="4"]').click()
+            page.locator('select[aria-label="Target file and section"]').select_option(f"{job_luas[0]}::Base")
+            page.locator('input[aria-label="Action or command"]').fill("Dia")
+            page.locator('input[aria-label="Button label"]').fill("JobB1")
+            page.get_by_role("button", name="Add to slot").click()
+            page.get_by_role("button", name="Save (2)").click()
+            page.wait_for_selector(".htb-diff-pre", timeout=5000)
+            # Race job file B on disk after preview so A saves and B fails with 409
+            with open(rdm_lua, "w", encoding="utf-8") as rf:
+                rf.write("xivhotbar_keybinds_job['Base'] = {\n    {'battle 1 3', 'ma', 'Protect', 'me', 'ProtRaceB'},\n}\nreturn xivhotbar_keybinds_job\n")
+            page.get_by_role("button", name="Save changes").click()
+            page.wait_for_timeout(500)
+            check("partial save: A saved while B failed with 409", "changed again on disk" in page.locator(".htb-modal .htb-err").inner_text())
+            page.get_by_role("button", name="Close").click()
+            page.wait_for_timeout(200)
+            # Discard B so we can test editing & saving A again cleanly with its fresh origLine
+            page.locator('.htb-slot[data-bar="2"][data-slot="1"]').click()
+            page.locator('select[aria-label="Target file and section"]').select_option("General.lua::Root")
+            page.locator('input[aria-label="Button label"]').fill("GenA2")
+            page.get_by_role("button", name="Update slot").click()
+            # Open Save, confirm B's conflict or just check A saves cleanly by loading B first? Even better: Save (2) rebases B and saves BOTH A and B!
+            page.get_by_role("button", name="Save (2)").click()
+            page.wait_for_selector(".htb-diff-pre", timeout=5000)
+            page.get_by_role("button", name="Save changes").click()
+            page.wait_for_timeout(500)
+            with open(gen_lua, "r", encoding="utf-8") as gf:
+                gen_after = gf.read()
+            check("partial save: re-editing and saving A again succeeds with fresh origLine", "GenA2" in gen_after and "GenA1" not in gen_after, gen_after)
+
+            # Gap 5: Uncommitted Slot Editor form preservation (Type, Target, Action, Label) across Add icon cancel AND clean live-sync
+            page.locator('.htb-slot[data-bar="1"][data-slot="3"]').click()
+            page.locator('select[aria-label="Action type"]').select_option("ja")
+            page.locator('select[aria-label="Target"]').select_option("stpt")
+            page.locator('input[aria-label="Action or command"]').fill("ConvertDraft")
+            # Leave Label untouched so we prove untouched fields pick up disk updates!
+            page.get_by_role("button", name="+ Add icon").click()
+            page.wait_for_selector(".htb-modal", timeout=3000)
+            page.locator(".htb-modal").get_by_role("button", name="Cancel").click()
+            page.wait_for_timeout(200)
+            check("Add icon cancel preserves uncommitted Type select", page.locator('select[aria-label="Action type"]').input_value() == "ja")
+            check("Add icon cancel preserves uncommitted Target select", page.locator('select[aria-label="Target"]').input_value() == "stpt")
+            check("Add icon cancel preserves uncommitted Action input", page.locator('input[aria-label="Action or command"]').input_value() == "ConvertDraft")
+
+            # Clean path (dirtyFiles empty) + uncommitted form input + disk file behind form changes -> preserve touched fields, update untouched field, warn user!
+            with open(rdm_lua, "w", encoding="utf-8") as rf:
+                rf.write("xivhotbar_keybinds_job['Base'] = {\n    {'battle 1 3', 'ma', 'Protect', 'me', 'DiskLblNew'},\n}\nreturn xivhotbar_keybinds_job\n")
+            page.wait_for_timeout(3600)
+            check("clean live sync preserves touched Type select", page.locator('select[aria-label="Action type"]').input_value() == "ja")
+            check("clean live sync preserves touched Target select", page.locator('select[aria-label="Target"]').input_value() == "stpt")
+            check("clean live sync preserves touched Action input", page.locator('input[aria-label="Action or command"]').input_value() == "ConvertDraft")
+            check("clean live sync updates untouched Label from disk", page.locator('input[aria-label="Button label"]').input_value() == "DiskLblNew", page.locator('input[aria-label="Button label"]').input_value())
+            check("clean live sync warns when file behind uncommitted form changed", "uncommitted Slot Editor edits" in page.locator(".htb-banner").first.inner_text())
+
             # Inline style check (strict CSP)
             inline_styles = page.evaluate("() => document.querySelectorAll('[style]').length")
             check("zero inline style attributes", inline_styles == 0, str(inline_styles))
