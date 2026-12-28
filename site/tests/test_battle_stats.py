@@ -27,6 +27,14 @@ REF = bs.load_ref(os.path.join(SITE, "web"))
 BEL = "\x07"
 
 
+def symlink_or_skip(test, src, dst, target_is_directory=False):
+    """Create a symlink, or skip the test when the OS does not allow it (e.g. Windows without SeCreateSymbolicLinkPrivilege, WinError 1314)."""
+    try:
+        os.symlink(src, dst, target_is_directory=target_is_directory)
+    except (OSError, NotImplementedError) as exc:
+        test.skipTest("symlinks not available: %s" % (exc,))
+
+
 def synthetic():
     """A made-up Logger file for 'Testchar': two field fights, a named enemy and a battlefield. All numbers are chosen so the tests can check them by hand.
     Field fight 1: party deals 100+250+20+1000+500+2000+7 = 3877; enemy deals 300+120+400+150 = 970.
@@ -907,7 +915,7 @@ class Api(unittest.TestCase):
             outside = os.path.join(tmp, "outside")
             os.makedirs(outside)
             bh.put_log(os.path.join(tmp, "outside_holder"), "Linky_2026.12.20.log", synthetic())
-            os.symlink(os.path.join(tmp, "outside_holder", "logs"), os.path.join(d, "logs"))
+            symlink_or_skip(self, os.path.join(tmp, "outside_holder", "logs"), os.path.join(d, "logs"), target_is_directory=True)
             cfg_path = os.path.join(tmp, "c.json")
             with open(cfg_path, "w") as f:
                 json.dump({"host": "127.0.0.1", "port": 0, "dataRoot": root, "webRoot": os.path.join(SITE, "web")}, f)

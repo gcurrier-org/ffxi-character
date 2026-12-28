@@ -16,6 +16,14 @@ sys.path.insert(0, os.path.join(HERE, "..", "server"))
 import server  # noqa: E402
 
 
+def symlink_or_skip(test, src, dst, target_is_directory=False):
+    """Create a symlink, or skip the test when the OS does not allow it (e.g. Windows without SeCreateSymbolicLinkPrivilege, WinError 1314)."""
+    try:
+        os.symlink(src, dst, target_is_directory=target_is_directory)
+    except (OSError, NotImplementedError) as exc:
+        test.skipTest("symlinks not available: %s" % (exc,))
+
+
 class ScriptsApiTests(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp(prefix="ffxisite-scripts-")
@@ -177,7 +185,7 @@ class ScriptsApiTests(unittest.TestCase):
         secret = os.path.join(self.outside_dir, "secret.txt")
         with open(secret, "w", encoding="utf-8") as f:
             f.write("secret")
-        os.symlink(secret, os.path.join(self.scripts_dir, "scratcht-rdm-escape.txt"))
+        symlink_or_skip(self, secret, os.path.join(self.scripts_dir, "scratcht-rdm-escape.txt"))
         st, _ = self.req("GET", "/api/scripts/file?name=scratcht-rdm-escape.txt")
         self.assertEqual(st, 403)
 

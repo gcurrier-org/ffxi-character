@@ -23,6 +23,48 @@ import server  # noqa: E402
 LUA_BIN = shutil.which("lua5.1") or shutil.which("lua")
 
 
+def symlink_or_skip(test, src, dst, target_is_directory=False):
+    """Create a symlink, or skip the test when the OS does not allow it (e.g. Windows without SeCreateSymbolicLinkPrivilege, WinError 1314)."""
+    try:
+        os.symlink(src, dst, target_is_directory=target_is_directory)
+    except (OSError, NotImplementedError) as exc:
+        test.skipTest("symlinks not available: %s" % (exc,))
+
+
+def close_server_handles(srv, thread=None):
+    """Stop a test server and release file handles it keeps open (SQLite character DBs, request log file).
+
+    On Windows an open handle blocks TemporaryDirectory cleanup.
+    """
+    try:
+        srv.shutdown()
+    except Exception:
+        pass
+    if thread is not None:
+        thread.join(timeout=5)
+    db = (getattr(srv, "cfg", None) or {}).get("_char_db")
+    if db is not None:
+        try:
+            db.close()
+        except Exception:
+            pass
+    logger = getattr(server, "_request_logger", None)
+    if logger is not None:
+        for h in list(logger.handlers):
+            try:
+                h.close()
+            except Exception:
+                pass
+            logger.removeHandler(h)
+        server._request_logger = None
+        if hasattr(server, "_request_log_path"):
+            server._request_log_path = None
+    try:
+        srv.server_close()
+    except Exception:
+        pass
+
+
 def make_minimal_png(width=40, height=40):
     """Build a valid minimal RGBA PNG in pure stdlib Python."""
     raw = b"".join(b"\x00" + b"\x00\x00\x00\x00" * width for _ in range(height))
@@ -194,8 +236,7 @@ class TestHotbarsAPI(unittest.TestCase):
             raise RuntimeError("test server did not start")
 
     def tearDown(self):
-        self.srv.shutdown()
-        self.srv.server_close()
+        close_server_handles(self.srv, self.t)
         self.td.cleanup()
 
     def _req(self, method, path, body=None, write_hdr=False, origin=None):
@@ -362,7 +403,7 @@ class TestHotbarsAPI(unittest.TestCase):
             with open(outside, "w", encoding="utf-8") as f:
                 f.write("return {}\n")
             link = os.path.join(char_dir, "WAR.lua")
-            os.symlink(outside, link)
+            symlink_or_skip(self, outside, link)
             with self.assertRaises(PermissionError):
                 hotbars._validate_hotbar_filename(char_dir, "WAR.lua")
 
@@ -452,8 +493,7 @@ class TestHotbarsAPI(unittest.TestCase):
                 self.assertEqual(doc3["equippedWeapon"]["weapon"], "Dagger")
                 conn.close()
             finally:
-                srv.shutdown()
-                srv.server_close()
+                close_server_handles(srv, t)
 
     def test_job_abilities_enrichment_reproducible(self):
         ja_path = os.path.join(SITE_DIR, "web", "ref", "job_abilities.json")
@@ -484,12 +524,50 @@ class TestHotbarsAPI(unittest.TestCase):
             sync = hotbars.compute_sync_state(td, "Testchar")
             self.assertIn("iconsSig", sync)
             sha = sync["files"]["WAR.lua"]
-            parsed = hotbars.parse_hotbar_lua(open(p, encoding="utf-8").read(), is_general=False)
+            with open(p, encoding="utf-8") as fh:
+                parsed = hotbars.parse_hotbar_lua(fh.read(), is_general=False)
             prev = hotbars.preview_hotbar_save(td, "Testchar", "WAR.lua", parsed["sections"], expected_sha256=sha)
             self.assertEqual(prev["sha256"], sha)
             with self.assertRaises(RuntimeError) as ctx:
                 hotbars.preview_hotbar_save(td, "Testchar", "WAR.lua", parsed["sections"], expected_sha256="stale_hash")
             self.assertTrue(str(ctx.exception).startswith("conflict:"))
+
+    def test_icon_category_upload_and_folder_listing(self):
+        png_b64 = base64.b64encode(make_minimal_png(40, 40)).decode("ascii")
+        custom = os.path.join(self.htb_dir, "images", "icons", "custom")
+        os.makedirs(os.path.join(custom, "ffxiv", "rdm"), exist_ok=True)
+        os.makedirs(os.path.join(custom, "empty_user_folder"), exist_ok=True)
+        st, _, raw = self._req("POST", "/api/hotbars/icons/upload", {"name": "cat_icon", "category": "ffxiv/rdm", "pngBase64": png_b64}, write_hdr=True)
+        self.assertEqual(st, 200)
+        self.assertEqual(json.loads(raw)["name"], "ffxiv/rdm/cat_icon")
+        self.assertTrue(os.path.isfile(os.path.join(custom, "ffxiv", "rdm", "cat_icon.png")))
+        # No overwrite inside a category
+        self.assertEqual(self._req("POST", "/api/hotbars/icons/upload", {"name": "cat_icon", "category": "ffxiv/rdm", "pngBase64": png_b64}, write_hdr=True)[0], 409)
+        # Traversal and absolute categories rejected
+        for bad in ("../outside", "..", "a/../../b", "C:/x", "a\\b", "/abs/..", "bad folder"):
+            st_b, _, _ = self._req("POST", "/api/hotbars/icons/upload", {"name": "trav", "category": bad, "pngBase64": png_b64}, write_hdr=True)
+            self.assertEqual(st_b, 400, bad)
+        self.assertFalse(os.path.exists(os.path.join(self.htb_dir, "images", "icons", "outside")))
+        st_d, _, raw_d = self._req("GET", "/api/hotbars/data?character=testchar")
+        self.assertEqual(st_d, 200)
+        doc = json.loads(raw_d)
+        self.assertIn("empty_user_folder", doc["customIconFolders"])
+        self.assertIn("ffxiv/rdm", doc["customIconFolders"])
+        self.assertIn("ffxiv/rdm/cat_icon", doc["customIcons"])
+
+
+class TestQuietConsoleLogging(unittest.TestCase):
+    def test_routine_polls_are_quiet_but_failures_and_writes_are_logged(self):
+        q = server.is_routine_poll
+        self.assertTrue(q("GET", "/api/hotbars/state", 200))
+        self.assertTrue(q("GET", "/api/version/scratcht", 200))
+        self.assertTrue(q("GET", "/api/version", 304))
+        self.assertFalse(q("GET", "/api/hotbars/state", 404))
+        self.assertFalse(q("GET", "/api/version/scratcht", 500))
+        self.assertFalse(q("POST", "/api/hotbars/save", 200))
+        self.assertFalse(q("GET", "/api/hotbars/data", 200))
+        self.assertFalse(q("GET", "/api/hotbars/icon", 200))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

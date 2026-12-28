@@ -26,13 +26,13 @@ export const AVATAR_SECTIONS = [
 
 export const ACTION_TYPE_LABELS = {
   ma: "Spell (ma)",
-  ja: "Job Ability (ja)",
+  ja: "Ability (ja)",
   ws: "Weapon Skill (ws)",
-  input: "Chat / Input Command (input)",
+  input: "Chat / Input (input)",
   macro: "Macro (macro)",
-  ct: "Slash Command (ct)",
-  pet: "Pet Command (pet)",
-  gs: "GearSwap Command (gs)",
+  ct: "Slash cmd (ct)",
+  pet: "Pet cmd (pet)",
+  gs: "GearSwap (gs)",
 };
 
 export const TARGET_LABELS = {
@@ -263,6 +263,12 @@ export function effectiveSubLevel(mainLv, subLv) {
   return Math.min(s, Math.floor(m / 2));
 }
 
+/**
+ * Spell level check mirroring XIVHotbar2 lib/action_manager.lua check_spell_level:
+ * if the main job has a level for the spell, only the main job level counts (the subjob is not consulted);
+ * otherwise the spell is usable only when the subjob has it and the capped subjob level
+ * min(subLv, floor(mainLv/2)) meets the subjob requirement.
+ */
 export function spellAccess(spell, mainJobId, mainLv, subJobId, subLv) {
   if (!spell) return { canJob: false, atLevel: false, minLv: null, mainLvReq: null, subLvReq: null };
   const levels = spell.levels || {};
@@ -270,10 +276,45 @@ export function spellAccess(spell, mainJobId, mainLv, subJobId, subLv) {
   const sReq = subJobId && levels[String(subJobId)] != null ? Number(levels[String(subJobId)]) : null;
   const effSub = effectiveSubLevel(mainLv, subLv);
   const atMain = mReq != null && mainLv >= mReq;
-  const atSub = sReq != null && effSub >= sReq;
+  const atSub = mReq == null && sReq != null && Boolean(subLv) && effSub >= sReq;
   const canJob = mReq != null || sReq != null;
-  const minLv = mReq != null && sReq != null ? Math.min(mReq, sReq) : (mReq != null ? mReq : sReq);
-  return { canJob, atLevel: atMain || atSub, atMain, atSub, minLv, mainLvReq: mReq, subLvReq: sReq };
+  const minLv = mReq != null ? mReq : sReq;
+  return { canJob, atLevel: atMain || atSub, atMain, atSub, minLv, mainLvReq: mReq, subLvReq: sReq, viaSub: mReq == null && sReq != null, effSub };
+}
+
+/**
+ * Parse status.json jobLevels. CharacterInfo writes an array of {abbr, id, level}; a plain
+ * {ABBR: level} dict is accepted as a fallback. The captured subJob.level is the capped subjob
+ * level, so it only fills a job that jobLevels does not list at all.
+ */
+export function normalizeJobLevels(statusData) {
+  const out = {};
+  const st = statusData && typeof statusData === "object" ? statusData : {};
+  const raw = st.jobLevels;
+  if (Array.isArray(raw)) {
+    for (const row of raw) {
+      if (!row || typeof row !== "object" || !row.abbr) continue;
+      out[String(row.abbr).toUpperCase()] = Number(row.level) || 0;
+    }
+  } else if (raw && typeof raw === "object") {
+    for (const [k, v] of Object.entries(raw)) {
+      if (v && typeof v === "object") {
+        const abbr = String(v.abbr || k).toUpperCase();
+        out[abbr] = Number(v.level) || 0;
+      } else if (/^[A-Za-z]{3}$/.test(k)) {
+        out[k.toUpperCase()] = Number(v) || 0;
+      }
+    }
+  }
+  if (st.mainJob && st.mainJob.abbr) {
+    const k = String(st.mainJob.abbr).toUpperCase();
+    if (out[k] == null) out[k] = Number(st.mainJob.level) || 0;
+  }
+  if (st.subJob && st.subJob.abbr) {
+    const k = String(st.subJob.abbr).toUpperCase();
+    if (out[k] == null) out[k] = Number(st.subJob.level) || 0;
+  }
+  return out;
 }
 
 export function jaAccess(ja, mainJobId, mainLv, subJobId, subLv) {
@@ -314,7 +355,14 @@ export function extractScriptRef(entry) {
 /**
  * Resolve the effective grid for (env, mainJob, subJob, stance, weapon).
  * Precedence: Base -> subjob -> stance/avatar -> weapon (if enableWeaponSwitching) -> General.
- * Fallback stacks: consecutive ma entries on the same slot inside a section.
+ * A layer only takes a slot when XIVHotbar2 action_req_check would accept it; otherwise the
+ * button underneath stays (fall-through). Fallback stacks: consecutive ma entries on the same
+ * slot inside a section, resolved like action_req_check's tier list.
+ *
+ * Each cell: { active, hiddenLayers, layers, files }
+ *  - active: the button XIVHotbar2 would show; if no layer passes, the highest-precedence
+ *    defined button, flagged unusable (shown dimmed with a red tint, still editable).
+ *  - layers: every layer defining the slot, lowest precedence first (for file sub-tabs).
  */
 export function resolveHotbarGrid({
   generalFile = null,
@@ -331,6 +379,7 @@ export function resolveHotbarGrid({
   learnedSpells = new Set(),
   learnedAbilities = new Set(),
   learnedWs = new Set(),
+  capturedAbilityJobs = null,
   refMaps = null,
 } = {}) {
   const envNorm = env === "field" || env === "f" ? "field" : "battle";
@@ -338,8 +387,13 @@ export function resolveHotbarGrid({
   const subCode = String(subJob || "").toUpperCase();
   const mainId = JOB_ID_BY_CODE[mainCode] || 0;
   const subId = JOB_ID_BY_CODE[subCode] || 0;
-  const mainLv = Number(jobLevels[mainCode] != null ? jobLevels[mainCode] : (jobLevels[mainCode.toLowerCase()] != null ? jobLevels[mainCode.toLowerCase()] : 99)) || 0;
-  const subLv = subCode ? (Number(jobLevels[subCode] != null ? jobLevels[subCode] : (jobLevels[subCode.toLowerCase()] != null ? jobLevels[subCode.toLowerCase()] : 0)) || 0) : 0;
+  const lvOf = (code) => {
+    if (!code) return 0;
+    const v = jobLevels[code] != null ? jobLevels[code] : jobLevels[code.toLowerCase()];
+    return v != null ? (Number(v) || 0) : 0;
+  };
+  const mainLv = lvOf(mainCode);
+  const subLv = subCode ? lvOf(subCode) : 0;
 
   const layers = [];
   if (jobFile && Array.isArray(jobFile.sections)) {
@@ -356,25 +410,17 @@ export function resolveHotbarGrid({
   }
 
   const cells = new Map();
+  const ctx = { mainId, mainLv, subId, subLv, mainCode, subCode, learnedSpells, learnedAbilities, learnedWs, capturedAbilityJobs, refMaps };
 
-  for (const layer of layers) {
+  layers.forEach((layer, layerIndex) => {
     const slotStacks = new Map();
     let prevKey = null;
     let prevWasMa = false;
 
     for (let idx = 0; idx < layer.entries.length; idx++) {
       const ent = layer.entries[idx];
-      if (!ent || ent.env !== envNorm) {
-        prevKey = null;
-        prevWasMa = false;
-        continue;
-      }
-      if (ent.bar == null || ent.slot == null) {
-        prevKey = null;
-        prevWasMa = false;
-        continue;
-      }
-      if (ent.bar < 1 || ent.bar > hotbarCount || ent.slot < 1 || ent.slot > hotbarLength) {
+      if (!ent || ent.env !== envNorm || ent.bar == null || ent.slot == null ||
+          ent.bar < 1 || ent.bar > hotbarCount || ent.slot < 1 || ent.slot > hotbarLength) {
         prevKey = null;
         prevWasMa = false;
         continue;
@@ -391,73 +437,212 @@ export function resolveHotbarGrid({
     }
 
     for (const [key, stackItems] of slotStacks.entries()) {
-      const evaluated = evaluateStack(stackItems, {
-        mainId, mainLv, subId, subLv,
-        learnedSpells, learnedAbilities, learnedWs, refMaps,
-      });
+      const evaluated = evaluateStack(stackItems, ctx);
       const layerItem = {
         file: layer.file,
         section: layer.section,
         label: layer.label,
         stack: stackItems,
+        layerIndex,
+        isGeneral: layer.label === "General",
         ...evaluated,
       };
-      const prev = cells.get(key);
-      if (prev) {
-        prev.hiddenLayers.push(prev.active);
-        prev.active = layerItem;
-      } else {
-        cells.set(key, { active: layerItem, hiddenLayers: [] });
+      let cell = cells.get(key);
+      if (!cell) {
+        cell = { active: null, hiddenLayers: [], layers: [], files: [] };
+        cells.set(key, cell);
       }
+      cell.layers.push(layerItem);
+      if (!cell.files.includes(layerItem.file)) cell.files.push(layerItem.file);
     }
+  });
+
+  for (const cell of cells.values()) {
+    let active = null;
+    for (const li of cell.layers) {
+      if (li.passes) active = li; // later (higher precedence) passing layer wins
+    }
+    if (!active) {
+      // Nothing usable: show the highest-precedence defined button, marked unusable.
+      active = cell.layers[cell.layers.length - 1];
+    }
+    cell.active = active;
+    cell.hiddenLayers = cell.layers.filter((li) => li !== active);
   }
 
   return { env: envNorm, hotbarCount, hotbarLength, layers, cells };
 }
 
 function evaluateStack(stackItems, ctx) {
-  const { mainId, mainLv, subId, subLv, learnedSpells, learnedAbilities, learnedWs, refMaps } = ctx;
+  const { mainId, mainLv, subId, subLv, learnedSpells, learnedAbilities, learnedWs, capturedAbilityJobs, refMaps } = ctx;
   const first = stackItems[0].entry;
   if (first.type === "ma") {
+    const noRef = !refMaps || !refMaps.spellByName || refMaps.spellByName.size === 0;
     const annotated = stackItems.map((it) => {
       const sp = refMaps && refMaps.spellByName ? (refMaps.spellByName.get(String(it.entry.action || "").toLowerCase()) || null) : null;
       const isTrust = sp && sp.type === "Trust";
-      const learned = sp ? learnedSpells.has(Number(sp.id)) : true;
+      const learned = sp ? learnedSpells.has(Number(sp.id)) : false;
       const acc = isTrust
         ? { canJob: true, atLevel: true, minLv: 5 }
-        : (sp ? spellAccess(sp, mainId, mainLv, subId, subLv) : { canJob: true, atLevel: true, minLv: null });
-      return { ...it, spell: sp, learned, usableAtLevel: acc.atLevel, canJob: acc.canJob, minLv: acc.minLv };
+        : (sp ? spellAccess(sp, mainId, mainLv, subId, subLv) : { canJob: false, atLevel: false, minLv: null });
+      // Unknown spell names: without any reference data, trust the file (cannot judge).
+      const levelOk = noRef && !sp ? true : acc.atLevel;
+      const learnedOk = noRef && !sp ? true : learned;
+      return { ...it, spell: sp, known: Boolean(sp) || noRef, learned: learnedOk, usableAtLevel: levelOk, canJob: acc.canJob, minLv: acc.minLv, acc };
     });
-    const winner = annotated.find((a) => a.learned && a.usableAtLevel);
-    if (winner) {
-      return { entry: winner.entry, dimmed: false, unlearned: false, aboveLevel: false, annotatedStack: annotated };
+    // Simulate action_req_check over consecutive tiers in file order.
+    let shown = -1;
+    let prevLearned = false;
+    let anyEarlierGood = false;
+    annotated.forEach((a, i) => {
+      if (a.usableAtLevel && a.learned) {
+        if (i === 0 || (!prevLearned && !anyEarlierGood)) shown = i;
+        prevLearned = true;
+        anyEarlierGood = true;
+      } else if (a.usableAtLevel && !a.learned) {
+        if (i === 0 && a.known) shown = i;
+        prevLearned = false;
+      } else {
+        prevLearned = false;
+      }
+    });
+    const passes = shown !== -1;
+    const pick = passes ? annotated[shown] : annotated[0];
+    const reasons = [];
+    if (!pick.known) reasons.push("unknown spell");
+    else {
+      if (!pick.usableAtLevel) reasons.push(levelReason(pick, ctx));
+      if (!pick.learned) reasons.push("not learned");
     }
-    const atLvUnlearned = annotated.find((a) => a.usableAtLevel && !a.learned);
-    if (atLvUnlearned) {
-      return { entry: atLvUnlearned.entry, dimmed: true, unlearned: true, aboveLevel: false, annotatedStack: annotated };
-    }
-    const fallback = annotated[0];
     return {
-      entry: fallback.entry,
-      dimmed: true,
-      unlearned: !fallback.learned,
-      aboveLevel: !fallback.usableAtLevel,
+      entry: pick.entry,
+      passes,
+      dimmed: !passes || !pick.learned,
+      unlearned: !pick.learned,
+      aboveLevel: !pick.usableAtLevel,
+      reason: reasons.join(", "),
       annotatedStack: annotated,
     };
   }
   if (first.type === "ja") {
     const ja = refMaps && refMaps.jaByName ? (refMaps.jaByName.get(String(first.action || "").toLowerCase()) || null) : null;
-    const learned = ja ? learnedAbilities.has(Number(ja.id)) : true;
-    const acc = ja ? jaAccess(ja, mainId, mainLv, subId, subLv) : { atLevel: true, unconfirmed: true };
-    const dimmed = !learned || (ja && !acc.unconfirmed && !acc.atLevel);
-    return { entry: first, dimmed, unlearned: !learned, aboveLevel: Boolean(ja && !acc.unconfirmed && !acc.atLevel), annotatedStack: stackItems };
+    let passes = true;
+    let reason = "";
+    let unlearned = false;
+    let aboveLevel = false;
+    if (ja) {
+      const learned = learnedAbilities.has(Number(ja.id));
+      const jaJob = ja.job_id != null ? (JOB_CODE_BY_ID[Number(ja.job_id)] || "") : "";
+      const captured = !capturedAbilityJobs || !capturedAbilityJobs.size || !jaJob || capturedAbilityJobs.has(jaJob);
+      if (learned) {
+        passes = true;
+      } else if (captured) {
+        passes = false;
+        unlearned = true;
+        reason = "not learned";
+      } else {
+        // abilities only lists the last-played job's abilities: judge by that job's level.
+        const acc = jaAccess(ja, mainId, mainLv, subId, subLv);
+        if (acc.unconfirmed && (ja.job_id == null || ja.level == null)) {
+          passes = true;
+        } else if (!acc.canJob) {
+          passes = false;
+          reason = "wrong job (" + jaJob + " ability)";
+        } else if (!acc.atLevel) {
+          passes = false;
+          aboveLevel = true;
+          reason = "level too low (" + jaJob + " Lv" + acc.level + " needed)";
+        }
+      }
+    }
+    return { entry: first, passes, dimmed: !passes, unlearned, aboveLevel, reason, annotatedStack: stackItems };
   }
   if (first.type === "ws") {
     const ws = refMaps && refMaps.wsByName ? (refMaps.wsByName.get(String(first.action || "").toLowerCase()) || null) : null;
     const learned = ws ? learnedWs.has(Number(ws.id)) : true;
-    return { entry: first, dimmed: !learned, unlearned: !learned, aboveLevel: false, annotatedStack: stackItems };
+    return { entry: first, passes: learned, dimmed: !learned, unlearned: !learned, aboveLevel: false, reason: learned ? "" : "not learned", annotatedStack: stackItems };
   }
-  return { entry: first, dimmed: false, unlearned: false, aboveLevel: false, annotatedStack: stackItems };
+  const t = String(first.type || "").toLowerCase();
+  const ok = ["ct", "pet", "input", "macro", "gs"].includes(t);
+  return { entry: first, passes: ok, dimmed: !ok, unlearned: false, aboveLevel: false, reason: ok ? "" : "unknown action type", annotatedStack: stackItems };
+}
+
+function levelReason(a, ctx) {
+  const acc = a.acc || {};
+  if (!acc.canJob) return "wrong job (" + ctx.mainCode + (ctx.subCode ? "/" + ctx.subCode : "") + " cannot use it)";
+  if (acc.mainLvReq != null) return "level too low (" + ctx.mainCode + " Lv" + acc.mainLvReq + " needed)";
+  if (acc.subLvReq != null) return "level too low (" + ctx.subCode + " sub Lv" + acc.subLvReq + " needed, sub level " + (acc.effSub || 0) + ")";
+  return "level too low";
+}
+
+/**
+ * Category key for a custom icon path (relative to images/icons/custom, no .png).
+ * Loose top-level icons -> "" ; "blue/x" -> "blue" ; "ffxiv/rdm/x" -> "ffxiv/rdm".
+ */
+export function iconCategoryOf(name) {
+  const parts = String(name || "").replace(/\\/g, "/").split("/").filter(Boolean);
+  if (parts.length <= 1) return "";
+  if (parts[0].toLowerCase() === "ffxiv" && parts.length >= 3) return parts[0] + "/" + parts[1];
+  return parts.slice(0, -1).join("/");
+}
+
+export function iconCategoryLabel(cat) {
+  if (!cat) return "Top-level";
+  return String(cat).split("/").join(" / ");
+}
+
+/** Sorted categories from icon names plus optional folder list (so empty folders appear). */
+export function iconCategories(names, folders = []) {
+  const counts = new Map();
+  for (const f of folders || []) {
+    const key = String(f || "").replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+    if (!key) continue;
+    const cat = iconCategoryOf(key + "/x");
+    if (!counts.has(cat)) counts.set(cat, 0);
+  }
+  for (const n of names || []) {
+    const cat = iconCategoryOf(n);
+    counts.set(cat, (counts.get(cat) || 0) + 1);
+  }
+  const keys = [...counts.keys()].sort((a, b) => {
+    if (a === "") return -1;
+    if (b === "") return 1;
+    return a.localeCompare(b, undefined, { sensitivity: "base" });
+  });
+  return keys.map((k) => ({ key: k, label: iconCategoryLabel(k), count: counts.get(k) }));
+}
+
+/** Filter icons by category ("*" = all categories) and search text. */
+export function filterIcons(names, category = "*", query = "") {
+  const q = String(query || "").trim().toLowerCase();
+  return (names || []).filter((n) => {
+    if (category !== "*" && iconCategoryOf(n) !== category) return false;
+    if (!q) return true;
+    return String(n).toLowerCase().includes(q);
+  });
+}
+
+/** Files that define at least one button on (env, bar), across all sections. */
+export function filesUsingBar(files, env, bar) {
+  const envNorm = env === "field" ? "field" : "battle";
+  const out = [];
+  for (const f of files || []) {
+    if (!f || !Array.isArray(f.sections)) continue;
+    const uses = f.sections.some((sec) => (sec.entries || []).some((e) => e && e.env === envNorm && Number(e.bar) === Number(bar)));
+    if (uses) out.push(f.filename);
+  }
+  return out;
+}
+
+/** Dirty files whose on-disk hash differs from the snapshot the editor started from. */
+export function changedDirtyFiles(dirtyFiles, baseFiles, diskHashes) {
+  const out = [];
+  for (const fn of dirtyFiles || []) {
+    const baseSha = (baseFiles && baseFiles[fn] && baseFiles[fn].sha256) || "";
+    const diskSha = diskHashes && Object.prototype.hasOwnProperty.call(diskHashes, fn) ? (diskHashes[fn] || "") : "__DELETED__";
+    if (diskSha !== baseSha) out.push(fn);
+  }
+  return out;
 }
 
 /**
@@ -662,192 +847,4 @@ export function analyzeWarnings({
   }
 
   return warnings;
-}
-
-function _entrySig(e) {
-  const env = e.envRaw || e.env || "battle";
-  const slotKey = (e.bar == null || e.slot == null) ? String(e.slotKey || "") : (env + " " + e.bar + " " + e.slot);
-  return JSON.stringify([
-    slotKey,
-    String(e.type || ""),
-    String(e.action || ""),
-    String(e.target || ""),
-    String(e.title || ""),
-    String(e.icon || ""),
-  ]);
-}
-
-function _stackSig(entries) {
-  return JSON.stringify((entries || []).map(_entrySig));
-}
-
-function _slotKeyOf(e) {
-  if (e && e.env && e.bar != null && e.slot != null) {
-    return e.env + "|" + e.bar + "|" + e.slot;
-  }
-  return null;
-}
-
-function _groupSectionBySlot(sec) {
-  const bySlot = new Map();
-  const nonSlot = [];
-  for (const e of (sec && sec.entries) || []) {
-    const k = _slotKeyOf(e);
-    if (!k) {
-      nonSlot.push(e);
-      continue;
-    }
-    if (!bySlot.has(k)) bySlot.set(k, []);
-    bySlot.get(k).push(e);
-  }
-  return { bySlot, nonSlot };
-}
-
-function _summarizeStack(entries) {
-  if (!entries || !entries.length) return "(empty)";
-  return entries.map((e) => (e.type ? e.type + ": " : "") + (e.action || e.title || "(blank)")).join(" -> ");
-}
-
-/**
- * 3-way rebase of local hotbar edits onto a newer disk version of the same file.
- * Preserves diskFile's fresh origLine numbers so the server's surgical writer never applies
- * stale line numbers to the changed disk file. Reports outsideChanges and same-slot conflicts.
- */
-export function rebaseHotbarFile(baseFile, localFile, diskFile) {
-  const baseSecs = new Map(((baseFile && baseFile.sections) || []).map((s) => [s.name, s]));
-  const localSecs = new Map(((localFile && localFile.sections) || []).map((s) => [s.name, s]));
-  const diskSecs = new Map(((diskFile && diskFile.sections) || []).map((s) => [s.name, s]));
-
-  // Preserve disk section order first, then any newly created local sections
-  const secNames = [];
-  for (const s of (diskFile && diskFile.sections) || []) {
-    if (!secNames.includes(s.name)) secNames.push(s.name);
-  }
-  for (const s of (localFile && localFile.sections) || []) {
-    if (!secNames.includes(s.name)) secNames.push(s.name);
-  }
-
-  const rebasedSections = [];
-  const outsideChanges = [];
-  const conflicts = [];
-
-  for (const name of secNames) {
-    const bSec = baseSecs.get(name);
-    const lSec = localSecs.get(name);
-    const dSec = diskSecs.get(name);
-
-    const bGrp = _groupSectionBySlot(bSec);
-    const lGrp = _groupSectionBySlot(lSec);
-    const dGrp = _groupSectionBySlot(dSec);
-
-    const allSlots = new Set([...bGrp.bySlot.keys(), ...lGrp.bySlot.keys(), ...dGrp.bySlot.keys()]);
-    const slotResult = new Map();
-
-    for (const sk of allSlots) {
-      const bArr = bGrp.bySlot.get(sk) || [];
-      const lArr = lGrp.bySlot.get(sk) || [];
-      const dArr = dGrp.bySlot.get(sk) || [];
-
-      const bSig = _stackSig(bArr);
-      const lSig = _stackSig(lArr);
-      const dSig = _stackSig(dArr);
-
-      const localChanged = lSig !== bSig;
-      const diskChanged = dSig !== bSig;
-      const [env, barStr, slotStr] = sk.split("|");
-      const bar = Number(barStr);
-      const slot = Number(slotStr);
-
-      if (!localChanged) {
-        // Keep disk version (with disk's fresh origLine)
-        slotResult.set(sk, dArr.map((e) => ({ ...e, origLine: e.line ?? e.origLine ?? null })));
-        if (diskChanged) {
-          outsideChanges.push({
-            section: name,
-            env,
-            bar,
-            slot,
-            before: _summarizeStack(bArr),
-            after: _summarizeStack(dArr),
-          });
-        }
-      } else if (!diskChanged || lSig === dSig) {
-        // Local edit on a slot untouched on disk (or identical change on both sides)
-        if (lSig === dSig) {
-          slotResult.set(sk, dArr.map((e) => ({ ...e, origLine: e.line ?? e.origLine ?? null })));
-        } else {
-          // Remap origLine to disk's lines for this slot when counts match, else null
-          slotResult.set(sk, lArr.map((e, idx) => ({
-            ...e,
-            origLine: dArr[idx] ? (dArr[idx].line ?? dArr[idx].origLine ?? null) : null,
-          })));
-        }
-      } else {
-        // Both sides modified the same slot differently -> conflict!
-        conflicts.push({
-          section: name,
-          env,
-          bar,
-          slot,
-          base: _summarizeStack(bArr),
-          disk: _summarizeStack(dArr),
-          local: _summarizeStack(lArr),
-        });
-        outsideChanges.push({
-          section: name,
-          env,
-          bar,
-          slot,
-          before: _summarizeStack(bArr),
-          after: _summarizeStack(dArr),
-          conflict: true,
-        });
-        // Proposed write uses local edit remapped onto disk lines (user must confirm overwrite)
-        slotResult.set(sk, lArr.map((e, idx) => ({
-          ...e,
-          origLine: dArr[idx] ? (dArr[idx].line ?? dArr[idx].origLine ?? null) : null,
-        })));
-      }
-    }
-
-    // Reconstruct section entries in diskFile order first, preserving non-slot/malformed entries
-    const emittedSlots = new Set();
-    const entries = [];
-    for (const e of (dSec && dSec.entries) || []) {
-      const sk = _slotKeyOf(e);
-      if (!sk) {
-        entries.push({ ...e, origLine: e.line ?? e.origLine ?? null });
-        continue;
-      }
-      if (emittedSlots.has(sk)) continue;
-      emittedSlots.add(sk);
-      const chosen = slotResult.get(sk) || [];
-      entries.push(...chosen);
-    }
-    // Append any newly added local slots not present in diskFile
-    for (const e of (lSec && lSec.entries) || []) {
-      const sk = _slotKeyOf(e);
-      if (!sk || emittedSlots.has(sk)) continue;
-      emittedSlots.add(sk);
-      const chosen = slotResult.get(sk) || [];
-      entries.push(...chosen);
-    }
-
-    // Keep section if it existed on disk or has entries locally
-    if (dSec || entries.length > 0) {
-      rebasedSections.push({
-        name,
-        openLine: dSec ? dSec.openLine : null,
-        closeLine: dSec ? dSec.closeLine : null,
-        quote: (dSec && dSec.quote) || (lSec && lSec.quote) || "'",
-        entries,
-      });
-    }
-  }
-
-  return {
-    sections: rebasedSections,
-    outsideChanges,
-    conflicts,
-  };
 }

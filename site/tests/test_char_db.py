@@ -27,6 +27,14 @@ WEB = os.path.join(SITE, "web")
 REF = battle_stats.load_ref(WEB)
 
 
+def symlink_or_skip(test, src, dst, target_is_directory=False):
+    """Create a symlink, or skip the test when the OS does not allow it (e.g. Windows without SeCreateSymbolicLinkPrivilege, WinError 1314)."""
+    try:
+        os.symlink(src, dst, target_is_directory=target_is_directory)
+    except (OSError, NotImplementedError) as exc:
+        test.skipTest("symlinks not available: %s" % (exc,))
+
+
 class TestCharDBUnit(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="ffxi-chardb-")
@@ -244,7 +252,7 @@ class TestIngestAndArchiveHTTP(unittest.TestCase):
         with open(outside, "w", encoding="utf-8") as fh:
             fh.write("do not delete")
         sym = os.path.join(self.ddir, "logs", "archive", "Symlink_2026.12.23.log")
-        os.symlink(outside, sym)
+        symlink_or_skip(self, outside, sym)
 
         st_ok, d_ok = self._req("POST", "/api/logs/archive/clear?c=scratcht", self.site_hdr)
         self.assertEqual(st_ok, 200)

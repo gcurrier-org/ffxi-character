@@ -1304,7 +1304,7 @@ mark { background: #5a4a1a; color: var(--ink); border-radius: 2px; padding: 0 1p
 .bs-clear-dates .btn[hidden] { display: none; }
 .bs-archive-note { margin: 8px 0 0; color: var(--ink-dim); }
 
-/* ------------------------------------------------------------ Hotbars (v1.6.0) */
+/* ------------------------------------------------------------ Hotbars (v1.6.0, updated v1.6.1) */
 .htb-setup-card { max-width: 760px; margin: 24px auto; }
 .htb-toolbar { margin: 16px 0 12px; padding: 14px 16px; }
 .htb-toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -1435,3 +1435,62 @@ mark { background: #5a4a1a; color: var(--ink); border-radius: 2px; padding: 0 1p
 .htb-icon-preview-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .htb-icon-preview-img { width: 40px; height: 40px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--bg); }
 .htb-file-input { font-size: 13px; }
+
+/* ------------------------------------------------------------ Hotbars v1.6.1: file sub-tabs, locks, icon chooser */
+.htb-filetabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line-strong); margin-bottom: 8px; }
+.htb-filetab {
+  appearance: none; background: transparent; border: 1px solid transparent; border-bottom: none;
+  color: var(--ink-mute); font: inherit; font-weight: 600; padding: 6px 18px; cursor: pointer;
+  border-radius: 6px 6px 0 0; margin-bottom: -1px;
+}
+.htb-filetab[aria-selected="true"] { color: var(--gold); background: var(--card-2); border-color: var(--line-strong); }
+.htb-filetab:disabled { opacity: 0.4; cursor: default; }
+.htb-tab-help { margin: 0 0 10px; }
+.htb-bar-files { font-size: 12px; color: var(--ink-mute); margin-left: 8px; }
+.htb-bar-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.htb-slot-wrap { position: relative; display: flex; }
+.htb-slot-wrap > .htb-slot { flex: 1 1 auto; width: 100%; }
+.htb-slot.is-other-file {
+  opacity: 0.38; filter: grayscale(0.85) brightness(0.7);
+  border-style: dashed; border-color: var(--line); background: #0d1016;
+}
+.htb-slot.is-other-file.is-unlocked { opacity: 0.7; filter: grayscale(0.4); border-style: solid; border-color: #c8a24a; }
+.htb-slot.is-unusable { background: #3a1616; border-color: #a33a3a; }
+.htb-slot.is-unusable .htb-slot-title { color: #f0a0a0; }
+.htb-slot.is-other-file.is-unusable { background: #2a1212; }
+.htb-lock {
+  font-size: 11px; line-height: 1; cursor: pointer; border: 1px solid var(--line-strong);
+  background: var(--card-2); color: var(--ink); border-radius: 4px; padding: 2px 4px;
+}
+.htb-slot-lock { position: absolute; right: 2px; top: 2px; z-index: 2; padding: 1px 2px; }
+.htb-slot-wrap:has(.htb-slot-lock) .htb-slot-src { right: 20px; }
+.htb-slot-lock.is-fixed { cursor: default; opacity: 0.9; }
+.htb-slot-lock.is-unlocked, .htb-bar-lock.is-unlocked { border-color: #c8a24a; color: #f0d58a; }
+.htb-bar-lock { margin-left: auto; }
+.htb-override-note { margin: 6px 0 10px; padding: 8px 10px; }
+.htb-override-note p { margin: 0; }
+.htb-icon-chooser { display: flex; gap: 10px; align-items: stretch; margin: -4px 0 10px; }
+.htb-icon-chooser-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.htb-icon-chooser-ctrls { display: flex; gap: 6px; }
+.htb-icon-chooser-ctrls .htb-select, .htb-icon-chooser-ctrls .htb-input { flex: 1 1 0; min-width: 0; }
+.htb-icon-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 4px;
+  max-height: 260px; overflow-y: auto; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg);
+}
+.htb-icon-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 2px;
+  background: var(--card-2); border: 1px solid transparent; border-radius: 4px; cursor: pointer; color: var(--ink-mute);
+  min-width: 0;
+}
+.htb-icon-tile:hover { border-color: var(--gold-2); }
+.htb-icon-tile.is-picked { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.htb-icon-tile img { width: 32px; height: 32px; object-fit: contain; }
+.htb-icon-tile img.is-missing { opacity: 0.2; }
+.htb-icon-tile-name { font-size: 9px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.htb-icon-live {
+  flex: 0 0 92px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--card-2); text-align: center;
+}
+.htb-icon-live-img { width: 48px; height: 48px; object-fit: contain; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--bg); }
+.htb-icon-live-img.is-missing { opacity: 0.25; }
+.htb-icon-live-text { font-size: 11px; word-break: break-all; }

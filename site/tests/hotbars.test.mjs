@@ -11,7 +11,12 @@ import {
   ACTION_TYPE_LABELS,
   TARGET_LABELS,
   isRealJobFile,
-  rebaseHotbarFile,
+  normalizeJobLevels,
+  changedDirtyFiles,
+  iconCategoryOf,
+  iconCategories,
+  filterIcons,
+  filesUsingBar,
   stanceOptionsFor,
   normalizeCharOptions,
   spellAccess,
@@ -252,60 +257,173 @@ describe("XIVHotbar2 exact weapons, stances, targets, icons, and picker/options"
   });
 });
 
-describe("3-way conflict rebase, real job files, and plain labels", () => {
-  it("rebases non-overlapping edits onto a newer disk version with fresh origLine", () => {
-    const base = {
-      sections: [{
-        name: "Base",
-        entries: [
-          { env: "battle", envRaw: "battle", bar: 1, slot: 1, type: "ma", action: "Cure", target: "me", title: "Cure", icon: "", line: 2, origLine: 2 },
-        ],
-      }],
-    };
-    const local = {
-      sections: [{
-        name: "Base",
-        entries: [
-          { env: "battle", envRaw: "battle", bar: 1, slot: 1, type: "ma", action: "Cure II", target: "me", title: "Cure II", icon: "", line: 2, origLine: 2 },
-        ],
-      }],
-    };
-    const disk = {
-      sections: [{
-        name: "Base",
-        entries: [
-          { env: "battle", envRaw: "battle", bar: 1, slot: 3, type: "ma", action: "Protect", target: "me", title: "Prot", icon: "", line: 2 },
-          { env: "battle", envRaw: "battle", bar: 1, slot: 1, type: "ma", action: "Cure", target: "me", title: "Cure", icon: "", line: 3 },
-        ],
-      }],
-    };
-    const res = rebaseHotbarFile(base, local, disk);
-    assert.equal(res.conflicts.length, 0);
-    assert.equal(res.outsideChanges.length, 1);
-    const ents = res.sections[0].entries;
-    assert.equal(ents.length, 2);
-    assert.equal(ents[0].action, "Protect");
-    assert.equal(ents[0].origLine, 2);
-    assert.equal(ents[1].action, "Cure II");
-    assert.equal(ents[1].origLine, 3);
+describe("plain either/or disk conflicts, real job files, and plain labels", () => {
+  it("lists dirty files whose disk hash changed and ignores acknowledged state elsewhere", () => {
+    const base = { "RDM.lua": { sha256: "aaa" }, "General.lua": { sha256: "bbb" } };
+    assert.deepEqual(changedDirtyFiles(["RDM.lua", "General.lua"], base, { "RDM.lua": "aaa", "General.lua": "bbb" }), []);
+    assert.deepEqual(changedDirtyFiles(["RDM.lua", "General.lua"], base, { "RDM.lua": "ccc", "General.lua": "bbb" }), ["RDM.lua"]);
+    assert.deepEqual(changedDirtyFiles(["RDM.lua"], base, { "General.lua": "bbb" }), ["RDM.lua"]);
+    assert.deepEqual(changedDirtyFiles([], base, { "RDM.lua": "zzz" }), []);
   });
 
-  it("detects same-slot conflicts explicitly", () => {
-    const base = { sections: [{ name: "Base", entries: [{ env: "battle", bar: 1, slot: 1, type: "ma", action: "Cure", target: "me", title: "Cure", icon: "", line: 2 }] }] };
-    const local = { sections: [{ name: "Base", entries: [{ env: "battle", bar: 1, slot: 1, type: "ma", action: "Cure II", target: "me", title: "Cure II", icon: "", line: 2 }] }] };
-    const disk = { sections: [{ name: "Base", entries: [{ env: "battle", bar: 1, slot: 1, type: "ma", action: "Cure III", target: "me", title: "Cure III", icon: "", line: 2 }] }] };
-    const res = rebaseHotbarFile(base, local, disk);
-    assert.equal(res.conflicts.length, 1);
-    assert.ok(res.conflicts[0].disk.includes("Cure III"));
-    assert.ok(res.conflicts[0].local.includes("Cure II"));
+  it("no longer exports the 3-way rebase", async () => {
+    const lib = await import("../web/js/lib/hotbars.js");
+    assert.equal(lib.rebaseHotbarFile, undefined);
   });
 
-  it("counts only real job files and provides plain Type/Target labels", () => {
+  it("counts only real job files and provides short Type/Target labels", () => {
     assert.equal(isRealJobFile("RDM.lua"), true);
     assert.equal(isRealJobFile("General.lua"), false);
     assert.equal(isRealJobFile("tester-RDM.lua"), false);
     assert.equal(ACTION_TYPE_LABELS.ma, "Spell (ma)");
     assert.equal(ACTION_TYPE_LABELS.macro, "Macro (macro)");
+    assert.equal(ACTION_TYPE_LABELS.input, "Chat / Input (input)");
+    for (const t of Object.keys(ACTION_TYPE_LABELS)) assert.ok(ACTION_TYPE_LABELS[t].length <= 22, t);
     assert.equal(TARGET_LABELS.t, "Current target (t)");
+  });
+});
+
+describe("v1.6.1 job levels, spell stacks, fall-through, JA fallback, icon categories", () => {
+  it("parses status.json jobLevels arrays and keeps a dict fallback", () => {
+    const arr = normalizeJobLevels({
+      jobLevels: [
+        { abbr: "RDM", id: 5, level: 99 }, { abbr: "WHM", id: 3, level: 62 }, { abbr: "BLM", id: 4, level: 66 },
+        { abbr: "NIN", id: 13, level: 52 }, { abbr: "PLD", id: 7, level: 0 },
+      ],
+      mainJob: { abbr: "RDM", level: 99 },
+      subJob: { abbr: "WHM", level: 49 },
+    });
+    assert.equal(arr.WHM, 62); // not the capped subjob level 49
+    assert.equal(arr.BLM, 66);
+    assert.equal(arr.NIN, 52);
+    assert.equal(arr.PLD, 0);
+    const dict = normalizeJobLevels({ jobLevels: { rdm: 99, whm: 62 }, subJob: { abbr: "WHM", level: 49 } });
+    assert.equal(dict.WHM, 62);
+    assert.equal(dict.RDM, 99);
+    const onlySub = normalizeJobLevels({ subJob: { abbr: "WHM", level: 49 } });
+    assert.equal(onlySub.WHM, 49);
+  });
+
+  it("uses the full job level when a job is opened as Main", () => {
+    const levels = normalizeJobLevels({
+      jobLevels: [{ abbr: "RDM", id: 5, level: 99 }, { abbr: "WHM", id: 3, level: 62 }],
+      mainJob: { abbr: "RDM", level: 99 }, subJob: { abbr: "WHM", level: 49 },
+    });
+    const jobFile = { filename: "WHM.lua", sections: [{ name: "Base", entries: [
+      { env: "battle", bar: 1, slot: 1, type: "ma", action: "Cure IV", target: "stpc", title: "C4" },
+    ] }] };
+    // Cure IV is WHM 41: usable at WHM 62 as main, not at the capped 49? 49 >= 41 too. Use a spell needing > 49.
+    const maps = buildRefMaps({ spells: [{ id: 6, en: "Cure V", levels: { "3": 61 } }] });
+    const jf = { filename: "WHM.lua", sections: [{ name: "Base", entries: [
+      { env: "battle", bar: 1, slot: 1, type: "ma", action: "Cure V", target: "stpc", title: "C5" },
+    ] }] };
+    void jobFile;
+    const g = resolveHotbarGrid({ jobFile: jf, env: "battle", mainJob: "WHM", subJob: "RDM", jobLevels: levels,
+      learnedSpells: new Set([6]), refMaps: maps });
+    assert.equal(g.cells.get("1:1").active.passes, true);
+  });
+
+  it("matches check_spell_level: main job level when main has the spell, else capped sub level", () => {
+    const cure = { id: 1, en: "Cure", levels: { "3": 5, "5": 3 } };
+    // RDM main 30 / WHM sub 15: overlapping spell, main has it -> available
+    assert.equal(spellAccess(cure, 5, 30, 3, 15).atLevel, true);
+    // BLM main has no Cure; WHM sub level capped: BLM 20 -> sub cap 10 >= 5
+    assert.equal(spellAccess(cure, 4, 20, 3, 62).atLevel, true);
+    // BLM 8 -> sub cap 4 < 5
+    assert.equal(spellAccess(cure, 4, 8, 3, 62).atLevel, false);
+    // Main job has the spell but is below its requirement: subjob is not consulted
+    const odd = { id: 999, en: "Odd", levels: { "5": 40, "3": 5 } };
+    assert.equal(spellAccess(odd, 5, 30, 3, 15).atLevel, false);
+    // No subjob
+    assert.equal(spellAccess(cure, 4, 99, 0, 0).atLevel, false);
+  });
+
+  it("picks the first usable tier in file order and falls through unusable layers", () => {
+    const jobFile = { filename: "RDM.lua", sections: [
+      { name: "Base", entries: [
+        { env: "battle", bar: 1, slot: 1, type: "ma", action: "Cure", target: "stpc", title: "Cure" },
+        { env: "battle", bar: 1, slot: 2, type: "ja", action: "Provoke", target: "t", title: "Prov" },
+      ] },
+      { name: "WHM", entries: [
+        { env: "battle", bar: 1, slot: 2, type: "ja", action: "Chainspell", target: "me", title: "CS" },
+      ] },
+    ] };
+    // WHM section Chainspell is RDM? Chainspell job 5 RDM main_only. Use Provoke unlearned in WHM over Cure in Base.
+    const jf = { filename: "RDM.lua", sections: [
+      { name: "Base", entries: [
+        { env: "battle", bar: 1, slot: 2, type: "ma", action: "Cure", target: "stpc", title: "Cure" },
+      ] },
+      { name: "WHM", entries: [
+        { env: "battle", bar: 1, slot: 2, type: "ws", action: "Savage Blade", target: "t", title: "SB" },
+        { env: "battle", bar: 1, slot: 3, type: "ja", action: "Provoke", target: "t", title: "Prov" },
+      ] },
+    ] };
+    void jobFile;
+    const g = resolveHotbarGrid({ jobFile: jf, env: "battle", mainJob: "RDM", subJob: "WHM",
+      jobLevels: { RDM: 99, WHM: 49 }, learnedSpells: new Set([1]), learnedWs: new Set(), learnedAbilities: new Set(),
+      capturedAbilityJobs: new Set(["RDM", "WHM"]), refMaps });
+    const c2 = g.cells.get("1:2");
+    assert.equal(c2.active.entry.action, "Cure"); // unlearned WS in higher section falls through
+    assert.equal(c2.active.section, "Base");
+    assert.ok(c2.layers.some((li) => li.section === "WHM" && li.passes === false));
+    const c3 = g.cells.get("1:3");
+    assert.equal(c3.active.passes, false); // nothing usable underneath: shown unusable
+    assert.equal(c3.active.dimmed, true);
+    assert.match(c3.active.reason, /wrong job/);
+  });
+
+  it("shows an unlearned but level-appropriate spell dimmed instead of falling through", () => {
+    const jf = { filename: "RDM.lua", sections: [
+      { name: "Base", entries: [{ env: "battle", bar: 1, slot: 1, type: "input", action: "/heal", target: "", title: "Heal" }] },
+      { name: "WHM", entries: [{ env: "battle", bar: 1, slot: 1, type: "ma", action: "Cure II", target: "stpc", title: "C2" }] },
+    ] };
+    const g = resolveHotbarGrid({ jobFile: jf, env: "battle", mainJob: "RDM", subJob: "WHM",
+      jobLevels: { RDM: 99, WHM: 49 }, learnedSpells: new Set(), refMaps });
+    const c = g.cells.get("1:1");
+    assert.equal(c.active.entry.action, "Cure II");
+    assert.equal(c.active.passes, true);
+    assert.equal(c.active.dimmed, true);
+    assert.equal(c.active.unlearned, true);
+  });
+
+  it("judges job abilities of jobs other than the captured ones by that job's level", () => {
+    const maps = buildRefMaps({ jobAbilities: [
+      { id: 35, en: "Provoke", recast_id: 5, job_id: 1, level: 5, main_only: false },
+      { id: 50, en: "Berserk", recast_id: 6, job_id: 1, level: 15, main_only: false },
+    ] });
+    const jf = { filename: "WAR.lua", sections: [{ name: "Base", entries: [
+      { env: "battle", bar: 1, slot: 1, type: "ja", action: "Provoke", target: "t", title: "Prov" },
+      { env: "battle", bar: 1, slot: 2, type: "ja", action: "Berserk", target: "me", title: "Berserk" },
+    ] }] };
+    const g = resolveHotbarGrid({ jobFile: jf, env: "battle", mainJob: "WAR", subJob: "",
+      jobLevels: { WAR: 10 }, learnedAbilities: new Set(), capturedAbilityJobs: new Set(["RDM", "WHM"]), refMaps: maps });
+    assert.equal(g.cells.get("1:1").active.passes, true); // WAR 10 >= 5
+    assert.equal(g.cells.get("1:2").active.passes, false); // WAR 10 < 15
+    assert.match(g.cells.get("1:2").active.reason, /level too low/);
+    const captured = resolveHotbarGrid({ jobFile: jf, env: "battle", mainJob: "WAR", subJob: "",
+      jobLevels: { WAR: 10 }, learnedAbilities: new Set(), capturedAbilityJobs: new Set(["WAR"]), refMaps: maps });
+    assert.equal(captured.cells.get("1:1").active.passes, false); // captured job: learned list decides
+  });
+
+  it("categorizes custom icons from the folder tree and filters by category and search", () => {
+    const names = ["heal", "blue/azure", "mounts/raptor", "ffxiv/rdm/cure", "ffxiv/whm/cure", "trusts/kupipi", "misc/deep/x"];
+    assert.equal(iconCategoryOf("heal"), "");
+    assert.equal(iconCategoryOf("blue/azure"), "blue");
+    assert.equal(iconCategoryOf("ffxiv/rdm/cure"), "ffxiv/rdm");
+    assert.equal(iconCategoryOf("misc/deep/x"), "misc/deep");
+    const cats = iconCategories(names, ["empty_folder", "ffxiv/smn"]);
+    assert.equal(cats[0].label, "Top-level");
+    const labels = cats.map((c) => c.label);
+    for (const l of ["blue", "mounts", "trusts", "ffxiv / rdm", "ffxiv / whm", "ffxiv / smn", "empty_folder"]) assert.ok(labels.includes(l), l);
+    assert.deepEqual(filterIcons(names, "ffxiv/rdm", ""), ["ffxiv/rdm/cure"]);
+    assert.deepEqual(filterIcons(names, "*", "cure").sort(), ["ffxiv/rdm/cure", "ffxiv/whm/cure"]);
+    assert.equal(filterIcons(names, "*", "").length, names.length);
+  });
+
+  it("lists which files use each bar", () => {
+    const gen = { filename: "General.lua", sections: [{ name: "Root", entries: [{ env: "field", bar: 4, slot: 1, type: "input", action: "/heal" }] }] };
+    const job = { filename: "BLM.lua", sections: [{ name: "Staff", entries: [{ env: "field", bar: 4, slot: 2, type: "ma", action: "Cure" }] }] };
+    assert.deepEqual(filesUsingBar([gen, job], "field", 4), ["General.lua", "BLM.lua"]);
+    assert.deepEqual(filesUsingBar([gen, job], "battle", 4), []);
   });
 });

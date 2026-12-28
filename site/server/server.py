@@ -75,7 +75,7 @@ MAGIC = {
 RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
 BAD_CHARS = set('/\\:*?"<>|')
 DATA_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
-SITE_VERSION = "1.6.0"
+SITE_VERSION = "1.6.1"
 MAX_NAME = 100
 MAX_PATH_DEPTH = 8
 MAX_REL_PATH = 200
@@ -441,6 +441,32 @@ def write_request_log(line):
             h.flush()
         except OSError:
             pass
+
+
+QUIET_POLL_PATHS = ("/api/hotbars/state", "/api/version")
+
+
+def log_console_request(method, path_only, status_code):
+    if is_routine_poll(method, path_only, status_code):
+        return
+    sys.stderr.write("%s %s %s\n" % (method, path_only, status_code))
+
+
+def is_routine_poll(method, path_only, status_code):
+    """True for successful routine browser polls (3-second auto-refresh / hotbar live sync).
+
+    These are not printed to the console; failures (4xx/5xx) still are.
+    """
+    if method not in ("GET", "HEAD"):
+        return False
+    try:
+        code = int(status_code)
+    except (TypeError, ValueError):
+        return False
+    if code >= 400:
+        return False
+    p = str(path_only or "")
+    return p == "/api/hotbars/state" or p == "/api/version" or p.startswith("/api/version/")
 
 
 def log_startup(cfg):
@@ -2468,6 +2494,7 @@ class Handler:
         settings = hotbars.read_settings(hdir)
         cfiles = hotbars.list_character_files(hdir, char_name)
         icons = hotbars.list_custom_icons(hdir)
+        icon_folders = hotbars.list_custom_icon_folders(hdir)
         sync = hotbars.compute_sync_state(hdir, char_name)
         return self.send_json(200, {
             "config": cfg_info,
@@ -2477,6 +2504,7 @@ class Handler:
             "characterDir": cfiles["dir"],
             "files": cfiles["files"],
             "customIcons": icons,
+            "customIconFolders": icon_folders,
             "scripts": scripts_info["files"],
             "sync": sync,
             "equippedWeapon": self._detect_equipped_weapon((qs.get("character") or [char_name])[0]),
@@ -2651,7 +2679,7 @@ class Handler:
         name = doc.get("name")
         png_b64 = doc.get("pngBase64")
         try:
-            res = hotbars.save_custom_icon(cfg_info["hotbarsDir"], name, png_b64)
+            res = hotbars.save_custom_icon(cfg_info["hotbarsDir"], name, png_b64, doc.get("category"))
         except FileExistsError as e:
             return self.fail(409, str(e))
         except (ValueError, PermissionError) as e:
@@ -2713,14 +2741,14 @@ async def _asgi_app(scope, receive, send):
             if int(cl) > limit:
                 early = Handler(cfg, port, method, path, hdrs, b"")
                 early.fail(413, "payload too large")
-                sys.stderr.write("%s %s %s\n" % (method, raw_path, early._result.status_code))
+                log_console_request(method, raw_path, early._result.status_code)
                 await early._result(scope, receive, send)
                 return
     if method == "PUT":
         if hdrs.get("Transfer-Encoding"):
             early = Handler(cfg, port, method, path, hdrs, b"")
             early.fail(411, "Content-Length required")
-            sys.stderr.write("%s %s %s\n" % (method, raw_path, early._result.status_code))
+            log_console_request(method, raw_path, early._result.status_code)
             await early._result(scope, receive, send)
             return
         cl = hdrs.get("Content-Length")
@@ -2738,7 +2766,7 @@ async def _asgi_app(scope, receive, send):
             if int(cl) > limit:
                 early = Handler(cfg, port, method, path, hdrs, b"")
                 early.fail(413, "file too large")
-                sys.stderr.write("%s %s %s\n" % (method, raw_path, early._result.status_code))
+                log_console_request(method, raw_path, early._result.status_code)
                 await early._result(scope, receive, send)
                 return
     body = b""
@@ -2780,7 +2808,7 @@ async def _asgi_app(scope, receive, send):
     if resp.status_code in (403, 409) and reason:
         sys.stderr.write("%s %s %s %s\n" % (method, path_only, resp.status_code, reason))
     else:
-        sys.stderr.write("%s %s %s\n" % (method, path_only, resp.status_code))
+        log_console_request(method, path_only, resp.status_code)
     if resp.status_code in (403, 409, 500):
         line = format_request_log(resp.status_code, reason, method, path_only, hdrs)
         if resp.status_code == 500 and getattr(h, "_error_tb", None):

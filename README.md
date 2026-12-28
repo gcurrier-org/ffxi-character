@@ -40,7 +40,7 @@ You don't need Python to use the release download.
 - **Scoring:** view and adjust the weights used to suggest trust lineups.
 - **Missions:** your mission and quest progress.
 - **Travel:** plan routes using the travel points you have unlocked.
-- **Hotbars:** view and edit your XIVHotbar2 keybinds, spell stacks, and custom icons in the browser.
+- **Hotbars:** view and edit your XIVHotbar2 keybinds in the browser. Switch between your job's hotbars and your shared General hotbars, see which buttons are active for your current job, subjob, and weapon, and pick custom icons from a thumbnail gallery with a live preview.
 - **Notes:** keep your own documents and images and read them in the browser.
 - **Changes:** see what changed for a character since you last looked.
 - **Campaign bar:** current and upcoming game campaigns, shown at the top of every page.

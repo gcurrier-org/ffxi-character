@@ -1075,6 +1075,24 @@ def list_custom_icons(hotbars_dir):
     return icons
 
 
+def list_custom_icon_folders(hotbars_dir):
+    """Return sorted relative folder paths under images/icons/custom (forward slashes), including empty folders."""
+    custom_dir = os.path.join(hotbars_dir, "images", "icons", "custom")
+    if not os.path.isdir(custom_dir):
+        return []
+    real_custom = os.path.realpath(custom_dir)
+    out = []
+    for dp, dns, _fns in os.walk(real_custom):
+        dns.sort()
+        for dn in dns:
+            full = os.path.join(dp, dn)
+            if os.path.islink(full) or not _within(real_custom, full):
+                continue
+            out.append(os.path.relpath(full, real_custom).replace(os.sep, "/"))
+    out.sort(key=str.lower)
+    return out
+
+
 def resolve_icon_path(hotbars_dir, rel_path):
     """Resolve a .png path strictly inside <hotbars_dir>/images/icons."""
     if not isinstance(rel_path, str) or not rel_path or "\x00" in rel_path or "\\" in rel_path:
@@ -1140,14 +1158,37 @@ def validate_png_bytes(data):
     return width, height
 
 
-def save_custom_icon(hotbars_dir, name, png_base64):
-    """Validate name and PNG bytes, then save into images/icons/custom/<name>.png without overwriting."""
+def _validate_icon_category(category):
+    """Validate a relative category folder under images/icons/custom. Returns '' for top-level."""
+    if category is None:
+        return ""
+    if not isinstance(category, str):
+        raise ValueError("invalid icon category")
+    if "\x00" in category or "\\" in category or ":" in category:
+        raise ValueError("invalid icon category")
+    cat = category.strip().strip("/")
+    if not cat:
+        return ""
+    segs = cat.split("/")
+    if len(segs) > 4:
+        raise ValueError("icon category is too deep")
+    for seg in segs:
+        if seg in ("", ".", "..") or seg.upper() in RESERVED_NAMES or not re.match(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,40}$", seg):
+            raise ValueError("invalid icon category")
+    return "/".join(segs)
+
+
+def save_custom_icon(hotbars_dir, name, png_base64, category=None):
+    """Validate name and PNG bytes, then save into images/icons/custom/[category/]<name>.png without overwriting."""
     if not isinstance(name, str):
         raise ValueError("missing icon name")
+    cat = _validate_icon_category(category)
     clean = name.strip().replace("\\", "/")
     if clean.lower().endswith(".png"):
         clean = clean[:-4]
     clean = clean.strip("/")
+    if cat and "/" not in clean:
+        clean = cat + "/" + clean
     if not ICON_NAME_RE.match(clean):
         raise ValueError("icon name must use letters, digits, underscores, hyphens, or subfolders")
     segs = clean.split("/")

@@ -19,6 +19,14 @@ FIX = os.path.join(HERE, "fixtures")
 TRUSTS5 = ["Mnejing", "Valaineral", "Apururu (UC)", "Cherukiki", "Zeid II"]
 
 
+def symlink_or_skip(test, src, dst, target_is_directory=False):
+    """Create a symlink, or skip the test when the OS does not allow it (e.g. Windows without SeCreateSymbolicLinkPrivilege, WinError 1314)."""
+    try:
+        os.symlink(src, dst, target_is_directory=target_is_directory)
+    except (OSError, NotImplementedError) as exc:
+        test.skipTest("symlinks not available: %s" % (exc,))
+
+
 class TestCustomLineupsAndScriptSave(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp(prefix="ffxi-v140-")
@@ -181,7 +189,7 @@ class TestCustomLineupsAndScriptSave(unittest.TestCase):
         with open(outside, "w", encoding="utf-8") as f:
             f.write("keep")
         sym = os.path.join(self.scripts_dir, "testchar-rdm-symlink-test.txt")
-        os.symlink(outside, sym)
+        symlink_or_skip(self, outside, sym)
         st_s, _ = self.req("POST", "/api/scripts/save", {
             "character": "testchar", "job": "rdm", "slug": "symlink-test", "trusts": TRUSTS5, "overwrite": True,
         })
