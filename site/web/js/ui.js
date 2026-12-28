@@ -10,7 +10,7 @@ import { mountChangesBadge } from "./lib/changes-ui.js";
 import { mountTicker, fetchCampaigns } from "./lib/ticker-ui.js";
 import { TICKER_PAGES } from "./lib/ticker.js";
 
-export const SITE_VERSION = "1.5.2";
+export const SITE_VERSION = "1.6.0";
 
 export function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
@@ -70,6 +70,7 @@ const NAV = [
   ["scoring", "Scoring", "scoring.html"],
   ["missions", "Missions", "missions.html"],
   ["travel", "Travel", "travel.html"],
+  ["hotbars", "Hotbars", "hotbars.html"],
   ["notes", "Notes", "notes.html"],
   ["changes", "Changes", "changes.html"],
 ];

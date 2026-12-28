@@ -18,7 +18,7 @@ VERSION_FILE = os.path.join(ROOT, "build", "version_info.txt")
 # uvicorn picks its loop/protocol implementations by import string at run time, so collect them explicitly.
 hidden = collect_submodules("uvicorn") + ["httptools", "websockets", "watchfiles", "dotenv", "yaml"]
 # server/refdb.py reads ref.db with the standard-library sqlite3 (read-only); listed so the DLL is always collected.
-hidden += ["refdb", "sqlite3"]
+hidden += ["refdb", "hotbars", "sqlite3"]
 
 a = Analysis(
     [SERVER],

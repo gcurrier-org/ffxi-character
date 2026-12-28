@@ -323,6 +323,122 @@ def _load_module(p):
     return m
 
 
+
+def _parse_lsb_abilities_sql(sql_path):
+    import re
+    """Parse LandSandBoat sql/abilities.sql for fallback job/level/addType.
+    addType bitmask from LandSandBoat src/map/ability.h @ e98ccd3874d76687db7708279a88e06ceaabcf17:
+      ADDTYPE_MERIT = 1, ADDTYPE_MAIN_ONLY = 4.
+    """
+    out = {}
+    txt = pathlib.Path(sql_path).read_text(encoding="utf-8", errors="replace")
+    pat = re.compile(
+        r"INSERT INTO `abilities` VALUES \(\s*(\d+)\s*,\s*'[^']*'\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*(\d+)\s*,"
+    )
+    for m in pat.finditer(txt):
+        lsb_id = int(m.group(1))
+        job_id = int(m.group(2))
+        level = int(m.group(3))
+        add_type = int(m.group(4))
+        out[lsb_id] = {"job_id": job_id, "level": level, "add_type": add_type}
+    return out
+
+
+def enrich_job_abilities(env, ja_sources_dir):
+    """Enrich a job_abilities envelope with job_id, level, main_only, merit, and provenance.
+    Prefers retail BG-Wiki snapshot (bgwiki_job_abilities.json); falls back to LandSandBoat
+    abilities.sql with explicit unconfirmed markers when not confirmed by BG-Wiki.
+    """
+    src_dir = pathlib.Path(ja_sources_dir)
+    bg_path = src_dir / "bgwiki_job_abilities.json"
+    lsb_path = src_dir / "abilities.sql"
+    if not bg_path.exists() and not lsb_path.exists():
+        return env
+
+    bg_by_id = {}
+    bg_sources = []
+    if bg_path.exists():
+        bg_doc = json.loads(bg_path.read_text(encoding="utf-8"))
+        for r in bg_doc.get("records", []):
+            if isinstance(r.get("id"), int):
+                bg_by_id[r["id"]] = r
+        bg_sources = list(bg_doc.get("sources", []))
+        if bg_doc.get("spLevel1Source"):
+            bg_sources.append(bg_doc["spLevel1Source"])
+
+    lsb_by_id = {}
+    lsb_src_entry = None
+    if lsb_path.exists():
+        lsb_by_id = _parse_lsb_abilities_sql(lsb_path)
+        lsb_sha = hashlib.sha256(lsb_path.read_bytes()).hexdigest()
+        lsb_src_entry = {
+            "id": "landsandboat-abilities",
+            "kind": "sql-snapshot",
+            "ref": "LandSandBoat/server sql/abilities.sql @ e98ccd3874d76687db7708279a88e06ceaabcf17",
+            "fileSha256": lsb_sha,
+            "retrievedAt": "2026-12-28",
+        }
+
+    # Keep only the Windower res source, then append verified BG-Wiki and LSB sources
+    tgt_path = src_dir / "windower_ja_targets.json"
+    tgt_by_id = {}
+    if tgt_path.exists():
+        tgt_by_id = json.loads(tgt_path.read_text(encoding="utf-8")).get("targetsById", {})
+    base_sources = [s for s in env.get("sources", []) if s.get("kind") == "windower-res"]
+    used_source_ids = set()
+
+    for rec in env.get("records", []):
+        rid = rec.get("id")
+        if "targets" not in rec and str(rid) in tgt_by_id:
+            rec["targets"] = int(tgt_by_id[str(rid)])
+        # Clear any old enrichment fields before re-applying
+        for k in ("job_id", "level", "main_only", "merit", "source", "unconfirmed"):
+            rec.pop(k, None)
+        bg = bg_by_id.get(rid)
+        if bg is not None:
+            rec["job_id"] = int(bg["job_id"])
+            rec["level"] = int(bg["level"])
+            rec["main_only"] = bool(bg.get("main_only", False))
+            rec["merit"] = bool(bg.get("merit", False))
+            rec["source"] = [bg["source"]]
+            used_source_ids.add(bg["source"])
+            continue
+
+        # Fallback: LandSandBoat abilities.sql (lsb_id = windower_id - 16)
+        lsb = lsb_by_id.get(rid - 16) if isinstance(rid, int) else None
+        if lsb is not None and lsb["job_id"] > 0:
+            lvl = lsb["level"]
+            # SP abilities (recast_id == 0) have level 0 in LSB; BG-Wiki SP_Ability confirms level 1
+            if lvl == 0 and rec.get("recast_id") == 0:
+                lvl = 1
+            elif lvl == 0:
+                lvl = 1
+            rec["job_id"] = lsb["job_id"]
+            rec["level"] = lvl
+            rec["main_only"] = bool(lsb["add_type"] & 4)
+            rec["merit"] = bool(lsb["add_type"] & 1)
+            rec["source"] = ["landsandboat-abilities"]
+            rec["unconfirmed"] = ["job_id", "level"]
+            used_source_ids.add("landsandboat-abilities")
+        else:
+            rec["job_id"] = None
+            rec["level"] = None
+            rec["main_only"] = False
+            rec["merit"] = False
+            rec["unconfirmed"] = ["job_id", "level"]
+
+    extra_sources = [s for s in bg_sources if s.get("id") in used_source_ids or s.get("id") == "bg-wiki:SP_Ability"]
+    if lsb_src_entry and "landsandboat-abilities" in used_source_ids:
+        extra_sources.append(lsb_src_entry)
+    env["sources"] = base_sources + extra_sources
+    return env
+
+
+def build_job_abilities(res_dir, ja_sources_dir):
+    env = build_simple(res_dir, "job_abilities", ["id", "en", "type", "recast_id", "targets"])
+    return enrich_job_abilities(env, ja_sources_dir)
+
+
 def build_zones(res_dir):
     z = load_res(res_dir, "zones")
     recs = []
@@ -340,8 +456,27 @@ def main(argv=None):
     ap.add_argument("--res", default="/workspace/ffxi/characterinfo/res")
     ap.add_argument("--trustguide", default="/workspace/ffxi/trustguide")
     ap.add_argument("--trustnotes", default=str(here / "web" / "ref" / "trust_notes.json"))
+    ap.add_argument("--ja-sources", default=str(here / "tools" / "job-ability-sources"))
+    ap.add_argument("--enrich-job-abilities", action="store_true", help="Re-enrich existing web/ref/job_abilities.json in place and update index.json")
     ap.add_argument("--out", default=str(here / "web" / "ref"))
     a = ap.parse_args(argv)
+    if a.enrich_job_abilities:
+        out_dir = pathlib.Path(a.out)
+        ja_p = out_dir / "job_abilities.json"
+        ja_env = json.loads(ja_p.read_text(encoding="utf-8"))
+        enrich_job_abilities(ja_env, a.ja_sources)
+        raw = json.dumps(ja_env, indent=1, ensure_ascii=False) + "\n"
+        ja_p.write_text(raw, encoding="utf-8")
+        idx_p = out_dir / "index.json"
+        if idx_p.exists():
+            idx = json.loads(idx_p.read_text(encoding="utf-8"))
+            for d in idx.get("datasets", []):
+                if d.get("file") == "job_abilities.json":
+                    d["records"] = len(ja_env["records"])
+                    d["sha256"] = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+            idx_p.write_text(json.dumps(idx, indent=1) + "\n", encoding="utf-8")
+        print(f"enriched {len(ja_env['records'])} job abilities in {ja_p}")
+        return
     if "priv_res" in a.res:
         sys.exit("refusing to build from a priv_res copy (stale); use the current res copy")
     index, report = [], []
@@ -354,7 +489,7 @@ def main(argv=None):
         d = tn.read_text(encoding="utf-8")
         index.append({"file": "trust_notes.json", "dataset": "trust_notes", "records": len(json.loads(d)["records"]), "sha256": hashlib.sha256(d.encode("utf-8")).hexdigest()})
     write(a.out, "key_items.json", build_simple(a.res, "key_items", ["id", "en", "category"]), index)
-    write(a.out, "job_abilities.json", build_simple(a.res, "job_abilities", ["id", "en", "type", "recast_id"]), index)
+    write(a.out, "job_abilities.json", build_job_abilities(a.res, a.ja_sources), index)
     write(a.out, "job_traits.json", build_simple(a.res, "job_traits", ["id", "en"]), index)
     write(a.out, "weapon_skills.json", build_simple(a.res, "weapon_skills", ["id", "en", "skill", "element"]), index)
     write(a.out, "zones.json", build_zones(a.res), index)

@@ -22,5 +22,6 @@
   "autoImportOnStartup": true,
   "archiveImportedLogs": true,
   "maxIngestBytes": 8388608,
-  "scriptsDir": ""
+  "scriptsDir": "",
+  "hotbarsDir": ""
 }
