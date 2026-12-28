@@ -149,12 +149,12 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
 
   const statusData = secStatus.data || {};
   const jobLevels = normalizeJobLevels(statusData);
-  // abilities captures only the last-played main/sub jobs; other jobs' abilities are judged by level.
-  const capturedAbilityJobs = new Set();
-  for (const src of [secAbilities.data, statusData]) {
-    if (src && src.mainJob && src.mainJob.abbr) capturedAbilityJobs.add(String(src.mainJob.abbr).toUpperCase());
-    if (src && src.subJob && src.subJob.abbr) capturedAbilityJobs.add(String(src.subJob.abbr).toUpperCase());
-  }
+  // abilities captures only the last-played main/sub jobs; abilities are judged by level otherwise.
+  const abilitiesData = secAbilities.data || {};
+  const capMainSrc = (abilitiesData.mainJob && abilitiesData.mainJob.abbr) ? abilitiesData.mainJob : statusData.mainJob;
+  const capSubSrc = abilitiesData.mainJob ? abilitiesData.subJob : statusData.subJob;
+  const capturedMainJob = capMainSrc && capMainSrc.abbr ? String(capMainSrc.abbr).toUpperCase() : "";
+  const capturedSubJob = capSubSrc && capSubSrc.abbr ? String(capSubSrc.abbr).toUpperCase() : "";
 
   const learnedSpells = new Set(
     [
@@ -431,6 +431,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
     if (state.serverData) {
       state.serverData.settings = doc.settings;
       state.serverData.customIcons = doc.customIcons;
+      state.serverData.customIconFolders = doc.customIconFolders;
       state.serverData.scripts = doc.scripts;
       state.serverData.sync = doc.sync;
       state.serverData.equippedWeapon = doc.equippedWeapon;
@@ -1161,7 +1162,8 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
       learnedSpells,
       learnedAbilities,
       learnedWs,
-      capturedAbilityJobs,
+      capturedMainJob,
+      capturedSubJob,
       refMaps,
     });
 

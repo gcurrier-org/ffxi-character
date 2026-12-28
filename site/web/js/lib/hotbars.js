@@ -379,7 +379,8 @@ export function resolveHotbarGrid({
   learnedSpells = new Set(),
   learnedAbilities = new Set(),
   learnedWs = new Set(),
-  capturedAbilityJobs = null,
+  capturedMainJob = "",
+  capturedSubJob = "",
   refMaps = null,
 } = {}) {
   const envNorm = env === "field" || env === "f" ? "field" : "battle";
@@ -410,7 +411,7 @@ export function resolveHotbarGrid({
   }
 
   const cells = new Map();
-  const ctx = { mainId, mainLv, subId, subLv, mainCode, subCode, learnedSpells, learnedAbilities, learnedWs, capturedAbilityJobs, refMaps };
+  const ctx = { mainId, mainLv, subId, subLv, mainCode, subCode, learnedSpells, learnedAbilities, learnedWs, capturedMainJob, capturedSubJob, refMaps };
 
   layers.forEach((layer, layerIndex) => {
     const slotStacks = new Map();
@@ -474,7 +475,7 @@ export function resolveHotbarGrid({
 }
 
 function evaluateStack(stackItems, ctx) {
-  const { mainId, mainLv, subId, subLv, learnedSpells, learnedAbilities, learnedWs, capturedAbilityJobs, refMaps } = ctx;
+  const { mainId, mainLv, subId, subLv, mainCode, subCode, learnedSpells, learnedAbilities, learnedWs, capturedMainJob, capturedSubJob, refMaps } = ctx;
   const first = stackItems[0].entry;
   if (first.type === "ma") {
     const noRef = !refMaps || !refMaps.spellByName || refMaps.spellByName.size === 0;
@@ -531,27 +532,30 @@ function evaluateStack(stackItems, ctx) {
     let unlearned = false;
     let aboveLevel = false;
     if (ja) {
-      const learned = learnedAbilities.has(Number(ja.id));
       const jaJob = ja.job_id != null ? (JOB_CODE_BY_ID[Number(ja.job_id)] || "") : "";
-      const captured = !capturedAbilityJobs || !capturedAbilityJobs.size || !jaJob || capturedAbilityJobs.has(jaJob);
-      if (learned) {
-        passes = true;
-      } else if (captured) {
+      const hasMeta = ja.job_id != null && ja.level != null;
+      const acc = jaAccess(ja, mainId, mainLv, subId, subLv);
+      if (hasMeta && !acc.canJob) {
         passes = false;
-        unlearned = true;
-        reason = "not learned";
+        reason = "wrong job (" + jaJob + " ability)";
+      } else if (hasMeta && !acc.atLevel) {
+        passes = false;
+        aboveLevel = true;
+        reason = "level too low (" + jaJob + " Lv" + acc.level + " needed)";
       } else {
-        // abilities only lists the last-played job's abilities: judge by that job's level.
-        const acc = jaAccess(ja, mainId, mainLv, subId, subLv);
-        if (acc.unconfirmed && (ja.job_id == null || ja.level == null)) {
-          passes = true;
-        } else if (!acc.canJob) {
+        // The captured ability list is only authoritative when the viewed main job is the
+        // last-played main job, and only for that main job's abilities or the same subjob's
+        // non-main-only abilities. Otherwise judge by level (already checked above).
+        const capMain = String(capturedMainJob || "").toUpperCase();
+        const capSub = String(capturedSubJob || "").toUpperCase();
+        const authoritative = Boolean(capMain) && capMain === mainCode && Boolean(jaJob) && (
+          jaJob === capMain ||
+          (Boolean(capSub) && capSub === subCode && jaJob === capSub && !ja.main_only)
+        );
+        if (authoritative && !learnedAbilities.has(Number(ja.id))) {
           passes = false;
-          reason = "wrong job (" + jaJob + " ability)";
-        } else if (!acc.atLevel) {
-          passes = false;
-          aboveLevel = true;
-          reason = "level too low (" + jaJob + " Lv" + acc.level + " needed)";
+          unlearned = true;
+          reason = "not learned";
         }
       }
     }

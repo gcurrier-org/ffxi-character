@@ -361,7 +361,7 @@ describe("v1.6.1 job levels, spell stacks, fall-through, JA fallback, icon categ
     void jobFile;
     const g = resolveHotbarGrid({ jobFile: jf, env: "battle", mainJob: "RDM", subJob: "WHM",
       jobLevels: { RDM: 99, WHM: 49 }, learnedSpells: new Set([1]), learnedWs: new Set(), learnedAbilities: new Set(),
-      capturedAbilityJobs: new Set(["RDM", "WHM"]), refMaps });
+      capturedMainJob: "RDM", capturedSubJob: "WHM", refMaps });
     const c2 = g.cells.get("1:2");
     assert.equal(c2.active.entry.action, "Cure"); // unlearned WS in higher section falls through
     assert.equal(c2.active.section, "Base");
@@ -396,13 +396,54 @@ describe("v1.6.1 job levels, spell stacks, fall-through, JA fallback, icon categ
       { env: "battle", bar: 1, slot: 2, type: "ja", action: "Berserk", target: "me", title: "Berserk" },
     ] }] };
     const g = resolveHotbarGrid({ jobFile: jf, env: "battle", mainJob: "WAR", subJob: "",
-      jobLevels: { WAR: 10 }, learnedAbilities: new Set(), capturedAbilityJobs: new Set(["RDM", "WHM"]), refMaps: maps });
+      jobLevels: { WAR: 10 }, learnedAbilities: new Set(), capturedMainJob: "RDM", capturedSubJob: "WHM", refMaps: maps });
     assert.equal(g.cells.get("1:1").active.passes, true); // WAR 10 >= 5
     assert.equal(g.cells.get("1:2").active.passes, false); // WAR 10 < 15
     assert.match(g.cells.get("1:2").active.reason, /level too low/);
     const captured = resolveHotbarGrid({ jobFile: jf, env: "battle", mainJob: "WAR", subJob: "",
-      jobLevels: { WAR: 10 }, learnedAbilities: new Set(), capturedAbilityJobs: new Set(["WAR"]), refMaps: maps });
+      jobLevels: { WAR: 10 }, learnedAbilities: new Set(), capturedMainJob: "WAR", capturedSubJob: "", refMaps: maps });
     assert.equal(captured.cells.get("1:1").active.passes, false); // captured job: learned list decides
+  });
+
+  it("judges WHM main-only abilities by level when WHM was only the last-played subjob", () => {
+    const maps = buildRefMaps({ jobAbilities: [
+      { id: 18, en: "Benediction", recast_id: 0, job_id: 3, level: 1, main_only: true },
+      { id: 245, en: "Afflatus Solace", recast_id: 29, job_id: 3, level: 40, main_only: true },
+      { id: 154, en: "Devotion", recast_id: 28, job_id: 3, level: 75, main_only: true },
+      { id: 74, en: "Divine Seal", recast_id: 26, job_id: 3, level: 15, main_only: false },
+    ] });
+    const jf = { filename: "WHM.lua", sections: [{ name: "Base", entries: [
+      { env: "battle", bar: 1, slot: 1, type: "ja", action: "Benediction", target: "me", title: "Bened" },
+      { env: "battle", bar: 1, slot: 2, type: "ja", action: "Afflatus Solace", target: "me", title: "Solace" },
+      { env: "battle", bar: 1, slot: 3, type: "ja", action: "Devotion", target: "stpt", title: "Devotion" },
+      { env: "battle", bar: 1, slot: 4, type: "ja", action: "Divine Seal", target: "me", title: "DSeal" },
+    ] }] };
+    // Last played RDM 99 / WHM 49: captured list has WHM subjob abilities only (Divine Seal), not main-only ones.
+    const g = resolveHotbarGrid({ jobFile: jf, env: "battle", mainJob: "WHM", subJob: "RDM",
+      jobLevels: { WHM: 62, RDM: 99 }, learnedAbilities: new Set([74]), capturedMainJob: "RDM", capturedSubJob: "WHM", refMaps: maps });
+    assert.equal(g.cells.get("1:1").active.passes, true);
+    assert.equal(g.cells.get("1:2").active.passes, true);
+    assert.equal(g.cells.get("1:3").active.passes, false);
+    assert.match(g.cells.get("1:3").active.reason, /level too low/);
+    assert.equal(g.cells.get("1:4").active.passes, true);
+    // Same capture, but WHM really was last played as main: the learned list is authoritative for main-only abilities.
+    const auth = resolveHotbarGrid({ jobFile: jf, env: "battle", mainJob: "WHM", subJob: "RDM",
+      jobLevels: { WHM: 62, RDM: 99 }, learnedAbilities: new Set([74]), capturedMainJob: "WHM", capturedSubJob: "RDM", refMaps: maps });
+    assert.equal(auth.cells.get("1:1").active.passes, false);
+    assert.match(auth.cells.get("1:1").active.reason, /not learned/);
+  });
+
+  it("fails a learned ability as wrong job when viewing a job that cannot use it", () => {
+    const maps = buildRefMaps({ jobAbilities: [
+      { id: 83, en: "Convert", recast_id: 49, job_id: 5, level: 40, main_only: false },
+    ] });
+    const jf = { filename: "BLM.lua", sections: [{ name: "Base", entries: [
+      { env: "battle", bar: 1, slot: 1, type: "ja", action: "Convert", target: "me", title: "Convert" },
+    ] }] };
+    const g = resolveHotbarGrid({ jobFile: jf, env: "battle", mainJob: "BLM", subJob: "NIN",
+      jobLevels: { BLM: 66, NIN: 52, RDM: 99 }, learnedAbilities: new Set([83]), capturedMainJob: "RDM", capturedSubJob: "WHM", refMaps: maps });
+    assert.equal(g.cells.get("1:1").active.passes, false);
+    assert.match(g.cells.get("1:1").active.reason, /wrong job/);
   });
 
   it("categorizes custom icons from the folder tree and filters by category and search", () => {
