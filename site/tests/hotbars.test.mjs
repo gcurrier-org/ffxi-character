@@ -1,0 +1,148 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import {
+  stanceOptionsFor,
+  buildRefMaps,
+  resolveIconRelPath,
+  formatItemCommand,
+  extractScriptRef,
+  resolveHotbarGrid,
+  analyzeWarnings,
+} from "../web/js/lib/hotbars.js";
+
+const refMaps = buildRefMaps({
+  spells: [
+    { id: 1, en: "Cure", type: "WhiteMagic", levels: { "3": 1, "5": 3 } },
+    { id: 2, en: "Cure II", type: "WhiteMagic", levels: { "3": 11, "5": 14 } },
+    { id: 3, en: "Cure III", type: "WhiteMagic", levels: { "3": 21, "5": 26 } },
+    { id: 4, en: "Cure IV", type: "WhiteMagic", levels: { "3": 41, "5": 48 } },
+    { id: 23, en: "Dia", type: "WhiteMagic", levels: { "3": 3, "5": 1 } },
+  ],
+  jobAbilities: [
+    { id: 20, en: "Chainspell", recast_id: 0, job_id: 5, level: 1, main_only: true },
+    { id: 35, en: "Provoke", recast_id: 5, job_id: 1, level: 5, main_only: false },
+  ],
+  weaponSkills: [
+    { id: 42, en: "Savage Blade", skill: 3, element: 6 },
+  ],
+});
+
+describe("hotbars lib", () => {
+  it("shows stance/avatar pickers only for SCH and SMN", () => {
+    assert.deepEqual(stanceOptionsFor("RDM", "WHM").options, []);
+    assert.deepEqual(stanceOptionsFor("SCH", "RDM").options, ["Light Arts", "Dark Arts"]);
+    assert.deepEqual(stanceOptionsFor("RDM", "SCH").options, ["Light Arts", "Dark Arts"]);
+    assert.ok(stanceOptionsFor("SMN", "WHM").options.includes("Carbuncle"));
+    assert.ok(stanceOptionsFor("SMN", "WHM").options.includes("Atomos"));
+  });
+
+  it("applies Base -> subjob -> stance -> weapon -> General precedence and tracks hidden overrides", () => {
+    const jobFile = {
+      filename: "RDM.lua",
+      sections: [
+        { name: "Base", entries: [{ line: 1, env: "battle", bar: 1, slot: 1, type: "ma", action: "Cure", target: "stpc", title: "BaseCure" }] },
+        { name: "WHM", entries: [{ line: 2, env: "battle", bar: 1, slot: 1, type: "ma", action: "Cure II", target: "stpc", title: "SubCure" }] },
+        { name: "Sword", entries: [{ line: 3, env: "battle", bar: 1, slot: 1, type: "ws", action: "Savage Blade", target: "t", title: "Savage" }] },
+      ],
+    };
+    const generalFile = {
+      filename: "General.lua",
+      sections: [
+        { name: "Root", entries: [{ line: 4, env: "battle", bar: 1, slot: 1, type: "input", action: "/heal", target: "", title: "Heal" }] },
+      ],
+    };
+    const g1 = resolveHotbarGrid({
+      generalFile, jobFile, env: "battle", mainJob: "RDM", subJob: "WHM", weapon: "Sword",
+      enableWeaponSwitching: false, hotbarCount: 6, hotbarLength: 12,
+      jobLevels: { RDM: 99, WHM: 49 }, learnedSpells: new Set([1, 2]), learnedWs: new Set([42]), refMaps,
+    });
+    const cell = g1.cells.get("1:1");
+    assert.equal(cell.active.label, "General");
+    assert.deepEqual(cell.hiddenLayers.map((h) => h.label), ["Base", "WHM"]);
+
+    // With EnableWeaponSwitching ON and no General override, Sword wins over Base and WHM
+    const g2 = resolveHotbarGrid({
+      generalFile: null, jobFile, env: "battle", mainJob: "RDM", subJob: "WHM", weapon: "Sword",
+      enableWeaponSwitching: true, hotbarCount: 6, hotbarLength: 12,
+      jobLevels: { RDM: 99, WHM: 49 }, learnedSpells: new Set([1, 2]), learnedWs: new Set([42]), refMaps,
+    });
+    assert.equal(g2.cells.get("1:1").active.label, "Sword");
+    assert.deepEqual(g2.cells.get("1:1").hiddenLayers.map((h) => h.label), ["Base", "WHM"]);
+  });
+
+  it("evaluates consecutive ma fallback stacks in file order", () => {
+    const jobFile = {
+      filename: "RDM.lua",
+      sections: [{
+        name: "Base",
+        entries: [
+          { line: 1, env: "battle", bar: 1, slot: 1, type: "ma", action: "Cure IV", target: "stpc", title: "C4" },
+          { line: 2, env: "battle", bar: 1, slot: 1, type: "ma", action: "Cure III", target: "stpc", title: "C3" },
+          { line: 3, env: "battle", bar: 1, slot: 1, type: "ma", action: "Cure II", target: "stpc", title: "C2" },
+        ],
+      }],
+    };
+    // At RDM 30 with Cure II and Cure III learned (Cure IV requires 48) -> picks Cure III
+    const g = resolveHotbarGrid({
+      jobFile, env: "battle", mainJob: "RDM", hotbarCount: 6, hotbarLength: 12,
+      jobLevels: { RDM: 30 }, learnedSpells: new Set([2, 3]), refMaps,
+    });
+    assert.equal(g.cells.get("1:1").active.entry.action, "Cure III");
+    assert.equal(g.cells.get("1:1").active.dimmed, false);
+    assert.equal(g.cells.get("1:1").active.stack.length, 3);
+  });
+
+  it("resolves default icons, full item commands, and script refs", () => {
+    assert.equal(resolveIconRelPath({ type: "ma", action: "Cure IV", icon: "" }, refMaps), "spells/00004.png");
+    assert.equal(resolveIconRelPath({ type: "ja", action: "Provoke", icon: "" }, refMaps), "abilities/00005.png");
+    assert.equal(resolveIconRelPath({ type: "ws", action: "Savage Blade", icon: "" }, refMaps), "weapons/02.png");
+    assert.equal(resolveIconRelPath({ type: "ma", action: "Cure IV", icon: "ffxiv/whm/cure" }, refMaps), "custom/ffxiv/whm/cure.png");
+    assert.equal(formatItemCommand("Echo Drops", "me"), '/item "Echo Drops" <me>');
+    assert.equal(extractScriptRef({ type: "macro", action: "exec my_trusts.txt" }), "my_trusts.txt");
+    assert.equal(extractScriptRef({ type: "input", action: "//exec buff_party" }), "buff_party.txt");
+  });
+
+  it("detects warnings: malformed, out-of-range, missing icon/script, wrong-case section, duplicate spells, bar reservation", () => {
+    const jobFile = {
+      filename: "RDM.lua",
+      sections: [
+        {
+          name: "Base",
+          openLine: 1,
+          entries: [
+            { line: 2, env: "battle", bar: 9, slot: 1, type: "ma", action: "Dia", target: "t", title: "Dia", icon: "no_such_icon", issues: [] },
+            { line: 3, env: "battle", bar: 1, slot: 2, type: "macro", action: "exec missing.txt", target: "", title: "Run", icon: "", issues: [] },
+            { line: 4, env: "battle", bar: 1, slot: 3, type: "macro", action: "input", target: "/target <bt>", title: "", icon: "BT", issues: [{ code: "malformed_shifted", message: "shifted" }] },
+          ],
+        },
+        {
+          name: "WHM",
+          openLine: 10,
+          entries: [
+            { line: 11, env: "battle", bar: 2, slot: 1, type: "ma", action: "Dia", target: "t", title: "Dia", icon: "", issues: [] },
+          ],
+        },
+        { name: "sword", openLine: 15, entries: [] },
+      ],
+    };
+    const warns = analyzeWarnings({
+      jobFile,
+      settings: { hotbarCount: 6, hotbarLength: 12 },
+      customIcons: ["existing"],
+      scripts: ["other.txt"],
+      scriptsExists: true,
+      options: { includeUnlearned: false, warnDuplicates: true, barReserve: { "2": "general" } },
+      subJob: "WHM",
+    });
+    const codes = new Set(warns.map((w) => w.code));
+    assert.ok(codes.has("out_of_range_bar"));
+    assert.ok(codes.has("missing_icon"));
+    assert.ok(codes.has("missing_script"));
+    assert.ok(codes.has("malformed_shifted"));
+    assert.ok(codes.has("wrong_case_section"));
+    assert.ok(codes.has("duplicate_main_sub"));
+    assert.ok(codes.has("bar_reserved"));
+  });
+});

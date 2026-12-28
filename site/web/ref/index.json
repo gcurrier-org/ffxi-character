@@ -45,7 +45,7 @@
    "file": "job_abilities.json",
    "dataset": "job_abilities",
    "records": 626,
-   "sha256": "b11e46f73e012aaf42c0fee6b7951b993ab82a6ab04b56f56735ea617583dedc"
+   "sha256": "0cb96b3323a78100f7a4b761e18be2c4ca5948764b3e4d601758c541a1338f93"
   },
   {
    "file": "job_traits.json",

@@ -32,6 +32,7 @@ import battle_stats
 import char_db
 import campaigns
 import refdb
+import hotbars
 
 FROZEN = bool(getattr(sys, "frozen", False))
 # Frozen (PyInstaller exe): the exe sits in site/, so the shared config is site/server/config.json.
@@ -74,7 +75,7 @@ MAGIC = {
 RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
 BAD_CHARS = set('/\\:*?"<>|')
 DATA_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
-SITE_VERSION = "1.5.2"
+SITE_VERSION = "1.6.0"
 MAX_NAME = 100
 MAX_PATH_DEPTH = 8
 MAX_REL_PATH = 200
@@ -755,6 +756,14 @@ class Handler:
             return self.get_scripts_list(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query, keep_blank_values=True))
         if path == "/api/scripts/file":
             return self.get_scripts_file(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query))
+        if path == "/api/hotbars/config":
+            return self.get_hotbars_config()
+        if path == "/api/hotbars/data":
+            return self.get_hotbars_data(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query, keep_blank_values=True))
+        if path == "/api/hotbars/state":
+            return self.get_hotbars_state(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query, keep_blank_values=True))
+        if path == "/api/hotbars/icon":
+            return self.get_hotbars_icon(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query))
         if path.startswith("/api/custom-lineups/"):
             return self.get_custom_lineups(urllib.parse.unquote(path[len("/api/custom-lineups/"):]))
         if path == "/api/characters":
@@ -922,6 +931,8 @@ class Handler:
             return self.put_weights()
         if raw == "/api/scripts/config":
             return self.put_scripts_config()
+        if raw == "/api/hotbars/config":
+            return self.put_hotbars_config()
         if raw.startswith("/api/custom-lineups/"):
             return self.put_custom_lineup(urllib.parse.unquote(raw[len("/api/custom-lineups/"):]))
         if raw.startswith("/api/battle-stats/"):
@@ -949,6 +960,30 @@ class Handler:
             if not self.check_write():
                 return
             return self.post_scripts_save()
+        if raw == "/api/hotbars/config":
+            if not self.check_write():
+                return
+            return self.put_hotbars_config()
+        if raw == "/api/hotbars/preview":
+            if not self.check_write():
+                return
+            return self.post_hotbars_preview()
+        if raw == "/api/hotbars/save":
+            if not self.check_write():
+                return
+            return self.post_hotbars_save()
+        if raw == "/api/hotbars/create-character":
+            if not self.check_write():
+                return
+            return self.post_hotbars_create_character()
+        if raw == "/api/hotbars/create-job":
+            if not self.check_write():
+                return
+            return self.post_hotbars_create_job()
+        if raw == "/api/hotbars/icons/upload":
+            if not self.check_write():
+                return
+            return self.post_hotbars_icon_upload()
         if raw.startswith("/api/custom-lineups/"):
             if not self.check_write():
                 return
@@ -2284,6 +2319,296 @@ class Handler:
                 except OSError:
                     return None
         return None
+
+
+    # ------------------------------------------------------------ hotbars (v1.6.0)
+    def _hotbars_cfg_info(self):
+        cfg_view = dict(self.cfg)
+        cfg_view.setdefault("appDir", APP_DIR)
+        info = hotbars.detect_hotbars_dir(cfg_view)
+        scripts_info = hotbars.list_all_scripts(self.cfg.get("scriptsDir") or "")
+        return {
+            "hotbarsDir": info["dir"],
+            "configured": info["configured"],
+            "detected": info["detected"],
+            "exists": info["exists"],
+            "valid": info["valid"],
+            "source": info["source"],
+            "scriptsDir": scripts_info["scripts_dir"],
+            "scriptsExists": scripts_info["exists"],
+        }
+
+    def _persist_hotbars_dir(self, value):
+        self.cfg["hotbarsDir"] = value
+        cfg_path = self.cfg.get("_config_path")
+        if not cfg_path:
+            return
+        target = cfg_path
+        if os.path.basename(target) == "config.default.json":
+            target = os.path.join(os.path.dirname(target), "config.json")
+        doc = {}
+        read_src = target if os.path.isfile(target) else cfg_path
+        try:
+            with open(read_src, encoding="utf-8") as f:
+                loaded = json.load(f)
+                if isinstance(loaded, dict):
+                    doc = loaded
+        except (OSError, ValueError):
+            doc = {}
+        doc["hotbarsDir"] = value
+        tmp = target + ".tmp"
+        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(doc, f, indent=2)
+            f.write("\n")
+        os.replace(tmp, target)
+        self.cfg["_config_path"] = target
+
+    def _resolve_char_name(self, qs_or_val):
+        raw = qs_or_val
+        if isinstance(qs_or_val, dict):
+            raw = (qs_or_val.get("character") or [""])[0]
+        key = str(raw or "").strip()
+        if not key:
+            return None
+        c = self.char_by_key(key)
+        if c and c.get("name"):
+            return str(c["name"])
+        return key if hotbars.CHAR_NAME_RE.match(key) else None
+
+    def get_hotbars_config(self):
+        return self.send_json(200, self._hotbars_cfg_info(), {"Cache-Control": "no-store"})
+
+    def put_hotbars_config(self):
+        if self.client_host not in ("127.0.0.1", "::1", "localhost", None, "testclient"):
+            return self.fail(403, "loopback only")
+        try:
+            doc = json.loads(self._raw_body.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            return self.fail(400, "invalid json")
+        if not isinstance(doc, dict) or "hotbars_dir" not in doc:
+            return self.fail(400, "missing hotbars_dir")
+        raw = doc.get("hotbars_dir")
+        if not isinstance(raw, str) or "\x00" in raw:
+            return self.fail(400, "invalid hotbars_dir")
+        raw = raw.strip()
+        if not raw:
+            try:
+                self._persist_hotbars_dir("")
+            except OSError:
+                return self.fail(500, "could not save config")
+            return self.send_json(200, self._hotbars_cfg_info(), {"Cache-Control": "no-store"})
+        if not os.path.exists(raw):
+            return self.fail(400, "directory does not exist")
+        if not os.path.isdir(raw):
+            return self.fail(400, "path is not a directory")
+        real_dir = os.path.realpath(raw)
+        try:
+            self._persist_hotbars_dir(real_dir)
+        except OSError:
+            return self.fail(500, "could not save config")
+        return self.send_json(200, self._hotbars_cfg_info(), {"Cache-Control": "no-store"})
+
+    def get_hotbars_data(self, qs):
+        cfg_info = self._hotbars_cfg_info()
+        scripts_info = hotbars.list_all_scripts(self.cfg.get("scriptsDir") or "")
+        if not cfg_info["valid"]:
+            return self.send_json(200, {
+                "config": cfg_info,
+                "settings": None,
+                "characterDirExists": False,
+                "characterDir": "",
+                "files": {},
+                "customIcons": [],
+                "scripts": scripts_info["files"],
+                "sync": None,
+            }, {"Cache-Control": "no-store"})
+        char_name = self._resolve_char_name(qs)
+        if not char_name:
+            return self.fail(400, "missing or invalid character")
+        hdir = cfg_info["hotbarsDir"]
+        settings = hotbars.read_settings(hdir)
+        cfiles = hotbars.list_character_files(hdir, char_name)
+        icons = hotbars.list_custom_icons(hdir)
+        sync = hotbars.compute_sync_state(hdir, char_name)
+        return self.send_json(200, {
+            "config": cfg_info,
+            "character": char_name,
+            "settings": settings,
+            "characterDirExists": cfiles["exists"],
+            "characterDir": cfiles["dir"],
+            "files": cfiles["files"],
+            "customIcons": icons,
+            "scripts": scripts_info["files"],
+            "sync": sync,
+        }, {"Cache-Control": "no-store"})
+
+    def get_hotbars_state(self, qs):
+        cfg_info = self._hotbars_cfg_info()
+        if not cfg_info["valid"]:
+            return self.send_json(200, {"valid": False, "characterDirExists": False, "fingerprint": ""}, {"Cache-Control": "no-store"})
+        char_name = self._resolve_char_name(qs)
+        if not char_name:
+            return self.fail(400, "missing or invalid character")
+        hdir = cfg_info["hotbarsDir"]
+        char_dir, _ = hotbars.resolve_character_dir(hdir, char_name)
+        sync = hotbars.compute_sync_state(hdir, char_name)
+        return self.send_json(200, {
+            "valid": True,
+            "characterDirExists": bool(char_dir),
+            **sync,
+        }, {"Cache-Control": "no-store"})
+
+    def get_hotbars_icon(self, qs):
+        cfg_info = self._hotbars_cfg_info()
+        if not cfg_info["valid"]:
+            return self.fail(404, "hotbars not configured")
+        rel = (qs.get("path") or [""])[0]
+        real = hotbars.resolve_icon_path(cfg_info["hotbarsDir"], rel)
+        if not real:
+            return self.fail(404, "icon not found")
+        return self.send_file(real, "image/png", {"Cache-Control": "private, max-age=60"})
+
+    def post_hotbars_preview(self):
+        if self.client_host not in ("127.0.0.1", "::1", "localhost", None, "testclient"):
+            return self.fail(403, "loopback only")
+        cfg_info = self._hotbars_cfg_info()
+        if not cfg_info["valid"]:
+            return self.fail(400, "XIVHotbar2 folder not configured")
+        try:
+            doc = json.loads(self._raw_body.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            return self.fail(400, "invalid json")
+        if not isinstance(doc, dict):
+            return self.fail(400, "invalid payload")
+        char_name = self._resolve_char_name(doc.get("character"))
+        if not char_name:
+            return self.fail(400, "invalid character")
+        filename = doc.get("filename")
+        sections = doc.get("sections")
+        if not isinstance(sections, list):
+            return self.fail(400, "invalid sections")
+        try:
+            res = hotbars.preview_hotbar_save(cfg_info["hotbarsDir"], char_name, filename, sections)
+        except FileNotFoundError as e:
+            return self.fail(404, str(e))
+        except (ValueError, PermissionError) as e:
+            return self.fail(400, str(e))
+        return self.send_json(200, res, {"Cache-Control": "no-store"})
+
+    def post_hotbars_save(self):
+        if self.client_host not in ("127.0.0.1", "::1", "localhost", None, "testclient"):
+            return self.fail(403, "loopback only")
+        cfg_info = self._hotbars_cfg_info()
+        if not cfg_info["valid"]:
+            return self.fail(400, "XIVHotbar2 folder not configured")
+        try:
+            doc = json.loads(self._raw_body.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            return self.fail(400, "invalid json")
+        if not isinstance(doc, dict):
+            return self.fail(400, "invalid payload")
+        char_name = self._resolve_char_name(doc.get("character"))
+        if not char_name:
+            return self.fail(400, "invalid character")
+        filename = doc.get("filename")
+        expected_sha = doc.get("expectedSha256", "")
+        sections = doc.get("sections")
+        if not isinstance(sections, list):
+            return self.fail(400, "invalid sections")
+        try:
+            res = hotbars.save_hotbar_file(cfg_info["hotbarsDir"], char_name, filename, expected_sha, sections)
+        except FileNotFoundError as e:
+            return self.fail(404, str(e))
+        except RuntimeError as e:
+            msg = str(e)
+            if msg.startswith("conflict:"):
+                return self.send_json(409, {
+                    "error": "file_changed",
+                    "message": "File changed on disk since you loaded it",
+                    "currentSha256": msg.split(":", 1)[1],
+                }, {"Cache-Control": "no-store"})
+            return self.fail(500, msg)
+        except (ValueError, PermissionError) as e:
+            return self.fail(400, str(e))
+        except OSError as e:
+            return self.fail(500, f"could not save file: {e}")
+        return self.send_json(200, res, {"Cache-Control": "no-store"})
+
+    def post_hotbars_create_character(self):
+        if self.client_host not in ("127.0.0.1", "::1", "localhost", None, "testclient"):
+            return self.fail(403, "loopback only")
+        cfg_info = self._hotbars_cfg_info()
+        if not cfg_info["valid"]:
+            return self.fail(400, "XIVHotbar2 folder not configured")
+        try:
+            doc = json.loads(self._raw_body.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            return self.fail(400, "invalid json")
+        if not isinstance(doc, dict):
+            return self.fail(400, "invalid payload")
+        char_name = self._resolve_char_name(doc.get("character"))
+        if not char_name:
+            return self.fail(400, "invalid character")
+        main_job = str(doc.get("mainJob") or "WAR")
+        try:
+            res = hotbars.create_character_folder(cfg_info["hotbarsDir"], char_name, main_job)
+        except (ValueError, PermissionError) as e:
+            return self.fail(400, str(e))
+        except OSError as e:
+            return self.fail(500, str(e))
+        return self.send_json(200, res, {"Cache-Control": "no-store"})
+
+    def post_hotbars_create_job(self):
+        if self.client_host not in ("127.0.0.1", "::1", "localhost", None, "testclient"):
+            return self.fail(403, "loopback only")
+        cfg_info = self._hotbars_cfg_info()
+        if not cfg_info["valid"]:
+            return self.fail(400, "XIVHotbar2 folder not configured")
+        try:
+            doc = json.loads(self._raw_body.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            return self.fail(400, "invalid json")
+        if not isinstance(doc, dict):
+            return self.fail(400, "invalid payload")
+        char_name = self._resolve_char_name(doc.get("character"))
+        if not char_name:
+            return self.fail(400, "invalid character")
+        job_code = str(doc.get("job") or "")
+        try:
+            res = hotbars.create_job_file(cfg_info["hotbarsDir"], char_name, job_code)
+        except FileExistsError as e:
+            return self.fail(409, str(e))
+        except FileNotFoundError as e:
+            return self.fail(404, str(e))
+        except (ValueError, PermissionError) as e:
+            return self.fail(400, str(e))
+        except OSError as e:
+            return self.fail(500, str(e))
+        return self.send_json(200, res, {"Cache-Control": "no-store"})
+
+    def post_hotbars_icon_upload(self):
+        if self.client_host not in ("127.0.0.1", "::1", "localhost", None, "testclient"):
+            return self.fail(403, "loopback only")
+        cfg_info = self._hotbars_cfg_info()
+        if not cfg_info["valid"]:
+            return self.fail(400, "XIVHotbar2 folder not configured")
+        try:
+            doc = json.loads(self._raw_body.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            return self.fail(400, "invalid json")
+        if not isinstance(doc, dict):
+            return self.fail(400, "invalid payload")
+        name = doc.get("name")
+        png_b64 = doc.get("pngBase64")
+        try:
+            res = hotbars.save_custom_icon(cfg_info["hotbarsDir"], name, png_b64)
+        except FileExistsError as e:
+            return self.fail(409, str(e))
+        except (ValueError, PermissionError) as e:
+            return self.fail(400, str(e))
+        except OSError as e:
+            return self.fail(500, str(e))
+        return self.send_json(200, res, {"Cache-Control": "no-store"})
 
 
 def _port_taken(host, port):

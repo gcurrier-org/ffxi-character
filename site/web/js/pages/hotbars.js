@@ -1,0 +1,1708 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
+// Hotbars page: XIVHotbar2 grid viewer and surgical editor (v1.6.0).
+import { el, initPage, badge, callout } from "../ui.js";
+import { fetchJSON, loadRef } from "../lib/data.js";
+import {
+  FFXI_JOBS,
+  JOB_ID_BY_CODE,
+  WEAPON_SECTIONS,
+  ACTION_TYPES,
+  TARGET_OPTIONS,
+  stanceOptionsFor,
+  defaultCharOptions,
+  normalizeCharOptions,
+  buildRefMaps,
+  resolveIconRelPath,
+  spellAccess,
+  jaAccess,
+  formatItemCommand,
+  resolveHotbarGrid,
+  analyzeWarnings,
+} from "../lib/hotbars.js";
+
+const GITHUB_URL = "https://github.com/Technyze/XIVHotbar2";
+const POLL_MS = 3000;
+const LS_OPTS = (key) => "ffxi.hotbars.opts." + key;
+
+function loadCharOptions(key) {
+  try {
+    const raw = localStorage.getItem(LS_OPTS(key));
+    return raw ? normalizeCharOptions(JSON.parse(raw)) : defaultCharOptions();
+  } catch (e) {
+    return defaultCharOptions();
+  }
+}
+
+function saveCharOptions(key, opts) {
+  try {
+    localStorage.setItem(LS_OPTS(key), JSON.stringify(normalizeCharOptions(opts)));
+  } catch (e) { /* ignore storage off */ }
+}
+
+async function apiWrite(url, method, body) {
+  const res = await fetch(url, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      "X-FFXI-Site": "1",
+      Accept: "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+  let doc = null;
+  try { doc = await res.json(); } catch (e) { doc = null; }
+  return { ok: res.ok, status: res.status, doc };
+}
+
+function deepClone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+/** Convert an uploaded local image File to a 40x40 PNG data URL via browser canvas (keeping transparency). */
+function convertImageTo40Png(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read image file."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("File is not a readable image."));
+      img.onload = () => {
+        const size = 40;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, size, size);
+        const scale = Math.min(size / img.width, size / img.height);
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const x = Math.floor((size - w) / 2);
+        const y = Math.floor((size - h) / 2);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(img, x, y, w, h);
+        resolve(canvas.toDataURL("image/png"));
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function defaultTargetForSpell(sp) {
+  if (!sp) return "t";
+  if (sp.type === "Trust") return "me";
+  const tgt = Number(sp.targets || 0);
+  // Windower target bitmask: 1=Self, 2=Player, 4=Party, 8=Alliance, 32=Enemy
+  if (tgt === 1) return "me";
+  if (tgt & 32) return "t";
+  if (tgt & 4) return "stpc";
+  return "me";
+}
+
+function iconUrl(relPath) {
+  return "/api/hotbars/icon?path=" + encodeURIComponent(relPath);
+}
+
+initPage("hotbars", async ({ main, char, data, manifest }) => {
+  if (!char) {
+    main.append(callout("info", "No character selected", "Select a character on the Characters page first."));
+    return;
+  }
+
+  // Load reference data + character DB data in parallel
+  const bagKeys = (manifest && Array.isArray(manifest.files) ? manifest.files : [])
+    .map((f) => f && f.key)
+    .filter((k) => typeof k === "string" && (k.startsWith("bag.") || k.startsWith("bags.")));
+
+  const [
+    refSpells,
+    refJa,
+    refWs,
+    refTrusts,
+    secStatus,
+    secSpells,
+    secAbilities,
+    secWs,
+    secTrusts,
+    bagResults,
+  ] = await Promise.all([
+    loadRef("spells").catch(() => ({ records: [] })),
+    loadRef("job_abilities").catch(() => ({ records: [] })),
+    loadRef("weapon_skills").catch(() => ({ records: [] })),
+    loadRef("trusts").catch(() => ({ records: [] })),
+    data.section("status"),
+    data.section("spells"),
+    data.section("abilities"),
+    data.section("weaponskills"),
+    data.section("trusts"),
+    Promise.all(bagKeys.map((k) => data.section(k).then((r) => ({ key: k, data: r.data })))),
+  ]);
+
+  const refMaps = buildRefMaps({
+    spells: refSpells.records || [],
+    jobAbilities: refJa.records || [],
+    weaponSkills: refWs.records || [],
+    trusts: refTrusts.records || [],
+  });
+
+  const statusData = secStatus.data || {};
+  const jobLevels = {};
+  if (statusData.jobLevels && typeof statusData.jobLevels === "object") {
+    for (const [k, v] of Object.entries(statusData.jobLevels)) {
+      jobLevels[k.toUpperCase()] = Number(v) || 0;
+    }
+  }
+  if (statusData.mainJob && statusData.mainJob.abbr) {
+    jobLevels[statusData.mainJob.abbr.toUpperCase()] = Number(statusData.mainJob.level) || jobLevels[statusData.mainJob.abbr.toUpperCase()] || 0;
+  }
+  if (statusData.subJob && statusData.subJob.abbr) {
+    jobLevels[statusData.subJob.abbr.toUpperCase()] = Number(statusData.subJob.level) || jobLevels[statusData.subJob.abbr.toUpperCase()] || 0;
+  }
+
+  const learnedSpells = new Set(
+    [
+      ...(Array.isArray(secSpells.data && secSpells.data.spellIds) ? secSpells.data.spellIds : []),
+      ...(Array.isArray(secTrusts.data && secTrusts.data.trustIds) ? secTrusts.data.trustIds : []),
+    ].map(Number)
+  );
+  const learnedAbilities = new Set(
+    (Array.isArray(secAbilities.data && secAbilities.data.jobAbilityIds) ? secAbilities.data.jobAbilityIds : []).map(Number)
+  );
+  const learnedWs = new Set();
+  for (const wt of (secWs.data && Array.isArray(secWs.data.weaponTypes) ? secWs.data.weaponTypes : [])) {
+    for (const id of (Array.isArray(wt.weaponSkillIds) ? wt.weaponSkillIds : [])) {
+      learnedWs.add(Number(id));
+    }
+  }
+
+  // Unique bag items (full Windower en names)
+  const bagItemsMap = new Map();
+  for (const br of bagResults) {
+    const bagName = (br.data && br.data.bag && br.data.bag.name) || br.key.replace(/^bags?\./, "");
+    for (const it of (br.data && Array.isArray(br.data.items) ? br.data.items : [])) {
+      if (!it || !it.name) continue;
+      const k = it.name.toLowerCase();
+      if (!bagItemsMap.has(k)) {
+        bagItemsMap.set(k, { id: it.id, name: it.name, count: Number(it.count) || 1, bags: [bagName] });
+      } else {
+        const cur = bagItemsMap.get(k);
+        cur.count += Number(it.count) || 1;
+        if (!cur.bags.includes(bagName)) cur.bags.push(bagName);
+      }
+    }
+  }
+  const bagItems = [...bagItemsMap.values()].sort((a, b) => a.name.localeCompare(b.name));
+
+  // Page state
+  const state = {
+    serverData: null,
+    draftFiles: {}, // filename -> { filename, isGeneral, sha256, readOnly, unrecognized, sections: [...] }
+    dirtyFiles: new Set(),
+    env: "battle",
+    mainJob: (statusData.mainJob && statusData.mainJob.abbr ? statusData.mainJob.abbr.toUpperCase() : "WAR"),
+    subJob: (statusData.subJob && statusData.subJob.abbr ? statusData.subJob.abbr.toUpperCase() : ""),
+    weapon: "",
+    stance: "",
+    selected: { env: "battle", bar: 1, slot: 1 },
+    editLayerFile: null,
+    editLayerSection: null,
+    pickerTab: "spells",
+    pickerQuery: "",
+    iconFilter: "",
+    options: loadCharOptions(char.key),
+    showOptions: false,
+    showFolders: false,
+    syncFingerprint: "",
+    diskChangedBanner: false,
+    statusMsg: null, // { kind, text }
+    modal: null,
+  };
+
+  function findFileKey(wantName) {
+    const low = String(wantName || "").toLowerCase();
+    return Object.keys(state.draftFiles).find((k) => k.toLowerCase() === low) || null;
+  }
+
+  function getGeneralFile() {
+    const k = findFileKey("General.lua");
+    return k ? state.draftFiles[k] : null;
+  }
+
+  function getJobFile() {
+    const k = findFileKey(state.mainJob + ".lua");
+    return k ? state.draftFiles[k] : null;
+  }
+
+  function initDraftsFromServer(doc) {
+    state.serverData = doc;
+    state.draftFiles = {};
+    state.dirtyFiles.clear();
+    state.diskChangedBanner = false;
+    state.syncFingerprint = (doc.sync && doc.sync.fingerprint) || "";
+    const files = doc.files || {};
+    for (const [fn, info] of Object.entries(files)) {
+      const cloned = deepClone(info);
+      // Tag each entry with origLine so server surgical writer preserves untouched lines
+      for (const sec of cloned.sections || []) {
+        for (const ent of sec.entries || []) {
+          ent.origLine = ent.line;
+        }
+      }
+      state.draftFiles[fn] = cloned;
+    }
+    // If current mainJob has no file yet, pick the first available job file if any
+    if (!getJobFile()) {
+      const firstJob = Object.keys(state.draftFiles).find((fn) => {
+        const stem = fn.replace(/\.lua$/i, "").toUpperCase();
+        return FFXI_JOBS.includes(stem);
+      });
+      if (firstJob) state.mainJob = firstJob.replace(/\.lua$/i, "").toUpperCase();
+    }
+    // Validate stance for current main/sub
+    const st = stanceOptionsFor(state.mainJob, state.subJob);
+    if (!st.options.includes(state.stance)) state.stance = "";
+  }
+
+  async function loadFromServer() {
+    const doc = await fetchJSON("/api/hotbars/data?character=" + encodeURIComponent(char.key));
+    initDraftsFromServer(doc);
+    renderAll();
+  }
+
+  function setStatus(kind, text) {
+    state.statusMsg = text ? { kind, text } : null;
+    renderAll();
+  }
+
+  function getOrCreateSection(fileObj, secName) {
+    if (!fileObj.sections) fileObj.sections = [];
+    let sec = fileObj.sections.find((s) => s.name === secName);
+    if (!sec) {
+      sec = { name: secName, openLine: null, closeLine: null, quote: "'", entries: [] };
+      fileObj.sections.push(sec);
+    }
+    return sec;
+  }
+
+  function slotEntriesInSection(sec, env, bar, slot) {
+    if (!sec || !Array.isArray(sec.entries)) return [];
+    const out = [];
+    for (let i = 0; i < sec.entries.length; i++) {
+      const e = sec.entries[i];
+      if (e.env === env && e.bar === bar && e.slot === slot) {
+        out.push({ entry: e, index: i });
+      }
+    }
+    return out;
+  }
+
+  function replaceSlotStackInSection(fileObj, secName, env, bar, slot, newEntries) {
+    const sec = getOrCreateSection(fileObj, secName);
+    // Find first existing index for this slot so replacements stay in place
+    let firstIdx = -1;
+    const kept = [];
+    for (let i = 0; i < sec.entries.length; i++) {
+      const e = sec.entries[i];
+      if (e.env === env && e.bar === bar && e.slot === slot) {
+        if (firstIdx === -1) firstIdx = kept.length;
+      } else {
+        kept.push(e);
+      }
+    }
+    const normalized = newEntries.map((e) => ({
+      ...e,
+      env,
+      envRaw: e.envRaw || env,
+      bar,
+      slot,
+      slotKey: (e.envRaw || env) + " " + bar + " " + slot,
+      section: secName,
+    }));
+    if (firstIdx === -1) {
+      kept.push(...normalized);
+    } else {
+      kept.splice(firstIdx, 0, ...normalized);
+    }
+    sec.entries = kept;
+    state.dirtyFiles.add(fileObj.filename);
+  }
+
+  function moveOrSwapSlot(targetEnv, targetBar, targetSlot, swapMode) {
+    const src = state.selected;
+    if (src.env === targetEnv && src.bar === targetBar && src.slot === targetSlot) return;
+    const fileObj = state.draftFiles[state.editLayerFile];
+    if (!fileObj || fileObj.readOnly) return;
+    const sec = (fileObj.sections || []).find((s) => s.name === state.editLayerSection);
+    if (!sec) return;
+    const srcItems = slotEntriesInSection(sec, src.env, src.bar, src.slot).map((x) => deepClone(x.entry));
+    if (!srcItems.length) return;
+    const dstItems = slotEntriesInSection(sec, targetEnv, targetBar, targetSlot).map((x) => deepClone(x.entry));
+
+    // Clear src, write to dst
+    replaceSlotStackInSection(fileObj, sec.name, src.env, src.bar, src.slot, swapMode ? dstItems.map((e) => ({ ...e, envRaw: src.env })) : []);
+    replaceSlotStackInSection(fileObj, sec.name, targetEnv, targetBar, targetSlot, srcItems.map((e) => ({ ...e, envRaw: targetEnv })));
+    state.env = targetEnv;
+    state.selected = { env: targetEnv, bar: targetBar, slot: targetSlot };
+    setStatus("info", (swapMode ? "Swapped " : "Moved ") + src.env + " " + src.bar + "-" + src.slot + " -> " + targetEnv + " " + targetBar + "-" + targetSlot + " (unsaved).");
+  }
+
+  // Live sync watcher
+  let pollTimer = null;
+  async function checkLiveSync() {
+    if (document.hidden || !state.serverData || !state.serverData.config || !state.serverData.config.valid) return;
+    try {
+      const st = await fetchJSON("/api/hotbars/state?character=" + encodeURIComponent(char.key));
+      if (!st || !st.fingerprint) return;
+      if (state.syncFingerprint && st.fingerprint !== state.syncFingerprint) {
+        if (state.dirtyFiles.size === 0) {
+          await loadFromServer();
+          setStatus("info", "Hotbar files updated on disk — refreshed automatically.");
+        } else {
+          state.diskChangedBanner = true;
+          renderAll();
+        }
+      }
+    } catch (e) { /* ignore transient poll errors */ }
+  }
+  pollTimer = setInterval(checkLiveSync, POLL_MS);
+  window.addEventListener("beforeunload", () => { if (pollTimer) clearInterval(pollTimer); });
+
+  // Build Missing Addon screen
+  function renderMissingAddon(cfg) {
+    const cardEl = el("section", { class: "card htb-setup-card" },
+      el("h2", { text: "XIVHotbar2 Not Found" }),
+      el("p", { text: "XIVHotbar2 needs to be installed in Windower 4 before you can use the Hotbars editor. The rest of FFXI Character Info works normally without it." }),
+      el("div", { class: "callout info" },
+        el("strong", { text: "Install note" }),
+        el("p", { text: "When you download the zip from GitHub, it unpacks as XIVHotbar2-main. Rename that folder to XIVHotbar2 inside Windower4\\addons\\." })
+      ),
+      el("div", { class: "htb-btn-row" },
+        el("a", {
+          class: "btn htb-btn-primary",
+          href: GITHUB_URL,
+          target: "_blank",
+          rel: "noopener noreferrer",
+          text: "Open XIVHotbar2 on GitHub",
+        }),
+        el("button", {
+          type: "button",
+          class: "btn",
+          text: "Check again",
+          onclick: async () => {
+            await loadFromServer();
+          },
+        })
+      ),
+      renderFolderSettingsForm(cfg)
+    );
+    main.replaceChildren(cardEl);
+  }
+
+  function renderFolderSettingsForm(cfg) {
+    const inputHtb = el("input", {
+      type: "text",
+      class: "htb-input",
+      placeholder: "Auto-detect beside CharacterInfo (leave blank) or paste XIVHotbar2 folder path",
+      value: (cfg && cfg.configured ? cfg.hotbarsDir : "") || "",
+      "aria-label": "XIVHotbar2 folder path",
+    });
+    const inputScr = el("input", {
+      type: "text",
+      class: "htb-input",
+      placeholder: "Windower4\\scripts folder path (optional, for script picker)",
+      value: (cfg && cfg.scriptsDir) || "",
+      "aria-label": "Windower scripts folder path",
+    });
+    const msgEl = el("p", { class: "htb-help" });
+    const saveBtn = el("button", {
+      type: "button",
+      class: "btn",
+      text: "Save folders",
+      onclick: async () => {
+        const r1 = await apiWrite("/api/hotbars/config", "PUT", { hotbars_dir: inputHtb.value.trim() });
+        if (!r1.ok) {
+          msgEl.textContent = "Hotbars folder error: " + ((r1.doc && r1.doc.error) || r1.status);
+          return;
+        }
+        if (inputScr.value.trim() !== ((cfg && cfg.scriptsDir) || "")) {
+          const r2 = await apiWrite("/api/scripts/config", "PUT", { scripts_dir: inputScr.value.trim() });
+          if (!r2.ok) {
+            msgEl.textContent = "Scripts folder error: " + ((r2.doc && r2.doc.error) || r2.status);
+            return;
+          }
+        }
+        state.showFolders = false;
+        await loadFromServer();
+      },
+    });
+    const clearBtn = el("button", {
+      type: "button",
+      class: "btn",
+      text: "Reset to auto-detect",
+      onclick: async () => {
+        inputHtb.value = "";
+        await apiWrite("/api/hotbars/config", "PUT", { hotbars_dir: "" });
+        state.showFolders = false;
+        await loadFromServer();
+      },
+    });
+
+    return el("div", { class: "htb-folder-box" },
+      el("h3", { text: "Folder Settings" }),
+      el("p", { class: "htb-help", text: cfg && cfg.valid ? ("Using XIVHotbar2 at: " + cfg.hotbarsDir + " (" + cfg.source + ")") : "Auto-detection looks for XIVHotbar2 beside CharacterInfo / Windower4." }),
+      el("label", { class: "htb-field" }, el("span", { text: "XIVHotbar2 folder (hotbarsDir)" }), inputHtb),
+      el("label", { class: "htb-field" }, el("span", { text: "Windower scripts folder (scriptsDir)" }), inputScr),
+      el("div", { class: "htb-btn-row" }, saveBtn, clearBtn),
+      msgEl
+    );
+  }
+
+  function renderMissingCharFolder(doc) {
+    const jobSel = el("select", { class: "htb-select", "aria-label": "Initial job file" },
+      FFXI_JOBS.map((j) => el("option", { value: j, selected: j === state.mainJob ? "selected" : null, text: j }))
+    );
+    const cardEl = el("section", { class: "card htb-setup-card" },
+      el("h2", { text: "No Hotbar Folder for " + char.name }),
+      el("p", { text: "XIVHotbar2 is installed, but " + char.name + " does not have a hotbar folder yet." }),
+      el("div", { class: "htb-btn-row" },
+        el("label", { class: "htb-inline-field" }, el("span", { text: "Starter job file:" }), jobSel),
+        el("button", {
+          type: "button",
+          class: "btn htb-btn-primary",
+          text: "Create character hotbar folder",
+          onclick: async () => {
+            const r = await apiWrite("/api/hotbars/create-character", "POST", {
+              character: char.key,
+              mainJob: jobSel.value,
+            });
+            if (!r.ok) {
+              setStatus("warn", "Could not create folder: " + ((r.doc && r.doc.error) || r.status));
+              return;
+            }
+            state.mainJob = jobSel.value;
+            await loadFromServer();
+            setStatus("info", "Created " + (r.doc.created || []).join(", ") + ". Run //htb reload in game after editing.");
+          },
+        })
+      ),
+      state.showFolders ? renderFolderSettingsForm(doc.config) : null
+    );
+    main.replaceChildren(cardEl);
+  }
+
+  // Preview & Save Modal
+  async function openSaveModal() {
+    const dirty = [...state.dirtyFiles];
+    if (!dirty.length) return;
+    const previews = [];
+    for (const fn of dirty) {
+      const f = state.draftFiles[fn];
+      if (!f || f.readOnly) {
+        previews.push({ filename: fn, readOnly: true, error: "File is read-only (unrecognized Lua)." });
+        continue;
+      }
+      const r = await apiWrite("/api/hotbars/preview", "POST", {
+        character: char.key,
+        filename: fn,
+        sections: f.sections,
+      });
+      if (!r.ok) {
+        previews.push({ filename: fn, error: (r.doc && r.doc.error) || ("HTTP " + r.status) });
+      } else {
+        previews.push(r.doc);
+      }
+    }
+    state.modal = { kind: "save", previews, saving: false, error: "" };
+    renderAll();
+  }
+
+  function renderModal() {
+    if (!state.modal) return null;
+    if (state.modal.kind === "newJob") {
+      const existingJobs = new Set(Object.keys(state.draftFiles).map((f) => f.replace(/\.lua$/i, "").toUpperCase()));
+      const avail = FFXI_JOBS.filter((j) => !existingJobs.has(j));
+      const sel = el("select", { class: "htb-select", "aria-label": "Job code" },
+        avail.map((j) => el("option", { value: j, text: j }))
+      );
+      const errP = el("p", { class: "htb-err", text: state.modal.error || "" });
+      return el("div", { class: "htb-modal-backdrop", role: "dialog", "aria-modal": "true" },
+        el("div", { class: "htb-modal card" },
+          el("h3", { text: "Create New Job Hotbar File" }),
+          avail.length
+            ? el("label", { class: "htb-field" }, el("span", { text: "Job" }), sel)
+            : el("p", { text: "All 22 job files already exist." }),
+          errP,
+          el("div", { class: "htb-btn-row" },
+            avail.length ? el("button", {
+              type: "button",
+              class: "btn htb-btn-primary",
+              text: "Create " + (avail[0] || "") + ".lua",
+              onclick: async () => {
+                const job = sel.value;
+                const r = await apiWrite("/api/hotbars/create-job", "POST", { character: char.key, job });
+                if (!r.ok) {
+                  state.modal.error = (r.doc && r.doc.error) || ("HTTP " + r.status);
+                  renderAll();
+                  return;
+                }
+                state.modal = null;
+                state.mainJob = job;
+                await loadFromServer();
+                setStatus("info", "Created " + job + ".lua (LF, UTF-8 without BOM).");
+              },
+            }) : null,
+            el("button", { type: "button", class: "btn", text: "Cancel", onclick: () => { state.modal = null; renderAll(); } })
+          )
+        )
+      );
+    }
+
+    if (state.modal.kind === "save") {
+      const m = state.modal;
+      const diffBlocks = m.previews.map((p) => {
+        if (p.error) {
+          return el("div", { class: "htb-diff-file" },
+            el("h4", { text: p.filename }),
+            el("p", { class: "htb-err", text: p.error })
+          );
+        }
+        const pre = el("pre", { class: "htb-diff-pre" });
+        if (!p.diff || !p.diff.length) {
+          pre.append(el("span", { class: "htb-diff-ctx", text: "(No line changes)" }));
+        } else {
+          for (const ln of p.diff) {
+            const cls = ln.startsWith("+") && !ln.startsWith("+++")
+              ? "htb-diff-add"
+              : (ln.startsWith("-") && !ln.startsWith("---") ? "htb-diff-del" : "htb-diff-ctx");
+            pre.append(el("span", { class: cls, text: ln + "\n" }));
+          }
+        }
+        return el("div", { class: "htb-diff-file" },
+          el("h4", { text: p.filename + " (+" + p.addedLines + " / -" + p.removedLines + ")" }),
+          pre
+        );
+      });
+
+      const canConfirm = m.previews.some((p) => !p.error && !p.readOnly);
+      return el("div", { class: "htb-modal-backdrop", role: "dialog", "aria-modal": "true" },
+        el("div", { class: "htb-modal htb-modal-wide card" },
+          el("h3", { text: "Preview Changes & Save" }),
+          el("p", { class: "htb-help", text: "Only changed lines are rewritten. A dated backup is saved in _backups/ before writing. Nothing is sent to the game." }),
+          el("div", { class: "htb-diff-scroll" }, ...diffBlocks),
+          m.error ? el("p", { class: "htb-err", text: m.error }) : null,
+          el("div", { class: "htb-btn-row" },
+            canConfirm ? el("button", {
+              type: "button",
+              class: "btn htb-btn-primary",
+              disabled: m.saving ? "disabled" : null,
+              text: m.saving ? "Saving…" : "Save changes",
+              onclick: async () => {
+                m.saving = true;
+                m.error = "";
+                renderAll();
+                const savedNames = [];
+                for (const p of m.previews) {
+                  if (p.error || p.readOnly) continue;
+                  const f = state.draftFiles[p.filename];
+                  const r = await apiWrite("/api/hotbars/save", "POST", {
+                    character: char.key,
+                    filename: p.filename,
+                    expectedSha256: f.sha256 || "",
+                    sections: f.sections,
+                  });
+                  if (!r.ok) {
+                    m.saving = false;
+                    if (r.status === 409) {
+                      m.error = p.filename + " changed on disk since you loaded it. Close this dialog to reload from disk or review the updated diff.";
+                      state.diskChangedBanner = true;
+                    } else {
+                      m.error = "Save failed for " + p.filename + ": " + ((r.doc && r.doc.error) || r.status);
+                    }
+                    renderAll();
+                    return;
+                  }
+                  savedNames.push(p.filename);
+                }
+                state.modal = null;
+                await loadFromServer();
+                setStatus("info", "Saved " + savedNames.join(", ") + ". Run //htb reload in game to apply your changes.");
+              },
+            }) : null,
+            el("button", { type: "button", class: "btn", text: "Close", onclick: () => { state.modal = null; renderAll(); } })
+          )
+        )
+      );
+    }
+
+    if (state.modal.kind === "addIcon") {
+      const m = state.modal;
+      const nameInput = el("input", {
+        type: "text",
+        class: "htb-input",
+        placeholder: "e.g. my_macro or custom/shield",
+        value: m.name || "",
+        "aria-label": "Custom icon name",
+      });
+      nameInput.addEventListener("input", () => { m.name = nameInput.value; });
+      const fileInput = el("input", { type: "file", accept: "image/*", class: "htb-file-input", "aria-label": "Choose image file" });
+      fileInput.addEventListener("change", async () => {
+        const f = fileInput.files && fileInput.files[0];
+        if (!f) return;
+        try {
+          m.pngDataUrl = await convertImageTo40Png(f);
+          if (!m.name) {
+            m.name = f.name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_-]+/g, "_").slice(0, 40);
+          }
+          m.error = "";
+        } catch (e) {
+          m.error = e.message || "Could not convert image.";
+        }
+        renderAll();
+      });
+
+      return el("div", { class: "htb-modal-backdrop", role: "dialog", "aria-modal": "true" },
+        el("div", { class: "htb-modal card" },
+          el("h3", { text: "Add Custom Icon" }),
+          el("p", { class: "htb-help", text: "Converts a local image to a 40×40 PNG keeping transparency, and saves it to images/icons/custom/ without overwriting existing icons." }),
+          el("label", { class: "htb-field" }, el("span", { text: "Local image" }), fileInput),
+          m.pngDataUrl ? el("div", { class: "htb-icon-preview-row" },
+            el("img", { src: m.pngDataUrl, alt: "40x40 PNG preview", class: "htb-icon-preview-img" }),
+            el("span", { class: "htb-help", text: "40×40 PNG preview" })
+          ) : null,
+          el("label", { class: "htb-field" }, el("span", { text: "Icon name (no .png)" }), nameInput),
+          m.error ? el("p", { class: "htb-err", text: m.error }) : null,
+          el("div", { class: "htb-btn-row" },
+            el("button", {
+              type: "button",
+              class: "btn htb-btn-primary",
+              disabled: !m.pngDataUrl ? "disabled" : null,
+              text: "Save icon",
+              onclick: async () => {
+                const r = await apiWrite("/api/hotbars/icons/upload", "POST", {
+                  name: (m.name || "").trim(),
+                  pngBase64: m.pngDataUrl,
+                });
+                if (!r.ok) {
+                  m.error = (r.doc && r.doc.error) || ("HTTP " + r.status);
+                  renderAll();
+                  return;
+                }
+                const savedName = r.doc.name;
+                if (state.serverData && Array.isArray(state.serverData.customIcons)) {
+                  state.serverData.customIcons.push(savedName);
+                  state.serverData.customIcons.sort((a, b) => a.localeCompare(b));
+                }
+                if (typeof m.onAdded === "function") m.onAdded(savedName);
+                state.modal = null;
+                setStatus("info", "Added custom icon '" + savedName + "'.");
+              },
+            }),
+            el("button", { type: "button", class: "btn", text: "Cancel", onclick: () => { state.modal = null; renderAll(); } })
+          )
+        )
+      );
+    }
+    return null;
+  }
+
+  // Main render
+  function renderAll() {
+    const doc = state.serverData;
+    if (!doc) return;
+    if (!doc.config || !doc.config.valid) {
+      renderMissingAddon(doc.config || {});
+      return;
+    }
+    if (!doc.characterDirExists) {
+      renderMissingCharFolder(doc);
+      return;
+    }
+
+    const settings = doc.settings || { hotbarCount: 6, hotbarLength: 12, enableWeaponSwitching: false };
+    const generalFile = getGeneralFile();
+    const jobFile = getJobFile();
+    const stanceMeta = stanceOptionsFor(state.mainJob, state.subJob);
+
+    const grid = resolveHotbarGrid({
+      generalFile,
+      jobFile,
+      env: state.env,
+      mainJob: state.mainJob,
+      subJob: state.subJob,
+      stance: state.stance,
+      weapon: state.weapon,
+      enableWeaponSwitching: settings.enableWeaponSwitching,
+      hotbarCount: settings.hotbarCount,
+      hotbarLength: settings.hotbarLength,
+      jobLevels,
+      learnedSpells,
+      learnedAbilities,
+      learnedWs,
+      refMaps,
+    });
+
+    const warnings = analyzeWarnings({
+      generalFile,
+      jobFile,
+      settings,
+      customIcons: doc.customIcons || [],
+      scripts: doc.scripts || [],
+      scriptsExists: Boolean(doc.config && doc.config.scriptsExists),
+      options: state.options,
+      subJob: state.subJob,
+    });
+
+    // Map warnings by slot key for quick highlight on the grid
+    const warnBySlot = new Map();
+    for (const w of warnings) {
+      if (w.env === state.env && w.bar != null && w.slot != null) {
+        const k = w.bar + ":" + w.slot;
+        if (!warnBySlot.has(k)) warnBySlot.set(k, []);
+        warnBySlot.get(k).push(w);
+      }
+    }
+
+    // Ensure selected editLayerFile/Section is valid
+    const selKey = state.selected.bar + ":" + state.selected.slot;
+    const selCell = grid.cells.get(selKey);
+    if (!state.editLayerFile || !state.draftFiles[state.editLayerFile]) {
+      if (selCell && selCell.active) {
+        state.editLayerFile = selCell.active.file;
+        state.editLayerSection = selCell.active.section;
+      } else if (jobFile) {
+        state.editLayerFile = jobFile.filename;
+        state.editLayerSection = "Base";
+      } else if (generalFile) {
+        state.editLayerFile = generalFile.filename;
+        state.editLayerSection = "Root";
+      }
+    }
+
+    const frag = [];
+
+    // Status message
+    if (state.statusMsg) {
+      frag.push(el("div", { class: "callout " + (state.statusMsg.kind || "info") + " htb-banner" },
+        el("p", { text: state.statusMsg.text }),
+        el("button", { type: "button", class: "btn htb-btn-sm", text: "Dismiss", onclick: () => { state.statusMsg = null; renderAll(); } })
+      ));
+    }
+
+    // Live sync conflict banner
+    if (state.diskChangedBanner) {
+      frag.push(el("div", { class: "callout warn htb-banner" },
+        el("div", {},
+          el("strong", { text: "Hotbar files changed on disk" }),
+          el("p", { text: "Another program (such as XIVHotbar2 in game) modified a hotbar file while you have unsaved edits." })
+        ),
+        el("div", { class: "htb-btn-row" },
+          el("button", {
+            type: "button",
+            class: "btn",
+            text: "Load disk version",
+            onclick: async () => {
+              await loadFromServer();
+              setStatus("info", "Loaded the latest files from disk.");
+            },
+          }),
+          el("button", {
+            type: "button",
+            class: "btn htb-btn-primary",
+            text: "Keep edits & review diff",
+            onclick: () => {
+              state.diskChangedBanner = false;
+              openSaveModal();
+            },
+          })
+        )
+      ));
+    }
+
+    // Top controls toolbar
+    const existingJobFiles = Object.keys(state.draftFiles)
+      .filter((f) => f.toLowerCase() !== "general.lua")
+      .sort((a, b) => a.localeCompare(b));
+    const mainJobSel = el("select", { class: "htb-select", "aria-label": "Main job" },
+      FFXI_JOBS.map((j) => {
+        const hasFile = Boolean(findFileKey(j + ".lua"));
+        const lv = jobLevels[j] ? (" Lv" + jobLevels[j]) : "";
+        return el("option", {
+          value: j,
+          selected: j === state.mainJob ? "selected" : null,
+          text: j + lv + (hasFile ? "" : " (no file)"),
+        });
+      })
+    );
+    mainJobSel.addEventListener("change", () => {
+      state.mainJob = mainJobSel.value;
+      const st = stanceOptionsFor(state.mainJob, state.subJob);
+      if (!st.options.includes(state.stance)) state.stance = "";
+      state.editLayerFile = null;
+      renderAll();
+    });
+
+    const subJobSel = el("select", { class: "htb-select", "aria-label": "Subjob" },
+      [el("option", { value: "", selected: !state.subJob ? "selected" : null, text: "None" })].concat(
+        FFXI_JOBS.map((j) => el("option", {
+          value: j,
+          selected: j === state.subJob ? "selected" : null,
+          text: j + (jobLevels[j] ? (" Lv" + jobLevels[j]) : ""),
+        }))
+      )
+    );
+    subJobSel.addEventListener("change", () => {
+      state.subJob = subJobSel.value;
+      const st = stanceOptionsFor(state.mainJob, state.subJob);
+      if (!st.options.includes(state.stance)) state.stance = "";
+      renderAll();
+    });
+
+    const weaponSel = el("select", { class: "htb-select", "aria-label": "Weapon" },
+      [el("option", { value: "", selected: !state.weapon ? "selected" : null, text: settings.enableWeaponSwitching ? "None" : "None (switching off)" })].concat(
+        WEAPON_SECTIONS.map((w) => el("option", { value: w, selected: w === state.weapon ? "selected" : null, text: w }))
+      )
+    );
+    weaponSel.addEventListener("change", () => { state.weapon = weaponSel.value; renderAll(); });
+
+    let stanceField = null;
+    if (stanceMeta.options.length) {
+      const stanceSel = el("select", { class: "htb-select", "aria-label": stanceMeta.kind },
+        [el("option", { value: "", selected: !state.stance ? "selected" : null, text: "None" })].concat(
+          stanceMeta.options.map((s) => el("option", { value: s, selected: s === state.stance ? "selected" : null, text: s }))
+        )
+      );
+      stanceSel.addEventListener("change", () => { state.stance = stanceSel.value; renderAll(); });
+      stanceField = el("label", { class: "htb-ctrl-group" }, el("span", { text: stanceMeta.kind }), stanceSel);
+    }
+
+    const toolbar = el("section", { class: "card htb-toolbar" },
+      el("div", { class: "htb-toolbar-row" },
+        el("div", { class: "htb-seg", role: "group", "aria-label": "Environment" },
+          el("button", {
+            type: "button",
+            class: "seg-btn",
+            "aria-pressed": state.env === "battle" ? "true" : "false",
+            text: "Battle",
+            onclick: () => {
+              state.env = "battle";
+              state.selected = { env: "battle", bar: state.selected.bar, slot: state.selected.slot };
+              state.editLayerFile = null;
+              renderAll();
+            },
+          }),
+          el("button", {
+            type: "button",
+            class: "seg-btn",
+            "aria-pressed": state.env === "field" ? "true" : "false",
+            text: "Field",
+            onclick: () => {
+              state.env = "field";
+              state.selected = { env: "field", bar: state.selected.bar, slot: state.selected.slot };
+              state.editLayerFile = null;
+              renderAll();
+            },
+          })
+        ),
+        el("label", { class: "htb-ctrl-group" }, el("span", { text: "Main" }), mainJobSel),
+        el("label", { class: "htb-ctrl-group" }, el("span", { text: "Sub" }), subJobSel),
+        el("label", { class: "htb-ctrl-group" }, el("span", { text: "Weapon" }), weaponSel),
+        stanceField,
+        el("div", { class: "htb-toolbar-spacer" }),
+        el("button", {
+          type: "button",
+          class: "btn",
+          text: "+ New job file",
+          onclick: () => { state.modal = { kind: "newJob", error: "" }; renderAll(); },
+        }),
+        el("button", {
+          type: "button",
+          class: "btn",
+          "aria-pressed": state.showOptions ? "true" : "false",
+          text: "Options",
+          onclick: () => { state.showOptions = !state.showOptions; state.showFolders = false; renderAll(); },
+        }),
+        el("button", {
+          type: "button",
+          class: "btn",
+          "aria-pressed": state.showFolders ? "true" : "false",
+          text: "Folders",
+          onclick: () => { state.showFolders = !state.showFolders; state.showOptions = false; renderAll(); },
+        }),
+        state.dirtyFiles.size > 0
+          ? el("button", {
+              type: "button",
+              class: "btn",
+              text: "Discard",
+              onclick: async () => { await loadFromServer(); setStatus("info", "Discarded unsaved edits."); },
+            })
+          : null,
+        el("button", {
+          type: "button",
+          class: "btn htb-btn-primary",
+          disabled: state.dirtyFiles.size === 0 ? "disabled" : null,
+          text: state.dirtyFiles.size > 0 ? ("Save (" + state.dirtyFiles.size + ")") : "Saved",
+          onclick: openSaveModal,
+        })
+      ),
+      el("div", { class: "htb-meta-strip" },
+        badge(settings.hotbarCount + " bars × " + settings.hotbarLength + " slots (" + settings.source + ")", "mute"),
+        badge("Weapon switching: " + (settings.enableWeaponSwitching ? "ON" : "OFF"), settings.enableWeaponSwitching ? "ok" : "mute"),
+        badge(existingJobFiles.length + " job file" + (existingJobFiles.length === 1 ? "" : "s"), "mute"),
+        warnings.length ? badge(warnings.length + " warning" + (warnings.length === 1 ? "" : "s"), "warn") : badge("No warnings", "ok")
+      )
+    );
+    frag.push(toolbar);
+
+    // Optional per-character options panel
+    if (state.showOptions) {
+      const cbUnlearned = el("input", { type: "checkbox", checked: state.options.includeUnlearned ? "checked" : null });
+      cbUnlearned.addEventListener("change", () => {
+        state.options.includeUnlearned = cbUnlearned.checked;
+        saveCharOptions(char.key, state.options);
+        renderAll();
+      });
+      const cbDupes = el("input", { type: "checkbox", checked: state.options.warnDuplicates ? "checked" : null });
+      cbDupes.addEventListener("change", () => {
+        state.options.warnDuplicates = cbDupes.checked;
+        saveCharOptions(char.key, state.options);
+        renderAll();
+      });
+
+      const barRows = [];
+      for (let b = 1; b <= settings.hotbarCount; b++) {
+        const curVal = state.options.barReserve[String(b)] || "any";
+        const bSel = el("select", { class: "htb-select htb-select-sm", "aria-label": "Bar " + b + " reservation" },
+          ["any", "general", "job"].map((v) => el("option", {
+            value: v,
+            selected: v === curVal ? "selected" : null,
+            text: v === "any" ? "Any" : (v === "general" ? "General" : "Job"),
+          }))
+        );
+        bSel.addEventListener("change", () => {
+          state.options.barReserve[String(b)] = bSel.value;
+          saveCharOptions(char.key, state.options);
+          renderAll();
+        });
+        barRows.push(el("label", { class: "htb-bar-res-item" }, el("span", { text: "Bar " + b }), bSel));
+      }
+
+      frag.push(el("section", { class: "card htb-opts-card" },
+        el("h3", { text: "Options for " + char.name }),
+        el("div", { class: "htb-opts-checks" },
+          el("label", { class: "htb-check" }, cbUnlearned, el("span", { text: "Include unlearned spells in picker (plan layouts up to level 99)" })),
+          el("label", { class: "htb-check" }, cbDupes, el("span", { text: "Warn on duplicate spells between main job Base and subjob section" }))
+        ),
+        el("p", { class: "htb-help", text: "Optional bar reservations (for warnings and default section when adding to empty slots):" }),
+        el("div", { class: "htb-bar-res-grid" }, ...barRows)
+      ));
+    }
+
+    if (state.showFolders) {
+      frag.push(el("section", { class: "card" }, renderFolderSettingsForm(doc.config)));
+    }
+
+    // Notice if selected main job has no .lua file yet
+    if (!jobFile) {
+      frag.push(callout("info", "No " + state.mainJob + ".lua file yet",
+        el("div", { class: "htb-btn-row" },
+          el("span", { text: "Only General.lua is shown. Create " + state.mainJob + ".lua to add job-specific keybinds." }),
+          el("button", {
+            type: "button",
+            class: "btn htb-btn-primary",
+            text: "Create " + state.mainJob + ".lua",
+            onclick: async () => {
+              const r = await apiWrite("/api/hotbars/create-job", "POST", { character: char.key, job: state.mainJob });
+              if (!r.ok) {
+                setStatus("warn", "Could not create " + state.mainJob + ".lua: " + ((r.doc && r.doc.error) || r.status));
+                return;
+              }
+              await loadFromServer();
+              setStatus("info", "Created " + state.mainJob + ".lua.");
+            },
+          })
+        )
+      ));
+    }
+
+    // Workspace: Grid (left) + Slot Editor (right)
+    const gridPanel = el("section", { class: "card htb-grid-panel" });
+    for (let b = 1; b <= settings.hotbarCount; b++) {
+      const reserve = state.options.barReserve[String(b)] || "any";
+      const barHead = el("div", { class: "htb-bar-head" },
+        el("span", { class: "htb-bar-num", text: "Bar " + b }),
+        reserve !== "any" ? badge("Reserved: " + (reserve === "general" ? "General" : "Job"), "mute") : null
+      );
+      const slotsRow = el("div", { class: "htb-bar-slots" });
+      for (let s = 1; s <= settings.hotbarLength; s++) {
+        const key = b + ":" + s;
+        const cell = grid.cells.get(key);
+        const isSel = state.selected.env === state.env && state.selected.bar === b && state.selected.slot === s;
+        const slotWarns = warnBySlot.get(key) || [];
+        const cls = ["htb-slot"];
+        if (isSel) cls.push("is-selected");
+        if (cell && cell.active) cls.push("is-filled");
+        if (cell && cell.active && cell.active.dimmed) cls.push("is-dimmed");
+        if (slotWarns.length) cls.push("has-warn");
+
+        const btn = el("button", {
+          type: "button",
+          class: cls.join(" "),
+          "data-bar": String(b),
+          "data-slot": String(s),
+          "aria-label": state.env + " bar " + b + " slot " + s + (cell && cell.active ? (" " + (cell.active.entry.title || cell.active.entry.action)) : " empty"),
+          onclick: () => {
+            state.selected = { env: state.env, bar: b, slot: s };
+            if (cell && cell.active) {
+              state.editLayerFile = cell.active.file;
+              state.editLayerSection = cell.active.section;
+            } else {
+              const resv = state.options.barReserve[String(b)];
+              if (resv === "general" && generalFile) {
+                state.editLayerFile = generalFile.filename;
+                state.editLayerSection = "Root";
+              } else if (jobFile) {
+                state.editLayerFile = jobFile.filename;
+                state.editLayerSection = "Base";
+              } else if (generalFile) {
+                state.editLayerFile = generalFile.filename;
+                state.editLayerSection = "Root";
+              }
+            }
+            renderAll();
+          },
+        });
+
+        btn.append(el("span", { class: "htb-slot-idx", text: String(s) }));
+
+        if (cell && cell.active) {
+          const act = cell.active;
+          const rel = resolveIconRelPath(act.entry, refMaps);
+          const img = el("img", {
+            src: iconUrl(rel),
+            alt: "",
+            class: "htb-slot-img",
+            loading: "lazy",
+          });
+          img.addEventListener("error", () => { img.classList.add("is-missing"); });
+          btn.append(img);
+          btn.append(el("span", { class: "htb-slot-src", text: act.label }));
+          if (act.stack && act.stack.length > 1) {
+            btn.append(el("span", { class: "htb-slot-stack", text: "×" + act.stack.length }));
+          }
+          if (cell.hiddenLayers && cell.hiddenLayers.length > 0) {
+            btn.append(el("span", {
+              class: "htb-slot-override",
+              title: "Overrides " + cell.hiddenLayers.map((h) => h.label).join(", "),
+              text: "▲",
+            }));
+          }
+          btn.append(el("span", { class: "htb-slot-title", text: act.entry.title || act.entry.action || act.entry.type }));
+        } else {
+          btn.append(el("span", { class: "htb-slot-empty", text: "+" }));
+        }
+        slotsRow.append(btn);
+      }
+      gridPanel.append(el("div", { class: "htb-bar" }, barHead, slotsRow));
+    }
+
+    const editorPanel = renderSlotEditor({
+      generalFile,
+      jobFile,
+      settings,
+      selCell,
+      customIcons: doc.customIcons || [],
+      scripts: doc.scripts || [],
+      scriptsExists: Boolean(doc.config && doc.config.scriptsExists),
+      stanceMeta,
+    });
+
+    frag.push(el("div", { class: "htb-workspace" }, gridPanel, editorPanel));
+
+    // Warnings panel
+    const warnCard = el("section", { class: "card htb-warnings-card" },
+      el("div", { class: "card-head" },
+        el("h3", { text: "Warnings (" + warnings.length + ")" }),
+        el("span", { class: "htb-help", text: "Click a slot warning to jump straight to that slot." })
+      )
+    );
+    if (!warnings.length) {
+      warnCard.append(el("p", { class: "htb-help", text: "No warnings found in the active hotbar files." }));
+    } else {
+      const list = el("ul", { class: "htb-warn-list" });
+      for (const w of warnings) {
+        const li = el("li", { class: "htb-warn-item is-" + w.severity },
+          badge(w.severity.toUpperCase(), w.severity === "error" ? "warn" : (w.severity === "warn" ? "warn" : "mute")),
+          el("span", { class: "htb-warn-msg", text: w.message })
+        );
+        if (w.bar != null && w.slot != null && w.bar >= 1 && w.bar <= settings.hotbarCount && w.slot >= 1 && w.slot <= settings.hotbarLength) {
+          li.classList.add("is-clickable");
+          li.addEventListener("click", () => {
+            state.env = w.env || "battle";
+            state.selected = { env: state.env, bar: w.bar, slot: w.slot };
+            if (w.file && state.draftFiles[w.file]) {
+              state.editLayerFile = w.file;
+              state.editLayerSection = w.section || (w.file.toLowerCase() === "general.lua" ? "Root" : "Base");
+            }
+            renderAll();
+          });
+        }
+        list.append(li);
+      }
+      warnCard.append(list);
+    }
+    frag.push(warnCard);
+
+    const modalEl = renderModal();
+    if (modalEl) frag.push(modalEl);
+
+    main.replaceChildren(...frag);
+  }
+
+  function renderSlotEditor({ generalFile, jobFile, settings, selCell, customIcons, scripts, scriptsExists, stanceMeta }) {
+    const { env, bar, slot } = state.selected;
+    const panel = el("aside", { class: "card htb-editor-panel" });
+
+    // Available file+section choices
+    const sectionChoices = [];
+    if (generalFile) sectionChoices.push({ file: generalFile.filename, section: "Root", label: "General.lua · Root" });
+    if (jobFile) {
+      const seen = new Set();
+      const addJobSec = (sec) => {
+        if (!sec || seen.has(sec)) return;
+        seen.add(sec);
+        sectionChoices.push({ file: jobFile.filename, section: sec, label: jobFile.filename + " · " + sec });
+      };
+      addJobSec("Base");
+      if (state.subJob) addJobSec(state.subJob);
+      if (state.stance) addJobSec(state.stance);
+      if (state.weapon) addJobSec(state.weapon);
+      for (const s of jobFile.sections || []) addJobSec(s.name);
+      for (const s of stanceMeta.options) addJobSec(s);
+    }
+
+    const curFileObj = state.draftFiles[state.editLayerFile] || jobFile || generalFile;
+    const curSecName = state.editLayerSection || (curFileObj && curFileObj.isGeneral ? "Root" : "Base");
+    const isReadOnly = Boolean(curFileObj && curFileObj.readOnly);
+
+    const curSecObj = curFileObj && Array.isArray(curFileObj.sections)
+      ? curFileObj.sections.find((s) => s.name === curSecName)
+      : null;
+    const slotStack = slotEntriesInSection(curSecObj, env, bar, slot).map((x) => x.entry);
+    const firstEntry = slotStack[0] || {
+      env,
+      envRaw: env,
+      bar,
+      slot,
+      type: "ma",
+      action: "",
+      target: "me",
+      title: "",
+      icon: "",
+    };
+
+    // Header
+    panel.append(el("div", { class: "htb-ed-head" },
+      el("h3", { text: (env === "battle" ? "Battle" : "Field") + " · Bar " + bar + " · Slot " + slot }),
+      isReadOnly ? badge("Read-only Lua", "warn") : null
+    ));
+
+    // Overridden / hidden layers notice
+    if (selCell && selCell.hiddenLayers && selCell.hiddenLayers.length > 0) {
+      const ovBox = el("div", { class: "htb-ov-box" },
+        el("span", { class: "htb-help", text: "Hidden by override on this slot: " })
+      );
+      for (const hl of selCell.hiddenLayers) {
+        ovBox.append(el("button", {
+          type: "button",
+          class: "btn htb-btn-xs",
+          text: hl.label + " (" + (hl.entry.title || hl.entry.action) + ")",
+          onclick: () => {
+            state.editLayerFile = hl.file;
+            state.editLayerSection = hl.section;
+            renderAll();
+          },
+        }));
+      }
+      panel.append(ovBox);
+    }
+
+    // Section selector
+    const secSelect = el("select", { class: "htb-select", "aria-label": "Target file and section" },
+      sectionChoices.map((ch) => el("option", {
+        value: ch.file + "::" + ch.section,
+        selected: (ch.file === (curFileObj && curFileObj.filename) && ch.section === curSecName) ? "selected" : null,
+        text: ch.label,
+      }))
+    );
+    secSelect.addEventListener("change", () => {
+      const [fn, sn] = secSelect.value.split("::");
+      state.editLayerFile = fn;
+      state.editLayerSection = sn;
+      renderAll();
+    });
+    panel.append(el("label", { class: "htb-field" }, el("span", { text: "Section" }), secSelect));
+
+    // Form inputs for the active entry (or top entry of stack)
+    const typeSel = el("select", { class: "htb-select", "aria-label": "Action type", disabled: isReadOnly ? "disabled" : null },
+      ACTION_TYPES.map((t) => el("option", { value: t, selected: t === firstEntry.type ? "selected" : null, text: t }))
+    );
+    const actionInput = el("input", {
+      type: "text",
+      class: "htb-input",
+      value: firstEntry.action || "",
+      placeholder: "Spell / ability / WS / command",
+      disabled: isReadOnly ? "disabled" : null,
+      "aria-label": "Action or command",
+    });
+    const targetSel = el("select", { class: "htb-select", "aria-label": "Target", disabled: isReadOnly ? "disabled" : null },
+      [...new Set([...TARGET_OPTIONS, firstEntry.target || ""])].map((t) => el("option", {
+        value: t,
+        selected: t === (firstEntry.target || "") ? "selected" : null,
+        text: t || "(blank)",
+      }))
+    );
+    const titleInput = el("input", {
+      type: "text",
+      class: "htb-input",
+      value: firstEntry.title || "",
+      placeholder: "Short button label",
+      disabled: isReadOnly ? "disabled" : null,
+      "aria-label": "Button label",
+    });
+    const iconInput = el("input", {
+      type: "text",
+      class: "htb-input",
+      value: firstEntry.icon || "",
+      placeholder: "(default icon) or custom icon name",
+      disabled: isReadOnly ? "disabled" : null,
+      "aria-label": "Custom icon name",
+    });
+
+    // Simple searchable custom icon list
+    const iconSearch = el("input", {
+      type: "search",
+      class: "htb-input htb-input-sm",
+      value: state.iconFilter,
+      placeholder: "Filter custom icons…",
+      "aria-label": "Filter custom icons",
+    });
+    const iconSelect = el("select", { class: "htb-select htb-select-sm", "aria-label": "Custom icon list", disabled: isReadOnly ? "disabled" : null });
+    const populateIconList = () => {
+      const q = iconSearch.value.trim().toLowerCase();
+      const filtered = q ? customIcons.filter((n) => n.toLowerCase().includes(q)) : customIcons;
+      iconSelect.replaceChildren(
+        el("option", { value: "", text: "(Use default icon — " + filtered.length + " custom icons)" }),
+        ...filtered.slice(0, 200).map((n) => el("option", { value: n, selected: n === iconInput.value ? "selected" : null, text: n }))
+      );
+    };
+    populateIconList();
+    iconSearch.addEventListener("input", () => { state.iconFilter = iconSearch.value; populateIconList(); });
+    iconSelect.addEventListener("change", () => { iconInput.value = iconSelect.value; });
+
+    const addIconBtn = el("button", {
+      type: "button",
+      class: "btn htb-btn-sm",
+      disabled: isReadOnly ? "disabled" : null,
+      text: "+ Add icon",
+      onclick: () => {
+        state.modal = {
+          kind: "addIcon",
+          name: "",
+          pngDataUrl: "",
+          error: "",
+          onAdded: (newName) => {
+            iconInput.value = newName;
+            if (curFileObj && !isReadOnly && slotStack.length > 0) {
+              const updated = deepClone(slotStack);
+              updated[0].icon = newName;
+              replaceSlotStackInSection(curFileObj, curSecName, env, bar, slot, updated);
+            }
+          },
+        };
+        renderAll();
+      },
+    });
+
+    const applyEntry = (overrideFields) => {
+      if (!curFileObj || isReadOnly) return;
+      const updated = slotStack.length ? deepClone(slotStack) : [{ env, envRaw: env, bar, slot, origLine: null }];
+      const next = {
+        ...updated[0],
+        type: overrideFields ? overrideFields.type : typeSel.value,
+        action: overrideFields ? overrideFields.action : actionInput.value.trim(),
+        target: overrideFields ? overrideFields.target : targetSel.value,
+        title: overrideFields ? overrideFields.title : titleInput.value.trim(),
+        icon: overrideFields && overrideFields.icon !== undefined ? overrideFields.icon : iconInput.value.trim(),
+      };
+      if (!next.action) {
+        setStatus("warn", "Action / command cannot be empty.");
+        return;
+      }
+      if (!next.title) next.title = next.action.slice(0, 10);
+      updated[0] = next;
+      // If switched away from ma, keep only single entry
+      const finalStack = next.type === "ma" ? updated : [next];
+      replaceSlotStackInSection(curFileObj, curSecName, env, bar, slot, finalStack);
+      renderAll();
+    };
+
+    panel.append(
+      el("div", { class: "htb-ed-form" },
+        el("div", { class: "htb-ed-row2" },
+          el("label", { class: "htb-field" }, el("span", { text: "Type" }), typeSel),
+          el("label", { class: "htb-field" }, el("span", { text: "Target" }), targetSel)
+        ),
+        el("label", { class: "htb-field" }, el("span", { text: "Action / Command" }), actionInput),
+        el("label", { class: "htb-field" }, el("span", { text: "Label" }), titleInput),
+        el("label", { class: "htb-field" }, el("span", { text: "Icon (custom)" }),
+          el("div", { class: "htb-icon-field-row" }, iconInput, addIconBtn)
+        ),
+        el("div", { class: "htb-icon-picker-mini" }, iconSearch, iconSelect),
+        el("div", { class: "htb-btn-row" },
+          el("button", {
+            type: "button",
+            class: "btn htb-btn-primary",
+            disabled: isReadOnly ? "disabled" : null,
+            text: slotStack.length ? "Update slot" : "Add to slot",
+            onclick: () => applyEntry(null),
+          }),
+          slotStack.length ? el("button", {
+            type: "button",
+            class: "btn",
+            disabled: isReadOnly ? "disabled" : null,
+            text: "Remove",
+            onclick: () => {
+              if (!curFileObj || isReadOnly) return;
+              replaceSlotStackInSection(curFileObj, curSecName, env, bar, slot, []);
+              renderAll();
+            },
+          }) : null
+        )
+      )
+    );
+
+    // Move / Swap controls
+    if (slotStack.length && !isReadOnly) {
+      const mvEnv = el("select", { class: "htb-select htb-select-sm", "aria-label": "Destination environment" },
+        ["battle", "field"].map((e) => el("option", { value: e, selected: e === env ? "selected" : null, text: e }))
+      );
+      const mvBar = el("select", { class: "htb-select htb-select-sm", "aria-label": "Destination bar" },
+        Array.from({ length: settings.hotbarCount }, (_, i) => i + 1).map((n) => el("option", { value: String(n), selected: n === bar ? "selected" : null, text: "Bar " + n }))
+      );
+      const mvSlot = el("select", { class: "htb-select htb-select-sm", "aria-label": "Destination slot" },
+        Array.from({ length: settings.hotbarLength }, (_, i) => i + 1).map((n) => el("option", { value: String(n), selected: n === slot ? "selected" : null, text: "Slot " + n }))
+      );
+      panel.append(el("div", { class: "htb-move-box" },
+        el("span", { class: "htb-subhead", text: "Move or swap slot" }),
+        el("div", { class: "htb-move-row" },
+          mvEnv, mvBar, mvSlot,
+          el("button", { type: "button", class: "btn htb-btn-sm", text: "Move", onclick: () => moveOrSwapSlot(mvEnv.value, Number(mvBar.value), Number(mvSlot.value), false) }),
+          el("button", { type: "button", class: "btn htb-btn-sm", text: "Swap", onclick: () => moveOrSwapSlot(mvEnv.value, Number(mvBar.value), Number(mvSlot.value), true) })
+        )
+      ));
+    }
+
+    // Reorderable Spell Stack (for ma slots)
+    if (slotStack.length > 0 && firstEntry.type === "ma") {
+      const mainId = JOB_ID_BY_CODE[state.mainJob] || 0;
+      const subId = JOB_ID_BY_CODE[state.subJob] || 0;
+      const mainLv = jobLevels[state.mainJob] || 99;
+      const subLv = state.subJob ? (jobLevels[state.subJob] || 0) : 0;
+
+      const stackBox = el("div", { class: "htb-stack-box" },
+        el("span", { class: "htb-subhead", text: "Spell fallback stack (highest tier first)" })
+      );
+      const ul = el("ul", { class: "htb-stack-list" });
+      slotStack.forEach((ent, idx) => {
+        const sp = refMaps.spellByName.get(String(ent.action || "").toLowerCase());
+        const isTrust = sp && sp.type === "Trust";
+        const learned = sp ? learnedSpells.has(Number(sp.id)) : true;
+        const acc = isTrust
+          ? { atLevel: true, minLv: 5 }
+          : (sp ? spellAccess(sp, mainId, mainLv, subId, subLv) : { atLevel: true, minLv: null });
+        const lvText = acc.minLv != null ? ("Lv" + acc.minLv) : "";
+        const li = el("li", { class: "htb-stack-item" },
+          el("span", { class: "htb-stack-name", text: (idx + 1) + ". " + ent.action }),
+          lvText ? badge(lvText, acc.atLevel ? "ok" : "warn") : null,
+          badge(learned ? "Learned" : "Unlearned", learned ? "ok" : "mute"),
+          el("div", { class: "htb-stack-btns" },
+            el("button", {
+              type: "button",
+              class: "btn htb-btn-xs",
+              disabled: (isReadOnly || idx === 0) ? "disabled" : null,
+              text: "↑",
+              "aria-label": "Move tier up",
+              onclick: () => {
+                const next = deepClone(slotStack);
+                const tmp = next[idx - 1];
+                next[idx - 1] = next[idx];
+                next[idx] = tmp;
+                replaceSlotStackInSection(curFileObj, curSecName, env, bar, slot, next);
+                renderAll();
+              },
+            }),
+            el("button", {
+              type: "button",
+              class: "btn htb-btn-xs",
+              disabled: (isReadOnly || idx === slotStack.length - 1) ? "disabled" : null,
+              text: "↓",
+              "aria-label": "Move tier down",
+              onclick: () => {
+                const next = deepClone(slotStack);
+                const tmp = next[idx + 1];
+                next[idx + 1] = next[idx];
+                next[idx] = tmp;
+                replaceSlotStackInSection(curFileObj, curSecName, env, bar, slot, next);
+                renderAll();
+              },
+            }),
+            el("button", {
+              type: "button",
+              class: "btn htb-btn-xs",
+              disabled: isReadOnly ? "disabled" : null,
+              text: "×",
+              "aria-label": "Remove tier",
+              onclick: () => {
+                const next = deepClone(slotStack);
+                next.splice(idx, 1);
+                replaceSlotStackInSection(curFileObj, curSecName, env, bar, slot, next);
+                renderAll();
+              },
+            })
+          )
+        );
+        ul.append(li);
+      });
+      stackBox.append(ul);
+      panel.append(stackBox);
+    }
+
+    // Searchable Picker (Spells, Job Abilities, Weapon Skills, Trusts, Bag Items, Scripts)
+    panel.append(renderPicker({
+      isReadOnly,
+      curFileObj,
+      curSecName,
+      env,
+      bar,
+      slot,
+      slotStack,
+      scripts,
+      scriptsExists,
+      onPick: (picked, addAsTier) => {
+        if (!curFileObj || isReadOnly) return;
+        if (addAsTier && picked.type === "ma" && slotStack.length > 0 && slotStack[0].type === "ma") {
+          const next = deepClone(slotStack);
+          next.push({
+            origLine: null,
+            env,
+            envRaw: env,
+            bar,
+            slot,
+            type: "ma",
+            action: picked.action,
+            target: picked.target,
+            title: picked.title,
+            icon: picked.icon || "",
+          });
+          replaceSlotStackInSection(curFileObj, curSecName, env, bar, slot, next);
+          renderAll();
+        } else {
+          applyEntry(picked);
+        }
+      },
+    }));
+
+    return panel;
+  }
+
+  function renderPicker({ isReadOnly, slotStack, scripts, scriptsExists, onPick }) {
+    const tabs = [
+      ["spells", "Spells"],
+      ["ja", "Abilities"],
+      ["ws", "WS"],
+      ["trusts", "Trusts"],
+      ["items", "Items"],
+      ["scripts", "Scripts"],
+    ];
+    const mainId = JOB_ID_BY_CODE[state.mainJob] || 0;
+    const subId = JOB_ID_BY_CODE[state.subJob] || 0;
+    const mainLv = jobLevels[state.mainJob] || 99;
+    const subLv = state.subJob ? (jobLevels[state.subJob] || 0) : 0;
+
+    const tabBar = el("div", { class: "htb-picker-tabs", role: "tablist" },
+      tabs.map(([id, label]) => el("button", {
+        type: "button",
+        role: "tab",
+        class: "seg-btn htb-btn-xs",
+        "aria-pressed": state.pickerTab === id ? "true" : "false",
+        text: label,
+        onclick: () => { state.pickerTab = id; renderAll(); },
+      }))
+    );
+
+    const searchInput = el("input", {
+      type: "search",
+      class: "htb-input htb-input-sm",
+      value: state.pickerQuery,
+      placeholder: "Search " + (tabs.find((t) => t[0] === state.pickerTab)?.[1] || "") + "…",
+      "aria-label": "Search picker",
+    });
+
+    const listEl = el("ul", { class: "htb-picker-list" });
+    const canAddTier = slotStack.length > 0 && slotStack[0].type === "ma";
+
+    const fillList = () => {
+      const q = searchInput.value.trim().toLowerCase();
+      const rows = [];
+
+      if (state.pickerTab === "spells") {
+        for (const sp of refSpells.records || []) {
+          if (!sp || !sp.en || sp.type === "Trust") continue;
+          const acc = spellAccess(sp, mainId, mainLv, subId, subLv);
+          if (!acc.canJob) continue;
+          const learned = learnedSpells.has(Number(sp.id));
+          if (!state.options.includeUnlearned && !learned) continue;
+          if (q && !sp.en.toLowerCase().includes(q)) continue;
+          rows.push({
+            label: sp.en,
+            meta: "Lv" + acc.minLv + (learned ? "" : " · unlearned") + (acc.atLevel ? "" : " · above lv"),
+            dim: !learned || !acc.atLevel,
+            pick: { type: "ma", action: sp.en, target: defaultTargetForSpell(sp), title: sp.en.slice(0, 10), icon: "" },
+          });
+        }
+        rows.sort((a, b) => a.label.localeCompare(b.label));
+      } else if (state.pickerTab === "ja") {
+        for (const ja of refJa.records || []) {
+          if (!ja || !ja.en) continue;
+          const acc = jaAccess(ja, mainId, mainLv, subId, subLv);
+          if (!acc.canJob) continue;
+          if (q && !ja.en.toLowerCase().includes(q)) continue;
+          const learned = learnedAbilities.has(Number(ja.id));
+          rows.push({
+            label: ja.en,
+            meta: "Lv" + acc.level + (acc.mainOnly ? " · main" : "") + (acc.atLevel ? "" : " · above lv"),
+            dim: !learned && !acc.atLevel,
+            pick: { type: "ja", action: ja.en, target: "me", title: ja.en.slice(0, 10), icon: "" },
+          });
+        }
+        rows.sort((a, b) => a.label.localeCompare(b.label));
+      } else if (state.pickerTab === "ws") {
+        for (const ws of refWs.records || []) {
+          if (!ws || !ws.en) continue;
+          const learned = learnedWs.has(Number(ws.id));
+          if (!state.options.includeUnlearned && learnedWs.size > 0 && !learned) continue;
+          if (q && !ws.en.toLowerCase().includes(q)) continue;
+          rows.push({
+            label: ws.en,
+            meta: learned ? "Learned" : "Unlearned",
+            dim: !learned,
+            pick: { type: "ws", action: ws.en, target: "t", title: ws.en.slice(0, 10), icon: "" },
+          });
+        }
+        rows.sort((a, b) => a.label.localeCompare(b.label));
+      } else if (state.pickerTab === "trusts") {
+        for (const tr of refTrusts.records || []) {
+          if (!tr || !tr.en) continue;
+          const learned = learnedSpells.has(Number(tr.id));
+          if (!state.options.includeUnlearned && !learned) continue;
+          if (q && !tr.en.toLowerCase().includes(q)) continue;
+          rows.push({
+            label: tr.en,
+            meta: learned ? "Learned" : "Unlearned",
+            dim: !learned,
+            pick: { type: "ma", action: tr.en, target: "me", title: tr.en.slice(0, 10), icon: "" },
+          });
+        }
+        rows.sort((a, b) => a.label.localeCompare(b.label));
+      } else if (state.pickerTab === "items") {
+        for (const it of bagItems) {
+          if (q && !it.name.toLowerCase().includes(q)) continue;
+          const isTool = /^(pickaxe|hatchet|sickle)$/i.test(it.name);
+          rows.push({
+            label: it.name,
+            meta: "×" + it.count + " · " + it.bags.join(", "),
+            dim: false,
+            pick: {
+              type: "input",
+              action: formatItemCommand(it.name, isTool ? "t" : "me"),
+              target: "",
+              title: it.name.slice(0, 10),
+              icon: "item",
+            },
+          });
+        }
+      } else if (state.pickerTab === "scripts") {
+        if (!scriptsExists) {
+          listEl.replaceChildren(el("li", { class: "htb-picker-empty", text: "Configure scriptsDir under Folders to browse .txt scripts." }));
+          return;
+        }
+        for (const sc of scripts) {
+          if (q && !sc.toLowerCase().includes(q)) continue;
+          rows.push({
+            label: sc,
+            meta: "Windower script",
+            dim: false,
+            pick: {
+              type: "macro",
+              action: "exec " + sc,
+              target: "",
+              title: sc.replace(/\.txt$/i, "").slice(0, 10),
+              icon: "",
+            },
+          });
+        }
+      }
+
+      if (!rows.length) {
+        listEl.replaceChildren(el("li", { class: "htb-picker-empty", text: "No matching items." }));
+        return;
+      }
+
+      const nodes = rows.slice(0, 80).map((row) => {
+        const li = el("li", { class: "htb-picker-row" + (row.dim ? " is-dim" : "") },
+          el("div", { class: "htb-picker-info" },
+            el("span", { class: "htb-picker-name", text: row.label }),
+            el("span", { class: "htb-picker-meta", text: row.meta })
+          ),
+          el("div", { class: "htb-picker-acts" },
+            el("button", {
+              type: "button",
+              class: "btn htb-btn-xs",
+              disabled: isReadOnly ? "disabled" : null,
+              text: "Set",
+              onclick: () => onPick(row.pick, false),
+            }),
+            (canAddTier && row.pick.type === "ma")
+              ? el("button", {
+                  type: "button",
+                  class: "btn htb-btn-xs",
+                  disabled: isReadOnly ? "disabled" : null,
+                  text: "+Tier",
+                  onclick: () => onPick(row.pick, true),
+                })
+              : null
+          )
+        );
+        return li;
+      });
+      listEl.replaceChildren(...nodes);
+    };
+
+    fillList();
+    searchInput.addEventListener("input", () => { state.pickerQuery = searchInput.value; fillList(); });
+
+    return el("div", { class: "htb-picker-box" },
+      el("span", { class: "htb-subhead", text: "Quick picker (" + state.mainJob + (state.subJob ? "/" + state.subJob : "") + ")" }),
+      tabBar,
+      searchInput,
+      listEl
+    );
+  }
+
+  try {
+    await loadFromServer();
+  } catch (e) {
+    main.append(callout("warn", "Could not load hotbars", String(e && e.message ? e.message : e)));
+  }
+});

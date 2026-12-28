@@ -18,6 +18,19 @@
    "ref": "Windower4/res/job_abilities.lua",
    "fileSha256": "2766cebfc7d4d8986d9d1d3b3c80278bfc0d6dfb5f42feb292e4b504ed3b71a9",
    "retrievedAt": "2026-01-01"
+  },
+  {
+   "id": "landsandboat-abilities",
+   "kind": "sql-snapshot",
+   "ref": "LandSandBoat/server sql/abilities.sql @ e98ccd3874d76687db7708279a88e06ceaabcf17",
+   "fileSha256": "a96f66104561bd55d706392a7620750b7e589f63db9850a655a321f5a412dcba",
+   "retrievedAt": "2026-12-28"
+  },
+  {
+   "id": "bg-wiki:Hover_Shot",
+   "kind": "bg-wiki",
+   "ref": "https://www.bg-wiki.com/ffxi/Hover_Shot",
+   "retrievedAt": "2026-12-28"
   }
  ],
  "keyField": "id",
@@ -26,3757 +39,6333 @@
    "id": 16,
    "en": "Mighty Strikes",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 1,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 17,
    "en": "Hundred Fists",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 2,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 18,
    "en": "Benediction",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 3,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 19,
    "en": "Manafont",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 4,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 20,
    "en": "Chainspell",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 5,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 21,
    "en": "Perfect Dodge",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 6,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 22,
    "en": "Invincible",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 7,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 23,
    "en": "Blood Weapon",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 8,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 24,
    "en": "Familiar",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 9,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 25,
    "en": "Soul Voice",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 10,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 26,
    "en": "Eagle Eye Shot",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 11,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 27,
    "en": "Meikyo Shisui",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 12,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 28,
    "en": "Mijin Gakure",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 13,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 29,
    "en": "Spirit Surge",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 14,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 30,
    "en": "Astral Flow",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 15,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 31,
    "en": "Berserk",
    "type": "JobAbility",
-   "recast_id": 1
+   "recast_id": 1,
+   "job_id": 1,
+   "level": 15,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 32,
    "en": "Warcry",
    "type": "JobAbility",
-   "recast_id": 2
+   "recast_id": 2,
+   "job_id": 1,
+   "level": 35,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 33,
    "en": "Defender",
    "type": "JobAbility",
-   "recast_id": 3
+   "recast_id": 3,
+   "job_id": 1,
+   "level": 25,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 34,
    "en": "Aggressor",
    "type": "JobAbility",
-   "recast_id": 4
+   "recast_id": 4,
+   "job_id": 1,
+   "level": 45,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 35,
    "en": "Provoke",
    "type": "JobAbility",
-   "recast_id": 5
+   "recast_id": 5,
+   "job_id": 1,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 36,
    "en": "Focus",
    "type": "JobAbility",
-   "recast_id": 13
+   "recast_id": 13,
+   "job_id": 2,
+   "level": 25,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 37,
    "en": "Dodge",
    "type": "JobAbility",
-   "recast_id": 14
+   "recast_id": 14,
+   "job_id": 2,
+   "level": 15,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 38,
    "en": "Chakra",
    "type": "JobAbility",
-   "recast_id": 15
+   "recast_id": 15,
+   "job_id": 2,
+   "level": 35,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 39,
    "en": "Boost",
    "type": "JobAbility",
-   "recast_id": 16
+   "recast_id": 16,
+   "job_id": 2,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 40,
    "en": "Counterstance",
    "type": "JobAbility",
-   "recast_id": 17
+   "recast_id": 17,
+   "job_id": 2,
+   "level": 45,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 41,
    "en": "Steal",
    "type": "JobAbility",
-   "recast_id": 60
+   "recast_id": 60,
+   "job_id": 6,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 42,
    "en": "Flee",
    "type": "JobAbility",
-   "recast_id": 62
+   "recast_id": 62,
+   "job_id": 6,
+   "level": 25,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 43,
    "en": "Hide",
    "type": "JobAbility",
-   "recast_id": 63
+   "recast_id": 63,
+   "job_id": 6,
+   "level": 45,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 44,
    "en": "Sneak Attack",
    "type": "JobAbility",
-   "recast_id": 64
+   "recast_id": 64,
+   "job_id": 6,
+   "level": 15,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 45,
    "en": "Mug",
    "type": "JobAbility",
-   "recast_id": 65
+   "recast_id": 65,
+   "job_id": 6,
+   "level": 35,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 46,
    "en": "Shield Bash",
    "type": "JobAbility",
-   "recast_id": 73
+   "recast_id": 73,
+   "job_id": 7,
+   "level": 15,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 47,
    "en": "Holy Circle",
    "type": "JobAbility",
-   "recast_id": 74
+   "recast_id": 74,
+   "job_id": 7,
+   "level": 5,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 48,
    "en": "Sentinel",
    "type": "JobAbility",
-   "recast_id": 75
+   "recast_id": 75,
+   "job_id": 7,
+   "level": 30,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 49,
    "en": "Souleater",
    "type": "JobAbility",
-   "recast_id": 85
+   "recast_id": 85,
+   "job_id": 8,
+   "level": 30,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 50,
    "en": "Arcane Circle",
    "type": "JobAbility",
-   "recast_id": 86
+   "recast_id": 86,
+   "job_id": 8,
+   "level": 5,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 51,
    "en": "Last Resort",
    "type": "JobAbility",
-   "recast_id": 87
+   "recast_id": 87,
+   "job_id": 8,
+   "level": 15,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 52,
    "en": "Charm",
    "type": "JobAbility",
-   "recast_id": 97
+   "recast_id": 97,
+   "job_id": 9,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 53,
    "en": "Gauge",
    "type": "JobAbility",
-   "recast_id": 98
+   "recast_id": 98,
+   "job_id": 9,
+   "level": 10,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 54,
    "en": "Tame",
    "type": "JobAbility",
-   "recast_id": 99
+   "recast_id": 99,
+   "job_id": 9,
+   "level": 30,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 55,
    "en": "Pet commands",
    "type": "JobAbility",
-   "recast_id": 255
+   "recast_id": 255,
+   "job_id": 9,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 56,
    "en": "Scavenge",
    "type": "JobAbility",
-   "recast_id": 121
+   "recast_id": 121,
+   "job_id": 11,
+   "level": 10,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 57,
    "en": "Shadowbind",
    "type": "JobAbility",
-   "recast_id": 122
+   "recast_id": 122,
+   "job_id": 11,
+   "level": 40,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 58,
    "en": "Camouflage",
    "type": "JobAbility",
-   "recast_id": 123
+   "recast_id": 123,
+   "job_id": 11,
+   "level": 20,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 59,
    "en": "Sharpshot",
    "type": "JobAbility",
-   "recast_id": 124
+   "recast_id": 124,
+   "job_id": 11,
+   "level": 1,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 60,
    "en": "Barrage",
    "type": "JobAbility",
-   "recast_id": 125
+   "recast_id": 125,
+   "job_id": 11,
+   "level": 30,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 61,
    "en": "Call Wyvern",
    "type": "JobAbility",
-   "recast_id": 163
+   "recast_id": 163,
+   "job_id": 14,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 62,
    "en": "Third Eye",
    "type": "JobAbility",
-   "recast_id": 133
+   "recast_id": 133,
+   "job_id": 12,
+   "level": 15,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 63,
    "en": "Meditate",
    "type": "JobAbility",
-   "recast_id": 134
+   "recast_id": 134,
+   "job_id": 12,
+   "level": 30,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 64,
    "en": "Warding Circle",
    "type": "JobAbility",
-   "recast_id": 135
+   "recast_id": 135,
+   "job_id": 12,
+   "level": 5,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 65,
    "en": "Ancient Circle",
    "type": "JobAbility",
-   "recast_id": 157
+   "recast_id": 157,
+   "job_id": 14,
+   "level": 5,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 66,
    "en": "Jump",
    "type": "JobAbility",
-   "recast_id": 158
+   "recast_id": 158,
+   "job_id": 14,
+   "level": 10,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 67,
    "en": "High Jump",
    "type": "JobAbility",
-   "recast_id": 159
+   "recast_id": 159,
+   "job_id": 14,
+   "level": 35,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 68,
    "en": "Super Jump",
    "type": "JobAbility",
-   "recast_id": 160
+   "recast_id": 160,
+   "job_id": 14,
+   "level": 50,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 69,
    "en": "Fight",
    "type": "PetCommand",
-   "recast_id": 100
+   "recast_id": 100,
+   "job_id": 9,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 70,
    "en": "Heel",
    "type": "PetCommand",
-   "recast_id": 101
+   "recast_id": 101,
+   "job_id": 9,
+   "level": 10,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 71,
    "en": "Leave",
    "type": "PetCommand",
-   "recast_id": 101
+   "recast_id": 101,
+   "job_id": 9,
+   "level": 35,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 72,
    "en": "Sic",
    "type": "PetCommand",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 73,
    "en": "Stay",
    "type": "PetCommand",
-   "recast_id": 101
+   "recast_id": 101,
+   "job_id": 9,
+   "level": 15,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 74,
    "en": "Divine Seal",
    "type": "JobAbility",
-   "recast_id": 26
+   "recast_id": 26,
+   "job_id": 3,
+   "level": 15,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 75,
    "en": "Elemental Seal",
    "type": "JobAbility",
-   "recast_id": 38
+   "recast_id": 38,
+   "job_id": 4,
+   "level": 15,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 76,
    "en": "Trick Attack",
    "type": "JobAbility",
-   "recast_id": 66
+   "recast_id": 66,
+   "job_id": 6,
+   "level": 30,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 77,
    "en": "Weapon Bash",
    "type": "JobAbility",
-   "recast_id": 88
+   "recast_id": 88,
+   "job_id": 8,
+   "level": 20,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 78,
    "en": "Reward",
    "type": "JobAbility",
-   "recast_id": 103
+   "recast_id": 103,
+   "job_id": 9,
+   "level": 12,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 79,
    "en": "Cover",
    "type": "JobAbility",
-   "recast_id": 76
+   "recast_id": 76,
+   "job_id": 7,
+   "level": 35,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 80,
    "en": "Spirit Link",
    "type": "JobAbility",
-   "recast_id": 162
+   "recast_id": 162,
+   "job_id": 14,
+   "level": 25,
+   "main_only": true,
+   "merit": true
   },
   {
    "id": 81,
    "en": "Enrage",
    "type": "JobAbility",
-   "recast_id": 6
+   "recast_id": 6,
+   "job_id": null,
+   "level": null,
+   "main_only": false,
+   "merit": false,
+   "unconfirmed": [
+    "job_id",
+    "level"
+   ]
   },
   {
    "id": 82,
    "en": "Chi Blast",
    "type": "JobAbility",
-   "recast_id": 18
+   "recast_id": 18,
+   "job_id": 2,
+   "level": 41,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 83,
    "en": "Convert",
    "type": "JobAbility",
-   "recast_id": 49
+   "recast_id": 49,
+   "job_id": 5,
+   "level": 40,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 84,
    "en": "Accomplice",
    "type": "JobAbility",
-   "recast_id": 69
+   "recast_id": 69,
+   "job_id": 6,
+   "level": 65,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 85,
    "en": "Call Beast",
    "type": "JobAbility",
-   "recast_id": 104
+   "recast_id": 104,
+   "job_id": 9,
+   "level": 23,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 86,
    "en": "Unlimited Shot",
    "type": "JobAbility",
-   "recast_id": 126
+   "recast_id": 126,
+   "job_id": 11,
+   "level": 51,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 87,
    "en": "Dismiss",
    "type": "PetCommand",
-   "recast_id": 161
+   "recast_id": 161,
+   "job_id": 14,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 88,
    "en": "Assault",
    "type": "PetCommand",
-   "recast_id": 170
+   "recast_id": 170,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 89,
    "en": "Retreat",
    "type": "PetCommand",
-   "recast_id": 171
+   "recast_id": 171,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 90,
    "en": "Release",
    "type": "PetCommand",
-   "recast_id": 172
+   "recast_id": 172,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 91,
    "en": "Blood Pact: Rage",
    "type": "PetCommand",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 92,
    "en": "Rampart",
    "type": "JobAbility",
-   "recast_id": 77
+   "recast_id": 77,
+   "job_id": 7,
+   "level": 62,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 93,
    "en": "Azure Lore",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 16,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 94,
    "en": "Chain Affinity",
    "type": "JobAbility",
-   "recast_id": 181
+   "recast_id": 181,
+   "job_id": 16,
+   "level": 40,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 95,
    "en": "Burst Affinity",
    "type": "JobAbility",
-   "recast_id": 182
+   "recast_id": 182,
+   "job_id": 16,
+   "level": 25,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 96,
    "en": "Wild Card",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 17,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 97,
    "en": "Phantom Roll",
    "type": "JobAbility",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 5,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 98,
    "en": "Fighter's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 49,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 99,
    "en": "Monk's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 31,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 100,
    "en": "Healer's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 20,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 101,
    "en": "Wizard's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 58,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 102,
    "en": "Warlock's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 46,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 103,
    "en": "Rogue's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 43,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 104,
    "en": "Gallant's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 55,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 105,
    "en": "Chaos Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 14,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 106,
    "en": "Beast Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 34,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 107,
    "en": "Choral Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 26,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 108,
    "en": "Hunter's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 11,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 109,
    "en": "Samurai Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 37,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 110,
    "en": "Ninja Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 8,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 111,
    "en": "Drachen Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 23,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 112,
    "en": "Evoker's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 40,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 113,
    "en": "Magus's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 17,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 114,
    "en": "Corsair's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 115,
    "en": "Puppet Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 52,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 116,
    "en": "Dancer's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 61,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 117,
    "en": "Scholar's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 64,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 118,
    "en": "Bolter's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 76,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 119,
    "en": "Caster's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 79,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 120,
    "en": "Courser's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 81,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 121,
    "en": "Blitzer's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 83,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 122,
    "en": "Tactician's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 86,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 123,
    "en": "Double-Up",
    "type": "JobAbility",
-   "recast_id": 194
+   "recast_id": 194,
+   "job_id": 17,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 124,
    "en": "Quick Draw",
    "type": "JobAbility",
-   "recast_id": 199
+   "recast_id": 199,
+   "job_id": 17,
+   "level": 40,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 125,
    "en": "Fire Shot",
    "type": "CorsairShot",
-   "recast_id": 195
+   "recast_id": 195,
+   "job_id": 17,
+   "level": 40,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 126,
    "en": "Ice Shot",
    "type": "CorsairShot",
-   "recast_id": 195
+   "recast_id": 195,
+   "job_id": 17,
+   "level": 40,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 127,
    "en": "Wind Shot",
    "type": "CorsairShot",
-   "recast_id": 195
+   "recast_id": 195,
+   "job_id": 17,
+   "level": 40,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 128,
    "en": "Earth Shot",
    "type": "CorsairShot",
-   "recast_id": 195
+   "recast_id": 195,
+   "job_id": 17,
+   "level": 40,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 129,
    "en": "Thunder Shot",
    "type": "CorsairShot",
-   "recast_id": 195
+   "recast_id": 195,
+   "job_id": 17,
+   "level": 40,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 130,
    "en": "Water Shot",
    "type": "CorsairShot",
-   "recast_id": 195
+   "recast_id": 195,
+   "job_id": 17,
+   "level": 40,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 131,
    "en": "Light Shot",
    "type": "CorsairShot",
-   "recast_id": 195
+   "recast_id": 195,
+   "job_id": 17,
+   "level": 40,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 132,
    "en": "Dark Shot",
    "type": "CorsairShot",
-   "recast_id": 195
+   "recast_id": 195,
+   "job_id": 17,
+   "level": 40,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 133,
    "en": "Random Deal",
    "type": "JobAbility",
-   "recast_id": 196
+   "recast_id": 196,
+   "job_id": 17,
+   "level": 50,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 135,
    "en": "Overdrive",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 18,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 136,
    "en": "Activate",
    "type": "JobAbility",
-   "recast_id": 205
+   "recast_id": 205,
+   "job_id": 18,
+   "level": 1,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 137,
    "en": "Repair",
    "type": "JobAbility",
-   "recast_id": 206
+   "recast_id": 206,
+   "job_id": 18,
+   "level": 15,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 138,
    "en": "Deploy",
    "type": "PetCommand",
-   "recast_id": 207
+   "recast_id": 207,
+   "job_id": 18,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 139,
    "en": "Deactivate",
    "type": "PetCommand",
-   "recast_id": 208
+   "recast_id": 208,
+   "job_id": 18,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 140,
    "en": "Retrieve",
    "type": "PetCommand",
-   "recast_id": 209
+   "recast_id": 209,
+   "job_id": 18,
+   "level": 10,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 141,
    "en": "Fire Maneuver",
    "type": "PetCommand",
-   "recast_id": 210
+   "recast_id": 210,
+   "job_id": 18,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 142,
    "en": "Ice Maneuver",
    "type": "PetCommand",
-   "recast_id": 210
+   "recast_id": 210,
+   "job_id": 18,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 143,
    "en": "Wind Maneuver",
    "type": "PetCommand",
-   "recast_id": 210
+   "recast_id": 210,
+   "job_id": 18,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 144,
    "en": "Earth Maneuver",
    "type": "PetCommand",
-   "recast_id": 210
+   "recast_id": 210,
+   "job_id": 18,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 145,
    "en": "Thunder Maneuver",
    "type": "PetCommand",
-   "recast_id": 210
+   "recast_id": 210,
+   "job_id": 18,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 146,
    "en": "Water Maneuver",
    "type": "PetCommand",
-   "recast_id": 210
+   "recast_id": 210,
+   "job_id": 18,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 147,
    "en": "Light Maneuver",
    "type": "PetCommand",
-   "recast_id": 210
+   "recast_id": 210,
+   "job_id": 18,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 148,
    "en": "Dark Maneuver",
    "type": "PetCommand",
-   "recast_id": 210
+   "recast_id": 210,
+   "job_id": 18,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 149,
    "en": "Warrior's Charge",
    "type": "JobAbility",
-   "recast_id": 6
+   "recast_id": 6,
+   "job_id": 1,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 150,
    "en": "Tomahawk",
    "type": "JobAbility",
-   "recast_id": 7
+   "recast_id": 7,
+   "job_id": 1,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 151,
    "en": "Mantra",
    "type": "JobAbility",
-   "recast_id": 19
+   "recast_id": 19,
+   "job_id": 2,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 152,
    "en": "Formless Strikes",
    "type": "JobAbility",
-   "recast_id": 20
+   "recast_id": 20,
+   "job_id": 2,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 153,
    "en": "Martyr",
    "type": "JobAbility",
-   "recast_id": 27
+   "recast_id": 27,
+   "job_id": 3,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 154,
    "en": "Devotion",
    "type": "JobAbility",
-   "recast_id": 28
+   "recast_id": 28,
+   "job_id": 3,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 155,
    "en": "Assassin's Charge",
    "type": "JobAbility",
-   "recast_id": 67
+   "recast_id": 67,
+   "job_id": 6,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 156,
    "en": "Feint",
    "type": "JobAbility",
-   "recast_id": 68
+   "recast_id": 68,
+   "job_id": 6,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 157,
    "en": "Fealty",
    "type": "JobAbility",
-   "recast_id": 78
+   "recast_id": 78,
+   "job_id": 7,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 158,
    "en": "Chivalry",
    "type": "JobAbility",
-   "recast_id": 79
+   "recast_id": 79,
+   "job_id": 7,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 159,
    "en": "Dark Seal",
    "type": "JobAbility",
-   "recast_id": 89
+   "recast_id": 89,
+   "job_id": 8,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 160,
    "en": "Diabolic Eye",
    "type": "JobAbility",
-   "recast_id": 90
+   "recast_id": 90,
+   "job_id": 8,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 161,
    "en": "Feral Howl",
    "type": "JobAbility",
-   "recast_id": 105
+   "recast_id": 105,
+   "job_id": 9,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 162,
    "en": "Killer Instinct",
    "type": "JobAbility",
-   "recast_id": 106
+   "recast_id": 106,
+   "job_id": 9,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 163,
    "en": "Nightingale",
    "type": "JobAbility",
-   "recast_id": 109
+   "recast_id": 109,
+   "job_id": 10,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 164,
    "en": "Troubadour",
    "type": "JobAbility",
-   "recast_id": 110
+   "recast_id": 110,
+   "job_id": 10,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 165,
    "en": "Stealth Shot",
    "type": "JobAbility",
-   "recast_id": 127
+   "recast_id": 127,
+   "job_id": 11,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 166,
    "en": "Flashy Shot",
    "type": "JobAbility",
-   "recast_id": 128
+   "recast_id": 128,
+   "job_id": 11,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 167,
    "en": "Shikikoyo",
    "type": "JobAbility",
-   "recast_id": 136
+   "recast_id": 136,
+   "job_id": 12,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 168,
    "en": "Blade Bash",
    "type": "JobAbility",
-   "recast_id": 137
+   "recast_id": 137,
+   "job_id": 12,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 169,
    "en": "Deep Breathing",
    "type": "JobAbility",
-   "recast_id": 164
+   "recast_id": 164,
+   "job_id": 14,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 170,
    "en": "Angon",
    "type": "JobAbility",
-   "recast_id": 165
+   "recast_id": 165,
+   "job_id": 14,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 171,
    "en": "Sange",
    "type": "JobAbility",
-   "recast_id": 145
+   "recast_id": 145,
+   "job_id": 13,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 172,
    "en": "Blood Pact: Ward",
    "type": "PetCommand",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 173,
    "en": "Hasso",
    "type": "JobAbility",
-   "recast_id": 138
+   "recast_id": 138,
+   "job_id": 12,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 174,
    "en": "Seigan",
    "type": "JobAbility",
-   "recast_id": 139
+   "recast_id": 139,
+   "job_id": 12,
+   "level": 35,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 175,
    "en": "Convergence",
    "type": "JobAbility",
-   "recast_id": 183
+   "recast_id": 183,
+   "job_id": 16,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 176,
    "en": "Diffusion",
    "type": "JobAbility",
-   "recast_id": 184
+   "recast_id": 184,
+   "job_id": 16,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 177,
    "en": "Snake Eye",
    "type": "JobAbility",
-   "recast_id": 197
+   "recast_id": 197,
+   "job_id": 17,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 178,
    "en": "Fold",
    "type": "JobAbility",
-   "recast_id": 198
+   "recast_id": 198,
+   "job_id": 17,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 179,
    "en": "Role Reversal",
    "type": "JobAbility",
-   "recast_id": 211
+   "recast_id": 211,
+   "job_id": 18,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 180,
    "en": "Ventriloquy",
    "type": "JobAbility",
-   "recast_id": 212
+   "recast_id": 212,
+   "job_id": 18,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 181,
    "en": "Trance",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 19,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 182,
    "en": "Sambas",
    "type": "JobAbility",
-   "recast_id": 216
+   "recast_id": 216,
+   "job_id": 19,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 183,
    "en": "Waltzes",
    "type": "JobAbility",
-   "recast_id": 227
+   "recast_id": 227,
+   "job_id": 19,
+   "level": 15,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 184,
    "en": "Drain Samba",
    "type": "Samba",
-   "recast_id": 216
+   "recast_id": 216,
+   "job_id": 19,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 185,
    "en": "Drain Samba II",
    "type": "Samba",
-   "recast_id": 216
+   "recast_id": 216,
+   "job_id": 19,
+   "level": 35,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 186,
    "en": "Drain Samba III",
    "type": "Samba",
-   "recast_id": 216
+   "recast_id": 216,
+   "job_id": 19,
+   "level": 65,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 187,
    "en": "Aspir Samba",
    "type": "Samba",
-   "recast_id": 216
+   "recast_id": 216,
+   "job_id": 19,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 188,
    "en": "Aspir Samba II",
    "type": "Samba",
-   "recast_id": 216
+   "recast_id": 216,
+   "job_id": 19,
+   "level": 60,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 189,
    "en": "Haste Samba",
    "type": "Samba",
-   "recast_id": 216
+   "recast_id": 216,
+   "job_id": 19,
+   "level": 45,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 190,
    "en": "Curing Waltz",
    "type": "Waltz",
-   "recast_id": 217
+   "recast_id": 217,
+   "job_id": 19,
+   "level": 15,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 191,
    "en": "Curing Waltz II",
    "type": "Waltz",
-   "recast_id": 186
+   "recast_id": 186,
+   "job_id": 19,
+   "level": 30,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 192,
    "en": "Curing Waltz III",
    "type": "Waltz",
-   "recast_id": 187
+   "recast_id": 187,
+   "job_id": 19,
+   "level": 45,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 193,
    "en": "Curing Waltz IV",
    "type": "Waltz",
-   "recast_id": 188
+   "recast_id": 188,
+   "job_id": 19,
+   "level": 70,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 194,
    "en": "Healing Waltz",
    "type": "Waltz",
-   "recast_id": 215
+   "recast_id": 215,
+   "job_id": 19,
+   "level": 35,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 195,
    "en": "Divine Waltz",
    "type": "Waltz",
-   "recast_id": 225
+   "recast_id": 225,
+   "job_id": 19,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 196,
    "en": "Spectral Jig",
    "type": "Jig",
-   "recast_id": 218
+   "recast_id": 218,
+   "job_id": 19,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 197,
    "en": "Chocobo Jig",
    "type": "Jig",
-   "recast_id": 218
+   "recast_id": 218,
+   "job_id": 19,
+   "level": 55,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 198,
    "en": "Jigs",
    "type": "JobAbility",
-   "recast_id": 218
+   "recast_id": 218,
+   "job_id": 19,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 199,
    "en": "Steps",
    "type": "JobAbility",
-   "recast_id": 220
+   "recast_id": 220,
+   "job_id": 19,
+   "level": 20,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 200,
    "en": "Flourishes I",
    "type": "JobAbility",
-   "recast_id": 221
+   "recast_id": 221,
+   "job_id": 19,
+   "level": 20,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 201,
    "en": "Quickstep",
    "type": "Step",
-   "recast_id": 220
+   "recast_id": 220,
+   "job_id": 19,
+   "level": 20,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 202,
    "en": "Box Step",
    "type": "Step",
-   "recast_id": 220
+   "recast_id": 220,
+   "job_id": 19,
+   "level": 30,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 203,
    "en": "Stutter Step",
    "type": "Step",
-   "recast_id": 220
+   "recast_id": 220,
+   "job_id": 19,
+   "level": 40,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 204,
    "en": "Animated Flourish",
    "type": "Flourish1",
-   "recast_id": 221
+   "recast_id": 221,
+   "job_id": 19,
+   "level": 20,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 205,
    "en": "Desperate Flourish",
    "type": "Flourish1",
-   "recast_id": 221
+   "recast_id": 221,
+   "job_id": 19,
+   "level": 30,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 206,
    "en": "Reverse Flourish",
    "type": "Flourish2",
-   "recast_id": 222
+   "recast_id": 222,
+   "job_id": 19,
+   "level": 40,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 207,
    "en": "Violent Flourish",
    "type": "Flourish1",
-   "recast_id": 221
+   "recast_id": 221,
+   "job_id": 19,
+   "level": 45,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 208,
    "en": "Building Flourish",
    "type": "Flourish2",
-   "recast_id": 222
+   "recast_id": 222,
+   "job_id": 19,
+   "level": 50,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 209,
    "en": "Wild Flourish",
    "type": "Flourish2",
-   "recast_id": 222
+   "recast_id": 222,
+   "job_id": 19,
+   "level": 60,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 210,
    "en": "Tabula Rasa",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 20,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 211,
    "en": "Light Arts",
    "type": "JobAbility",
-   "recast_id": 228
+   "recast_id": 228,
+   "job_id": 20,
+   "level": 10,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 212,
    "en": "Dark Arts",
    "type": "JobAbility",
-   "recast_id": 232
+   "recast_id": 232,
+   "job_id": 20,
+   "level": 10,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 213,
    "en": "Flourishes II",
    "type": "JobAbility",
-   "recast_id": 222
+   "recast_id": 222,
+   "job_id": 19,
+   "level": 40,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 214,
    "en": "Modus Veritas",
    "type": "JobAbility",
-   "recast_id": 230
+   "recast_id": 230,
+   "job_id": 20,
+   "level": 65,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 215,
    "en": "Penury",
    "type": "Scholar",
-   "recast_id": 231
+   "recast_id": 231,
+   "job_id": 20,
+   "level": 10,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 216,
    "en": "Celerity",
    "type": "Scholar",
-   "recast_id": 231
+   "recast_id": 231,
+   "job_id": 20,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 217,
    "en": "Rapture",
    "type": "Scholar",
-   "recast_id": 231
+   "recast_id": 231,
+   "job_id": 20,
+   "level": 55,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 218,
    "en": "Accession",
    "type": "Scholar",
-   "recast_id": 231
+   "recast_id": 231,
+   "job_id": 20,
+   "level": 40,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 219,
    "en": "Parsimony",
    "type": "Scholar",
-   "recast_id": 231
+   "recast_id": 231,
+   "job_id": 20,
+   "level": 10,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 220,
    "en": "Alacrity",
    "type": "Scholar",
-   "recast_id": 231
+   "recast_id": 231,
+   "job_id": 20,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 221,
    "en": "Ebullience",
    "type": "Scholar",
-   "recast_id": 231
+   "recast_id": 231,
+   "job_id": 20,
+   "level": 55,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 222,
    "en": "Manifestation",
    "type": "Scholar",
-   "recast_id": 231
+   "recast_id": 231,
+   "job_id": 20,
+   "level": 40,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 223,
    "en": "Stratagems",
    "type": "JobAbility",
-   "recast_id": 233
+   "recast_id": 233,
+   "job_id": 20,
+   "level": 10,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 224,
    "en": "Velocity Shot",
    "type": "JobAbility",
-   "recast_id": 129
+   "recast_id": 129,
+   "job_id": 11,
+   "level": 45,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 225,
    "en": "Snarl",
    "type": "PetCommand",
-   "recast_id": 107
+   "recast_id": 107,
+   "job_id": 9,
+   "level": 45,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 226,
    "en": "Retaliation",
    "type": "JobAbility",
-   "recast_id": 8
+   "recast_id": 8,
+   "job_id": 1,
+   "level": 60,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 227,
    "en": "Footwork",
    "type": "JobAbility",
-   "recast_id": 21
+   "recast_id": 21,
+   "job_id": 2,
+   "level": 65,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 228,
    "en": "Despoil",
    "type": "JobAbility",
-   "recast_id": 61
+   "recast_id": 61,
+   "job_id": 6,
+   "level": 77,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 229,
    "en": "Pianissimo",
    "type": "JobAbility",
-   "recast_id": 112
+   "recast_id": 112,
+   "job_id": 10,
+   "level": 20,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 230,
    "en": "Sekkanoki",
    "type": "JobAbility",
-   "recast_id": 140
+   "recast_id": 140,
+   "job_id": 12,
+   "level": 40,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 232,
    "en": "Elemental Siphon",
    "type": "JobAbility",
-   "recast_id": 175
+   "recast_id": 175,
+   "job_id": 15,
+   "level": 50,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 233,
    "en": "Sublimation",
    "type": "JobAbility",
-   "recast_id": 234
+   "recast_id": 234,
+   "job_id": 20,
+   "level": 35,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 234,
    "en": "Addendum: White",
    "type": "Scholar",
-   "recast_id": 231
+   "recast_id": 231,
+   "job_id": 20,
+   "level": 10,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 235,
    "en": "Addendum: Black",
    "type": "Scholar",
-   "recast_id": 231
+   "recast_id": 231,
+   "job_id": 20,
+   "level": 30,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 236,
    "en": "Collaborator",
    "type": "JobAbility",
-   "recast_id": 69
+   "recast_id": 69,
+   "job_id": 6,
+   "level": 65,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 237,
    "en": "Saber Dance",
    "type": "JobAbility",
-   "recast_id": 219
+   "recast_id": 219,
+   "job_id": 19,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 238,
    "en": "Fan Dance",
    "type": "JobAbility",
-   "recast_id": 224
+   "recast_id": 224,
+   "job_id": 19,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 239,
    "en": "No Foot Rise",
    "type": "JobAbility",
-   "recast_id": 223
+   "recast_id": 223,
+   "job_id": 19,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 240,
    "en": "Altruism",
    "type": "Scholar",
-   "recast_id": 231
+   "recast_id": 231,
+   "job_id": 20,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 241,
    "en": "Focalization",
    "type": "Scholar",
-   "recast_id": 231
+   "recast_id": 231,
+   "job_id": 20,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 242,
    "en": "Tranquility",
    "type": "Scholar",
-   "recast_id": 231
+   "recast_id": 231,
+   "job_id": 20,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 243,
    "en": "Equanimity",
    "type": "Scholar",
-   "recast_id": 231
+   "recast_id": 231,
+   "job_id": 20,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 244,
    "en": "Enlightenment",
    "type": "JobAbility",
-   "recast_id": 235
+   "recast_id": 235,
+   "job_id": 20,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 245,
    "en": "Afflatus Solace",
    "type": "JobAbility",
-   "recast_id": 29
+   "recast_id": 29,
+   "job_id": 3,
+   "level": 40,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 246,
    "en": "Afflatus Misery",
    "type": "JobAbility",
-   "recast_id": 30
+   "recast_id": 30,
+   "job_id": 3,
+   "level": 40,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 247,
    "en": "Composure",
    "type": "JobAbility",
-   "recast_id": 50
+   "recast_id": 50,
+   "job_id": 5,
+   "level": 50,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 248,
    "en": "Yonin",
    "type": "JobAbility",
-   "recast_id": 146
+   "recast_id": 146,
+   "job_id": 13,
+   "level": 40,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 249,
    "en": "Innin",
    "type": "JobAbility",
-   "recast_id": 147
+   "recast_id": 147,
+   "job_id": 13,
+   "level": 40,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 250,
    "en": "Avatar's Favor",
    "type": "PetCommand",
-   "recast_id": 176
+   "recast_id": 176,
+   "job_id": 15,
+   "level": 55,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 251,
    "en": "Ready",
    "type": "PetCommand",
-   "recast_id": 255
+   "recast_id": 255,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 252,
    "en": "Restraint",
    "type": "JobAbility",
-   "recast_id": 9
+   "recast_id": 9,
+   "job_id": 1,
+   "level": 77,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 253,
    "en": "Perfect Counter",
    "type": "JobAbility",
-   "recast_id": 22
+   "recast_id": 22,
+   "job_id": 2,
+   "level": 79,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 254,
    "en": "Mana Wall",
    "type": "JobAbility",
-   "recast_id": 39
+   "recast_id": 39,
+   "job_id": 4,
+   "level": 76,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 255,
    "en": "Divine Emblem",
    "type": "JobAbility",
-   "recast_id": 80
+   "recast_id": 80,
+   "job_id": 7,
+   "level": 78,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 256,
    "en": "Nether Void",
    "type": "JobAbility",
-   "recast_id": 91
+   "recast_id": 91,
+   "job_id": 8,
+   "level": 78,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 257,
    "en": "Double Shot",
    "type": "JobAbility",
-   "recast_id": 126
+   "recast_id": 126,
+   "job_id": 11,
+   "level": 79,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 258,
    "en": "Sengikori",
    "type": "JobAbility",
-   "recast_id": 141
+   "recast_id": 141,
+   "job_id": 12,
+   "level": 77,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 259,
    "en": "Futae",
    "type": "JobAbility",
-   "recast_id": 148
+   "recast_id": 148,
+   "job_id": 13,
+   "level": 77,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 260,
    "en": "Spirit Jump",
    "type": "JobAbility",
-   "recast_id": 166
+   "recast_id": 166,
+   "job_id": 14,
+   "level": 77,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 261,
    "en": "Presto",
    "type": "JobAbility",
-   "recast_id": 236
+   "recast_id": 236,
+   "job_id": 19,
+   "level": 77,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 262,
    "en": "Divine Waltz II",
    "type": "Waltz",
-   "recast_id": 190
+   "recast_id": 190,
+   "job_id": 19,
+   "level": 78,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 263,
    "en": "Flourishes III",
    "type": "JobAbility",
-   "recast_id": 226
+   "recast_id": 226,
+   "job_id": 19,
+   "level": 80,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 264,
    "en": "Climactic Flourish",
    "type": "Flourish3",
-   "recast_id": 226
+   "recast_id": 226,
+   "job_id": 19,
+   "level": 80,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 265,
    "en": "Libra",
    "type": "JobAbility",
-   "recast_id": 237
+   "recast_id": 237,
+   "job_id": 20,
+   "level": 76,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 266,
    "en": "Tactical Switch",
    "type": "JobAbility",
-   "recast_id": 213
+   "recast_id": 213,
+   "job_id": 18,
+   "level": 79,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 267,
    "en": "Blood Rage",
    "type": "JobAbility",
-   "recast_id": 11
+   "recast_id": 11,
+   "job_id": 1,
+   "level": 87,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 269,
    "en": "Impetus",
    "type": "JobAbility",
-   "recast_id": 31
+   "recast_id": 31,
+   "job_id": 2,
+   "level": 88,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 270,
    "en": "Divine Caress",
    "type": "JobAbility",
-   "recast_id": 32
+   "recast_id": 32,
+   "job_id": 3,
+   "level": 83,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 271,
    "en": "Sacrosanctity",
    "type": "JobAbility",
-   "recast_id": 33
+   "recast_id": 33,
+   "job_id": 3,
+   "level": 95,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 272,
    "en": "Enmity Douse",
    "type": "JobAbility",
-   "recast_id": 34
+   "recast_id": 34,
+   "job_id": 4,
+   "level": 87,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 273,
    "en": "Manawell",
    "type": "JobAbility",
-   "recast_id": 35
+   "recast_id": 35,
+   "job_id": 4,
+   "level": 95,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 274,
    "en": "Saboteur",
    "type": "JobAbility",
-   "recast_id": 36
+   "recast_id": 36,
+   "job_id": 5,
+   "level": 83,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 275,
    "en": "Spontaneity",
    "type": "JobAbility",
-   "recast_id": 37
+   "recast_id": 37,
+   "job_id": 5,
+   "level": 95,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 276,
    "en": "Conspirator",
    "type": "JobAbility",
-   "recast_id": 40
+   "recast_id": 40,
+   "job_id": 6,
+   "level": 87,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 277,
    "en": "Sepulcher",
    "type": "JobAbility",
-   "recast_id": 41
+   "recast_id": 41,
+   "job_id": 7,
+   "level": 87,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 278,
    "en": "Palisade",
    "type": "JobAbility",
-   "recast_id": 42
+   "recast_id": 42,
+   "job_id": 7,
+   "level": 95,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 279,
    "en": "Arcane Crest",
    "type": "JobAbility",
-   "recast_id": 43
+   "recast_id": 43,
+   "job_id": 8,
+   "level": 87,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 280,
    "en": "Scarlet Delirium",
    "type": "JobAbility",
-   "recast_id": 44
+   "recast_id": 44,
+   "job_id": 8,
+   "level": 95,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 281,
    "en": "Spur",
    "type": "PetCommand",
-   "recast_id": 45
+   "recast_id": 45,
+   "job_id": 9,
+   "level": 83,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 282,
    "en": "Run Wild",
    "type": "PetCommand",
-   "recast_id": 46
+   "recast_id": 46,
+   "job_id": 9,
+   "level": 93,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 283,
    "en": "Tenuto",
    "type": "JobAbility",
-   "recast_id": 47
+   "recast_id": 47,
+   "job_id": 10,
+   "level": 83,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 284,
    "en": "Marcato",
    "type": "JobAbility",
-   "recast_id": 48
+   "recast_id": 48,
+   "job_id": 10,
+   "level": 95,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 285,
    "en": "Bounty Shot",
    "type": "JobAbility",
-   "recast_id": 51
+   "recast_id": 51,
+   "job_id": 11,
+   "level": 87,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 286,
    "en": "Decoy Shot",
    "type": "JobAbility",
-   "recast_id": 52
+   "recast_id": 52,
+   "job_id": 11,
+   "level": 95,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 287,
    "en": "Hamanoha",
    "type": "JobAbility",
-   "recast_id": 53
+   "recast_id": 53,
+   "job_id": 12,
+   "level": 87,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 288,
    "en": "Hagakure",
    "type": "JobAbility",
-   "recast_id": 54
+   "recast_id": 54,
+   "job_id": 12,
+   "level": 95,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 291,
    "en": "Issekigan",
    "type": "JobAbility",
-   "recast_id": 57
+   "recast_id": 57,
+   "job_id": 13,
+   "level": 95,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 292,
    "en": "Dragon Breaker",
    "type": "JobAbility",
-   "recast_id": 58
+   "recast_id": 58,
+   "job_id": 14,
+   "level": 87,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 293,
    "en": "Soul Jump",
    "type": "JobAbility",
-   "recast_id": 167
+   "recast_id": 167,
+   "job_id": 14,
+   "level": 85,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 295,
    "en": "Steady Wing",
    "type": "PetCommand",
-   "recast_id": 70
+   "recast_id": 70,
+   "job_id": 14,
+   "level": 95,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 296,
    "en": "Mana Cede",
    "type": "JobAbility",
-   "recast_id": 71
+   "recast_id": 71,
+   "job_id": 15,
+   "level": 87,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 297,
    "en": "Efflux",
    "type": "JobAbility",
-   "recast_id": 185
+   "recast_id": 185,
+   "job_id": 16,
+   "level": 83,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 298,
    "en": "Unbridled Learning",
    "type": "JobAbility",
-   "recast_id": 81
+   "recast_id": 81,
+   "job_id": 16,
+   "level": 95,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 301,
    "en": "Triple Shot",
    "type": "JobAbility",
-   "recast_id": 84
+   "recast_id": 84,
+   "job_id": 17,
+   "level": 87,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 302,
    "en": "Allies' Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 89,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 303,
    "en": "Miser's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 92,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 304,
    "en": "Companion's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 95,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 305,
    "en": "Avenger's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 97,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 309,
    "en": "Cooldown",
    "type": "JobAbility",
-   "recast_id": 114
+   "recast_id": 114,
+   "job_id": 18,
+   "level": 95,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 310,
    "en": "Deus Ex Automata",
    "type": "JobAbility",
-   "recast_id": 115
+   "recast_id": 115,
+   "job_id": 18,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 311,
    "en": "Curing Waltz V",
    "type": "Waltz",
-   "recast_id": 189
+   "recast_id": 189,
+   "job_id": 19,
+   "level": 87,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 312,
    "en": "Feather Step",
    "type": "Step",
-   "recast_id": 220
+   "recast_id": 220,
+   "job_id": 19,
+   "level": 83,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 313,
    "en": "Striking Flourish",
    "type": "Flourish3",
-   "recast_id": 226
+   "recast_id": 226,
+   "job_id": 19,
+   "level": 89,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 314,
    "en": "Ternary Flourish",
    "type": "Flourish3",
-   "recast_id": 226
+   "recast_id": 226,
+   "job_id": 19,
+   "level": 93,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 316,
    "en": "Perpetuance",
    "type": "Scholar",
-   "recast_id": 231
+   "recast_id": 231,
+   "job_id": 20,
+   "level": 87,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 317,
    "en": "Immanence",
    "type": "Scholar",
-   "recast_id": 231
+   "recast_id": 231,
+   "job_id": 20,
+   "level": 87,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 318,
    "en": "Smiting Breath",
    "type": "PetCommand",
-   "recast_id": 238
+   "recast_id": 238,
+   "job_id": 14,
+   "level": 90,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 319,
    "en": "Restoring Breath",
    "type": "PetCommand",
-   "recast_id": 239
+   "recast_id": 239,
+   "job_id": 14,
+   "level": 90,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 320,
    "en": "Konzen-ittai",
    "type": "JobAbility",
-   "recast_id": 132
+   "recast_id": 132,
+   "job_id": 12,
+   "level": 65,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 321,
    "en": "Bully",
    "type": "JobAbility",
-   "recast_id": 240
+   "recast_id": 240,
+   "job_id": 6,
+   "level": 93,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 322,
    "en": "Maintenance",
    "type": "JobAbility",
-   "recast_id": 214
+   "recast_id": 214,
+   "job_id": 18,
+   "level": 30,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 323,
    "en": "Brazen Rush",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 1,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 324,
    "en": "Inner Strength",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 2,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 325,
    "en": "Asylum",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 3,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 326,
    "en": "Subtle Sorcery",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 4,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 327,
    "en": "Stymie",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 5,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 328,
    "en": "Larceny",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 6,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 329,
    "en": "Intervene",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 7,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 330,
    "en": "Soul Enslavement",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 8,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 331,
    "en": "Unleash",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 9,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 332,
    "en": "Clarion Call",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 10,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 333,
    "en": "Overkill",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 11,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 334,
    "en": "Yaegasumi",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 12,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 335,
    "en": "Mikage",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 13,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 336,
    "en": "Fly High",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 14,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 337,
    "en": "Astral Conduit",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 15,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 338,
    "en": "Unbridled Wisdom",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 16,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 339,
    "en": "Cutting Cards",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 17,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 340,
    "en": "Heady Artifice",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 18,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 341,
    "en": "Grand Pas",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 19,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 342,
    "en": "Caper Emissarius",
    "type": "JobAbility",
-   "recast_id": 254
+   "recast_id": 254,
+   "job_id": 20,
+   "level": 96,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 343,
    "en": "Bolster",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 21,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 344,
    "en": "Swipe",
    "type": "Effusion",
-   "recast_id": 241
+   "recast_id": 241,
+   "job_id": 22,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 345,
    "en": "Full Circle",
    "type": "JobAbility",
-   "recast_id": 243
+   "recast_id": 243,
+   "job_id": 21,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 346,
    "en": "Lasting Emanation",
    "type": "JobAbility",
-   "recast_id": 244
+   "recast_id": 244,
+   "job_id": 21,
+   "level": 25,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 347,
    "en": "Ecliptic Attrition",
    "type": "JobAbility",
-   "recast_id": 244
+   "recast_id": 244,
+   "job_id": 21,
+   "level": 25,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 348,
    "en": "Collimated Fervor",
    "type": "JobAbility",
-   "recast_id": 245
+   "recast_id": 245,
+   "job_id": 21,
+   "level": 40,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 349,
    "en": "Life Cycle",
    "type": "JobAbility",
-   "recast_id": 246
+   "recast_id": 246,
+   "job_id": 21,
+   "level": 50,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 350,
    "en": "Blaze of Glory",
    "type": "JobAbility",
-   "recast_id": 247
+   "recast_id": 247,
+   "job_id": 21,
+   "level": 60,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 351,
    "en": "Dematerialize",
    "type": "JobAbility",
-   "recast_id": 248
+   "recast_id": 248,
+   "job_id": 21,
+   "level": 70,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 352,
    "en": "Theurgic Focus",
    "type": "JobAbility",
-   "recast_id": 249
+   "recast_id": 249,
+   "job_id": 21,
+   "level": 80,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 353,
    "en": "Concentric Pulse",
    "type": "JobAbility",
-   "recast_id": 250
+   "recast_id": 250,
+   "job_id": 21,
+   "level": 90,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 354,
    "en": "Mending Halation",
    "type": "JobAbility",
-   "recast_id": 251
+   "recast_id": 251,
+   "job_id": 21,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 355,
    "en": "Radial Arcana",
    "type": "JobAbility",
-   "recast_id": 252
+   "recast_id": 252,
+   "job_id": 21,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 356,
    "en": "Elemental Sforzo",
    "type": "JobAbility",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 22,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 357,
    "en": "Rune Enchantment",
    "type": "JobAbility",
-   "recast_id": 92
+   "recast_id": 92,
+   "job_id": 22,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 358,
    "en": "Ignis",
    "type": "Rune",
-   "recast_id": 10
+   "recast_id": 10,
+   "job_id": 22,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 359,
    "en": "Gelus",
    "type": "Rune",
-   "recast_id": 10
+   "recast_id": 10,
+   "job_id": 22,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 360,
    "en": "Flabra",
    "type": "Rune",
-   "recast_id": 10
+   "recast_id": 10,
+   "job_id": 22,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 361,
    "en": "Tellus",
    "type": "Rune",
-   "recast_id": 10
+   "recast_id": 10,
+   "job_id": 22,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 362,
    "en": "Sulpor",
    "type": "Rune",
-   "recast_id": 10
+   "recast_id": 10,
+   "job_id": 22,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 363,
    "en": "Unda",
    "type": "Rune",
-   "recast_id": 10
+   "recast_id": 10,
+   "job_id": 22,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 364,
    "en": "Lux",
    "type": "Rune",
-   "recast_id": 10
+   "recast_id": 10,
+   "job_id": 22,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 365,
    "en": "Tenebrae",
    "type": "Rune",
-   "recast_id": 10
+   "recast_id": 10,
+   "job_id": 22,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 366,
    "en": "Vallation",
    "type": "Ward",
-   "recast_id": 23
+   "recast_id": 23,
+   "job_id": 22,
+   "level": 10,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 367,
    "en": "Swordplay",
    "type": "JobAbility",
-   "recast_id": 24
+   "recast_id": 24,
+   "job_id": 22,
+   "level": 20,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 368,
    "en": "Lunge",
    "type": "Effusion",
-   "recast_id": 25
+   "recast_id": 25,
+   "job_id": 22,
+   "level": 25,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 369,
    "en": "Pflug",
    "type": "Ward",
-   "recast_id": 59
+   "recast_id": 59,
+   "job_id": 22,
+   "level": 40,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 370,
    "en": "Embolden",
    "type": "JobAbility",
-   "recast_id": 72
+   "recast_id": 72,
+   "job_id": 22,
+   "level": 60,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 371,
    "en": "Valiance",
    "type": "Ward",
-   "recast_id": 113
+   "recast_id": 113,
+   "job_id": 22,
+   "level": 50,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 372,
    "en": "Gambit",
    "type": "Effusion",
-   "recast_id": 116
+   "recast_id": 116,
+   "job_id": 22,
+   "level": 70,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 373,
    "en": "Liement",
    "type": "Ward",
-   "recast_id": 117
+   "recast_id": 117,
+   "job_id": 22,
+   "level": 85,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 374,
    "en": "One for All",
    "type": "JobAbility",
-   "recast_id": 118
+   "recast_id": 118,
+   "job_id": 22,
+   "level": 95,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 375,
    "en": "Rayke",
    "type": "Effusion",
-   "recast_id": 119
+   "recast_id": 119,
+   "job_id": 22,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 376,
    "en": "Battuta",
    "type": "Ward",
-   "recast_id": 120
+   "recast_id": 120,
+   "job_id": 22,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 377,
    "en": "Widened Compass",
    "type": "JobAbility",
-   "recast_id": 130
+   "recast_id": 130,
+   "job_id": 21,
+   "level": 96,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 378,
    "en": "Odyllic Subterfuge",
    "type": "JobAbility",
-   "recast_id": 131
+   "recast_id": 131,
+   "job_id": 22,
+   "level": 96,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 379,
    "en": "Ward",
    "type": "JobAbility",
-   "recast_id": 142
+   "recast_id": 142,
+   "job_id": 22,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 380,
    "en": "Effusion",
    "type": "JobAbility",
-   "recast_id": 143
+   "recast_id": 143,
+   "job_id": 22,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 381,
    "en": "Chocobo Jig II",
    "type": "Jig",
-   "recast_id": 218
+   "recast_id": 218,
+   "job_id": 19,
+   "level": 70,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 382,
    "en": "Relinquish",
    "type": "JobAbility",
-   "recast_id": 253
+   "recast_id": 253,
+   "job_id": 23,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 383,
    "en": "Vivacious Pulse",
    "type": "JobAbility",
-   "recast_id": 242
+   "recast_id": 242,
+   "job_id": 22,
+   "level": 65,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 384,
    "en": "Contradance",
    "type": "JobAbility",
-   "recast_id": 229
+   "recast_id": 229,
+   "job_id": 19,
+   "level": 50,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 385,
    "en": "Apogee",
    "type": "JobAbility",
-   "recast_id": 108
+   "recast_id": 108,
+   "job_id": 15,
+   "level": 70,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 386,
    "en": "Entrust",
    "type": "JobAbility",
-   "recast_id": 93
+   "recast_id": 93,
+   "job_id": 21,
+   "level": 75,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 387,
    "en": "Bestial Loyalty",
    "type": "JobAbility",
-   "recast_id": 94
+   "recast_id": 94,
+   "job_id": 9,
+   "level": 23,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 388,
    "en": "Cascade",
    "type": "JobAbility",
-   "recast_id": 12
+   "recast_id": 12,
+   "job_id": 4,
+   "level": 85,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 389,
    "en": "Consume Mana",
    "type": "JobAbility",
-   "recast_id": 95
+   "recast_id": 95,
+   "job_id": 8,
+   "level": 55,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 390,
    "en": "Naturalist's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 67,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 391,
    "en": "Runeist's Roll",
    "type": "CorsairRoll",
-   "recast_id": 193
+   "recast_id": 193,
+   "job_id": 17,
+   "level": 70,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 392,
    "en": "Crooked Cards",
    "type": "JobAbility",
-   "recast_id": 96
+   "recast_id": 96,
+   "job_id": 17,
+   "level": 95,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 393,
    "en": "Spirit Bond",
    "type": "JobAbility",
-   "recast_id": 149
+   "recast_id": 149,
+   "job_id": 14,
+   "level": 65,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 394,
    "en": "Majesty",
    "type": "JobAbility",
-   "recast_id": 150
+   "recast_id": 150,
+   "job_id": 7,
+   "level": 70,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 395,
    "en": "Hover Shot",
    "type": "JobAbility",
-   "recast_id": 151
+   "recast_id": 151,
+   "job_id": 11,
+   "level": 95,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 512,
    "en": "Healing Ruby",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 513,
    "en": "Poison Nails",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 514,
    "en": "Shining Ruby",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 24,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 515,
    "en": "Glittering Ruby",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 44,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 516,
    "en": "Meteorite",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 55,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 517,
    "en": "Healing Ruby II",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 65,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 518,
    "en": "Searing Light",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 519,
    "en": "Holy Mist",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 76,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 520,
    "en": "Soothing Ruby",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 94,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 521,
    "en": "Regal Scratch",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 522,
    "en": "Mewing Lullaby",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 523,
    "en": "Eerie Eye",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 55,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 524,
    "en": "Level ? Holy",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 75,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 525,
    "en": "Raise II",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 15,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 526,
    "en": "Reraise II",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 30,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 527,
    "en": "Altana's Favor",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 528,
    "en": "Moonlit Charge",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 5,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 529,
    "en": "Crescent Fang",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 10,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 530,
    "en": "Lunar Cry",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 21,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 531,
    "en": "Lunar Roar",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 32,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 532,
    "en": "Ecliptic Growl",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 43,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 533,
    "en": "Ecliptic Howl",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 54,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 534,
    "en": "Eclipse Bite",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 65,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 536,
    "en": "Howling Moon",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 537,
    "en": "Lunar Bay",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 78,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 538,
    "en": "Heavenward Howl",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 96,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 539,
    "en": "Impact",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 99,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 544,
    "en": "Punch",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 545,
    "en": "Fire II",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 10,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 546,
    "en": "Burning Strike",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 23,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 547,
    "en": "Double Punch",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 30,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 548,
    "en": "Crimson Howl",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 38,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 549,
    "en": "Fire IV",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 60,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 550,
    "en": "Flaming Crush",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 70,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 551,
    "en": "Meteor Strike",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 552,
    "en": "Inferno",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 553,
    "en": "Inferno Howl",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 88,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 554,
    "en": "Conflag Strike",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 99,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 560,
    "en": "Rock Throw",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 561,
    "en": "Stone II",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 10,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 562,
    "en": "Rock Buster",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 21,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 563,
    "en": "Megalith Throw",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 35,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 564,
    "en": "Earthen Ward",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 46,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 565,
    "en": "Stone IV",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 60,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 566,
    "en": "Mountain Buster",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 70,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 567,
    "en": "Geocrush",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 568,
    "en": "Earthen Fury",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 569,
    "en": "Earthen Armor",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 82,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 570,
    "en": "Crag Throw",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 99,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 576,
    "en": "Barracuda Dive",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 577,
    "en": "Water II",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 10,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 578,
    "en": "Tail Whip",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 26,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 579,
    "en": "Spring Water",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 47,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 580,
    "en": "Slowga",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 33,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 581,
    "en": "Water IV",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 60,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 582,
    "en": "Spinning Dive",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 70,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 583,
    "en": "Grand Fall",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 584,
    "en": "Tidal Wave",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 585,
    "en": "Tidal Roar",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 84,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 586,
    "en": "Soothing Current",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 99,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 592,
    "en": "Claw",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 593,
    "en": "Aero II",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 10,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 594,
    "en": "Whispering Wind",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 36,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 595,
    "en": "Hastega",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 48,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 596,
    "en": "Aerial Armor",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 597,
    "en": "Aero IV",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 60,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 598,
    "en": "Predator Claws",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 70,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 599,
    "en": "Wind Blade",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 600,
    "en": "Aerial Blast",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 601,
    "en": "Fleet Wind",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 86,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 602,
    "en": "Hastega II",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 99,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 608,
    "en": "Axe Kick",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 609,
    "en": "Blizzard II",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 10,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 610,
    "en": "Frost Armor",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 28,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 611,
    "en": "Sleepga",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 39,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 612,
    "en": "Double Slap",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 50,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 613,
    "en": "Blizzard IV",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 60,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 614,
    "en": "Rush",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 70,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 615,
    "en": "Heavenly Strike",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 616,
    "en": "Diamond Dust",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 617,
    "en": "Diamond Storm",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 90,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 618,
    "en": "Crystal Blessing",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 99,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 624,
    "en": "Shock Strike",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 625,
    "en": "Thunder II",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 10,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 626,
    "en": "Rolling Thunder",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 31,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 627,
    "en": "Thunderspark",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 19,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 628,
    "en": "Lightning Armor",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 42,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 629,
    "en": "Thunder IV",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 60,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 630,
    "en": "Chaotic Strike",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 70,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 631,
    "en": "Thunderstorm",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 75,
+   "main_only": false,
+   "merit": true
   },
   {
    "id": 632,
    "en": "Judgment Bolt",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 633,
    "en": "Shock Squall",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 92,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 634,
    "en": "Volt Strike",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 99,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 639,
    "en": "Healing Breath IV",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": null,
+   "level": null,
+   "main_only": false,
+   "merit": false,
+   "unconfirmed": [
+    "job_id",
+    "level"
+   ]
   },
   {
    "id": 640,
    "en": "Healing Breath",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": null,
+   "level": null,
+   "main_only": false,
+   "merit": false,
+   "unconfirmed": [
+    "job_id",
+    "level"
+   ]
   },
   {
    "id": 641,
    "en": "Healing Breath II",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": null,
+   "level": null,
+   "main_only": false,
+   "merit": false,
+   "unconfirmed": [
+    "job_id",
+    "level"
+   ]
   },
   {
    "id": 642,
    "en": "Healing Breath III",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": null,
+   "level": null,
+   "main_only": false,
+   "merit": false,
+   "unconfirmed": [
+    "job_id",
+    "level"
+   ]
   },
   {
    "id": 643,
    "en": "Remove Poison",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": null,
+   "level": null,
+   "main_only": false,
+   "merit": false,
+   "unconfirmed": [
+    "job_id",
+    "level"
+   ]
   },
   {
    "id": 644,
    "en": "Remove Blindness",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": null,
+   "level": null,
+   "main_only": false,
+   "merit": false,
+   "unconfirmed": [
+    "job_id",
+    "level"
+   ]
   },
   {
    "id": 645,
    "en": "Remove Paralysis",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": null,
+   "level": null,
+   "main_only": false,
+   "merit": false,
+   "unconfirmed": [
+    "job_id",
+    "level"
+   ]
   },
   {
    "id": 646,
    "en": "Flame Breath",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": null,
+   "level": null,
+   "main_only": false,
+   "merit": false,
+   "unconfirmed": [
+    "job_id",
+    "level"
+   ]
   },
   {
    "id": 647,
    "en": "Frost Breath",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": null,
+   "level": null,
+   "main_only": false,
+   "merit": false,
+   "unconfirmed": [
+    "job_id",
+    "level"
+   ]
   },
   {
    "id": 648,
    "en": "Gust Breath",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": null,
+   "level": null,
+   "main_only": false,
+   "merit": false,
+   "unconfirmed": [
+    "job_id",
+    "level"
+   ]
   },
   {
    "id": 649,
    "en": "Sand Breath",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": null,
+   "level": null,
+   "main_only": false,
+   "merit": false,
+   "unconfirmed": [
+    "job_id",
+    "level"
+   ]
   },
   {
    "id": 650,
    "en": "Lightning Breath",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": null,
+   "level": null,
+   "main_only": false,
+   "merit": false,
+   "unconfirmed": [
+    "job_id",
+    "level"
+   ]
   },
   {
    "id": 651,
    "en": "Hydro Breath",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": null,
+   "level": null,
+   "main_only": false,
+   "merit": false,
+   "unconfirmed": [
+    "job_id",
+    "level"
+   ]
   },
   {
    "id": 652,
    "en": "Super Climb",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": null,
+   "level": null,
+   "main_only": false,
+   "merit": false,
+   "unconfirmed": [
+    "job_id",
+    "level"
+   ]
   },
   {
    "id": 653,
    "en": "Remove Curse",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": null,
+   "level": null,
+   "main_only": false,
+   "merit": false,
+   "unconfirmed": [
+    "job_id",
+    "level"
+   ]
   },
   {
    "id": 654,
    "en": "Remove Disease",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": null,
+   "level": null,
+   "main_only": false,
+   "merit": false,
+   "unconfirmed": [
+    "job_id",
+    "level"
+   ]
   },
   {
    "id": 656,
    "en": "Camisado",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 657,
    "en": "Somnolence",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 20,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 658,
    "en": "Nightmare",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 29,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 659,
    "en": "Ultimate Terror",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 37,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 660,
    "en": "Noctoshield",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 49,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 661,
    "en": "Dream Shroud",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 56,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 662,
    "en": "Nether Blast",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 65,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 663,
    "en": "Cacodemonia",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 22,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 664,
    "en": "Ruinous Omen",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 665,
    "en": "Night Terror",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 80,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 666,
    "en": "Pavor Nocturnus",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 98,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 667,
    "en": "Blindside",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 99,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 668,
    "en": "Deconstruction",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 15,
+   "level": 75,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 669,
    "en": "Chronoshift",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 15,
+   "level": 75,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 670,
    "en": "Zantetsuken",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 22,
+   "level": 1,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 671,
    "en": "Perfect Defense",
    "type": "BloodPactRage",
-   "recast_id": 0
+   "recast_id": 0,
+   "job_id": 15,
+   "level": 75,
+   "main_only": true,
+   "merit": false
   },
   {
    "id": 672,
    "en": "Foot Kick",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 673,
    "en": "Dust Cloud",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 674,
    "en": "Whirl Claws",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 675,
    "en": "Head Butt",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 676,
    "en": "Dream Flower",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 677,
    "en": "Wild Oats",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 678,
    "en": "Leaf Dagger",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 679,
    "en": "Scream",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 680,
    "en": "Roar",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 681,
    "en": "Razor Fang",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 682,
    "en": "Claw Cyclone",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 683,
    "en": "Tail Blow",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 684,
    "en": "Fireball",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 685,
    "en": "Blockhead",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 686,
    "en": "Brain Crush",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 687,
    "en": "Infrasonics",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 688,
    "en": "Secretion",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 689,
    "en": "Lamb Chop",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 690,
    "en": "Rage",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 691,
    "en": "Sheep Charge",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 692,
    "en": "Sheep Song",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 693,
    "en": "Bubble Shower",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 694,
    "en": "Bubble Curtain",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 695,
    "en": "Big Scissors",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 696,
    "en": "Scissor Guard",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 697,
    "en": "Metallic Body",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 698,
    "en": "Needleshot",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 699,
    "en": "??? Needles",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 700,
    "en": "Frogkick",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 701,
    "en": "Spore",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 702,
    "en": "Queasyshroom",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 703,
    "en": "Numbshroom",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 704,
    "en": "Shakeshroom",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 705,
    "en": "Silence Gas",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 706,
    "en": "Dark Spore",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 707,
    "en": "Power Attack",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 708,
    "en": "Hi-Freq Field",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 709,
    "en": "Rhino Attack",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 710,
    "en": "Rhino Guard",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 711,
    "en": "Spoil",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 712,
    "en": "Cursed Sphere",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 713,
    "en": "Venom",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 714,
    "en": "Sandblast",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 715,
    "en": "Sandpit",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 716,
    "en": "Venom Spray",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 717,
    "en": "Mandibular Bite",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 718,
    "en": "Soporific",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 719,
    "en": "Gloeosuccus",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 720,
    "en": "Palsy Pollen",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 721,
    "en": "Geist Wall",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 722,
    "en": "Numbing Noise",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 723,
    "en": "Nimble Snap",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 724,
    "en": "Cyclotail",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 725,
    "en": "Toxic Spit",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 726,
    "en": "Double Claw",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 727,
    "en": "Grapple",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 728,
    "en": "Spinning Top",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 729,
    "en": "Filamented Hold",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 730,
    "en": "Chaotic Eye",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 731,
    "en": "Blaster",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 732,
    "en": "Suction",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 733,
    "en": "Drainkiss",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 734,
    "en": "Snow Cloud",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 735,
    "en": "Wild Carrot",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 736,
    "en": "Sudden Lunge",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 737,
    "en": "Spiral Spin",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 738,
    "en": "Noisome Powder",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 740,
    "en": "Acid Mist",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 10,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 741,
    "en": "TP Drainkiss",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 10,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 743,
    "en": "Scythe Tail",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 26,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 744,
    "en": "Ripper Fang",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 26,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 745,
    "en": "Chomp Rush",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 746,
    "en": "Charged Whisker",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 26,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 747,
    "en": "Purulent Ooze",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 748,
    "en": "Corrosive Ooze",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 749,
    "en": "Back Heel",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 750,
    "en": "Jettatura",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 751,
    "en": "Choke Breath",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 752,
    "en": "Fantod",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 753,
    "en": "Tortoise Stomp",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 754,
    "en": "Harden Shell",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 755,
    "en": "Aqua Breath",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 756,
    "en": "Wing Slap",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 757,
    "en": "Beak Lunge",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 758,
    "en": "Intimidate",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 759,
    "en": "Recoil Dive",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 760,
    "en": "Water Wall",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 761,
    "en": "Sensilla Blades",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 762,
    "en": "Tegmina Buffet",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 763,
    "en": "Molting Plumage",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 764,
    "en": "Swooping Frenzy",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 765,
    "en": "Sweeping Gouge",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 766,
    "en": "Zealous Snort",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 767,
    "en": "Pentapeck",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 768,
    "en": "Tickling Tendrils",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 769,
    "en": "Stink Bomb",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 770,
    "en": "Nectarous Deluge",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 771,
    "en": "Nepenthic Plunge",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 772,
    "en": "Somersault",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 773,
    "en": "Pacifying Ruby",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 99,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 774,
    "en": "Foul Waters",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 775,
    "en": "Pestilent Plume",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 776,
    "en": "Pecking Flurry",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 777,
    "en": "Sickle Slash",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 778,
    "en": "Acid Spray",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 779,
    "en": "Spider Web",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 780,
    "en": "Regal Gash",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 22,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 781,
    "en": "Infected Leech",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 782,
    "en": "Gloom Spray",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 786,
    "en": "Disembowel",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 787,
    "en": "Extirpating Salvo",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 788,
    "en": "Venom Shower",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 789,
    "en": "Mega Scissors",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 790,
    "en": "Frenzied Rage",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 791,
    "en": "Rhinowrecker",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 792,
    "en": "Fluid Toss",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 793,
    "en": "Fluid Spread",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 794,
    "en": "Digest",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 795,
    "en": "Crossthrash",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 796,
    "en": "Predatory Glare",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 797,
    "en": "Hoof Volley",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 798,
    "en": "Nihility Song",
    "type": "Monster",
-   "recast_id": 102
+   "recast_id": 102,
+   "job_id": 9,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 960,
    "en": "Clarsach Call",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 961,
    "en": "Welt",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 962,
    "en": "Katabatic Blades",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 963,
    "en": "Lunatic Voice",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 964,
    "en": "Roundhouse",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 25,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 965,
    "en": "Chinook",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 966,
    "en": "Bitter Elegy",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": 15,
+   "level": 1,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 967,
    "en": "Sonic Buffet",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 65,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 968,
    "en": "Tornado II",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 75,
+   "main_only": false,
+   "merit": false
   },
   {
    "id": 969,
    "en": "Wind's Blessing",
    "type": "BloodPactWard",
-   "recast_id": 174
+   "recast_id": 174,
+   "job_id": null,
+   "level": null,
+   "main_only": false,
+   "merit": false,
+   "unconfirmed": [
+    "job_id",
+    "level"
+   ]
   },
   {
    "id": 970,
    "en": "Hysteric Assault",
    "type": "BloodPactRage",
-   "recast_id": 173
+   "recast_id": 173,
+   "job_id": 15,
+   "level": 99,
+   "main_only": false,
+   "merit": false
   }
  ]
 }

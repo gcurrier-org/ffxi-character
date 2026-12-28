@@ -128,6 +128,18 @@
    "sha256": "5da80a138448a281207f89b70dd64a3be26b82009c60e1c4dbcda77bfc8178ca",
    "commit": "e98ccd3874d76687db7708279a88e06ceaabcf17",
    "commitDate": "2026-11-30"
+  },
+  {
+   "id": "landsandboat-abilities",
+   "kind": "sql-snapshot",
+   "path": "landsandboat/abilities.sql",
+   "ref": "LandSandBoat/server sql/abilities.sql",
+   "url": "https://github.com/LandSandBoat/server/blob/e98ccd3874d76687db7708279a88e06ceaabcf17/sql/abilities.sql",
+   "license": "GPL-3.0 (LandSandBoat)",
+   "retrievedAt": "2026-12-28",
+   "sha256": "a96f66104561bd55d706392a7620750b7e589f63db9850a655a321f5a412dcba",
+   "commit": "e98ccd3874d76687db7708279a88e06ceaabcf17",
+   "commitDate": "2026-11-30"
   }
  ]
 }
