@@ -556,17 +556,89 @@ class TestHotbarsAPI(unittest.TestCase):
         self.assertIn("ffxiv/rdm/cat_icon", doc["customIcons"])
 
 
+    def test_overwrite_builds_editor_version_from_loaded_base(self):
+        char_dir = os.path.join(self.htb_dir, "data", "Testchar")
+        os.makedirs(char_dir, exist_ok=True)
+        p = os.path.join(char_dir, "WAR.lua")
+        base = (
+            "-- WAR hotbar\n"
+            "xivhotbar_keybinds_job['Base'] = {\n"
+            "    {'battle 1 1', 'ja', 'Provoke', 't', 'Provoke'}, -- provoke comment\n"
+            "    {'battle 1 2', 'ja', 'Berserk', 'me', 'Berserk'}, -- berserk comment\n"
+            "}\n"
+            "return xivhotbar_keybinds_job\n"
+        )
+        with open(p, "w", encoding="utf-8", newline="") as f:
+            f.write(base)
+        # Editor loads the file (served through the data endpoint, which caches the text).
+        st, _, raw = self._req("GET", "/api/hotbars/data?character=testchar")
+        self.assertEqual(st, 200)
+        served = json.loads(raw)["files"]["WAR.lua"]
+        base_sha = served["sha256"]
+        sections = served["sections"]
+        for sec in sections:
+            for ent in sec["entries"]:
+                ent["origLine"] = ent["line"]
+        # Editor edit: retitle the Berserk button.
+        for sec in sections:
+            for ent in sec["entries"]:
+                if ent.get("action") == "Berserk":
+                    ent["title"] = "Edited"
+        # Disk changes outside the editor: a new line near the top and a changed comment.
+        disk = base.replace("-- WAR hotbar\n", "-- WAR hotbar\n-- added outside the editor\n", 1).replace("-- provoke comment", "-- changed outside")
+        with open(p, "w", encoding="utf-8", newline="") as f:
+            f.write(disk)
+        disk_sha = hotbars._sha256_bytes(disk.encode("utf-8"))
+        expected = hotbars.build_edited_text(base, sections, is_general=False)
+        self.assertNotEqual(expected, hotbars.build_edited_text(disk, sections, is_general=False))
+
+        body = {"character": "testchar", "filename": "WAR.lua", "expectedSha256": disk_sha, "sections": sections, "baseSha256": base_sha}
+        st, _, raw = self._req("POST", "/api/hotbars/preview", body, write_hdr=True)
+        self.assertEqual(st, 200, raw)
+        prev = json.loads(raw)
+        self.assertEqual(prev["newSha256"], hotbars._sha256_bytes(expected.encode("utf-8")))
+        st, _, raw = self._req("POST", "/api/hotbars/save", body, write_hdr=True)
+        self.assertEqual(st, 200, raw)
+        saved = json.loads(raw)
+        with open(p, "rb") as f:
+            on_disk = f.read()
+        self.assertEqual(on_disk, expected.encode("utf-8"))
+        self.assertEqual(saved["sha256"], prev["newSha256"])
+        self.assertIn("-- WAR hotbar\n", expected)
+        self.assertNotIn("added outside", expected)
+        self.assertIn("-- provoke comment", expected)
+        bak = os.path.join(char_dir, saved["backup"])
+        with open(bak, "rb") as f:
+            self.assertEqual(f.read(), disk.encode("utf-8"))
+
+        # Hash check still guards the disk version the user agreed to overwrite.
+        st, _, raw = self._req("POST", "/api/hotbars/save", {**body, "expectedSha256": base_sha, "baseSha256": base_sha}, write_hdr=True)
+        self.assertEqual(st, 409, raw)
+
+        # Base no longer cached: fail clearly instead of matching stale line numbers against disk.
+        with hotbars._SERVED_TEXT_LOCK:
+            hotbars._SERVED_TEXT_CACHE.clear()
+        st, _, raw = self._req("POST", "/api/hotbars/preview", {**body, "expectedSha256": saved["sha256"]}, write_hdr=True)
+        self.assertEqual(st, 400, raw)
+        self.assertIn("no longer available", json.loads(raw)["error"])
+
+
 class TestQuietConsoleLogging(unittest.TestCase):
-    def test_routine_polls_are_quiet_but_failures_and_writes_are_logged(self):
+    def test_successful_reads_are_quiet_but_failures_and_writes_are_logged(self):
         q = server.is_routine_poll
         self.assertTrue(q("GET", "/api/hotbars/state", 200))
         self.assertTrue(q("GET", "/api/version/scratcht", 200))
         self.assertTrue(q("GET", "/api/version", 304))
+        self.assertTrue(q("GET", "/api/hotbars/data", 200))
+        self.assertTrue(q("GET", "/api/hotbars/icon", 200))
+        self.assertTrue(q("HEAD", "/hotbars.html", 200))
+        self.assertTrue(q("GET", "/", 200))
         self.assertFalse(q("GET", "/api/hotbars/state", 404))
+        self.assertFalse(q("GET", "/api/hotbars/icon", 404))
         self.assertFalse(q("GET", "/api/version/scratcht", 500))
         self.assertFalse(q("POST", "/api/hotbars/save", 200))
-        self.assertFalse(q("GET", "/api/hotbars/data", 200))
-        self.assertFalse(q("GET", "/api/hotbars/icon", 200))
+        self.assertFalse(q("PUT", "/api/hotbars/config", 200))
+        self.assertFalse(q("DELETE", "/api/notes/testchar/x.txt", 200))
 
 
 if __name__ == "__main__":

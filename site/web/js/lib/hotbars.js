@@ -535,7 +535,13 @@ function evaluateStack(stackItems, ctx) {
       const jaJob = ja.job_id != null ? (JOB_CODE_BY_ID[Number(ja.job_id)] || "") : "";
       const hasMeta = ja.job_id != null && ja.level != null;
       const acc = jaAccess(ja, mainId, mainLv, subId, subLv);
-      if (hasMeta && !acc.canJob) {
+      const unconfMeta = Array.isArray(ja.unconfirmed) && (ja.unconfirmed.includes("job_id") || ja.unconfirmed.includes("level"));
+      const capMainForTrust = String(capturedMainJob || "").toUpperCase();
+      if (unconfMeta && learnedAbilities.has(Number(ja.id)) && Boolean(capMainForTrust) && capMainForTrust === mainCode) {
+        // Job/level metadata is unconfirmed, but the game reported this ability as learned
+        // while this main job was last played: trust the capture instead of the metadata.
+        passes = true;
+      } else if (hasMeta && !acc.canJob) {
         passes = false;
         reason = "wrong job (" + jaJob + " ability)";
       } else if (hasMeta && !acc.atLevel) {

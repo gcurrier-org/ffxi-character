@@ -6,6 +6,8 @@
 Pure stdlib Python. Never executes Lua and never sends commands to the game.
 """
 import base64
+import collections
+import threading
 import datetime
 import difflib
 import hashlib
@@ -863,6 +865,7 @@ def list_character_files(hotbars_dir, character_name):
         parsed["filename"] = name
         parsed["sha256"] = _sha256_bytes(raw_bytes)
         parsed["size"] = len(raw_bytes)
+        remember_served_text(char_dir, name, parsed["sha256"], text)
         files[name] = parsed
     return {"exists": True, "dir": char_dir, "files": files}
 
@@ -976,7 +979,54 @@ def _validate_hotbar_filename(char_dir, filename):
     return full
 
 
-def preview_hotbar_save(hotbars_dir, character_name, filename, new_sections, expected_sha256=None):
+# Recently served hotbar file texts, keyed by (character dir, filename, sha256), so an
+# overwrite can rebuild the editor version from the exact base text the editor loaded.
+_SERVED_TEXT_CACHE = collections.OrderedDict()
+_SERVED_TEXT_CACHE_MAX = 64
+_SERVED_TEXT_LOCK = threading.Lock()
+
+
+class BaseTextUnavailable(Exception):
+    """The base text an overwrite needs is no longer cached."""
+
+
+def _served_key(char_dir, filename, sha):
+    return (os.path.normcase(os.path.realpath(char_dir)), str(filename).lower(), str(sha))
+
+
+def remember_served_text(char_dir, filename, sha, text):
+    key = _served_key(char_dir, filename, sha)
+    with _SERVED_TEXT_LOCK:
+        _SERVED_TEXT_CACHE[key] = text
+        _SERVED_TEXT_CACHE.move_to_end(key)
+        while len(_SERVED_TEXT_CACHE) > _SERVED_TEXT_CACHE_MAX:
+            _SERVED_TEXT_CACHE.popitem(last=False)
+
+
+def served_text(char_dir, filename, sha):
+    key = _served_key(char_dir, filename, sha)
+    with _SERVED_TEXT_LOCK:
+        if key not in _SERVED_TEXT_CACHE:
+            return None
+        _SERVED_TEXT_CACHE.move_to_end(key)
+        return _SERVED_TEXT_CACHE[key]
+
+
+def _overwrite_base_text(char_dir, filename, base_sha256):
+    """Base text for an overwrite: None when the editor loaded no file (base sha empty)."""
+    base_sha = str(base_sha256 or "")
+    if not base_sha:
+        return None
+    text = served_text(char_dir, filename, base_sha)
+    if text is None:
+        raise BaseTextUnavailable(
+            "The version of %s the editor loaded is no longer available on the server. "
+            "Reload the Hotbars page and make the edit again." % filename
+        )
+    return text
+
+
+def preview_hotbar_save(hotbars_dir, character_name, filename, new_sections, expected_sha256=None, base_sha256=None, overwrite=False):
     char_dir, _ = resolve_character_dir(hotbars_dir, character_name)
     if not char_dir:
         raise FileNotFoundError("character hotbar folder does not exist")
@@ -991,7 +1041,12 @@ def preview_hotbar_save(hotbars_dir, character_name, filename, new_sections, exp
         orig_sha = ""
     if expected_sha256 is not None and str(expected_sha256) != orig_sha:
         raise RuntimeError(f"conflict:{orig_sha}")
-    new_text = build_edited_text(orig_text, new_sections, is_general=is_gen)
+    if overwrite:
+        # Overwrite: the editor version is rebuilt from the base text the editor loaded,
+        # not from the changed disk file (draft origLine numbers refer to the base).
+        new_text = build_edited_text(_overwrite_base_text(char_dir, filename, base_sha256), new_sections, is_general=is_gen)
+    else:
+        new_text = build_edited_text(orig_text, new_sections, is_general=is_gen)
     diff = compute_diff_preview(orig_text or "", new_text, filename)
     return {
         "filename": filename,
@@ -1001,7 +1056,7 @@ def preview_hotbar_save(hotbars_dir, character_name, filename, new_sections, exp
     }
 
 
-def save_hotbar_file(hotbars_dir, character_name, filename, expected_sha256, new_sections):
+def save_hotbar_file(hotbars_dir, character_name, filename, expected_sha256, new_sections, base_sha256=None, overwrite=False):
     """Hash-check, dated backup, and atomic write of a hotbar Lua file."""
     char_dir, _ = resolve_character_dir(hotbars_dir, character_name)
     if not char_dir:
@@ -1020,7 +1075,10 @@ def save_hotbar_file(hotbars_dir, character_name, filename, expected_sha256, new
     if str(expected_sha256 or "") != current_sha:
         raise RuntimeError(f"conflict:{current_sha}")
 
-    new_text = build_edited_text(orig_text, new_sections, is_general=is_gen)
+    if overwrite:
+        new_text = build_edited_text(_overwrite_base_text(char_dir, filename, base_sha256), new_sections, is_general=is_gen)
+    else:
+        new_text = build_edited_text(orig_text, new_sections, is_general=is_gen)
     diff = compute_diff_preview(orig_text or "", new_text, filename)
     new_bytes = new_text.encode("utf-8")
 

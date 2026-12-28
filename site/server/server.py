@@ -453,9 +453,9 @@ def log_console_request(method, path_only, status_code):
 
 
 def is_routine_poll(method, path_only, status_code):
-    """True for successful routine browser polls (3-second auto-refresh / hotbar live sync).
+    """True for successful GET/HEAD requests (status < 400), which are not printed to the console.
 
-    These are not printed to the console; failures (4xx/5xx) still are.
+    The console shows startups, writes (POST/PUT/DELETE/PATCH), warnings, and errors (4xx/5xx).
     """
     if method not in ("GET", "HEAD"):
         return False
@@ -463,10 +463,7 @@ def is_routine_poll(method, path_only, status_code):
         code = int(status_code)
     except (TypeError, ValueError):
         return False
-    if code >= 400:
-        return False
-    p = str(path_only or "")
-    return p == "/api/hotbars/state" or p == "/api/version" or p.startswith("/api/version/")
+    return code < 400
 
 
 def log_startup(cfg):
@@ -2556,10 +2553,16 @@ class Handler:
         if not isinstance(sections, list):
             return self.fail(400, "invalid sections")
         expected_sha = doc.get("expectedSha256")
+        overwrite = "baseSha256" in doc
+        base_sha = doc.get("baseSha256")
+        if overwrite and base_sha is not None and not isinstance(base_sha, str):
+            return self.fail(400, "invalid baseSha256")
         try:
-            res = hotbars.preview_hotbar_save(cfg_info["hotbarsDir"], char_name, filename, sections, expected_sha256=expected_sha)
+            res = hotbars.preview_hotbar_save(cfg_info["hotbarsDir"], char_name, filename, sections, expected_sha256=expected_sha, base_sha256=base_sha, overwrite=overwrite)
         except FileNotFoundError as e:
             return self.fail(404, str(e))
+        except hotbars.BaseTextUnavailable as e:
+            return self.fail(400, str(e))
         except RuntimeError as e:
             msg = str(e)
             if msg.startswith("conflict:"):
@@ -2593,10 +2596,16 @@ class Handler:
         sections = doc.get("sections")
         if not isinstance(sections, list):
             return self.fail(400, "invalid sections")
+        overwrite = "baseSha256" in doc
+        base_sha = doc.get("baseSha256")
+        if overwrite and base_sha is not None and not isinstance(base_sha, str):
+            return self.fail(400, "invalid baseSha256")
         try:
-            res = hotbars.save_hotbar_file(cfg_info["hotbarsDir"], char_name, filename, expected_sha, sections)
+            res = hotbars.save_hotbar_file(cfg_info["hotbarsDir"], char_name, filename, expected_sha, sections, base_sha256=base_sha, overwrite=overwrite)
         except FileNotFoundError as e:
             return self.fail(404, str(e))
+        except hotbars.BaseTextUnavailable as e:
+            return self.fail(400, str(e))
         except RuntimeError as e:
             msg = str(e)
             if msg.startswith("conflict:"):

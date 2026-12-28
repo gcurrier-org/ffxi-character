@@ -446,6 +446,30 @@ describe("v1.6.1 job levels, spell stacks, fall-through, JA fallback, icon categ
     assert.match(g.cells.get("1:1").active.reason, /wrong job/);
   });
 
+  it("trusts the captured learned list for abilities with unconfirmed job or level metadata", () => {
+    const maps = buildRefMaps({ jobAbilities: [
+      { id: 900, en: "Odd Ability", recast_id: 1, job_id: 1, level: 5, main_only: false, unconfirmed: ["job_id", "level"] },
+      { id: 901, en: "High Ability", recast_id: 2, job_id: 3, level: 99, main_only: false, unconfirmed: ["level"] },
+    ] });
+    const jf = { filename: "WHM.lua", sections: [{ name: "Base", entries: [
+      { env: "battle", bar: 1, slot: 1, type: "ja", action: "Odd Ability", target: "me", title: "Odd" },
+      { env: "battle", bar: 1, slot: 2, type: "ja", action: "High Ability", target: "me", title: "High" },
+    ] }] };
+    // Viewed main WHM equals the captured main job, and both are learned: pass despite unconfirmed metadata.
+    const g = resolveHotbarGrid({ jobFile: jf, env: "battle", mainJob: "WHM", subJob: "RDM",
+      jobLevels: { WHM: 62, RDM: 99 }, learnedAbilities: new Set([900, 901]), capturedMainJob: "WHM", capturedSubJob: "RDM", refMaps: maps });
+    assert.equal(g.cells.get("1:1").active.passes, true);
+    assert.equal(g.cells.get("1:2").active.passes, true);
+    // Not learned: still judged on the metadata.
+    const nl = resolveHotbarGrid({ jobFile: jf, env: "battle", mainJob: "WHM", subJob: "RDM",
+      jobLevels: { WHM: 62, RDM: 99 }, learnedAbilities: new Set(), capturedMainJob: "WHM", capturedSubJob: "RDM", refMaps: maps });
+    assert.equal(nl.cells.get("1:1").active.passes, false);
+    // Viewed main differs from the captured main job: the capture is not trusted.
+    const other = resolveHotbarGrid({ jobFile: jf, env: "battle", mainJob: "WHM", subJob: "RDM",
+      jobLevels: { WHM: 62, RDM: 99 }, learnedAbilities: new Set([900]), capturedMainJob: "RDM", capturedSubJob: "WHM", refMaps: maps });
+    assert.equal(other.cells.get("1:1").active.passes, false);
+  });
+
   it("categorizes custom icons from the folder tree and filters by category and search", () => {
     const names = ["heal", "blue/azure", "mounts/raptor", "ffxiv/rdm/cure", "ffxiv/whm/cure", "trusts/kupipi", "misc/deep/x"];
     assert.equal(iconCategoryOf("heal"), "");

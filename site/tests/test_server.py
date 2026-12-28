@@ -674,8 +674,17 @@ class TestLogging(Base):
             self.req("GET", "/data/characters.json?x=secret")
         finally:
             sys.stderr = old
+        # Successful GET requests are not printed to the console.
+        self.assertNotIn("GET /data/characters.json 200", buf.getvalue())
+        buf = io.StringIO()
+        sys.stderr = buf
+        try:
+            r, _ = self.req("GET", "/data/no-such-file.json?x=secret")
+        finally:
+            sys.stderr = old
+        self.assertEqual(r.status, 404)
         line = buf.getvalue().strip().splitlines()[-1]
-        self.assertEqual(line, "GET /data/characters.json 200")
+        self.assertEqual(line, "GET /data/no-such-file.json 404")
 
     def test_startup_is_written_to_the_log_file(self):
         text = self.log_text()

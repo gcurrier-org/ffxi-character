@@ -27,6 +27,7 @@ import {
   resolveIconRelPath,
   spellAccess,
   jaAccess,
+  effectiveSubLevel,
   formatItemCommand,
   resolveHotbarGrid,
   analyzeWarnings,
@@ -798,12 +799,15 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
       const sectionsToPreview = f.sections;
       const expectedSha = diskChanged ? (diskFile ? (diskFile.sha256 || "") : "") : (baseFile.sha256 || "");
 
-      const r = await apiWrite("/api/hotbars/preview", "POST", {
+      const previewBody = {
         character: char.key,
         filename: fn,
         expectedSha256: expectedSha,
         sections: sectionsToPreview,
-      });
+      };
+      // Overwrite: rebuild the editor version from the base the editor loaded.
+      if (diskChanged) previewBody.baseSha256 = baseFile.sha256 || "";
+      const r = await apiWrite("/api/hotbars/preview", "POST", previewBody);
       if (!r.ok) {
         previews.push({ filename: fn, error: (r.doc && r.doc.message) || (r.doc && r.doc.error) || ("HTTP " + r.status) });
       } else {
@@ -812,6 +816,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
           previewSha256: r.doc.sha256 || expectedSha,
           sectionsToSave: sectionsToPreview,
           diskChanged,
+          baseSha256: diskChanged ? (baseFile.sha256 || "") : null,
         });
       }
     }
@@ -961,12 +966,14 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
                     if (p.error || p.readOnly || p.saved) continue;
                     const sectionsToSave = p.sectionsToSave || (state.draftFiles[p.filename] && state.draftFiles[p.filename].sections) || [];
                     const expectedSha = p.previewSha256 != null ? p.previewSha256 : ((state.baseFiles[p.filename] && state.baseFiles[p.filename].sha256) || "");
-                    const r = await apiWrite("/api/hotbars/save", "POST", {
+                    const saveBody = {
                       character: char.key,
                       filename: p.filename,
                       expectedSha256: expectedSha,
                       sections: sectionsToSave,
-                    });
+                    };
+                    if (p.diskChanged) saveBody.baseSha256 = p.baseSha256 || "";
+                    const r = await apiWrite("/api/hotbars/save", "POST", saveBody);
                     if (!r.ok) {
                       m.saving = false;
                       try {
@@ -1227,11 +1234,16 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
 
     const subJobSel = el("select", { class: "htb-select", "aria-label": "Subjob" },
       [el("option", { value: "", selected: !state.subJob ? "selected" : null, text: "None" })].concat(
-        FFXI_JOBS.map((j) => el("option", {
-          value: j,
-          selected: j === state.subJob ? "selected" : null,
-          text: j + (jobLevels[j] ? (" Lv" + jobLevels[j]) : ""),
-        }))
+        FFXI_JOBS.map((j) => {
+          // Show the capped subjob level the editor uses for subjob abilities and spells.
+          const mainLv = jobLevels[state.mainJob] != null ? jobLevels[state.mainJob] : 0;
+          const subLv = jobLevels[j] ? effectiveSubLevel(mainLv, jobLevels[j]) : 0;
+          return el("option", {
+            value: j,
+            selected: j === state.subJob ? "selected" : null,
+            text: j + (subLv ? (" Lv" + subLv) : ""),
+          });
+        })
       )
     );
     subJobSel.addEventListener("change", () => {
