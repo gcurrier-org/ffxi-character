@@ -352,8 +352,8 @@ class TestHotbarsAPI(unittest.TestCase):
             is_general=False,
         )
         kinds = [(w["code"], e["line"]) for s in parsed["sections"] for e in s["entries"] for w in e.get("issues", [])]
-        self.assertNotIn(("unknown_target", 2), kinds)
-        self.assertIn(("unknown_target", 3), kinds)
+        self.assertNotIn(("invalid_target", 2), kinds)
+        self.assertIn(("invalid_target", 3), kinds)
         self.assertIn(("malformed_shifted", 4), kinds)
         with tempfile.TemporaryDirectory() as td:
             char_dir = os.path.join(td, "data", "Testchar")
