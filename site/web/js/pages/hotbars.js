@@ -260,7 +260,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
       if (firstJob) state.mainJob = firstJob.replace(/\.lua$/i, "").toUpperCase();
     }
     // Validate stance for current main/sub
-    const st = stanceOptionsFor(state.mainJob, state.subJob);
+    const st = stanceOptionsFor(state.mainJob, state.subJob, getJobFile());
     if (!st.options.includes(state.stance)) state.stance = "";
   }
 
@@ -722,7 +722,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
     const settings = doc.settings || { hotbarCount: 6, hotbarLength: 12, enableWeaponSwitching: false };
     const generalFile = getGeneralFile();
     const jobFile = getJobFile();
-    const stanceMeta = stanceOptionsFor(state.mainJob, state.subJob);
+    const stanceMeta = stanceOptionsFor(state.mainJob, state.subJob, jobFile);
 
     const grid = resolveHotbarGrid({
       generalFile,
@@ -836,7 +836,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
     );
     mainJobSel.addEventListener("change", () => {
       state.mainJob = mainJobSel.value;
-      const st = stanceOptionsFor(state.mainJob, state.subJob);
+      const st = stanceOptionsFor(state.mainJob, state.subJob, getJobFile());
       if (!st.options.includes(state.stance)) state.stance = "";
       state.editLayerFile = null;
       renderAll();
@@ -853,7 +853,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
     );
     subJobSel.addEventListener("change", () => {
       state.subJob = subJobSel.value;
-      const st = stanceOptionsFor(state.mainJob, state.subJob);
+      const st = stanceOptionsFor(state.mainJob, state.subJob, getJobFile());
       if (!st.options.includes(state.stance)) state.stance = "";
       renderAll();
     });
@@ -1395,8 +1395,8 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
       );
       panel.append(el("div", { class: "htb-move-box" },
         el("span", { class: "htb-subhead", text: "Move or swap slot" }),
-        el("div", { class: "htb-move-row" },
-          mvEnv, mvBar, mvSlot,
+        el("div", { class: "htb-move-row" }, mvEnv, mvBar, mvSlot),
+        el("div", { class: "htb-btn-row" },
           el("button", { type: "button", class: "btn htb-btn-sm", text: "Move", onclick: () => moveOrSwapSlot(mvEnv.value, Number(mvBar.value), Number(mvSlot.value), false) }),
           el("button", { type: "button", class: "btn htb-btn-sm", text: "Swap", onclick: () => moveOrSwapSlot(mvEnv.value, Number(mvBar.value), Number(mvSlot.value), true) })
         )
@@ -1411,7 +1411,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
       const subLv = state.subJob ? (jobLevels[state.subJob] || 0) : 0;
 
       const stackBox = el("div", { class: "htb-stack-box" },
-        el("span", { class: "htb-subhead", text: "Spell fallback stack (highest tier first)" })
+        el("span", { class: "htb-subhead", text: "Spell fallback stack (file order; first usable wins)" })
       );
       const ul = el("ul", { class: "htb-stack-list" });
       slotStack.forEach((ent, idx) => {

@@ -12,9 +12,9 @@ export const JOB_ID_BY_CODE = Object.fromEntries(FFXI_JOBS.map((code, i) => [cod
 export const JOB_CODE_BY_ID = Object.fromEntries(FFXI_JOBS.map((code, i) => [i + 1, code]));
 
 export const WEAPON_SECTIONS = [
-  "Hand-to-Hand", "Dagger", "Sword", "Great Sword", "Axe", "Great Axe",
+  "Hand-to-hand", "Dagger", "Sword", "Great Sword", "Axe", "Great Axe",
   "Scythe", "Polearm", "Katana", "Great Katana", "Club", "Staff",
-  "Archery", "Marksmanship", "Throwing",
+  "Bow", "Marksmanship",
 ];
 
 export const STANCE_SECTIONS = ["Light Arts", "Dark Arts"];
@@ -24,7 +24,7 @@ export const AVATAR_SECTIONS = [
 ];
 
 export const ACTION_TYPES = ["ma", "ja", "ws", "input", "macro", "ct", "pet", "gs"];
-export const TARGET_OPTIONS = ["", "me", "t", "st", "stpc", "stnpc", "stpt", "stal", "bt", "pet"];
+export const TARGET_OPTIONS = ["", "me", "t", "st", "stpc", "stnpc", "bt", "pet"];
 
 export const KNOWN_JOB_SECTIONS = new Set([
   "Base",
@@ -38,12 +38,26 @@ export const KNOWN_JOB_SECTIONS_LOWER = new Map(
   [...KNOWN_JOB_SECTIONS].map((s) => [s.toLowerCase(), s])
 );
 
-export function stanceOptionsFor(mainJob, subJob) {
+export function stanceOptionsFor(mainJob, subJob, jobFile = null) {
   const m = String(mainJob || "").toUpperCase();
   const s = String(subJob || "").toUpperCase();
-  if (m === "SMN") return { kind: "Avatar", options: AVATAR_SECTIONS };
-  if (m === "SCH" || s === "SCH") return { kind: "Stance", options: STANCE_SECTIONS };
-  return { kind: "", options: [] };
+  const hasSch = m === "SCH" || s === "SCH";
+  const hasSmn = m === "SMN" || s === "SMN";
+  const opts = [];
+  if (hasSch) opts.push(...STANCE_SECTIONS);
+  if (hasSmn) opts.push(...AVATAR_SECTIONS);
+  if (jobFile && Array.isArray(jobFile.sections)) {
+    for (const sec of jobFile.sections) {
+      const name = sec && sec.name;
+      if ((STANCE_SECTIONS.includes(name) || AVATAR_SECTIONS.includes(name)) && !opts.includes(name)) {
+        opts.push(name);
+      }
+    }
+  }
+  const hasStanceOpt = opts.some((o) => STANCE_SECTIONS.includes(o));
+  const hasAvatarOpt = opts.some((o) => AVATAR_SECTIONS.includes(o));
+  const kind = hasStanceOpt && hasAvatarOpt ? "Stance / Avatar" : (hasAvatarOpt ? "Avatar" : (hasStanceOpt ? "Stance" : ""));
+  return { kind, options: opts };
 }
 
 export function defaultCharOptions() {
@@ -145,9 +159,9 @@ export function resolveIconRelPath(entry, refMaps) {
     const ws = refMaps.wsByName.get(actionLow);
     if (ws && ws.id != null) return "weapons/" + String(wsIconId(ws.id)).padStart(2, "0") + ".png";
   }
+  if (t === "item") return "custom/item.png";
   if (t === "macro") return "custom/macro.png";
   if (t === "gs") return "custom/gearswap.png";
-  if (t === "input" && actionLow.startsWith("/item ")) return "custom/item.png";
   return "custom/gear3.png";
 }
 

@@ -78,8 +78,9 @@ def main():
     def _png():
         def ch(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
         return b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)) + ch(b"IDAT", zlib.compress(b"\x00\x00\x00\x00\x00")) + ch(b"IEND", b"")
-    with open(os.path.join(htb_dir, "images", "icons", "spells", "00001.png"), "wb") as f:
-        f.write(_png())
+    for sid in ("00001", "00002", "00023", "00043", "00048"):
+        with open(os.path.join(htb_dir, "images", "icons", "spells", f"{sid}.png"), "wb") as f:
+            f.write(_png())
     os.makedirs(scr_dir, exist_ok=True)
     with open(os.path.join(htb_dir, "xivhotbar2.lua"), "w", encoding="utf-8") as f:
         f.write("-- stub\n")
@@ -149,6 +150,99 @@ def main():
             page.wait_for_selector(".htb-banner", timeout=5000)
             banner_text = page.locator(".htb-banner").inner_text()
             check("save reminder mentions //htb reload", "//htb reload" in banner_text, banner_text)
+
+            # Verify no horizontal clipping on Filter custom icons input & Move/Swap buttons
+            clip_info = page.evaluate("""() => {
+                const ed = document.querySelector('.htb-editor-panel');
+                const er = ed.getBoundingClientRect();
+                const filt = document.querySelector('input[aria-label="Filter custom icons"]');
+                const mv = [...ed.querySelectorAll('button')].find(b => b.textContent.trim() === 'Move');
+                const sw = [...ed.querySelectorAll('button')].find(b => b.textContent.trim() === 'Swap');
+                return {
+                    edRight: er.right,
+                    filtWidth: filt ? filt.getBoundingClientRect().width : 0,
+                    filtRight: filt ? filt.getBoundingClientRect().right : 0,
+                    mvRight: mv ? mv.getBoundingClientRect().right : 0,
+                    swRight: sw ? sw.getBoundingClientRect().right : 0,
+                };
+            }""")
+            check("filter custom icons input wide and unclipped", clip_info["filtWidth"] >= 200 and clip_info["filtRight"] <= clip_info["edRight"] + 1, str(clip_info))
+            check("Move & Swap buttons fit inside editor panel", clip_info["mvRight"] <= clip_info["edRight"] + 1 and clip_info["swRight"] <= clip_info["edRight"] + 1, str(clip_info))
+
+            # Stack header wording + spell fallback stack reordering
+            page.get_by_role("button", name="Options").click()
+            page.get_by_label("Include unlearned spells in picker (plan layouts up to level 99)").check()
+            page.get_by_role("button", name="Options").click()
+            page.locator('.htb-picker-box input[type="search"]').fill("Cure II")
+            page.locator(".htb-picker-row button", has_text="+Tier").first.click()
+            stack_head = page.locator(".htb-stack-box .htb-subhead").inner_text()
+            check("stack heading reflects file order", "file order" in stack_head.lower(), stack_head)
+            first_before = page.locator(".htb-stack-name").first.inner_text()
+            page.locator('.htb-stack-item button[aria-label="Move tier up"]').nth(1).click()
+            first_after = page.locator(".htb-stack-name").first.inner_text()
+            check("spell stack reorders tiers", first_before != first_after and "Cure II" in first_after, f"{first_before} -> {first_after}")
+
+            # Move & Swap slot
+            page.locator('select[aria-label="Destination slot"]').select_option("2")
+            page.get_by_role("button", name="Move", exact=True).click()
+            check("Move relocated stack to slot 1-2", "Cure" in page.locator('.htb-slot[data-bar="1"][data-slot="2"]').inner_text())
+            page.locator('.htb-slot[data-bar="1"][data-slot="1"]').click()
+            page.locator('input[aria-label="Action or command"]').fill("Dia")
+            page.locator('input[aria-label="Button label"]').fill("Dia")
+            page.get_by_role("button", name="Add to slot").click()
+            page.locator('select[aria-label="Destination slot"]').select_option("2")
+            page.get_by_role("button", name="Swap", exact=True).click()
+            check("Swap exchanged slots 1-1 and 1-2", "Dia" in page.locator('.htb-slot[data-bar="1"][data-slot="2"]').inner_text())
+
+            # Per-character options + picker unlearned spells toggle
+            page.get_by_role("button", name="Options").click()
+            page.get_by_label("Include unlearned spells in picker (plan layouts up to level 99)").check()
+            page.locator('.htb-picker-box input[type="search"]').fill("Cure IV")
+            check("unlearned Cure IV appears in picker when option enabled", page.locator(".htb-picker-row", has_text="Cure IV").count() >= 1)
+            page.get_by_role("button", name="Options").click()
+
+            # Icon import (+ Add icon -> upload 1x1 PNG -> canvas 40x40 -> saved in custom/)
+            import base64
+            png_1x1 = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==")
+            png_tmp = os.path.join(tmp, "sample_icon.png")
+            with open(png_tmp, "wb") as pf:
+                pf.write(png_1x1)
+            page.get_by_role("button", name="+ Add icon").click()
+            page.locator('.htb-modal input[type="file"]').set_input_files(png_tmp)
+            page.locator('.htb-modal input[type="text"]').fill("e2e_test_icon")
+            page.wait_for_timeout(300)
+            page.get_by_role("button", name="Save icon").click()
+            page.wait_for_timeout(400)
+            saved_icon_path = os.path.join(htb_dir, "images", "icons", "custom", "e2e_test_icon.png")
+            check("imported PNG icon saved to custom/", os.path.isfile(saved_icon_path))
+
+            # Save our edits so state is clean before testing live-sync auto-refresh
+            page.get_by_role("button", name="Save (1)").click()
+            page.wait_for_selector(".htb-diff-pre", timeout=5000)
+            page.get_by_role("button", name="Save changes").click()
+            page.wait_for_timeout(400)
+
+            # Live sync (clean): modify RDM.lua externally and wait for auto-refresh (poll is 3s)
+            char_sub = os.listdir(os.path.join(htb_dir, "data"))[0]
+            job_luas = [f for f in os.listdir(os.path.join(htb_dir, "data", char_sub)) if f.endswith(".lua") and f.lower() != "general.lua"]
+            rdm_lua = os.path.join(htb_dir, "data", char_sub, job_luas[0])
+            with open(rdm_lua, "w", encoding="utf-8") as rf:
+                rf.write("xivhotbar_keybinds_job['Base'] = {\n    {'battle 1 3', 'ma', 'Protect', 'me', 'ProtExt'},\n}\nreturn xivhotbar_keybinds_job\n")
+            page.wait_for_function("() => document.querySelector('.htb-slot[data-bar=\"1\"][data-slot=\"3\"]')?.innerText.includes('ProtExt')", timeout=9000)
+            check("live sync auto-refreshes clean grid", "ProtExt" in page.locator('.htb-slot[data-bar="1"][data-slot="3"]').inner_text())
+
+            # Live sync (dirty conflict): make local edit, then change disk externally -> conflict banner appears
+            page.locator('.htb-slot[data-bar="1"][data-slot="4"]').click()
+            page.locator('input[aria-label="Action or command"]').fill("Shell")
+            page.locator('input[aria-label="Button label"]').fill("ShellLoc")
+            page.get_by_role("button", name="Add to slot").click()
+            with open(rdm_lua, "w", encoding="utf-8") as rf:
+                rf.write("xivhotbar_keybinds_job['Base'] = {\n    {'battle 1 3', 'ma', 'Protect', 'me', 'ProtV2'},\n}\nreturn xivhotbar_keybinds_job\n")
+            page.wait_for_selector("button:has-text('Load disk version')", timeout=9000)
+            check("live sync shows conflict banner when dirty", page.get_by_role("button", name="Keep edits & review diff").is_visible())
+            page.get_by_role("button", name="Load disk version").click()
+            page.wait_for_function("() => document.querySelector('.htb-slot[data-bar=\"1\"][data-slot=\"3\"]')?.innerText.includes('ProtV2')", timeout=5000)
+            check("Load disk version replaces dirty state with disk file", "ProtV2" in page.locator('.htb-slot[data-bar="1"][data-slot="3"]').inner_text())
 
             # Inline style check (strict CSP)
             inline_styles = page.evaluate("() => document.querySelectorAll('[style]').length")

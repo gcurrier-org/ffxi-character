@@ -3,7 +3,12 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  WEAPON_SECTIONS,
+  TARGET_OPTIONS,
   stanceOptionsFor,
+  normalizeCharOptions,
+  spellAccess,
+  jaAccess,
   buildRefMaps,
   resolveIconRelPath,
   formatItemCommand,
@@ -144,5 +149,71 @@ describe("hotbars lib", () => {
     assert.ok(codes.has("wrong_case_section"));
     assert.ok(codes.has("duplicate_main_sub"));
     assert.ok(codes.has("bar_reserved"));
+  });
+});
+
+describe("XIVHotbar2 exact weapons, stances, targets, icons, and picker/options", () => {
+  it("matches XIVHotbar2 weaponskill_types exactly", () => {
+    assert.ok(WEAPON_SECTIONS.includes("Hand-to-hand"));
+    assert.ok(!WEAPON_SECTIONS.includes("Hand-to-Hand"));
+    assert.ok(WEAPON_SECTIONS.includes("Bow"));
+    assert.ok(!WEAPON_SECTIONS.includes("Archery"));
+    assert.ok(!WEAPON_SECTIONS.includes("Throwing"));
+    assert.equal(WEAPON_SECTIONS.length, 14);
+  });
+
+  it("offers avatar sections for SMN subjob, combined SMN/SCH, and existing file sections", () => {
+    assert.equal(stanceOptionsFor("WAR", "MNK").options.length, 0);
+    const smnSub = stanceOptionsFor("WHM", "SMN");
+    assert.equal(smnSub.kind, "Avatar");
+    assert.ok(smnSub.options.includes("Carbuncle"));
+
+    const smnSch = stanceOptionsFor("SMN", "SCH");
+    assert.equal(smnSch.kind, "Stance / Avatar");
+    assert.ok(smnSch.options.includes("Light Arts"));
+    assert.ok(smnSch.options.includes("Ifrit"));
+
+    const fromFile = stanceOptionsFor("RDM", "WHM", { sections: [{ name: "Base" }, { name: "Light Arts" }] });
+    assert.equal(fromFile.kind, "Stance");
+    assert.deepEqual(fromFile.options, ["Light Arts"]);
+  });
+
+  it("restricts TARGET_OPTIONS to XIVHotbar2 README targets", () => {
+    assert.deepEqual(TARGET_OPTIONS, ["", "me", "t", "st", "stpc", "stnpc", "bt", "pet"]);
+    assert.ok(!TARGET_OPTIONS.includes("stpt"));
+    assert.ok(!TARGET_OPTIONS.includes("stal"));
+  });
+
+  it("mirrors lib/ui.lua icon resolution (type item vs input /item, recast_id for ja)", () => {
+    const maps = buildRefMaps({
+      spells: [{ id: 23, en: "Dia", levels: { "5": 3 } }],
+      jobAbilities: [{ id: 83, en: "Convert", recast_id: 49, job_id: 5, level: 40, main_only: false }],
+      weaponSkills: [{ id: 42, en: "Savage Blade" }],
+    });
+    assert.equal(resolveIconRelPath({ type: "ma", action: "Dia" }, maps), "spells/00023.png");
+    assert.equal(resolveIconRelPath({ type: "ja", action: "Convert" }, maps), "abilities/00049.png");
+    assert.equal(resolveIconRelPath({ type: "ws", action: "Savage Blade" }, maps), "weapons/02.png");
+    assert.equal(resolveIconRelPath({ type: "item", action: "Remedy" }, maps), "custom/item.png");
+    assert.equal(resolveIconRelPath({ type: "input", action: '/item "Remedy" <me>' }, maps), "custom/gear3.png");
+    assert.equal(resolveIconRelPath({ type: "gs", action: "equip idle" }, maps), "custom/gearswap.png");
+    assert.equal(resolveIconRelPath({ type: "macro", action: "exec trusts.txt" }, maps), "custom/macro.png");
+    assert.equal(resolveIconRelPath({ type: "ma", action: "Dia", icon: "my_icon" }, maps), "custom/my_icon.png");
+  });
+
+  it("handles spell/JA access and per-character options", () => {
+    const sp = { id: 4, en: "Cure IV", levels: { "3": 41, "5": 48 } };
+    const rdm30 = spellAccess(sp, 5, 30, 3, 15);
+    assert.equal(rdm30.canJob, true);
+    assert.equal(rdm30.atLevel, false);
+
+    const convert = { id: 83, en: "Convert", job_id: 5, level: 40, main_only: false };
+    assert.equal(jaAccess(convert, 3, 99, 5, 49).atLevel, true);
+    const spAbil = { id: 16, en: "Mighty Strikes", job_id: 1, level: 1, main_only: true };
+    assert.equal(jaAccess(spAbil, 5, 99, 1, 49).canJob, false);
+
+    const opts = normalizeCharOptions({ includeUnlearned: true, warnDuplicates: false, barReserve: { "1": "general", "2": "bogus" } });
+    assert.equal(opts.includeUnlearned, true);
+    assert.equal(opts.warnDuplicates, false);
+    assert.deepEqual(opts.barReserve, { "1": "general" });
   });
 });

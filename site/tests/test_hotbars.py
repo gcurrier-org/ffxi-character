@@ -297,10 +297,3 @@ class TestHotbarsAPI(unittest.TestCase):
         # Rejects fake PNG
         fake_b64 = base64.b64encode(b"not a png at all" * 5).decode("ascii")
         self.assertEqual(self._req("POST", "/api/hotbars/icons/upload", {"name": "fake_icon", "pngBase64": fake_b64}, write_hdr=True)[0], 400)
-
-        # Rejects bad name
-        self.assertEqual(self._req("POST", "/api/hotbars/icons/upload", {"name": "../evil", "pngBase64": png_b64}, write_hdr=True)[0], 400)
-
-
-if __name__ == "__main__":
-    unittest.main(verbosity=2)

@@ -23,9 +23,9 @@ FFXI_JOBS = (
 FFXI_JOB_SET = frozenset(FFXI_JOBS)
 
 WEAPON_SECTIONS = (
-    "Hand-to-Hand", "Dagger", "Sword", "Great Sword", "Axe", "Great Axe",
+    "Hand-to-hand", "Dagger", "Sword", "Great Sword", "Axe", "Great Axe",
     "Scythe", "Polearm", "Katana", "Great Katana", "Club", "Staff",
-    "Archery", "Marksmanship", "Throwing",
+    "Bow", "Marksmanship",
 )
 STANCE_SECTIONS = ("Light Arts", "Dark Arts")
 AVATAR_SECTIONS = (
@@ -45,7 +45,7 @@ KNOWN_JOB_SECTIONS_LOWER = {s.lower(): s for s in KNOWN_JOB_SECTIONS}
 VALID_ENVS = frozenset({"battle", "field", "b", "f"})
 ENV_NORM = {"battle": "battle", "b": "battle", "field": "field", "f": "field"}
 VALID_TYPES = frozenset({"ma", "ja", "ws", "input", "macro", "ct", "pet", "gs"})
-VALID_TARGETS = frozenset({"me", "t", "st", "stpc", "stnpc", "stpt", "stal", "lastst", "bt", "pet"})
+VALID_TARGETS = frozenset({"me", "t", "st", "stpc", "stnpc", "bt", "pet"})
 
 RESERVED_NAMES = (
     {"CON", "PRN", "AUX", "NUL"}
@@ -849,6 +849,8 @@ def _atomic_write_bytes(path, data):
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
         os.replace(tmp_path, path)
     except Exception:
         try:
@@ -936,6 +938,8 @@ def _validate_hotbar_filename(char_dir, filename):
     if stem.upper() in RESERVED_NAMES:
         raise ValueError("reserved filename")
     full = os.path.join(char_dir, filename)
+    if os.path.islink(full) or os.path.isdir(full):
+        raise PermissionError("refusing to write non-regular file")
     if not _within(char_dir, full):
         raise PermissionError("path escapes character directory")
     is_allowed_name = (

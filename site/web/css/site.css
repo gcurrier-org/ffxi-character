@@ -1316,6 +1316,7 @@ mark { background: #5a4a1a; color: var(--ink); border-radius: 2px; padding: 0 1p
 .htb-select, .htb-input {
   background: var(--bg-2); border: 1px solid var(--line-strong); color: var(--ink);
   border-radius: 6px; padding: 6px 9px; font-size: 14px;
+  box-sizing: border-box; max-width: 100%; min-width: 0;
 }
 .htb-select-sm, .htb-input-sm { padding: 4px 7px; font-size: 13px; }
 .htb-input { width: 100%; }
@@ -1337,19 +1338,19 @@ mark { background: #5a4a1a; color: var(--ink); border-radius: 2px; padding: 0 1p
 .htb-bar-res-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 6px; }
 .htb-bar-res-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; background: var(--bg-2); padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); }
 
-.htb-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 16px; align-items: start; margin-top: 12px; }
+.htb-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 16px; align-items: start; margin-top: 12px; }
 @media (max-width: 1120px) { .htb-workspace { grid-template-columns: 1fr; } }
 
 .htb-grid-panel { padding: 14px; overflow-x: auto; }
-.htb-bar { margin-bottom: 12px; }
+.htb-bar { margin-bottom: 8px; }
 .htb-bar:last-child { margin-bottom: 0; }
-.htb-bar-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.htb-bar-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .htb-bar-num { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-2); }
-.htb-bar-slots { display: grid; grid-template-columns: repeat(12, minmax(56px, 1fr)); gap: 6px; }
+.htb-bar-slots { display: grid; grid-template-columns: repeat(12, minmax(46px, 1fr)); gap: 5px; }
 
 .htb-slot {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  min-height: 68px; padding: 14px 3px 4px;
+  min-height: 58px; padding: 12px 3px 3px;
   background: var(--bg-2); border: 1px solid var(--line); border-radius: 7px;
   color: var(--ink); text-align: center; overflow: hidden;
   transition: border-color 0.12s ease, background 0.12s ease;
@@ -1371,7 +1372,7 @@ mark { background: #5a4a1a; color: var(--ink); border-radius: 2px; padding: 0 1p
 .htb-slot-override {
   position: absolute; bottom: 18px; left: 3px; font-size: 9px; color: #e2b857;
 }
-.htb-slot-img { width: 32px; height: 32px; object-fit: contain; display: block; margin-bottom: 2px; }
+.htb-slot-img { width: 28px; height: 28px; object-fit: contain; display: block; margin-bottom: 2px; }
 .htb-slot-img.is-missing { opacity: 0.2; }
 .htb-slot-title {
   font-size: 10px; line-height: 1.15; max-width: 100%; overflow: hidden;
@@ -1379,17 +1380,17 @@ mark { background: #5a4a1a; color: var(--ink); border-radius: 2px; padding: 0 1p
 }
 .htb-slot-empty { color: var(--ink-mute); font-size: 16px; opacity: 0.35; }
 
-.htb-editor-panel { padding: 14px; position: sticky; top: 104px; }
+.htb-editor-panel { padding: 14px; position: sticky; top: 88px; min-width: 0; overflow: hidden; }
 .htb-ed-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .htb-ed-head h3 { margin: 0; font-size: 16px; }
 .htb-ed-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .htb-ov-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 6px; margin-bottom: 10px; }
 .htb-icon-field-row { display: flex; gap: 6px; align-items: center; }
-.htb-icon-picker-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: -4px 0 10px; }
+.htb-icon-picker-mini { display: flex; flex-direction: column; gap: 6px; margin: -4px 0 10px; }
 .htb-subhead { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold-2); margin-bottom: 6px; }
 
 .htb-move-box, .htb-stack-box, .htb-picker-box { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
-.htb-move-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.htb-move-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: center; }
 .htb-stack-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .htb-stack-item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 5px 7px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; font-size: 13px; }
 .htb-stack-name { flex: 1 1 auto; font-weight: 500; }
