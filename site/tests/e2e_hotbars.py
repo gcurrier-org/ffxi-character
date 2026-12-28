@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
 # SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
-"""Site 1.6.0 browser checks: Hotbars page (missing addon, missing char folder, grid, editing, diff & save, reload reminder).
+"""Site 1.6.1 browser checks: Hotbars page (missing addon, missing char folder, grid, job/General sub-tabs, locks,
+icon chooser, editing, diff & save, reload reminder, live sync, plain either/or disk conflicts).
 Self-contained: starts its own server on a free port with synthetic fixtures. Run: python e2e_hotbars.py"""
 import json
 import os
@@ -78,6 +79,9 @@ def main():
     def _png():
         def ch(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
         return b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)) + ch(b"IDAT", zlib.compress(b"\x00\x00\x00\x00\x00")) + ch(b"IEND", b"")
+    # Fallback icon used for input/chat buttons (resolveIconRelPath); real XIVHotbar2 installs ship it.
+    with open(os.path.join(htb_dir, "images", "icons", "custom", "gear3.png"), "wb") as f:
+        f.write(_png())
     for sid in ("00001", "00002", "00023", "00043", "00048"):
         with open(os.path.join(htb_dir, "images", "icons", "spells", f"{sid}.png"), "wb") as f:
             f.write(_png())
@@ -155,7 +159,7 @@ def main():
             clip_info = page.evaluate("""() => {
                 const ed = document.querySelector('.htb-editor-panel');
                 const er = ed.getBoundingClientRect();
-                const filt = document.querySelector('input[aria-label="Filter custom icons"]');
+                const filt = document.querySelector('input[aria-label="Search custom icons"]');
                 const mv = [...ed.querySelectorAll('button')].find(b => b.textContent.trim() === 'Move');
                 const sw = [...ed.querySelectorAll('button')].find(b => b.textContent.trim() === 'Swap');
                 return {
@@ -166,7 +170,8 @@ def main():
                     swRight: sw ? sw.getBoundingClientRect().right : 0,
                 };
             }""")
-            check("filter custom icons input wide and unclipped", clip_info["filtWidth"] >= 200 and clip_info["filtRight"] <= clip_info["edRight"] + 1, str(clip_info))
+            # v1.6.1 icon chooser: the search box shares a row with the category dropdown, so only check it is usable and unclipped.
+            check("search custom icons input visible and unclipped", clip_info["filtWidth"] >= 100 and clip_info["filtRight"] <= clip_info["edRight"] + 1, str(clip_info))
             check("Move & Swap buttons fit inside editor panel", clip_info["mvRight"] <= clip_info["edRight"] + 1 and clip_info["swRight"] <= clip_info["edRight"] + 1, str(clip_info))
 
             # Stack header wording + spell fallback stack reordering
@@ -216,6 +221,33 @@ def main():
             saved_icon_path = os.path.join(htb_dir, "images", "icons", "custom", "e2e_test_icon.png")
             check("imported PNG icon saved to custom/", os.path.isfile(saved_icon_path))
 
+            # v1.6.1 icon chooser: category dropdown, search, thumbnail grid, live preview, Add icon into a category
+            page.wait_for_timeout(300)
+            check("icon chooser has category dropdown", page.locator('select[aria-label="Icon category"]').count() == 1)
+            tiles_all = page.locator(".htb-icon-tile").count()
+            check("icon chooser grid shows Default tile plus imported icon", tiles_all >= 2 and page.locator(".htb-icon-tile-default").count() == 1, str(tiles_all))
+            page.locator('input[aria-label="Search custom icons"]').fill("e2e_test_icon")
+            page.wait_for_timeout(200)
+            names_found = page.locator(".htb-icon-tile .htb-icon-tile-name").all_inner_texts()
+            check("icon search filters the grid", "e2e_test_icon" in names_found, str(names_found))
+            page.locator('input[aria-label="Search custom icons"]').fill("no_such_icon_zzz")
+            page.wait_for_timeout(200)
+            check("icon search with no match leaves only the Default tile", page.locator(".htb-icon-tile").count() == 1, str(page.locator(".htb-icon-tile .htb-icon-tile-name").all_inner_texts()))
+            page.locator('input[aria-label="Search custom icons"]').fill("")
+            page.wait_for_timeout(200)
+            page.locator(".htb-icon-tile", has_text="e2e_test_icon").first.click()
+            page.wait_for_timeout(200)
+            check("clicking an icon tile fills the icon field", page.locator('input[aria-label="Custom icon name"]').input_value() == "e2e_test_icon", page.locator('input[aria-label="Custom icon name"]').input_value())
+            check("live preview names the chosen custom icon", "e2e_test_icon" in page.locator(".htb-icon-live-text").inner_text(), page.locator(".htb-icon-live-text").inner_text())
+            page.locator(".htb-icon-tile-default").click()
+            page.wait_for_timeout(200)
+            check("Default tile clears the custom icon", page.locator('input[aria-label="Custom icon name"]').input_value() == "", page.locator('input[aria-label="Custom icon name"]').input_value())
+            page.get_by_role("button", name="+ Add icon").click()
+            page.wait_for_selector(".htb-modal", timeout=3000)
+            check("Add icon dialog offers a category folder choice", page.locator('.htb-modal select[aria-label="Icon category folder"]').count() == 1)
+            page.locator(".htb-modal").get_by_role("button", name="Cancel").click()
+            page.wait_for_timeout(200)
+
             # Save our edits so state is clean before testing live-sync auto-refresh
             page.get_by_role("button", name="Save (1)").click()
             page.wait_for_selector(".htb-diff-pre", timeout=5000)
@@ -238,11 +270,11 @@ def main():
             page.get_by_role("button", name="Add to slot").click()
             with open(rdm_lua, "w", encoding="utf-8") as rf:
                 rf.write("xivhotbar_keybinds_job['Base'] = {\n    {'battle 1 3', 'ma', 'Protect', 'me', 'ProtV2'},\n}\nreturn xivhotbar_keybinds_job\n")
-            page.wait_for_selector("button:has-text('Load disk version')", timeout=9000)
-            check("live sync shows conflict banner when dirty", page.get_by_role("button", name="Keep edits & review diff").is_visible())
-            page.get_by_role("button", name="Load disk version").click()
+            page.wait_for_selector("button:has-text('Load disk file (drop my edits)')", timeout=9000)
+            check("live sync shows conflict banner when dirty", page.get_by_role("button", name="Keep editor version (overwrite file)").is_visible())
+            page.get_by_role("button", name="Load disk file (drop my edits)").click()
             page.wait_for_function("() => document.querySelector('.htb-slot[data-bar=\"1\"][data-slot=\"3\"]')?.innerText.includes('ProtV2')", timeout=5000)
-            check("Load disk version replaces dirty state with disk file", "ProtV2" in page.locator('.htb-slot[data-bar="1"][data-slot="3"]').inner_text())
+            check("Load disk file (drop my edits) replaces dirty state with disk file", "ProtV2" in page.locator('.htb-slot[data-bar="1"][data-slot="3"]').inner_text())
 
             # Verify WS picker filters by selected weapon and Cure defaults target to me
             page.locator('select[aria-label="Weapon"]').select_option("Sword")
@@ -279,8 +311,62 @@ def main():
             with open(gen_lua, "w", encoding="utf-8") as gf:
                 gf.write("xivhotbar_keybinds_general['Root'] = {\n    {'field 1 1', 'input', '/heal', '', 'HealExt'},\n}\nreturn xivhotbar_keybinds_general\n")
             page.wait_for_timeout(3600)
-            check("non-dirty file change does not trigger conflict banner", page.get_by_role("button", name="Load disk version").count() == 0)
+            check("non-dirty file change does not trigger conflict banner", page.get_by_role("button", name="Load disk file (drop my edits)").count() == 0)
             check("unsaved edit preserved after non-dirty file refresh", page.get_by_role("button", name="Save (1)").is_visible())
+
+            # v1.6.1 job/General sub-tabs and locks (Field: General.lua defines field 1-1 HealExt)
+            tabs = page.locator(".htb-filetabs [role=tab]")
+            check("job and General sub-tabs shown", tabs.all_inner_texts() == [orig_job, "General"], str(tabs.all_inner_texts()))
+            check("job sub-tab selected by default", tabs.nth(0).get_attribute("aria-selected") == "true")
+            page.get_by_role("button", name="Field", exact=True).click()
+            page.wait_for_timeout(200)
+            gslot = page.locator('.htb-slot[data-bar="1"][data-slot="1"]')
+            check("job tab shows General button dimmed from the other file", "HealExt" in gslot.inner_text() and "is-other-file" in (gslot.get_attribute("class") or ""), gslot.inner_text())
+            check("job tab General button has a fixed lock (no unlock)", page.locator('.htb-slot-lock.is-fixed').count() >= 1 and page.locator('button.htb-slot-lock').count() == 0)
+            gslot.click()
+            page.wait_for_timeout(200)
+            check("job tab explains General stays locked", "stays locked" in page.locator(".htb-override-note").inner_text(), page.locator(".htb-override-note").all_inner_texts())
+            check("job tab section dropdown lists only job file sections", all(t.startswith(job_luas[0]) for t in page.locator('select[aria-label="Target file and section"] option').all_inner_texts()), str(page.locator('select[aria-label="Target file and section"] option').all_inner_texts()))
+            page.locator('.htb-filetab', has_text="General").click()
+            page.wait_for_timeout(200)
+            check("General sub-tab selected", page.locator('.htb-filetab', has_text="General").get_attribute("aria-selected") == "true")
+            check("General tab section dropdown lists only General.lua", page.locator('select[aria-label="Target file and section"] option').all_inner_texts() == ["General.lua · Root"], str(page.locator('select[aria-label="Target file and section"] option').all_inner_texts()))
+            # Job file buttons live on Battle bars in this fixture (battle 1-3), so check dimming there.
+            page.get_by_role("button", name="Battle", exact=True).click()
+            page.wait_for_timeout(200)
+            job_slots = page.locator(".htb-slot.is-other-file")
+            n_job = job_slots.count()
+            check("General tab shows job buttons dimmed", n_job >= 1, str(n_job))
+            check("General tab offers unlock toggles for dimmed job buttons", page.locator('button.htb-slot-lock').count() == n_job, str(page.locator('button.htb-slot-lock').count()))
+            if n_job:
+                jb = job_slots.first
+                jb_bar, jb_slot = jb.get_attribute("data-bar"), jb.get_attribute("data-slot")
+                jb.click()
+                page.wait_for_timeout(200)
+                check("locked job button on General tab blocks editing", page.locator('input[aria-label="Action or command"]').is_disabled())
+                page.locator('button[aria-label="Unlock bar %s slot %s"]' % (jb_bar, jb_slot)).click()
+                page.wait_for_timeout(200)
+                check("unlocking a job button on General tab allows editing", not page.locator('input[aria-label="Action or command"]').is_disabled())
+                check("unlocked slot marked", page.locator('.htb-slot.is-unlocked').count() == 1)
+                page.locator('.htb-filetab', has_text=orig_job).click()
+                page.wait_for_timeout(200)
+                page.locator('.htb-filetab', has_text="General").click()
+                page.wait_for_timeout(200)
+                check("locks reset after leaving and returning to the General tab", page.locator('.htb-slot.is-unlocked').count() == 0)
+                bar_lock = page.locator('.htb-bar-lock[aria-label="Unlock bar %s for General overrides"]' % jb_bar)
+                check("General tab offers Unlock bar on a bar with job buttons", bar_lock.count() == 1 and "Unlock bar" in bar_lock.inner_text(), str(bar_lock.count()))
+                if bar_lock.count() == 1:
+                    bar_lock.click()
+                    page.wait_for_timeout(200)
+                    check("Unlock bar unlocks the dimmed job buttons on that bar", page.locator('.htb-slot.is-unlocked').count() >= 1 and page.locator('.htb-bar-lock.is-unlocked').count() == 1, str(page.locator('.htb-slot.is-unlocked').count()))
+                    page.locator('.htb-bar-lock[aria-label="Lock bar %s for General overrides"]' % jb_bar).click()
+                    page.wait_for_timeout(200)
+                    check("locking the bar again re-locks its job buttons", page.locator('.htb-slot.is-unlocked').count() == 0)
+            page.locator('.htb-filetab', has_text=orig_job).click()
+            page.get_by_role("button", name="Battle", exact=True).click()
+            page.wait_for_timeout(200)
+            page.locator('.htb-slot[data-bar="1"][data-slot="5"]').click()
+            page.wait_for_timeout(200)
 
             # Point 1 & 2: Type BEFORE conflict arrives -> banner appears WITHOUT wiping typed text
             act_in = page.locator('input[aria-label="Action or command"]')
@@ -288,12 +374,12 @@ def main():
             act_in.fill("TypingBeforeConflict")
             with open(rdm_lua, "w", encoding="utf-8") as rf:
                 rf.write("xivhotbar_keybinds_job['Base'] = {\n    {'battle 1 3', 'ma', 'Protect', 'me', 'ProtV3'},\n}\nreturn xivhotbar_keybinds_job\n")
-            page.wait_for_selector("button:has-text('Keep edits & review diff')", timeout=9000)
+            page.wait_for_selector("button:has-text('Keep editor version (overwrite file)')", timeout=9000)
             check("conflict banner appears without wiping typed input", act_in.input_value() == "TypingBeforeConflict", act_in.input_value())
             page.wait_for_timeout(3600)
             check("live sync does not wipe typed input while conflict pending", act_in.input_value() == "TypingBeforeConflict", act_in.input_value())
-            # Click Keep edits & review diff -> Close modal -> modify unrelated General.lua while input is focused
-            page.get_by_role("button", name="Keep edits & review diff").click()
+            # Click Keep editor version (overwrite file) -> Close modal -> modify unrelated General.lua while input is focused
+            page.get_by_role("button", name="Keep editor version (overwrite file)").click()
             page.wait_for_selector(".htb-diff-pre", timeout=5000)
             page.get_by_role("button", name="Close").click()
             page.wait_for_timeout(200)
@@ -303,19 +389,29 @@ def main():
             with open(gen_lua, "w", encoding="utf-8") as gf:
                 gf.write("xivhotbar_keybinds_general['Root'] = {\n    {'battle 2 1', 'ma', 'Cure', 'me', 'QuietBtn'},\n}\nreturn xivhotbar_keybinds_general\n")
             page.wait_for_timeout(3600)
-            check("unrelated change after Keep edits does not re-raise conflict banner", page.get_by_role("button", name="Load disk version").count() == 0)
+            check("unrelated change after Keep edits does not re-raise conflict banner", page.get_by_role("button", name="Load disk file (drop my edits)").count() == 0)
             check("quiet merge updates UI while input focused", "QuietBtn" in page.locator('.htb-slot[data-bar="2"][data-slot="1"]').inner_text())
             check("quiet merge preserves focused input text", page.locator('input[aria-label="Action or command"]').input_value() == "StillTypingDuringQuietMerge")
             # Now open Save modal via Save (1) and complete rebased Save!
             page.get_by_role("button", name="Save (1)").click()
             page.wait_for_selector(".htb-diff-pre", timeout=5000)
             modal_txt = page.locator(".htb-modal").inner_text()
-            check("conflict modal shows rebased notice", "Rebased onto newer disk version" in modal_txt, modal_txt[:220])
+            check("overwrite preview says the newer disk version will be overwritten", "Overwriting the newer disk version" in modal_txt, modal_txt[:300])
+            diff_txt = page.locator(".htb-diff-pre").inner_text()
+            check("overwrite preview diff is against the current disk file", "ProtV3" in diff_txt, diff_txt[:400])
             page.get_by_role("button", name="Save changes").click()
             page.wait_for_selector(".htb-banner", timeout=5000)
             with open(rdm_lua, "r", encoding="utf-8") as rf:
                 merged_txt = rf.read()
-            check("rebased save wrote both disk slot 1-3 and local slot 1-5", "ProtV3" in merged_txt and "Cure" in merged_txt, merged_txt)
+            # Editor version = base the editor loaded (ProtV2) plus the local slot 1-5 edit; the disk-only ProtV3 is overwritten.
+            check("overwrite save wrote the editor version (ProtV2 + local slot 1-5), not the disk change", "ProtV2" in merged_txt and "ProtV3" not in merged_txt and "Cure" in merged_txt, merged_txt)
+            bak_dir = os.path.join(htb_dir, "data", char_sub, "_backups")
+            bak_texts = []
+            for bn in sorted(os.listdir(bak_dir)) if os.path.isdir(bak_dir) else []:
+                if bn.startswith(job_luas[0] + "."):
+                    with open(os.path.join(bak_dir, bn), "r", encoding="utf-8") as bf:
+                        bak_texts.append(bf.read())
+            check("overwrite save kept a dated backup of the overwritten disk file", any("ProtV3" in t for t in bak_texts), str(len(bak_texts)))
 
             # Point 1b: Further outside change BETWEEN preview and save is still refused with 409
             page.locator('.htb-slot[data-bar="1"][data-slot="6"]').click()
@@ -333,22 +429,24 @@ def main():
             page.get_by_role("button", name="Close").click()
 
             # Point 1c: Same-slot conflict shows explicit conflict warning & requires overwrite checkbox
-            page.get_by_role("button", name="Load disk version").click()
+            page.get_by_role("button", name="Load disk file (drop my edits)").click()
             page.wait_for_timeout(400)
             page.locator('.htb-slot[data-bar="1"][data-slot="3"]').click()
             page.locator('input[aria-label="Button label"]').fill("MyProt")
             page.get_by_role("button", name="Update slot").click()
             with open(rdm_lua, "w", encoding="utf-8") as rf:
                 rf.write("xivhotbar_keybinds_job['Base'] = {\n    {'battle 1 3', 'ma', 'Protect', 'me', 'DiskProt'},\n}\nreturn xivhotbar_keybinds_job\n")
-            page.wait_for_selector("button:has-text('Keep edits & review diff')", timeout=9000)
-            page.get_by_role("button", name="Keep edits & review diff").click()
+            page.wait_for_selector("button:has-text('Keep editor version (overwrite file)')", timeout=9000)
+            page.get_by_role("button", name="Keep editor version (overwrite file)").click()
             page.wait_for_selector(".htb-diff-pre", timeout=5000)
             c_txt = page.locator(".htb-modal").inner_text()
-            check("same-slot conflict explicitly reported", "Same-slot conflict detected" in c_txt and "DiskProt" in c_txt and "MyProt" in c_txt, c_txt[:300])
-            check("Save changes disabled until conflict checkbox checked", page.get_by_role("button", name="Save changes").is_disabled())
-            page.get_by_label("Overwrite conflicting disk slot(s) with my edits").check()
-            check("Save changes enabled after conflict checkbox checked", not page.get_by_role("button", name="Save changes").is_disabled())
+            check("same-slot conflict preview offers plain overwrite of the disk version", "Overwriting the newer disk version" in c_txt, c_txt[:300])
+            check("no v1.6.0 rebase or same-slot conflict wording", "Rebased onto newer disk version" not in c_txt and "Same-slot conflict detected" not in c_txt and page.get_by_label("Overwrite conflicting disk slot(s) with my edits").count() == 0)
+            check("Save changes enabled for the chosen overwrite", not page.get_by_role("button", name="Save changes").is_disabled())
+            same_diff = page.locator(".htb-diff-pre").inner_text()
+            check("same-slot overwrite diff replaces the disk label with the editor label", "DiskProt" in same_diff and "MyProt" in same_diff, same_diff[:400])
             page.get_by_role("button", name="Close").click()
+            page.wait_for_timeout(200)
             # Gap 1: Missing-job-file "Create <JOB>.lua" button preserves unsaved edits
             # Currently we have unsaved edits in orig_job (from same-slot conflict test above); switch to MNK (no file)
             page.locator('select[aria-label="Main job"]').select_option("MNK")
@@ -362,11 +460,17 @@ def main():
             page.wait_for_timeout(400)
 
             # Gap 2: Partial multi-file save (save A=General.lua, fail B=job file with 409) -> edit A again -> next save of A succeeds with fresh origLine
+            # Viewing MNK (no job file) switched to the General sub-tab, which stays selected; edit A there.
+            page.locator('.htb-filetab', has_text="General").click()
+            page.wait_for_timeout(200)
             page.locator('.htb-slot[data-bar="2"][data-slot="1"]').click()
             page.locator('select[aria-label="Target file and section"]').select_option("General.lua::Root")
             page.locator('input[aria-label="Action or command"]').fill("Cure")
             page.locator('input[aria-label="Button label"]').fill("GenA1")
             page.get_by_role("button", name="Update slot").click()
+            # The Section dropdown only lists the open file's sections: switch to the job sub-tab before editing B.
+            page.locator('.htb-filetab', has_text=orig_job).click()
+            page.wait_for_timeout(200)
             page.locator('.htb-slot[data-bar="1"][data-slot="4"]').click()
             page.locator('select[aria-label="Target file and section"]').select_option(f"{job_luas[0]}::Base")
             page.locator('input[aria-label="Action or command"]').fill("Dia")
@@ -383,12 +487,21 @@ def main():
             page.get_by_role("button", name="Close").click()
             page.wait_for_timeout(200)
             # Discard B so we can test editing & saving A again cleanly with its fresh origLine
+            page.locator('.htb-filetab', has_text="General").click()
+            page.wait_for_timeout(200)
             page.locator('.htb-slot[data-bar="2"][data-slot="1"]').click()
             page.locator('select[aria-label="Target file and section"]').select_option("General.lua::Root")
             page.locator('input[aria-label="Button label"]').fill("GenA2")
             page.get_by_role("button", name="Update slot").click()
             # Open Save, confirm B's conflict or just check A saves cleanly by loading B first? Even better: Save (2) rebases B and saves BOTH A and B!
             page.get_by_role("button", name="Save (2)").click()
+            # B is still conflicted on disk, so Save asks the plain either/or choice; drop B's edits to save A alone.
+            choice = page.get_by_role("dialog", name="File changed on disk")
+            choice.wait_for(timeout=5000)
+            check("partial save: re-saving asks the plain choice for the still-conflicted job file", "changed outside the editor since you started editing" in choice.inner_text(), choice.inner_text()[:300])
+            choice.get_by_role("button", name="Load disk file (drop my edits)").click()
+            page.wait_for_timeout(300)
+            page.get_by_role("button", name="Save (1)").click()
             page.wait_for_selector(".htb-diff-pre", timeout=5000)
             page.get_by_role("button", name="Save changes").click()
             page.wait_for_timeout(500)
@@ -397,6 +510,8 @@ def main():
             check("partial save: re-editing and saving A again succeeds with fresh origLine", "GenA2" in gen_after and "GenA1" not in gen_after, gen_after)
 
             # Gap 5: Uncommitted Slot Editor form preservation (Type, Target, Action, Label) across Add icon cancel AND clean live-sync
+            page.locator('.htb-filetab', has_text=orig_job).click()
+            page.wait_for_timeout(200)
             page.locator('.htb-slot[data-bar="1"][data-slot="3"]').click()
             page.locator('select[aria-label="Action type"]').select_option("ja")
             page.locator('select[aria-label="Target"]').select_option("stpt")
@@ -427,13 +542,18 @@ def main():
             page.get_by_role("button", name="Add to slot").click()
             with open(rdm_lua, "w", encoding="utf-8") as rf:
                 rf.write("xivhotbar_keybinds_job['Base'] = {\n    {'battle 1 3', 'ma', 'Protect', 'me', 'ProtBannerClear'},\n}\nreturn xivhotbar_keybinds_job\n")
-            page.wait_for_selector("button:has-text('Load disk version')", timeout=9000)
-            # Save via toolbar Save (1) button (NOT "Keep edits & review diff") while banner is showing
+            page.wait_for_selector("button:has-text('Load disk file (drop my edits)')", timeout=9000)
+            # Save via toolbar Save (1) button (NOT "Keep editor version (overwrite file)") while banner is showing
             page.get_by_role("button", name="Save (1)").click()
+            # v1.6.1: toolbar Save on a conflicted file asks the plain either/or choice before the preview.
+            choice = page.get_by_role("dialog", name="File changed on disk")
+            choice.wait_for(timeout=5000)
+            check("toolbar Save while conflict banner is up asks the plain either/or choice", choice.get_by_role("button", name="Keep editor version (overwrite file)").is_visible() and choice.get_by_role("button", name="Load disk file (drop my edits)").is_visible())
+            choice.get_by_role("button", name="Keep editor version (overwrite file)").click()
             page.wait_for_selector(".htb-diff-pre", timeout=5000)
             page.get_by_role("button", name="Save changes").click()
             page.wait_for_timeout(400)
-            check("toolbar Save while conflict banner is up clears the banner", page.get_by_role("button", name="Load disk version").count() == 0)
+            check("toolbar Save while conflict banner is up clears the banner", page.get_by_role("button", name="Load disk file (drop my edits)").count() == 0)
 
             # Inline style check (strict CSP)
             inline_styles = page.evaluate("() => document.querySelectorAll('[style]').length")
