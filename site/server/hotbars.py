@@ -27,6 +27,22 @@ WEAPON_SECTIONS = (
     "Scythe", "Polearm", "Katana", "Great Katana", "Club", "Staff",
     "Bow", "Marksmanship",
 )
+WEAPON_SECTION_BY_SKILL_ID = {
+    1: "Hand-to-hand",
+    2: "Dagger",
+    3: "Sword",
+    4: "Great Sword",
+    5: "Axe",
+    6: "Great Axe",
+    7: "Scythe",
+    8: "Polearm",
+    9: "Katana",
+    10: "Great Katana",
+    11: "Club",
+    12: "Staff",
+    25: "Bow",
+    26: "Marksmanship",
+}
 STANCE_SECTIONS = ("Light Arts", "Dark Arts")
 AVATAR_SECTIONS = (
     "Carbuncle", "Ifrit", "Shiva", "Leviathan", "Ramuh", "Fenrir",
@@ -960,7 +976,7 @@ def _validate_hotbar_filename(char_dir, filename):
     return full
 
 
-def preview_hotbar_save(hotbars_dir, character_name, filename, new_sections):
+def preview_hotbar_save(hotbars_dir, character_name, filename, new_sections, expected_sha256=None):
     char_dir, _ = resolve_character_dir(hotbars_dir, character_name)
     if not char_dir:
         raise FileNotFoundError("character hotbar folder does not exist")
@@ -973,6 +989,8 @@ def preview_hotbar_save(hotbars_dir, character_name, filename, new_sections):
     else:
         orig_text = None
         orig_sha = ""
+    if expected_sha256 is not None and str(expected_sha256) != orig_sha:
+        raise RuntimeError(f"conflict:{orig_sha}")
     new_text = build_edited_text(orig_text, new_sections, is_general=is_gen)
     diff = compute_diff_preview(orig_text or "", new_text, filename)
     return {
@@ -1228,6 +1246,7 @@ def compute_sync_state(hotbars_dir, character_name):
 
     custom_dir = os.path.join(hotbars_dir, "images", "icons", "custom")
     icon_count = 0
+    ih = hashlib.sha256()
     if os.path.isdir(custom_dir):
         for dp, dns, fns in os.walk(custom_dir):
             dns.sort()
@@ -1239,7 +1258,9 @@ def compute_sync_state(hotbars_dir, character_name):
                     st = os.stat(full)
                     icon_count += 1
                     rel = os.path.relpath(full, custom_dir)
-                    h.update(f"icon:{rel}:{st.st_mtime_ns}:{st.st_size}\n".encode("utf-8"))
+                    sig_line = f"icon:{rel}:{st.st_mtime_ns}:{st.st_size}\n".encode("utf-8")
+                    h.update(sig_line)
+                    ih.update(sig_line)
                 except OSError:
                     pass
 
@@ -1247,5 +1268,6 @@ def compute_sync_state(hotbars_dir, character_name):
         "fingerprint": h.hexdigest()[:24],
         "files": file_hashes,
         "settingsSig": settings_sig,
+        "iconsSig": ih.hexdigest()[:16],
         "customIconCount": icon_count,
     }

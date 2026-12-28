@@ -1383,7 +1383,9 @@ mark { background: #5a4a1a; color: var(--ink); border-radius: 2px; padding: 0 1p
 .htb-editor-panel { padding: 14px; position: sticky; top: 88px; min-width: 0; overflow: hidden; }
 .htb-ed-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .htb-ed-head h3 { margin: 0; font-size: 16px; }
-.htb-ed-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.htb-ed-row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.htb-ed-row2 .htb-field { min-width: 0; }
+.htb-ed-row2 .htb-select { width: 100%; }
 .htb-ov-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 6px; margin-bottom: 10px; }
 .htb-icon-field-row { display: flex; gap: 6px; align-items: center; }
 .htb-icon-picker-mini { display: flex; flex-direction: column; gap: 6px; margin: -4px 0 10px; }

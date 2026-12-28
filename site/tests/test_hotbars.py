@@ -383,5 +383,24 @@ class TestHotbarsAPI(unittest.TestCase):
         lsb_only = [r for r in doc["records"] if r.get("source") == ["landsandboat-abilities"]]
         self.assertTrue(all("unconfirmed" in r for r in lsb_only))
 
+
+    def test_preview_expected_sha_and_sync_icons_sig(self):
+        with tempfile.TemporaryDirectory() as td:
+            char_dir = os.path.join(td, "data", "Testchar")
+            os.makedirs(char_dir)
+            os.makedirs(os.path.join(td, "images", "icons", "custom"))
+            p = os.path.join(char_dir, "WAR.lua")
+            with open(p, "w", encoding="utf-8") as f:
+                f.write("xivhotbar_keybinds_job['Base'] = {\n    {'battle 1 1', 'ja', 'Provoke', 't', 'Provoke'},\n}\nreturn xivhotbar_keybinds_job\n")
+            sync = hotbars.compute_sync_state(td, "Testchar")
+            self.assertIn("iconsSig", sync)
+            sha = sync["files"]["WAR.lua"]
+            parsed = hotbars.parse_hotbar_lua(open(p, encoding="utf-8").read(), is_general=False)
+            prev = hotbars.preview_hotbar_save(td, "Testchar", "WAR.lua", parsed["sections"], expected_sha256=sha)
+            self.assertEqual(prev["sha256"], sha)
+            with self.assertRaises(RuntimeError) as ctx:
+                hotbars.preview_hotbar_save(td, "Testchar", "WAR.lua", parsed["sections"], expected_sha256="stale_hash")
+            self.assertTrue(str(ctx.exception).startswith("conflict:"))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

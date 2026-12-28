@@ -2408,6 +2408,50 @@ class Handler:
             return self.fail(500, "could not save config")
         return self.send_json(200, self._hotbars_cfg_info(), {"Cache-Control": "no-store"})
 
+
+    def _detect_equipped_weapon(self, char_key):
+        """Mirror XIVHotbar2 weapon detection (main slot, or range with main fallback for RNG) from captured equipment + ref.db."""
+        try:
+            db = self.get_char_db()
+            key_low = str(char_key or "").strip().casefold()
+            if not key_low or not hasattr(db, "read_section"):
+                return None
+            st_row = db.read_section(key_low, "status")
+            eq_row = db.read_section(key_low, "equipment")
+            if not st_row or not eq_row:
+                return None
+            st_doc = st_row[0] if isinstance(st_row, tuple) else st_row
+            eq_doc = eq_row[0] if isinstance(eq_row, tuple) else eq_row
+            if isinstance(st_doc, (bytes, str)):
+                st_doc = json.loads(st_doc)
+            if isinstance(eq_doc, (bytes, str)):
+                eq_doc = json.loads(eq_doc)
+            main_job = str(((st_doc or {}).get("mainJob") or {}).get("abbr") or "").strip().upper()
+            slots = (eq_doc or {}).get("slots") or []
+            by_slot = {str(s.get("slot") or "").lower(): s.get("item") for s in slots if isinstance(s, dict)}
+            item = by_slot.get("range") if (main_job == "RNG" and by_slot.get("range")) else by_slot.get("main")
+            if not isinstance(item, dict) or not item.get("id"):
+                return None
+            item_id = int(item["id"])
+            item_name = str(item.get("name") or "")
+            ref_path = self.cfg.get("refDb") or ""
+            skill_id = None
+            if ref_path and os.path.isfile(ref_path):
+                import sqlite3
+                con = sqlite3.connect(f"file:{ref_path}?mode=ro", uri=True)
+                try:
+                    row = con.execute("SELECT skill FROM items WHERE id = ?", (item_id,)).fetchone()
+                    if row and row[0] is not None:
+                        skill_id = int(row[0])
+                finally:
+                    con.close()
+            weapon = hotbars.WEAPON_SECTION_BY_SKILL_ID.get(skill_id) if skill_id is not None else None
+            if not weapon:
+                return None
+            return {"job": main_job, "weapon": weapon, "itemId": item_id, "itemName": item_name, "skillId": skill_id}
+        except Exception:
+            return None
+
     def get_hotbars_data(self, qs):
         cfg_info = self._hotbars_cfg_info()
         scripts_info = hotbars.list_all_scripts(self.cfg.get("scriptsDir") or "")
@@ -2440,6 +2484,7 @@ class Handler:
             "customIcons": icons,
             "scripts": scripts_info["files"],
             "sync": sync,
+            "equippedWeapon": self._detect_equipped_weapon(char_name),
         }, {"Cache-Control": "no-store"})
 
     def get_hotbars_state(self, qs):
@@ -2487,10 +2532,20 @@ class Handler:
         sections = doc.get("sections")
         if not isinstance(sections, list):
             return self.fail(400, "invalid sections")
+        expected_sha = doc.get("expectedSha256")
         try:
-            res = hotbars.preview_hotbar_save(cfg_info["hotbarsDir"], char_name, filename, sections)
+            res = hotbars.preview_hotbar_save(cfg_info["hotbarsDir"], char_name, filename, sections, expected_sha256=expected_sha)
         except FileNotFoundError as e:
             return self.fail(404, str(e))
+        except RuntimeError as e:
+            msg = str(e)
+            if msg.startswith("conflict:"):
+                return self.send_json(409, {
+                    "error": "file_changed",
+                    "message": "File changed on disk before preview",
+                    "currentSha256": msg.split(":", 1)[1],
+                }, {"Cache-Control": "no-store"})
+            return self.fail(500, msg)
         except (ValueError, PermissionError) as e:
             return self.fail(400, str(e))
         return self.send_json(200, res, {"Cache-Control": "no-store"})

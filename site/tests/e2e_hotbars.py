@@ -257,11 +257,90 @@ def main():
             page.locator(".htb-picker-row", has_text="Cure").first.get_by_role("button", name="Set").click()
             cure_tgt = page.locator('select[aria-label="Target"]').input_value()
             check("Cure defaults target to me (not enemy t)", cure_tgt == "me", cure_tgt)
+            # Point 7: Plain names in Type and Target dropdowns
+            type_opts = page.locator('select[aria-label="Action type"] option').all_inner_texts()
+            tgt_opts = page.locator('select[aria-label="Target"] option').all_inner_texts()
+            check("Type dropdown shows plain names", "Spell (ma)" in type_opts, str(type_opts[:3]))
+            check("Target dropdown shows plain names", "Current target (t)" in tgt_opts, str(tgt_opts[:4]))
+
+            # Point 4: Creating a new job file preserves unsaved edits
+            page.get_by_role("button", name="+ New job file").click()
+            page.locator('.htb-modal select[aria-label="Job code"]').select_option("THF")
+            page.locator(".htb-modal .htb-btn-primary").click()
+            page.wait_for_timeout(400)
+            check("creating new job file preserves unsaved edits", page.get_by_role("button", name="Save (1)").is_visible())
+            # Switch back to the original job file
+            orig_job = job_luas[0][:-4].upper()
+            page.locator('select[aria-label="Main job"]').select_option(orig_job)
+            page.wait_for_timeout(200)
+
+            # Point 3: Outside change to a NON-dirty file (General.lua) is absorbed quietly without conflict banner
+            gen_lua = os.path.join(htb_dir, "data", char_sub, "General.lua")
+            with open(gen_lua, "w", encoding="utf-8") as gf:
+                gf.write("xivhotbar_keybinds_general['Root'] = {\n    {'field 1 1', 'input', '/heal', '', 'HealExt'},\n}\nreturn xivhotbar_keybinds_general\n")
+            page.wait_for_timeout(3600)
+            check("non-dirty file change does not trigger conflict banner", page.get_by_role("button", name="Load disk version").count() == 0)
+            check("unsaved edit preserved after non-dirty file refresh", page.get_by_role("button", name="Save (1)").is_visible())
+
+            # Point 1 & 2: Non-overlapping conflict -> typed text not wiped -> Keep edits & review diff -> Save SUCCEEDS
+            with open(rdm_lua, "w", encoding="utf-8") as rf:
+                rf.write("xivhotbar_keybinds_job['Base'] = {\n    {'battle 1 3', 'ma', 'Protect', 'me', 'ProtV3'},\n}\nreturn xivhotbar_keybinds_job\n")
+            page.wait_for_selector("button:has-text('Keep edits & review diff')", timeout=9000)
+            # Point 2: Type into Action input while banner is visible and verify 3s poll does not wipe it
+            act_in = page.locator('input[aria-label="Action or command"]')
+            act_in.focus()
+            act_in.fill("TypingNotWiped")
+            page.wait_for_timeout(3600)
+            check("live sync does not wipe typed input while conflict pending", act_in.input_value() == "TypingNotWiped", act_in.input_value())
+            # Click Keep edits & review diff -> banner dismissed & rebased Save succeeds!
+            page.get_by_role("button", name="Keep edits & review diff").click()
+            page.wait_for_selector(".htb-diff-pre", timeout=5000)
+            modal_txt = page.locator(".htb-modal").inner_text()
+            check("conflict modal shows rebased notice", "Rebased onto newer disk version" in modal_txt, modal_txt[:220])
+            page.get_by_role("button", name="Save changes").click()
+            page.wait_for_selector(".htb-banner", timeout=5000)
+            with open(rdm_lua, "r", encoding="utf-8") as rf:
+                merged_txt = rf.read()
+            check("rebased save wrote both disk slot 1-3 and local slot 1-5", "ProtV3" in merged_txt and "Cure" in merged_txt, merged_txt)
+
+            # Point 1b: Further outside change BETWEEN preview and save is still refused with 409
+            page.locator('.htb-slot[data-bar="1"][data-slot="6"]').click()
+            page.locator('input[aria-label="Action or command"]').fill("Dia")
+            page.locator('input[aria-label="Button label"]').fill("Dia6")
+            page.get_by_role("button", name="Add to slot").click()
+            page.get_by_role("button", name="Save (1)").click()
+            page.wait_for_selector(".htb-diff-pre", timeout=5000)
+            with open(rdm_lua, "w", encoding="utf-8") as rf:
+                rf.write("xivhotbar_keybinds_job['Base'] = {\n    {'battle 1 3', 'ma', 'Protect', 'me', 'ProtRace'},\n}\nreturn xivhotbar_keybinds_job\n")
+            page.get_by_role("button", name="Save changes").click()
+            page.wait_for_timeout(400)
+            err_txt = page.locator(".htb-modal .htb-err").inner_text()
+            check("outside change between preview and save is refused (409)", "changed again on disk" in err_txt, err_txt)
+            page.get_by_role("button", name="Close").click()
+
+            # Point 1c: Same-slot conflict shows explicit conflict warning & requires overwrite checkbox
+            page.get_by_role("button", name="Load disk version").click()
+            page.wait_for_timeout(400)
+            page.locator('.htb-slot[data-bar="1"][data-slot="3"]').click()
+            page.locator('input[aria-label="Button label"]').fill("MyProt")
+            page.get_by_role("button", name="Update slot").click()
+            with open(rdm_lua, "w", encoding="utf-8") as rf:
+                rf.write("xivhotbar_keybinds_job['Base'] = {\n    {'battle 1 3', 'ma', 'Protect', 'me', 'DiskProt'},\n}\nreturn xivhotbar_keybinds_job\n")
+            page.wait_for_selector("button:has-text('Keep edits & review diff')", timeout=9000)
+            page.get_by_role("button", name="Keep edits & review diff").click()
+            page.wait_for_selector(".htb-diff-pre", timeout=5000)
+            c_txt = page.locator(".htb-modal").inner_text()
+            check("same-slot conflict explicitly reported", "Same-slot conflict detected" in c_txt and "DiskProt" in c_txt and "MyProt" in c_txt, c_txt[:300])
+            check("Save changes disabled until conflict checkbox checked", page.get_by_role("button", name="Save changes").is_disabled())
+            page.get_by_label("Overwrite conflicting disk slot(s) with my edits").check()
+            check("Save changes enabled after conflict checkbox checked", not page.get_by_role("button", name="Save changes").is_disabled())
+            page.get_by_role("button", name="Close").click()
             # Inline style check (strict CSP)
             inline_styles = page.evaluate("() => document.querySelectorAll('[style]').length")
             check("zero inline style attributes", inline_styles == 0, str(inline_styles))
             check("zero /data/* requests", len(data_reqs) == 0, str(data_reqs))
-            check("zero page/console errors", len(errors) == 0, str(errors))
+            unexpected_errors = [e for e in errors if "409 (Conflict)" not in e]
+            check("zero unexpected page/console errors", len(unexpected_errors) == 0, str(unexpected_errors))
 
             browser.close()
     finally:

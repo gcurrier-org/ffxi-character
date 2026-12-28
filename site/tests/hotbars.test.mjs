@@ -8,6 +8,10 @@ import {
   TARGET_OPTIONS,
   VALID_TARGETS,
   defaultTargetFor,
+  ACTION_TYPE_LABELS,
+  TARGET_LABELS,
+  isRealJobFile,
+  rebaseHotbarFile,
   stanceOptionsFor,
   normalizeCharOptions,
   spellAccess,
@@ -245,5 +249,62 @@ describe("XIVHotbar2 exact weapons, stances, targets, icons, and picker/options"
     assert.equal(opts.includeUnlearned, true);
     assert.equal(opts.warnDuplicates, false);
     assert.deepEqual(opts.barReserve, { "1": "general" });
+  });
+});
+
+describe("3-way conflict rebase, real job files, and plain labels", () => {
+  it("rebases non-overlapping edits onto a newer disk version with fresh origLine", () => {
+    const base = {
+      sections: [{
+        name: "Base",
+        entries: [
+          { env: "battle", envRaw: "battle", bar: 1, slot: 1, type: "ma", action: "Cure", target: "me", title: "Cure", icon: "", line: 2, origLine: 2 },
+        ],
+      }],
+    };
+    const local = {
+      sections: [{
+        name: "Base",
+        entries: [
+          { env: "battle", envRaw: "battle", bar: 1, slot: 1, type: "ma", action: "Cure II", target: "me", title: "Cure II", icon: "", line: 2, origLine: 2 },
+        ],
+      }],
+    };
+    const disk = {
+      sections: [{
+        name: "Base",
+        entries: [
+          { env: "battle", envRaw: "battle", bar: 1, slot: 3, type: "ma", action: "Protect", target: "me", title: "Prot", icon: "", line: 2 },
+          { env: "battle", envRaw: "battle", bar: 1, slot: 1, type: "ma", action: "Cure", target: "me", title: "Cure", icon: "", line: 3 },
+        ],
+      }],
+    };
+    const res = rebaseHotbarFile(base, local, disk);
+    assert.equal(res.conflicts.length, 0);
+    assert.equal(res.outsideChanges.length, 1);
+    const ents = res.sections[0].entries;
+    assert.equal(ents.length, 2);
+    assert.equal(ents[0].action, "Protect");
+    assert.equal(ents[0].origLine, 2);
+    assert.equal(ents[1].action, "Cure II");
+    assert.equal(ents[1].origLine, 3);
+  });
+
+  it("detects same-slot conflicts explicitly", () => {
+    const base = { sections: [{ name: "Base", entries: [{ env: "battle", bar: 1, slot: 1, type: "ma", action: "Cure", target: "me", title: "Cure", icon: "", line: 2 }] }] };
+    const local = { sections: [{ name: "Base", entries: [{ env: "battle", bar: 1, slot: 1, type: "ma", action: "Cure II", target: "me", title: "Cure II", icon: "", line: 2 }] }] };
+    const disk = { sections: [{ name: "Base", entries: [{ env: "battle", bar: 1, slot: 1, type: "ma", action: "Cure III", target: "me", title: "Cure III", icon: "", line: 2 }] }] };
+    const res = rebaseHotbarFile(base, local, disk);
+    assert.equal(res.conflicts.length, 1);
+    assert.ok(res.conflicts[0].disk.includes("Cure III"));
+    assert.ok(res.conflicts[0].local.includes("Cure II"));
+  });
+
+  it("counts only real job files and provides plain Type/Target labels", () => {
+    assert.equal(isRealJobFile("RDM.lua"), true);
+    assert.equal(isRealJobFile("General.lua"), false);
+    assert.equal(isRealJobFile("tester-RDM.lua"), false);
+    assert.equal(ACTION_TYPE_LABELS.ma, "Spell (ma)");
+    assert.equal(TARGET_LABELS.t, "Current target (t)");
   });
 });

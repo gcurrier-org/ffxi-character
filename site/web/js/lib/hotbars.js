@@ -23,6 +23,47 @@ export const AVATAR_SECTIONS = [
   "Diabolos", "Alexander", "Cait Sith", "Garuda", "Odin", "Titan", "Atomos",
 ];
 
+
+export const ACTION_TYPE_LABELS = {
+  ma: "Spell (ma)",
+  ja: "Job Ability (ja)",
+  ws: "Weapon Skill (ws)",
+  input: "Chat / Input Command (input)",
+  macro: "Windower Command (macro)",
+  ct: "Slash Command (ct)",
+  pet: "Pet Command (pet)",
+  gs: "GearSwap Command (gs)",
+};
+
+export const TARGET_LABELS = {
+  "": "(None)",
+  me: "Self (me)",
+  t: "Current target (t)",
+  st: "Sub-target (st)",
+  stpc: "Sub-target player (stpc)",
+  stnpc: "Sub-target NPC / enemy (stnpc)",
+  stpt: "Sub-target party member (stpt)",
+  stal: "Sub-target alliance member (stal)",
+  lastst: "Last sub-target (lastst)",
+  bt: "Battle target (bt)",
+  pet: "Pet (pet)",
+  ht: "Help target (ht)",
+  ft: "Fellow target (ft)",
+  p0: "Party slot 0 (p0)",
+  p1: "Party slot 1 (p1)",
+  p2: "Party slot 2 (p2)",
+  p3: "Party slot 3 (p3)",
+  p4: "Party slot 4 (p4)",
+  p5: "Party slot 5 (p5)",
+};
+
+export function isRealJobFile(filename) {
+  if (!filename || typeof filename !== "string") return false;
+  if (!filename.toLowerCase().endsWith(".lua")) return false;
+  const stem = filename.slice(0, -4).toUpperCase();
+  return FFXI_JOBS.includes(stem);
+}
+
 export const ACTION_TYPES = ["ma", "ja", "ws", "input", "macro", "ct", "pet", "gs"];
 export const WEAPON_SKILL_ID_BY_SECTION = {
   "Hand-to-hand": 1,
@@ -621,4 +662,192 @@ export function analyzeWarnings({
   }
 
   return warnings;
+}
+
+function _entrySig(e) {
+  const env = e.envRaw || e.env || "battle";
+  const slotKey = (e.bar == null || e.slot == null) ? String(e.slotKey || "") : (env + " " + e.bar + " " + e.slot);
+  return JSON.stringify([
+    slotKey,
+    String(e.type || ""),
+    String(e.action || ""),
+    String(e.target || ""),
+    String(e.title || ""),
+    String(e.icon || ""),
+  ]);
+}
+
+function _stackSig(entries) {
+  return JSON.stringify((entries || []).map(_entrySig));
+}
+
+function _slotKeyOf(e) {
+  if (e && e.env && e.bar != null && e.slot != null) {
+    return e.env + "|" + e.bar + "|" + e.slot;
+  }
+  return null;
+}
+
+function _groupSectionBySlot(sec) {
+  const bySlot = new Map();
+  const nonSlot = [];
+  for (const e of (sec && sec.entries) || []) {
+    const k = _slotKeyOf(e);
+    if (!k) {
+      nonSlot.push(e);
+      continue;
+    }
+    if (!bySlot.has(k)) bySlot.set(k, []);
+    bySlot.get(k).push(e);
+  }
+  return { bySlot, nonSlot };
+}
+
+function _summarizeStack(entries) {
+  if (!entries || !entries.length) return "(empty)";
+  return entries.map((e) => (e.type ? e.type + ": " : "") + (e.action || e.title || "(blank)")).join(" -> ");
+}
+
+/**
+ * 3-way rebase of local hotbar edits onto a newer disk version of the same file.
+ * Preserves diskFile's fresh origLine numbers so the server's surgical writer never applies
+ * stale line numbers to the changed disk file. Reports outsideChanges and same-slot conflicts.
+ */
+export function rebaseHotbarFile(baseFile, localFile, diskFile) {
+  const baseSecs = new Map(((baseFile && baseFile.sections) || []).map((s) => [s.name, s]));
+  const localSecs = new Map(((localFile && localFile.sections) || []).map((s) => [s.name, s]));
+  const diskSecs = new Map(((diskFile && diskFile.sections) || []).map((s) => [s.name, s]));
+
+  // Preserve disk section order first, then any newly created local sections
+  const secNames = [];
+  for (const s of (diskFile && diskFile.sections) || []) {
+    if (!secNames.includes(s.name)) secNames.push(s.name);
+  }
+  for (const s of (localFile && localFile.sections) || []) {
+    if (!secNames.includes(s.name)) secNames.push(s.name);
+  }
+
+  const rebasedSections = [];
+  const outsideChanges = [];
+  const conflicts = [];
+
+  for (const name of secNames) {
+    const bSec = baseSecs.get(name);
+    const lSec = localSecs.get(name);
+    const dSec = diskSecs.get(name);
+
+    const bGrp = _groupSectionBySlot(bSec);
+    const lGrp = _groupSectionBySlot(lSec);
+    const dGrp = _groupSectionBySlot(dSec);
+
+    const allSlots = new Set([...bGrp.bySlot.keys(), ...lGrp.bySlot.keys(), ...dGrp.bySlot.keys()]);
+    const slotResult = new Map();
+
+    for (const sk of allSlots) {
+      const bArr = bGrp.bySlot.get(sk) || [];
+      const lArr = lGrp.bySlot.get(sk) || [];
+      const dArr = dGrp.bySlot.get(sk) || [];
+
+      const bSig = _stackSig(bArr);
+      const lSig = _stackSig(lArr);
+      const dSig = _stackSig(dArr);
+
+      const localChanged = lSig !== bSig;
+      const diskChanged = dSig !== bSig;
+      const [env, barStr, slotStr] = sk.split("|");
+      const bar = Number(barStr);
+      const slot = Number(slotStr);
+
+      if (!localChanged) {
+        // Keep disk version (with disk's fresh origLine)
+        slotResult.set(sk, dArr.map((e) => ({ ...e, origLine: e.line ?? e.origLine ?? null })));
+        if (diskChanged) {
+          outsideChanges.push({
+            section: name,
+            env,
+            bar,
+            slot,
+            before: _summarizeStack(bArr),
+            after: _summarizeStack(dArr),
+          });
+        }
+      } else if (!diskChanged || lSig === dSig) {
+        // Local edit on a slot untouched on disk (or identical change on both sides)
+        if (lSig === dSig) {
+          slotResult.set(sk, dArr.map((e) => ({ ...e, origLine: e.line ?? e.origLine ?? null })));
+        } else {
+          // Remap origLine to disk's lines for this slot when counts match, else null
+          slotResult.set(sk, lArr.map((e, idx) => ({
+            ...e,
+            origLine: dArr[idx] ? (dArr[idx].line ?? dArr[idx].origLine ?? null) : null,
+          })));
+        }
+      } else {
+        // Both sides modified the same slot differently -> conflict!
+        conflicts.push({
+          section: name,
+          env,
+          bar,
+          slot,
+          base: _summarizeStack(bArr),
+          disk: _summarizeStack(dArr),
+          local: _summarizeStack(lArr),
+        });
+        outsideChanges.push({
+          section: name,
+          env,
+          bar,
+          slot,
+          before: _summarizeStack(bArr),
+          after: _summarizeStack(dArr),
+          conflict: true,
+        });
+        // Proposed write uses local edit remapped onto disk lines (user must confirm overwrite)
+        slotResult.set(sk, lArr.map((e, idx) => ({
+          ...e,
+          origLine: dArr[idx] ? (dArr[idx].line ?? dArr[idx].origLine ?? null) : null,
+        })));
+      }
+    }
+
+    // Reconstruct section entries in diskFile order first, preserving non-slot/malformed entries
+    const emittedSlots = new Set();
+    const entries = [];
+    for (const e of (dSec && dSec.entries) || []) {
+      const sk = _slotKeyOf(e);
+      if (!sk) {
+        entries.push({ ...e, origLine: e.line ?? e.origLine ?? null });
+        continue;
+      }
+      if (emittedSlots.has(sk)) continue;
+      emittedSlots.add(sk);
+      const chosen = slotResult.get(sk) || [];
+      entries.push(...chosen);
+    }
+    // Append any newly added local slots not present in diskFile
+    for (const e of (lSec && lSec.entries) || []) {
+      const sk = _slotKeyOf(e);
+      if (!sk || emittedSlots.has(sk)) continue;
+      emittedSlots.add(sk);
+      const chosen = slotResult.get(sk) || [];
+      entries.push(...chosen);
+    }
+
+    // Keep section if it existed on disk or has entries locally
+    if (dSec || entries.length > 0) {
+      rebasedSections.push({
+        name,
+        openLine: dSec ? dSec.openLine : null,
+        closeLine: dSec ? dSec.closeLine : null,
+        quote: (dSec && dSec.quote) || (lSec && lSec.quote) || "'",
+        entries,
+      });
+    }
+  }
+
+  return {
+    sections: rebasedSections,
+    outsideChanges,
+    conflicts,
+  };
 }

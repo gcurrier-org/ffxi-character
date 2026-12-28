@@ -8,6 +8,10 @@ import {
   JOB_ID_BY_CODE,
   WEAPON_SECTIONS,
   ACTION_TYPES,
+  ACTION_TYPE_LABELS,
+  TARGET_LABELS,
+  isRealJobFile,
+  rebaseHotbarFile,
   WEAPON_SKILL_ID_BY_SECTION,
   TARGET_OPTIONS,
   defaultTargetFor,
@@ -189,6 +193,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
   // Page state
   const state = {
     serverData: null,
+    baseFiles: {}, // filename -> clean disk snapshot from last load/save/rebase
     draftFiles: {}, // filename -> { filename, isGeneral, sha256, readOnly, unrecognized, sections: [...] }
     dirtyFiles: new Set(),
     env: "battle",
@@ -206,6 +211,9 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
     showOptions: false,
     showFolders: false,
     syncFingerprint: "",
+    lastSeenFingerprint: "",
+    ackConflictFingerprint: "",
+    weaponAutoApplied: false,
     diskChangedBanner: false,
     statusMsg: null, // { kind, text }
     modal: null,
@@ -226,31 +234,51 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
     return k ? state.draftFiles[k] : null;
   }
 
+  function _tagOrigLines(info) {
+    const cloned = deepClone(info);
+    for (const sec of cloned.sections || []) {
+      for (const ent of sec.entries || []) {
+        ent.origLine = ent.line;
+      }
+    }
+    return cloned;
+  }
+
+  function _maybeApplyEquippedWeapon(doc) {
+    if (state.weaponAutoApplied || state.weapon) return;
+    const settings = doc && doc.settings;
+    const eq = doc && doc.equippedWeapon;
+    if (!settings || !settings.enableWeaponSwitching || !eq || !eq.weapon) return;
+    if (String(eq.job || "").toUpperCase() !== state.mainJob) return;
+    const jf = getJobFile();
+    if (!jf || !Array.isArray(jf.sections)) return;
+    if (jf.sections.some((s) => s && s.name === eq.weapon)) {
+      state.weapon = eq.weapon;
+      state.weaponAutoApplied = true;
+    }
+  }
+
   function initDraftsFromServer(doc) {
     state.serverData = doc;
+    state.baseFiles = {};
     state.draftFiles = {};
     state.dirtyFiles.clear();
     state.diskChangedBanner = false;
-    state.syncFingerprint = (doc.sync && doc.sync.fingerprint) || "";
+    const fp = (doc.sync && doc.sync.fingerprint) || "";
+    state.syncFingerprint = fp;
+    state.lastSeenFingerprint = fp;
+    state.ackConflictFingerprint = "";
     const files = doc.files || {};
     for (const [fn, info] of Object.entries(files)) {
-      const cloned = deepClone(info);
-      // Tag each entry with origLine so server surgical writer preserves untouched lines
-      for (const sec of cloned.sections || []) {
-        for (const ent of sec.entries || []) {
-          ent.origLine = ent.line;
-        }
-      }
-      state.draftFiles[fn] = cloned;
+      state.baseFiles[fn] = _tagOrigLines(info);
+      state.draftFiles[fn] = _tagOrigLines(info);
     }
     // If current mainJob has no file yet, pick the first available job file if any
     if (!getJobFile()) {
-      const firstJob = Object.keys(state.draftFiles).find((fn) => {
-        const stem = fn.replace(/\.lua$/i, "").toUpperCase();
-        return FFXI_JOBS.includes(stem);
-      });
+      const firstJob = Object.keys(state.draftFiles).find((fn) => isRealJobFile(fn));
       if (firstJob) state.mainJob = firstJob.replace(/\.lua$/i, "").toUpperCase();
     }
+    _maybeApplyEquippedWeapon(doc);
     // Validate stance for current main/sub
     const st = stanceOptionsFor(state.mainJob, state.subJob, getJobFile());
     if (!st.options.includes(state.stance)) state.stance = "";
@@ -339,21 +367,79 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
     setStatus("info", (swapMode ? "Swapped " : "Moved ") + src.env + " " + src.bar + "-" + src.slot + " -> " + targetEnv + " " + targetBar + "-" + targetSlot + " (unsaved).");
   }
 
-  // Live sync watcher
+  // Merge non-dirty server updates (icons, settings, scripts, clean files) without disturbing dirty drafts
+  function mergeCleanFromServerDoc(doc) {
+    if (!doc) return;
+    if (state.serverData) {
+      state.serverData.settings = doc.settings;
+      state.serverData.customIcons = doc.customIcons;
+      state.serverData.scripts = doc.scripts;
+      state.serverData.sync = doc.sync;
+      state.serverData.equippedWeapon = doc.equippedWeapon;
+      state.serverData.files = doc.files;
+    } else {
+      state.serverData = doc;
+    }
+    const diskFiles = doc.files || {};
+    for (const [fn, info] of Object.entries(diskFiles)) {
+      if (!state.dirtyFiles.has(fn)) {
+        state.baseFiles[fn] = _tagOrigLines(info);
+        state.draftFiles[fn] = _tagOrigLines(info);
+      }
+    }
+    for (const fn of Object.keys(state.draftFiles)) {
+      if (!state.dirtyFiles.has(fn) && !(fn in diskFiles)) {
+        delete state.baseFiles[fn];
+        delete state.draftFiles[fn];
+      }
+    }
+    const fp = (doc.sync && doc.sync.fingerprint) || "";
+    state.syncFingerprint = fp;
+    state.lastSeenFingerprint = fp;
+  }
+
+  function isTextInputFocused() {
+    const a = document.activeElement;
+    return Boolean(a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT"));
+  }
+
+  // Live sync watcher (handles each fingerprint once; quietly absorbs non-dirty changes)
   let pollTimer = null;
   async function checkLiveSync() {
     if (document.hidden || !state.serverData || !state.serverData.config || !state.serverData.config.valid) return;
     try {
       const st = await fetchJSON("/api/hotbars/state?character=" + encodeURIComponent(char.key));
       if (!st || !st.fingerprint) return;
-      if (state.syncFingerprint && st.fingerprint !== state.syncFingerprint) {
-        if (state.dirtyFiles.size === 0) {
-          await loadFromServer();
-          setStatus("info", "Hotbar files updated on disk — refreshed automatically.");
-        } else {
-          state.diskChangedBanner = true;
+      if (st.fingerprint === state.lastSeenFingerprint) return;
+
+      const diskHashes = st.files || {};
+      const dirtyChanged = [...state.dirtyFiles].some((fn) => {
+        const baseSha = (state.baseFiles[fn] && state.baseFiles[fn].sha256) || "";
+        return (diskHashes[fn] || "") !== baseSha;
+      });
+
+      state.lastSeenFingerprint = st.fingerprint;
+
+      if (state.dirtyFiles.size === 0) {
+        await loadFromServer();
+        setStatus("info", "Hotbar files updated on disk — refreshed automatically.");
+        return;
+      }
+
+      if (!dirtyChanged) {
+        // Only icons, settings.xml, or files we haven't edited changed — pick up quietly without dropping unsaved edits
+        const freshDoc = await fetchJSON("/api/hotbars/data?character=" + encodeURIComponent(char.key));
+        mergeCleanFromServerDoc(freshDoc);
+        if (!isTextInputFocused() && !state.modal) {
           renderAll();
         }
+        return;
+      }
+
+      // A dirty file changed on disk — show banner once for this fingerprint
+      if (st.fingerprint !== state.ackConflictFingerprint && !state.diskChangedBanner) {
+        state.diskChangedBanner = true;
+        renderAll();
       }
     } catch (e) { /* ignore transient poll errors */ }
   }
@@ -483,10 +569,16 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
     main.replaceChildren(cardEl);
   }
 
-  // Preview & Save Modal
+  // Preview & Save Modal (3-way rebase onto latest disk version + hash-bound preview/save)
   async function openSaveModal() {
     const dirty = [...state.dirtyFiles];
     if (!dirty.length) return;
+    let freshDoc = null;
+    try {
+      freshDoc = await fetchJSON("/api/hotbars/data?character=" + encodeURIComponent(char.key));
+      mergeCleanFromServerDoc(freshDoc);
+    } catch (e) { /* fall back to local state if fetch fails */ }
+
     const previews = [];
     for (const fn of dirty) {
       const f = state.draftFiles[fn];
@@ -494,18 +586,47 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
         previews.push({ filename: fn, readOnly: true, error: "File is read-only (unrecognized Lua)." });
         continue;
       }
+      const baseFile = state.baseFiles[fn] || f;
+      const diskFile = (freshDoc && freshDoc.files && freshDoc.files[fn]) || null;
+      const diskChanged = Boolean(diskFile && (diskFile.sha256 || "") !== (baseFile.sha256 || ""));
+      if (diskFile && diskFile.readOnly) {
+        previews.push({ filename: fn, readOnly: true, error: "The new disk version contains unrecognized Lua and is read-only." });
+        continue;
+      }
+
+      let sectionsToPreview = f.sections;
+      let expectedSha = baseFile.sha256 || "";
+      let outsideChanges = [];
+      let conflicts = [];
+
+      if (diskChanged && diskFile) {
+        const rebased = rebaseHotbarFile(baseFile, f, diskFile);
+        sectionsToPreview = rebased.sections;
+        expectedSha = diskFile.sha256 || "";
+        outsideChanges = rebased.outsideChanges;
+        conflicts = rebased.conflicts;
+      }
+
       const r = await apiWrite("/api/hotbars/preview", "POST", {
         character: char.key,
         filename: fn,
-        sections: f.sections,
+        expectedSha256: expectedSha,
+        sections: sectionsToPreview,
       });
       if (!r.ok) {
-        previews.push({ filename: fn, error: (r.doc && r.doc.error) || ("HTTP " + r.status) });
+        previews.push({ filename: fn, error: (r.doc && r.doc.message) || (r.doc && r.doc.error) || ("HTTP " + r.status) });
       } else {
-        previews.push(r.doc);
+        previews.push({
+          ...r.doc,
+          previewSha256: r.doc.sha256 || expectedSha,
+          rebasedSections: sectionsToPreview,
+          diskChanged,
+          outsideChanges,
+          conflicts,
+        });
       }
     }
-    state.modal = { kind: "save", previews, saving: false, error: "" };
+    state.modal = { kind: "save", previews, saving: false, confirmConflicts: false, error: "" };
     renderAll();
   }
 
@@ -540,7 +661,9 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
                 }
                 state.modal = null;
                 state.mainJob = job;
-                await loadFromServer();
+                const freshDoc = await fetchJSON("/api/hotbars/data?character=" + encodeURIComponent(char.key));
+                mergeCleanFromServerDoc(freshDoc);
+                state.editLayerFile = null;
                 setStatus("info", "Created " + job + ".lua (LF, UTF-8 without BOM).");
               },
             }) : null,
@@ -570,24 +693,57 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
             pre.append(el("span", { class: cls, text: ln + "\n" }));
           }
         }
+        const rebaseNotes = [];
+        if (p.diskChanged) {
+          const outLines = (p.outsideChanges || []).map((c) =>
+            c.section + " " + c.env + " " + c.bar + "-" + c.slot + ": " + c.before + " -> " + c.after + (c.conflict ? " (CONFLICT)" : " (kept from disk)")
+          );
+          rebaseNotes.push(el("div", { class: "callout info" },
+            el("strong", { text: "Rebased onto newer disk version" }),
+            el("p", { text: outLines.length ? ("Changed outside on disk: " + outLines.join("; ")) : "File changed outside on disk; your edits were rebased onto the latest version." })
+          ));
+        }
+        if (p.conflicts && p.conflicts.length) {
+          const cList = el("ul", { class: "htb-warn-list" },
+            p.conflicts.map((c) => el("li", { class: "htb-warn-item" },
+              badge("CONFLICT", "err"),
+              el("span", { class: "htb-warn-msg", text: c.section + " " + c.env + " " + c.bar + "-" + c.slot + " — Disk: " + c.disk + " | Yours: " + c.local })
+            ))
+          );
+          rebaseNotes.push(el("div", { class: "callout warn" },
+            el("strong", { text: "Same-slot conflict detected (" + p.conflicts.length + ")" }),
+            el("p", { text: "Both you and an outside change edited the same slot(s). Review below before overwriting." }),
+            cList
+          ));
+        }
         return el("div", { class: "htb-diff-file" },
           el("h4", { text: p.filename + " (+" + p.addedLines + " / -" + p.removedLines + ")" }),
+          ...rebaseNotes,
           pre
         );
       });
 
+      const hasConflicts = m.previews.some((p) => !p.error && p.conflicts && p.conflicts.length > 0);
       const canConfirm = m.previews.some((p) => !p.error && !p.readOnly);
+      const conflictCb = hasConflicts
+        ? el("input", { type: "checkbox", checked: m.confirmConflicts ? "checked" : null })
+        : null;
+      if (conflictCb) {
+        conflictCb.addEventListener("change", () => { m.confirmConflicts = conflictCb.checked; renderAll(); });
+      }
+
       return el("div", { class: "htb-modal-backdrop", role: "dialog", "aria-modal": "true" },
         el("div", { class: "htb-modal htb-modal-wide card" },
           el("h3", { text: "Preview Changes & Save" }),
-          el("p", { class: "htb-help", text: "Only changed lines are rewritten. A dated backup is saved in _backups/ before writing. Nothing is sent to the game." }),
+          el("p", { class: "htb-help", text: "Only changed lines are rewritten against the previewed disk version. A dated backup is saved in _backups/ before writing. Nothing is sent to the game." }),
           el("div", { class: "htb-diff-scroll" }, ...diffBlocks),
+          hasConflicts ? el("label", { class: "htb-check" }, conflictCb, el("span", { text: "Overwrite conflicting disk slot(s) with my edits" })) : null,
           m.error ? el("p", { class: "htb-err", text: m.error }) : null,
           el("div", { class: "htb-btn-row" },
             canConfirm ? el("button", {
               type: "button",
               class: "btn htb-btn-primary",
-              disabled: m.saving ? "disabled" : null,
+              disabled: (m.saving || (hasConflicts && !m.confirmConflicts)) ? "disabled" : null,
               text: m.saving ? "Saving…" : "Save changes",
               onclick: async () => {
                 m.saving = true;
@@ -595,18 +751,19 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
                 renderAll();
                 const savedNames = [];
                 for (const p of m.previews) {
-                  if (p.error || p.readOnly) continue;
-                  const f = state.draftFiles[p.filename];
+                  if (p.error || p.readOnly || p.saved) continue;
+                  const sectionsToSave = p.rebasedSections || (state.draftFiles[p.filename] && state.draftFiles[p.filename].sections) || [];
+                  const expectedSha = p.previewSha256 != null ? p.previewSha256 : ((state.baseFiles[p.filename] && state.baseFiles[p.filename].sha256) || "");
                   const r = await apiWrite("/api/hotbars/save", "POST", {
                     character: char.key,
                     filename: p.filename,
-                    expectedSha256: f.sha256 || "",
-                    sections: f.sections,
+                    expectedSha256: expectedSha,
+                    sections: sectionsToSave,
                   });
                   if (!r.ok) {
                     m.saving = false;
                     if (r.status === 409) {
-                      m.error = p.filename + " changed on disk since you loaded it. Close this dialog to reload from disk or review the updated diff.";
+                      m.error = p.filename + " changed again on disk after preview. Close and reopen Save to rebase onto the newer disk version.";
                       state.diskChangedBanner = true;
                     } else {
                       m.error = "Save failed for " + p.filename + ": " + ((r.doc && r.doc.error) || r.status);
@@ -614,7 +771,15 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
                     renderAll();
                     return;
                   }
+                  // Update this file's saved state immediately so a later file's failure never leaves a stale hash
+                  p.saved = true;
                   savedNames.push(p.filename);
+                  state.dirtyFiles.delete(p.filename);
+                  if (state.draftFiles[p.filename]) {
+                    state.draftFiles[p.filename].sha256 = r.doc.sha256 || "";
+                    state.draftFiles[p.filename].sections = deepClone(sectionsToSave);
+                    state.baseFiles[p.filename] = deepClone(state.draftFiles[p.filename]);
+                  }
                 }
                 state.modal = null;
                 await loadFromServer();
@@ -686,6 +851,13 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
                   state.serverData.customIcons.sort((a, b) => a.localeCompare(b));
                 }
                 if (typeof m.onAdded === "function") m.onAdded(savedName);
+                try {
+                  const stAfter = await fetchJSON("/api/hotbars/state?character=" + encodeURIComponent(char.key));
+                  if (stAfter && stAfter.fingerprint) {
+                    state.syncFingerprint = stAfter.fingerprint;
+                    state.lastSeenFingerprint = stAfter.fingerprint;
+                  }
+                } catch (e) { /* ignore */ }
                 state.modal = null;
                 setStatus("info", "Added custom icon '" + savedName + "'.");
               },
@@ -803,6 +975,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
             class: "btn htb-btn-primary",
             text: "Keep edits & review diff",
             onclick: () => {
+              state.ackConflictFingerprint = state.lastSeenFingerprint;
               state.diskChangedBanner = false;
               openSaveModal();
             },
@@ -813,7 +986,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
 
     // Top controls toolbar
     const existingJobFiles = Object.keys(state.draftFiles)
-      .filter((f) => f.toLowerCase() !== "general.lua")
+      .filter((f) => isRealJobFile(f))
       .sort((a, b) => a.localeCompare(b));
     const mainJobSel = el("select", { class: "htb-select", "aria-label": "Main job" },
       FFXI_JOBS.map((j) => {
@@ -1237,7 +1410,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
 
     // Form inputs for the active entry (or top entry of stack)
     const typeSel = el("select", { class: "htb-select", "aria-label": "Action type", disabled: isReadOnly ? "disabled" : null },
-      ACTION_TYPES.map((t) => el("option", { value: t, selected: t === firstEntry.type ? "selected" : null, text: t }))
+      ACTION_TYPES.map((t) => el("option", { value: t, selected: t === firstEntry.type ? "selected" : null, text: ACTION_TYPE_LABELS[t] || t }))
     );
     const actionInput = el("input", {
       type: "text",
@@ -1251,7 +1424,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
       [...new Set([...TARGET_OPTIONS, firstEntry.target || ""])].map((t) => el("option", {
         value: t,
         selected: t === (firstEntry.target || "") ? "selected" : null,
-        text: t || "(blank)",
+        text: (t in TARGET_LABELS) ? TARGET_LABELS[t] : (t || "(None)"),
       }))
     );
     const titleInput = el("input", {
