@@ -305,6 +305,7 @@ describe("3-way conflict rebase, real job files, and plain labels", () => {
     assert.equal(isRealJobFile("General.lua"), false);
     assert.equal(isRealJobFile("tester-RDM.lua"), false);
     assert.equal(ACTION_TYPE_LABELS.ma, "Spell (ma)");
+    assert.equal(ACTION_TYPE_LABELS.macro, "Macro (macro)");
     assert.equal(TARGET_LABELS.t, "Current target (t)");
   });
 });

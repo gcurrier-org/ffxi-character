@@ -29,7 +29,7 @@ export const ACTION_TYPE_LABELS = {
   ja: "Job Ability (ja)",
   ws: "Weapon Skill (ws)",
   input: "Chat / Input Command (input)",
-  macro: "Windower Command (macro)",
+  macro: "Macro (macro)",
   ct: "Slash Command (ct)",
   pet: "Pet Command (pet)",
   gs: "GearSwap Command (gs)",

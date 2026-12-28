@@ -249,6 +249,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
 
   function _maybeApplyEquippedWeapon(doc) {
     if (state.weaponAutoApplied) return;
+    if (!doc || !doc.config || !doc.config.valid || !doc.characterDirExists || !doc.files || !Object.keys(doc.files).length) return;
     state.weaponAutoApplied = true;
     if (state.weapon) return;
     const settings = doc && doc.settings;
@@ -441,9 +442,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
       settingsSig: sync.settingsSig || "",
       iconsSig: sync.iconsSig || "",
     };
-    if (hasUnackedDirtyConflict(diskHashes)) {
-      state.diskChangedBanner = true;
-    }
+    state.diskChangedBanner = hasUnackedDirtyConflict(diskHashes);
   }
 
   function renderAllPreservingFocus() {
@@ -913,6 +912,10 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
                     });
                     if (!r.ok) {
                       m.saving = false;
+                      try {
+                        const freshFail = await fetchJSON("/api/hotbars/data?character=" + encodeURIComponent(char.key));
+                        mergeCleanFromServerDoc(freshFail);
+                      } catch (e) { /* ignore refresh error */ }
                       if (r.status === 409) {
                         m.error = p.filename + " changed again on disk after preview. Close and reopen Save to rebase onto the newer disk version.";
                         state.diskChangedBanner = true;
@@ -922,26 +925,14 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
                       renderAll();
                       return;
                     }
-                    // Reload freshly-parsed file from disk so sha256 AND origLine numbers are exact even if a later file fails
+                    // Reload freshly-parsed file from disk & absorb concurrent clean changes
                     p.saved = true;
                     savedNames.push(p.filename);
                     state.dirtyFiles.delete(p.filename);
                     delete state.ackConflictHashes[p.filename];
                     try {
                       const freshAfter = await fetchJSON("/api/hotbars/data?character=" + encodeURIComponent(char.key));
-                      if (freshAfter && freshAfter.files && freshAfter.files[p.filename]) {
-                        state.baseFiles[p.filename] = _tagOrigLines(freshAfter.files[p.filename]);
-                        state.draftFiles[p.filename] = _tagOrigLines(freshAfter.files[p.filename]);
-                      }
-                      if (freshAfter && freshAfter.sync) {
-                        state.syncFingerprint = freshAfter.sync.fingerprint || state.syncFingerprint;
-                        state.lastSeenFingerprint = freshAfter.sync.fingerprint || state.lastSeenFingerprint;
-                        state.lastKnownSync = {
-                          files: { ...(freshAfter.sync.files || {}) },
-                          settingsSig: freshAfter.sync.settingsSig || "",
-                          iconsSig: freshAfter.sync.iconsSig || "",
-                        };
-                      }
+                      mergeCleanFromServerDoc(freshAfter);
                     } catch (e) {
                       if (state.draftFiles[p.filename]) {
                         state.draftFiles[p.filename].sha256 = r.doc.sha256 || "";
@@ -954,11 +945,18 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
                   state.modal = null;
                   const freshDoc = await fetchJSON("/api/hotbars/data?character=" + encodeURIComponent(char.key));
                   mergeCleanFromServerDoc(freshDoc);
+                  if (!hasUnackedDirtyConflict((freshDoc && freshDoc.sync && freshDoc.sync.files) || {})) {
+                    state.diskChangedBanner = false;
+                  }
                   if (skippedNames.length > 0) {
                     setStatus("warn", "Saved " + savedNames.join(", ") + ". Not saved (still dirty): " + skippedNames.join(", ") + ". Run //htb reload in game to apply saved changes.");
                   } else {
                     setStatus("info", "Saved " + savedNames.join(", ") + ". Run //htb reload in game to apply your changes.");
                   }
+                } catch (e) {
+                  m.saving = false;
+                  m.error = "Save failed: " + ((e && e.message) || String(e));
+                  renderAll();
                 } finally {
                   state.savingInProgress = false;
                 }
@@ -1683,9 +1681,16 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
           onAdded: (newName) => {
             iconInput.value = newName;
             if (curFileObj && !isReadOnly && slotStack.length > 0) {
+              const prevDraft = (state.editorDraft && state.editorDraft.key === slotFormKey) ? deepClone(state.editorDraft) : null;
               const updated = deepClone(slotStack);
               updated[0].icon = newName;
               replaceSlotStackInSection(curFileObj, curSecName, env, bar, slot, updated);
+              if (prevDraft) {
+                delete prevDraft.dirtyFields.icon;
+                if (Object.keys(prevDraft.dirtyFields).length > 0) {
+                  state.editorDraft = prevDraft;
+                }
+              }
             } else {
               markDraftField("icon", newName);
             }

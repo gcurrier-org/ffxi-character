@@ -420,6 +420,21 @@ def main():
             check("clean live sync updates untouched Label from disk", page.locator('input[aria-label="Button label"]').input_value() == "DiskLblNew", page.locator('input[aria-label="Button label"]').input_value())
             check("clean live sync warns when file behind uncommitted form changed", "uncommitted Slot Editor edits" in page.locator(".htb-banner").first.inner_text())
 
+            # Regression test: saving via toolbar Save button while conflict banner is up clears the banner
+            page.locator('.htb-slot[data-bar="1"][data-slot="6"]').click()
+            page.locator('input[aria-label="Action or command"]').fill("Dia")
+            page.locator('input[aria-label="Button label"]').fill("DiaToolbar")
+            page.get_by_role("button", name="Add to slot").click()
+            with open(rdm_lua, "w", encoding="utf-8") as rf:
+                rf.write("xivhotbar_keybinds_job['Base'] = {\n    {'battle 1 3', 'ma', 'Protect', 'me', 'ProtBannerClear'},\n}\nreturn xivhotbar_keybinds_job\n")
+            page.wait_for_selector("button:has-text('Load disk version')", timeout=9000)
+            # Save via toolbar Save (1) button (NOT "Keep edits & review diff") while banner is showing
+            page.get_by_role("button", name="Save (1)").click()
+            page.wait_for_selector(".htb-diff-pre", timeout=5000)
+            page.get_by_role("button", name="Save changes").click()
+            page.wait_for_timeout(400)
+            check("toolbar Save while conflict banner is up clears the banner", page.get_by_role("button", name="Load disk version").count() == 0)
+
             # Inline style check (strict CSP)
             inline_styles = page.evaluate("() => document.querySelectorAll('[style]').length")
             check("zero inline style attributes", inline_styles == 0, str(inline_styles))
