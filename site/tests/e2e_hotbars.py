@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
 # SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
-"""Site 1.6.1 browser checks: Hotbars page (missing addon, missing char folder, grid, job/General sub-tabs, locks,
+"""Site 1.6.2 browser checks: Hotbars page (missing addon, missing char folder, grid, job/General sub-tabs, General
+auto-switch to Field, locks,
 icon chooser, editing, diff & save, reload reminder, live sync, plain either/or disk conflicts).
 Self-contained: starts its own server on a free port with synthetic fixtures. Run: python e2e_hotbars.py"""
 import json
@@ -327,13 +328,33 @@ def main():
             page.wait_for_timeout(200)
             check("job tab explains General stays locked", "stays locked" in page.locator(".htb-override-note").inner_text(), page.locator(".htb-override-note").all_inner_texts())
             check("job tab section dropdown lists only job file sections", all(t.startswith(job_luas[0]) for t in page.locator('select[aria-label="Target file and section"] option').all_inner_texts()), str(page.locator('select[aria-label="Target file and section"] option').all_inner_texts()))
+            heads = page.locator(".htb-bar-files").all_inner_texts()
+            check("job tab bar header says Defined in General.lua", heads[0].startswith("Defined in General.lua"), str(heads))
+            check("empty bar header says Nothing defined yet", heads[-1] == "Nothing defined yet", str(heads))
+            check("old bar header wording is gone", not any(h.startswith("Used by") or h == "Not used yet" for h in heads), str(heads))
+            # v1.6.2: opening General while on Battle auto-switches to Field (General.lua is Field-only).
+            page.get_by_role("button", name="Battle", exact=True).click()
+            page.wait_for_timeout(150)
+            heads_b = page.locator(".htb-bar-files").all_inner_texts()
+            check("job tab Battle bar header names the job file", ("Defined in " + job_luas[0]) in heads_b, str(heads_b))
             page.locator('.htb-filetab', has_text="General").click()
             page.wait_for_timeout(200)
             check("General sub-tab selected", page.locator('.htb-filetab', has_text="General").get_attribute("aria-selected") == "true")
+            check("opening a Field-only General sub-tab switches to Field", page.get_by_role("button", name="Field", exact=True).get_attribute("aria-pressed") == "true" and "HealExt" in gslot.inner_text())
+            heads_g = page.locator(".htb-bar-files").all_inner_texts()
+            check("General tab bar header says Defined in", heads_g[0].startswith("Defined in General.lua") and heads_g[-1] == "Nothing defined yet", str(heads_g))
+            check("Slot Editor follows the auto-switched Field environment", page.locator("h3", has_text="Field · Bar").count() == 1)
             check("General tab section dropdown lists only General.lua", page.locator('select[aria-label="Target file and section"] option').all_inner_texts() == ["General.lua · Root"], str(page.locator('select[aria-label="Target file and section"] option').all_inner_texts()))
             # Job file buttons live on Battle bars in this fixture (battle 1-3), so check dimming there.
             page.get_by_role("button", name="Battle", exact=True).click()
             page.wait_for_timeout(200)
+            check("Battle stays reachable on the General sub-tab", page.get_by_role("button", name="Battle", exact=True).get_attribute("aria-pressed") == "true")
+            page.locator('.htb-slot[data-bar="6"][data-slot="12"]').click()
+            page.wait_for_timeout(150)
+            page.locator('.htb-filetab', has_text="General").click()
+            page.wait_for_timeout(150)
+            check("manual Battle choice on General survives re-renders", page.get_by_role("button", name="Battle", exact=True).get_attribute("aria-pressed") == "true")
+            check("empty Battle slot on General is editable", page.locator("h3", has_text="Battle · Bar 6 · Slot 12").count() == 1 and not page.locator('input[aria-label="Action or command"]').is_disabled())
             job_slots = page.locator(".htb-slot.is-other-file")
             n_job = job_slots.count()
             check("General tab shows job buttons dimmed", n_job >= 1, str(n_job))
@@ -352,6 +373,9 @@ def main():
                 page.wait_for_timeout(200)
                 page.locator('.htb-filetab', has_text="General").click()
                 page.wait_for_timeout(200)
+                check("re-opening a Field-only General sub-tab switches to Field again", page.get_by_role("button", name="Field", exact=True).get_attribute("aria-pressed") == "true")
+                page.get_by_role("button", name="Battle", exact=True).click()
+                page.wait_for_timeout(200)
                 check("locks reset after leaving and returning to the General tab", page.locator('.htb-slot.is-unlocked').count() == 0)
                 bar_lock = page.locator('.htb-bar-lock[aria-label="Unlock bar %s for General overrides"]' % jb_bar)
                 check("General tab offers Unlock bar on a bar with job buttons", bar_lock.count() == 1 and "Unlock bar" in bar_lock.inner_text(), str(bar_lock.count()))
@@ -364,6 +388,17 @@ def main():
                     check("locking the bar again re-locks its job buttons", page.locator('.htb-slot.is-unlocked').count() == 0)
             page.locator('.htb-filetab', has_text=orig_job).click()
             page.get_by_role("button", name="Battle", exact=True).click()
+            page.wait_for_timeout(200)
+            # v1.6.2: auto-landing on General for a job without a file also switches to Field.
+            page.locator('select[aria-label="Main job"]').select_option("MNK")
+            page.wait_for_selector("button:has-text('Create MNK.lua')", timeout=5000)
+            check("auto-landing on a Field-only General sub-tab switches to Field", page.locator('.htb-filetab', has_text="General").get_attribute("aria-selected") == "true" and page.get_by_role("button", name="Field", exact=True).get_attribute("aria-pressed") == "true")
+            page.get_by_role("button", name="Battle", exact=True).click()
+            page.wait_for_timeout(150)
+            check("manual Battle choice sticks after auto-landing on General", page.get_by_role("button", name="Battle", exact=True).get_attribute("aria-pressed") == "true")
+            page.locator('select[aria-label="Main job"]').select_option(orig_job)
+            page.wait_for_timeout(200)
+            page.locator('.htb-filetab', has_text=orig_job).click()
             page.wait_for_timeout(200)
             page.locator('.htb-slot[data-bar="1"][data-slot="5"]').click()
             page.wait_for_timeout(200)
@@ -489,6 +524,7 @@ def main():
             # Discard B so we can test editing & saving A again cleanly with its fresh origLine
             page.locator('.htb-filetab', has_text="General").click()
             page.wait_for_timeout(200)
+            check("General with Battle buttons keeps the current environment", page.get_by_role("button", name="Battle", exact=True).get_attribute("aria-pressed") == "true")
             page.locator('.htb-slot[data-bar="2"][data-slot="1"]').click()
             page.locator('select[aria-label="Target file and section"]').select_option("General.lua::Root")
             page.locator('input[aria-label="Button label"]').fill("GenA2")
@@ -605,6 +641,9 @@ def main():
                     p3.wait_for_selector('select[aria-label="Weapon"]', timeout=5000)
                     wval = p3.locator('select[aria-label="Weapon"]').input_value()
                     check("Weapon picker defaults to equipped Staff when switching ON & section exists", wval == "Staff", wval)
+                    p3.locator('.htb-filetab', has_text="General").click()
+                    p3.wait_for_timeout(200)
+                    check("empty General.lua keeps the current environment", p3.get_by_role("button", name="Battle", exact=True).get_attribute("aria-pressed") == "true")
                     p3.close()
                 finally:
                     srv3.shutdown()

@@ -644,6 +644,30 @@ export function filesUsingBar(files, env, bar) {
   return out;
 }
 
+/** Bar header text: "Defined in General.lua, WHM.lua" or "Nothing defined yet". */
+export function barFilesLabel(files) {
+  return files && files.length ? "Defined in " + files.join(", ") : "Nothing defined yet";
+}
+
+/**
+ * Environment to show when the General sub-tab opens: Field when General.lua has
+ * Field buttons and no Battle buttons; otherwise the current environment stays.
+ */
+export function generalTabEnv(generalFile, currentEnv) {
+  let hasBattle = false;
+  let hasField = false;
+  const sections = generalFile && Array.isArray(generalFile.sections) ? generalFile.sections : [];
+  for (const sec of sections) {
+    for (const e of (sec && sec.entries) || []) {
+      if (!e || e.bar == null || e.slot == null) continue;
+      const env = String(e.env || "").toLowerCase();
+      if (env === "battle" || env === "b") hasBattle = true;
+      else if (env === "field" || env === "f") hasField = true;
+    }
+  }
+  return hasField && !hasBattle ? "field" : currentEnv;
+}
+
 /** Dirty files whose on-disk hash differs from the snapshot the editor started from. */
 export function changedDirtyFiles(dirtyFiles, baseFiles, diskHashes) {
   const out = [];

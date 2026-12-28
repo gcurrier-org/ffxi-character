@@ -17,6 +17,8 @@ import {
   iconCategories,
   filterIcons,
   filesUsingBar,
+  barFilesLabel,
+  generalTabEnv,
   stanceOptionsFor,
   normalizeCharOptions,
   spellAccess,
@@ -490,5 +492,34 @@ describe("v1.6.1 job levels, spell stacks, fall-through, JA fallback, icon categ
     const job = { filename: "BLM.lua", sections: [{ name: "Staff", entries: [{ env: "field", bar: 4, slot: 2, type: "ma", action: "Cure" }] }] };
     assert.deepEqual(filesUsingBar([gen, job], "field", 4), ["General.lua", "BLM.lua"]);
     assert.deepEqual(filesUsingBar([gen, job], "battle", 4), []);
+  });
+
+  it("labels bar headers with Defined in and Nothing defined yet", () => {
+    const gen = { filename: "General.lua", sections: [{ name: "Root", entries: [{ env: "field", bar: 1, slot: 1, type: "input", action: "/heal" }] }] };
+    const job = { filename: "WHM.lua", sections: [{ name: "Base", entries: [{ env: "field", bar: 1, slot: 2, type: "ma", action: "Cure" }] }] };
+    assert.equal(barFilesLabel(filesUsingBar([gen], "field", 1)), "Defined in General.lua");
+    assert.equal(barFilesLabel(filesUsingBar([gen, job], "field", 1)), "Defined in General.lua, WHM.lua");
+    assert.equal(barFilesLabel(filesUsingBar([gen, job], "battle", 1)), "Nothing defined yet");
+    assert.equal(barFilesLabel([]), "Nothing defined yet");
+  });
+
+  it("switches to Field when opening a Field-only General sub-tab", () => {
+    const mk = (...envs) => ({ filename: "General.lua", sections: [{ name: "Root", entries: envs.map((env, i) => ({ env, bar: 1, slot: i + 1, type: "input", action: "/heal" })) }] });
+    assert.equal(generalTabEnv(mk("field", "field"), "battle"), "field");
+    assert.equal(generalTabEnv(mk("f"), "battle"), "field");
+    assert.equal(generalTabEnv(mk("field"), "field"), "field");
+  });
+
+  it("keeps the current environment on General when General.lua has Battle buttons or none", () => {
+    const mk = (...envs) => ({ filename: "General.lua", sections: [{ name: "Root", entries: envs.map((env, i) => ({ env, bar: 1, slot: i + 1, type: "input", action: "/heal" })) }] });
+    assert.equal(generalTabEnv(mk("field", "battle"), "battle"), "battle");
+    assert.equal(generalTabEnv(mk("f", "b"), "field"), "field");
+    assert.equal(generalTabEnv(mk("battle"), "field"), "field");
+    assert.equal(generalTabEnv(mk("battle"), "battle"), "battle");
+    assert.equal(generalTabEnv(mk(), "battle"), "battle");
+    assert.equal(generalTabEnv(mk(), "field"), "field");
+    assert.equal(generalTabEnv(null, "battle"), "battle");
+    const bad = { filename: "General.lua", sections: [{ name: "Root", entries: [{ env: "battle", bar: null, slot: null }, { env: "field", bar: 2, slot: 1 }] }] };
+    assert.equal(generalTabEnv(bad, "battle"), "field");
   });
 });

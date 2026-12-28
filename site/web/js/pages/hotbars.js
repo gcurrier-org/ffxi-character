@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // SPDX-FileCopyrightText: 2026 FFXI Character Info contributors
-// Hotbars page: XIVHotbar2 grid viewer and surgical editor (v1.6.1).
+// Hotbars page: XIVHotbar2 grid viewer and surgical editor (v1.6.2).
 import { el, initPage, badge, callout } from "../ui.js";
 import { fetchJSON, loadRef } from "../lib/data.js";
 import {
@@ -16,6 +16,8 @@ import {
   iconCategoryOf,
   filterIcons,
   filesUsingBar,
+  barFilesLabel,
+  generalTabEnv,
   changedDirtyFiles,
   WEAPON_SKILL_ID_BY_SECTION,
   TARGET_OPTIONS,
@@ -1154,6 +1156,20 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
     const jobFile = getJobFile();
     const stanceMeta = stanceOptionsFor(state.mainJob, state.subJob, jobFile);
 
+    // Opening the General sub-tab (by click or auto-landing) picks Field once when General.lua is Field-only.
+    // Only on entry, so switching back to Battle while on General sticks across re-renders.
+    const openGeneralTab = () => {
+      state.fileTab = "general";
+      const nextEnv = generalTabEnv(generalFile, state.env);
+      if (nextEnv !== state.env) {
+        state.env = nextEnv;
+        state.selected = { env: nextEnv, bar: state.selected.bar, slot: state.selected.slot };
+        state.editLayerFile = null;
+      }
+    };
+    if (state.fileTab === "job" && !jobFile && generalFile) openGeneralTab();
+    if (state.fileTab === "general" && !generalFile && jobFile) state.fileTab = "job";
+
     const grid = resolveHotbarGrid({
       generalFile,
       jobFile,
@@ -1423,8 +1439,6 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
 
     // Workspace: Grid (left) + Slot Editor (right)
     const jobTabName = jobFile ? jobFile.filename.replace(/\.lua$/i, "") : state.mainJob;
-    if (state.fileTab === "job" && !jobFile && generalFile) state.fileTab = "general";
-    if (state.fileTab === "general" && !generalFile && jobFile) state.fileTab = "job";
     const onGeneralTab = state.fileTab === "general";
     const openFile = onGeneralTab ? generalFile : jobFile;
     const otherFile = onGeneralTab ? jobFile : generalFile;
@@ -1448,6 +1462,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
       state.unlockedBars = new Set();
       state.editLayerFile = null;
       state.editorDraft = null;
+      if (tab === "general") openGeneralTab();
       renderAll();
     };
 
@@ -1495,7 +1510,7 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
       }) : null;
       const barHead = el("div", { class: "htb-bar-head" },
         el("span", { class: "htb-bar-num", text: "Bar " + b }),
-        el("span", { class: "htb-bar-files", text: usedBy.length ? "Used by " + usedBy.join(", ") : "Not used yet" }),
+        el("span", { class: "htb-bar-files", text: barFilesLabel(usedBy) }),
         reserve !== "any" ? badge("Reserved: " + (reserve === "general" ? "General" : "Job"), "mute") : null,
         barLock
       );
