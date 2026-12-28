@@ -2412,33 +2412,37 @@ class Handler:
     def _detect_equipped_weapon(self, char_key):
         """Mirror XIVHotbar2 weapon detection (main slot, or range with main fallback for RNG) from captured equipment + ref.db."""
         try:
+            raw_key = str(char_key or "").strip()
+            if not raw_key:
+                return None
+            c = self.char_by_key(raw_key)
+            key_low = str((c.get("key") if isinstance(c, dict) and c.get("key") else raw_key)).strip().lower()
             db = self.get_char_db()
-            key_low = str(char_key or "").strip().casefold()
-            if not key_low or not hasattr(db, "read_section"):
+            st_doc = db.get_snapshot_payload(key_low, "status") if hasattr(db, "get_snapshot_payload") else None
+            eq_doc = db.get_snapshot_payload(key_low, "equipment") if hasattr(db, "get_snapshot_payload") else None
+            if (not st_doc or not eq_doc) and isinstance(c, dict) and c.get("dataDir"):
+                ddir = self.data_dir(c.get("dataDir"))
+                if ddir:
+                    if not st_doc and os.path.isfile(os.path.join(ddir, "status.json")):
+                        with open(os.path.join(ddir, "status.json"), encoding="utf-8") as f:
+                            st_doc = json.load(f)
+                    if not eq_doc and os.path.isfile(os.path.join(ddir, "equipment.json")):
+                        with open(os.path.join(ddir, "equipment.json"), encoding="utf-8") as f:
+                            eq_doc = json.load(f)
+            if not isinstance(st_doc, dict) or not isinstance(eq_doc, dict):
                 return None
-            st_row = db.read_section(key_low, "status")
-            eq_row = db.read_section(key_low, "equipment")
-            if not st_row or not eq_row:
-                return None
-            st_doc = st_row[0] if isinstance(st_row, tuple) else st_row
-            eq_doc = eq_row[0] if isinstance(eq_row, tuple) else eq_row
-            if isinstance(st_doc, (bytes, str)):
-                st_doc = json.loads(st_doc)
-            if isinstance(eq_doc, (bytes, str)):
-                eq_doc = json.loads(eq_doc)
-            main_job = str(((st_doc or {}).get("mainJob") or {}).get("abbr") or "").strip().upper()
-            slots = (eq_doc or {}).get("slots") or []
+            main_job = str((st_doc.get("mainJob") or {}).get("abbr") or "").strip().upper()
+            slots = eq_doc.get("slots") or []
             by_slot = {str(s.get("slot") or "").lower(): s.get("item") for s in slots if isinstance(s, dict)}
             item = by_slot.get("range") if (main_job == "RNG" and by_slot.get("range")) else by_slot.get("main")
             if not isinstance(item, dict) or not item.get("id"):
                 return None
             item_id = int(item["id"])
             item_name = str(item.get("name") or "")
-            ref_path = self.cfg.get("refDb") or ""
+            ref_path = self.cfg.get("refDb") or os.path.join(self.cfg["webRoot"], "ref", "ref.db")
             skill_id = None
             if ref_path and os.path.isfile(ref_path):
-                import sqlite3
-                con = sqlite3.connect(f"file:{ref_path}?mode=ro", uri=True)
+                con = refdb.connect(ref_path)
                 try:
                     row = con.execute("SELECT skill FROM items WHERE id = ?", (item_id,)).fetchone()
                     if row and row[0] is not None:
@@ -2484,7 +2488,7 @@ class Handler:
             "customIcons": icons,
             "scripts": scripts_info["files"],
             "sync": sync,
-            "equippedWeapon": self._detect_equipped_weapon(char_name),
+            "equippedWeapon": self._detect_equipped_weapon((qs.get("character") or [char_name])[0]),
         }, {"Cache-Control": "no-store"})
 
     def get_hotbars_state(self, qs):

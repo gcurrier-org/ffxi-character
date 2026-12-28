@@ -282,18 +282,32 @@ def main():
             check("non-dirty file change does not trigger conflict banner", page.get_by_role("button", name="Load disk version").count() == 0)
             check("unsaved edit preserved after non-dirty file refresh", page.get_by_role("button", name="Save (1)").is_visible())
 
-            # Point 1 & 2: Non-overlapping conflict -> typed text not wiped -> Keep edits & review diff -> Save SUCCEEDS
+            # Point 1 & 2: Type BEFORE conflict arrives -> banner appears WITHOUT wiping typed text
+            act_in = page.locator('input[aria-label="Action or command"]')
+            act_in.focus()
+            act_in.fill("TypingBeforeConflict")
             with open(rdm_lua, "w", encoding="utf-8") as rf:
                 rf.write("xivhotbar_keybinds_job['Base'] = {\n    {'battle 1 3', 'ma', 'Protect', 'me', 'ProtV3'},\n}\nreturn xivhotbar_keybinds_job\n")
             page.wait_for_selector("button:has-text('Keep edits & review diff')", timeout=9000)
-            # Point 2: Type into Action input while banner is visible and verify 3s poll does not wipe it
+            check("conflict banner appears without wiping typed input", act_in.input_value() == "TypingBeforeConflict", act_in.input_value())
+            page.wait_for_timeout(3600)
+            check("live sync does not wipe typed input while conflict pending", act_in.input_value() == "TypingBeforeConflict", act_in.input_value())
+            # Click Keep edits & review diff -> Close modal -> modify unrelated General.lua while input is focused
+            page.get_by_role("button", name="Keep edits & review diff").click()
+            page.wait_for_selector(".htb-diff-pre", timeout=5000)
+            page.get_by_role("button", name="Close").click()
+            page.wait_for_timeout(200)
             act_in = page.locator('input[aria-label="Action or command"]')
             act_in.focus()
-            act_in.fill("TypingNotWiped")
+            act_in.fill("StillTypingDuringQuietMerge")
+            with open(gen_lua, "w", encoding="utf-8") as gf:
+                gf.write("xivhotbar_keybinds_general['Root'] = {\n    {'battle 2 1', 'ma', 'Cure', 'me', 'QuietBtn'},\n}\nreturn xivhotbar_keybinds_general\n")
             page.wait_for_timeout(3600)
-            check("live sync does not wipe typed input while conflict pending", act_in.input_value() == "TypingNotWiped", act_in.input_value())
-            # Click Keep edits & review diff -> banner dismissed & rebased Save succeeds!
-            page.get_by_role("button", name="Keep edits & review diff").click()
+            check("unrelated change after Keep edits does not re-raise conflict banner", page.get_by_role("button", name="Load disk version").count() == 0)
+            check("quiet merge updates UI while input focused", "QuietBtn" in page.locator('.htb-slot[data-bar="2"][data-slot="1"]').inner_text())
+            check("quiet merge preserves focused input text", page.locator('input[aria-label="Action or command"]').input_value() == "StillTypingDuringQuietMerge")
+            # Now open Save modal via Save (1) and complete rebased Save!
+            page.get_by_role("button", name="Save (1)").click()
             page.wait_for_selector(".htb-diff-pre", timeout=5000)
             modal_txt = page.locator(".htb-modal").inner_text()
             check("conflict modal shows rebased notice", "Rebased onto newer disk version" in modal_txt, modal_txt[:220])
@@ -341,6 +355,57 @@ def main():
             check("zero /data/* requests", len(data_reqs) == 0, str(data_reqs))
             unexpected_errors = [e for e in errors if "409 (Conflict)" not in e]
             check("zero unexpected page/console errors", len(unexpected_errors) == 0, str(unexpected_errors))
+
+            # Point 6 (browser): Equipped weapon picker defaults to equipped weapon when switching is ON & section exists
+            import sqlite3
+            import char_db
+            tmp3 = tempfile.mkdtemp(prefix="ffxi-htb-eq-")
+            try:
+                data_root3 = os.path.join(tmp3, "data")
+                shutil.copytree(FIX, data_root3)
+                ref3 = os.path.join(tmp3, "ref.db")
+                rcon = sqlite3.connect(ref3)
+                rcon.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
+                rcon.execute("INSERT INTO meta VALUES ('version', 'test')")
+                rcon.execute("CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT NOT NULL, skill INTEGER)")
+                rcon.execute("INSERT INTO items VALUES (60001, 'Test Staff', 12)")  # Staff
+                rcon.commit()
+                rcon.close()
+                db3 = char_db.CharacterDB(os.path.join(data_root3, "Testchar-data", "Testchar.db"))
+                db3.upsert_snapshot("testchar", "status", {"mainJob": {"abbr": "BLM", "level": 75}}, char_name="Testchar")
+                db3.upsert_snapshot("testchar", "equipment", {
+                    "slots": [{"slot": "main", "item": {"id": 60001, "name": "Test Staff"}}]
+                }, char_name="Testchar")
+                db3.close()
+                htb3 = os.path.join(tmp3, "XIVHotbar2")
+                os.makedirs(os.path.join(htb3, "data", "Testchar"), exist_ok=True)
+                with open(os.path.join(htb3, "xivhotbar2.lua"), "w", encoding="utf-8") as f:
+                    f.write("-- stub\n")
+                with open(os.path.join(htb3, "defaults.lua"), "w", encoding="utf-8") as f:
+                    f.write("defaults.Hotbar.Style.HotbarCount = 6\ndefaults.Hotbar.Style.HotbarLength = 12\n")
+                with open(os.path.join(htb3, "data", "settings.xml"), "w", encoding="utf-8") as f:
+                    f.write("<settings><global><General><EnableWeaponSwitching>true</EnableWeaponSwitching></General></global></settings>\n")
+                with open(os.path.join(htb3, "data", "Testchar", "General.lua"), "w", encoding="utf-8") as f:
+                    f.write("xivhotbar_keybinds_general['Root'] = {}\nreturn xivhotbar_keybinds_general\n")
+                with open(os.path.join(htb3, "data", "Testchar", "BLM.lua"), "w", encoding="utf-8") as f:
+                    f.write("xivhotbar_keybinds_job['Base'] = {}\nxivhotbar_keybinds_job['Staff'] = {\n    {'battle 1 1', 'ws', 'Spirit Taker', 't', 'Spirit'},\n}\nreturn xivhotbar_keybinds_job\n")
+                cfg3_dir, srv3 = start_srv({
+                    "host": "127.0.0.1", "port": 0, "dataRoot": data_root3, "webRoot": WEB,
+                    "logDir": os.path.join(tmp3, "logs"), "campaignTicker": False, "hotbarsDir": htb3, "refDb": ref3,
+                })
+                try:
+                    p3 = browser.new_page(viewport={"width": 1440, "height": 900})
+                    p3.goto(f"http://127.0.0.1:{srv3.port}/hotbars.html?c=testchar", wait_until="networkidle")
+                    p3.wait_for_selector('select[aria-label="Weapon"]', timeout=5000)
+                    wval = p3.locator('select[aria-label="Weapon"]').input_value()
+                    check("Weapon picker defaults to equipped Staff when switching ON & section exists", wval == "Staff", wval)
+                    p3.close()
+                finally:
+                    srv3.shutdown()
+                    srv3.server_close()
+                    shutil.rmtree(cfg3_dir, ignore_errors=True)
+            finally:
+                shutil.rmtree(tmp3, ignore_errors=True)
 
             browser.close()
     finally:

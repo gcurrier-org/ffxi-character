@@ -366,6 +366,95 @@ class TestHotbarsAPI(unittest.TestCase):
             with self.assertRaises(PermissionError):
                 hotbars._validate_hotbar_filename(char_dir, "WAR.lua")
 
+
+    def test_equipped_weapon_detection_from_character_db_and_refdb(self):
+        """_detect_equipped_weapon reads status + equipment via CharacterDB.get_snapshot_payload and items.skill from ref.db."""
+        import sqlite3
+        import char_db
+        with tempfile.TemporaryDirectory() as td:
+            data_root = os.path.join(td, "data")
+            os.makedirs(data_root)
+            ref_path = os.path.join(td, "ref.db")
+            con = sqlite3.connect(ref_path)
+            con.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
+            con.execute("INSERT INTO meta VALUES ('version', 'test')")
+            con.execute("CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT NOT NULL, skill INTEGER)")
+            con.executemany("INSERT INTO items VALUES (?, ?, ?)", [
+                (20685, "Naegling", 3),        # Sword
+                (21260, "Fomalhaut", 26),      # Marksmanship
+                (21200, "Fail-Not", 25),       # Bow
+                (20555, "Tauret", 2),          # Dagger
+            ])
+            con.commit()
+            con.close()
+
+            htb_dir = os.path.join(td, "XIVHotbar2")
+            os.makedirs(os.path.join(htb_dir, "data", "Testchar"), exist_ok=True)
+            with open(os.path.join(htb_dir, "xivhotbar2.lua"), "w", encoding="utf-8") as f:
+                f.write("-- stub\n")
+            with open(os.path.join(htb_dir, "defaults.lua"), "w", encoding="utf-8") as f:
+                f.write("defaults.Hotbar.Style.HotbarCount = 6\ndefaults.Hotbar.Style.HotbarLength = 12\n")
+
+            db_dir = os.path.join(data_root, "Testchar-data")
+            os.makedirs(db_dir, exist_ok=True)
+            db = char_db.CharacterDB(os.path.join(db_dir, "Testchar.db"))
+            db.upsert_snapshot("testchar", "status", {"mainJob": {"abbr": "RDM", "level": 99}}, char_name="Testchar")
+            db.upsert_snapshot("testchar", "equipment", {
+                "slots": [{"slot": "main", "item": {"id": 20685, "name": "Naegling"}}]
+            }, char_name="Testchar")
+            db.close()
+
+            cfg_path = os.path.join(td, "config.json")
+            with open(cfg_path, "w", encoding="utf-8") as f:
+                json.dump({
+                    "host": "127.0.0.1", "port": 0, "dataRoot": data_root,
+                    "webRoot": os.path.join(SITE_DIR, "web"), "logDir": os.path.join(td, "logs"),
+                    "campaignTicker": False, "hotbarsDir": htb_dir, "refDb": ref_path,
+                }, f)
+            cfg = server.load_config(cfg_path)
+            srv = server.make_server(cfg)
+            t = threading.Thread(target=srv.serve_forever, daemon=True)
+            t.start()
+            srv.wait_ready(timeout=5)
+            try:
+                port = srv.port
+                conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+                conn.request("GET", "/api/hotbars/data?character=testchar")
+                resp = conn.getresponse()
+                doc = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(resp.status, 200)
+                self.assertEqual(doc["equippedWeapon"], {
+                    "job": "RDM", "weapon": "Sword", "itemId": 20685, "itemName": "Naegling", "skillId": 3,
+                })
+
+                # RNG uses range slot when present, falling back to main when range is empty
+                db2 = char_db.CharacterDB(os.path.join(db_dir, "Testchar.db"))
+                db2.upsert_snapshot("testchar", "status", {"mainJob": {"abbr": "RNG", "level": 99}}, char_name="Testchar")
+                db2.upsert_snapshot("testchar", "equipment", {
+                    "slots": [
+                        {"slot": "main", "item": {"id": 20555, "name": "Tauret"}},
+                        {"slot": "range", "item": {"id": 21200, "name": "Fail-Not"}},
+                    ]
+                }, char_name="Testchar")
+                conn.request("GET", "/api/hotbars/data?character=testchar")
+                doc2 = json.loads(conn.getresponse().read().decode("utf-8"))
+                self.assertEqual(doc2["equippedWeapon"]["weapon"], "Bow")
+
+                db2.upsert_snapshot("testchar", "equipment", {
+                    "slots": [
+                        {"slot": "main", "item": {"id": 20555, "name": "Tauret"}},
+                        {"slot": "range", "item": None},
+                    ]
+                }, char_name="Testchar")
+                db2.close()
+                conn.request("GET", "/api/hotbars/data?character=testchar")
+                doc3 = json.loads(conn.getresponse().read().decode("utf-8"))
+                self.assertEqual(doc3["equippedWeapon"]["weapon"], "Dagger")
+                conn.close()
+            finally:
+                srv.shutdown()
+                srv.server_close()
+
     def test_job_abilities_enrichment_reproducible(self):
         ja_path = os.path.join(SITE_DIR, "web", "ref", "job_abilities.json")
         with open(ja_path, "r", encoding="utf-8") as f:
