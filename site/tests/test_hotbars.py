@@ -297,3 +297,74 @@ class TestHotbarsAPI(unittest.TestCase):
         # Rejects fake PNG
         fake_b64 = base64.b64encode(b"not a png at all" * 5).decode("ascii")
         self.assertEqual(self._req("POST", "/api/hotbars/icons/upload", {"name": "fake_icon", "pngBase64": fake_b64}, write_hdr=True)[0], 400)
+
+        # Rejects bad name
+        self.assertEqual(self._req("POST", "/api/hotbars/icons/upload", {"name": "../evil", "pngBase64": png_b64}, write_hdr=True)[0], 400)
+
+
+
+    def test_save_preserves_other_env_unknown_sections_oob_and_malformed(self):
+        """Editing one battle slot must not lose field entries, unknown sections, out-of-range slots, or malformed entries."""
+        raw = (
+            "-- Keep this header comment\r\n"
+            "xivhotbar_keybinds_job['Base'] = {\r\n"
+            "\t{'battle 1 1', 'ma', 'Dia', 't', 'Dia'},\r\n"
+            "\t{'field 1 1', 'input', '/mount \"Raptor\"', '', 'Mount'},\r\n"
+            "\t{'battle 9 15', 'ma', 'Cure', 'me', 'OOB'},\r\n"
+            "\t{'battle 6 6', 'macro', 'input', '/target <bt>', '', 'BT'},\r\n"
+            "}\r\n"
+            "xivhotbar_keybinds_job['Archery'] = {\r\n"
+            "\t{'battle 2 1', 'ws', 'Sidewinder', 't', 'Side'},\r\n"
+            "}\r\n"
+            "return xivhotbar_keybinds_job\r\n"
+        )
+        parsed = hotbars.parse_hotbar_lua(raw, is_general=False)
+        self.assertFalse(parsed["readOnly"])
+        secs = json.loads(json.dumps(parsed["sections"]))
+        secs[0]["entries"][0]["action"] = "Dia II"
+        secs[0]["entries"][0]["title"] = "Dia II"
+        edited = hotbars.build_edited_text(raw, secs, is_general=False)
+        self.assertIn("\r\n", edited)
+        self.assertIn("-- Keep this header comment", edited)
+        self.assertIn("{'battle 1 1', 'ma', 'Dia II', 't', 'Dia II'},", edited)
+        self.assertIn("{'field 1 1', 'input', '/mount \"Raptor\"', '', 'Mount'},", edited)
+        self.assertIn("{'battle 9 15', 'ma', 'Cure', 'me', 'OOB'},", edited)
+        self.assertIn("{'battle 6 6', 'macro', 'input', '/target <bt>', '', 'BT'},", edited)
+        self.assertIn("xivhotbar_keybinds_job['Archery'] = {", edited)
+        self.assertIn("{'battle 2 1', 'ws', 'Sidewinder', 't', 'Side'},", edited)
+
+    def test_exact_weapon_sections_and_write_security(self):
+        self.assertIn("Hand-to-hand", hotbars.WEAPON_SECTIONS)
+        self.assertNotIn("Hand-to-Hand", hotbars.WEAPON_SECTIONS)
+        self.assertIn("Bow", hotbars.WEAPON_SECTIONS)
+        self.assertNotIn("Archery", hotbars.WEAPON_SECTIONS)
+        self.assertNotIn("Throwing", hotbars.WEAPON_SECTIONS)
+        self.assertEqual(hotbars.VALID_TARGETS, frozenset({"me", "t", "st", "stpc", "stnpc", "bt", "pet"}))
+        with tempfile.TemporaryDirectory() as td:
+            char_dir = os.path.join(td, "data", "Testchar")
+            os.makedirs(char_dir)
+            outside = os.path.join(td, "outside.lua")
+            with open(outside, "w", encoding="utf-8") as f:
+                f.write("return {}\n")
+            link = os.path.join(char_dir, "WAR.lua")
+            os.symlink(outside, link)
+            with self.assertRaises(PermissionError):
+                hotbars._validate_hotbar_filename(char_dir, "WAR.lua")
+
+    def test_job_abilities_enrichment_reproducible(self):
+        ja_path = os.path.join(SITE_DIR, "web", "ref", "job_abilities.json")
+        with open(ja_path, "r", encoding="utf-8") as f:
+            doc = json.load(f)
+        by_name = {r["en"]: r for r in doc["records"]}
+        self.assertFalse(by_name["Berserk"]["merit"])
+        self.assertFalse(by_name["Convert"]["merit"])
+        self.assertTrue(by_name["Warrior's Charge"]["merit"])
+        self.assertEqual(by_name["Zantetsuken"]["job_id"], 15)
+        self.assertEqual(by_name["Zantetsuken"]["level"], 75)
+        self.assertEqual(by_name["Wind's Blessing"]["level"], 88)
+        self.assertTrue(any(s.startswith("bg-wiki:") for s in by_name["Berserk"].get("source", [])))
+        lsb_only = [r for r in doc["records"] if r.get("source") == ["landsandboat-abilities"]]
+        self.assertTrue(all("unconfirmed" in r for r in lsb_only))
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
