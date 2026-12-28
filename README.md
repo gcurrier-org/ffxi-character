@@ -11,7 +11,10 @@ Fan-made tool. Not affiliated with, endorsed or sponsored by the owner of Final 
 
 **Guides:** [Installation](https://github.com/gcurrier-org/ffxi-character/wiki/Installation), [Addon](https://github.com/gcurrier-org/ffxi-character/wiki/Addon-Installation), and [Usage](https://github.com/gcurrier-org/ffxi-character/wiki/Site-Usage). Full docs are on the [wiki](https://github.com/gcurrier-org/ffxi-character/wiki).
 
-Current versions: site **1.5.1**, CharacterInfo addon **0.6.0**.
+Current versions: site **1.5.2**, CharacterInfo addon **0.6.0**.
+
+**Spells tab update (site 1.5.2):**
+- **Spells tab (Stats):** **Unlearned by job** keeps the **Category** column and adds a **Usable By** column that lists every job that learns the spell with its level, in the same format as the learned-spell tabs (for example `WHM 1 · RDM 3 · PLD 5`). Only the character's current main job opens automatically; the other jobs stay collapsed and can still be expanded. If the main job has no unlearned spells, none opens. **Learn level** and **Usable By** can be sorted by clicking their headers; clicking again reverses the order. The default order is Learn level, lowest first, with Usable By breaking ties, and sorting by Usable By uses Learn level to break ties. An **Element** filter (**All** plus the elements present in that list) is on **Unlearned by job** and on each learned-spell category tab. Sorting or filtering keeps each job's expanded or collapsed state. Jobs, levels and elements come only from the site's reference data. The CharacterInfo addon stays **0.6.0**.
 
 **Selh'teus lineup save fix (site 1.5.1):**
 - **Custom Lineup Builder:** **Save as script** and **Save draft** no longer fail with "invalid trust name" when Selh'teus is in the lineup. The server's trust-name check rejected apostrophes; it now allows them, because script lines wrap each trust name in double quotes (`input /ma "Selh'teus" <me>`). The other checks that block script injection (double quotes, semicolons, slashes, backslashes, line breaks and NUL) are unchanged, and all 122 trust names in Windower's `res/spells.lua` pass validation. The CharacterInfo addon stays **0.6.0**.
