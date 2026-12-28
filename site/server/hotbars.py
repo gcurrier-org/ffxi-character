@@ -45,7 +45,15 @@ KNOWN_JOB_SECTIONS_LOWER = {s.lower(): s for s in KNOWN_JOB_SECTIONS}
 VALID_ENVS = frozenset({"battle", "field", "b", "f"})
 ENV_NORM = {"battle": "battle", "b": "battle", "field": "field", "f": "field"}
 VALID_TYPES = frozenset({"ma", "ja", "ws", "input", "macro", "ct", "pet", "gs"})
-VALID_TARGETS = frozenset({"me", "t", "st", "stpc", "stnpc", "bt", "pet"})
+VALID_TARGETS = frozenset({
+    # Valid FFXI target placeholders verified against BG-Wiki (https://www.bg-wiki.com/ffxi/Macro).
+    # XIVHotbar2 lib/player.lua execute_action wraps the target string as <target>.
+    "me", "t", "st", "stpc", "stnpc", "stpt", "stal", "lastst",
+    "bt", "pet", "ht", "ft", "r", "scan", "focust",
+    "p0", "p1", "p2", "p3", "p4", "p5",
+    "a10", "a11", "a12", "a13", "a14", "a15",
+    "a20", "a21", "a22", "a23", "a24", "a25",
+})
 
 RESERVED_NAMES = (
     {"CON", "PRN", "AUX", "NUL"}

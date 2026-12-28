@@ -339,7 +339,22 @@ class TestHotbarsAPI(unittest.TestCase):
         self.assertIn("Bow", hotbars.WEAPON_SECTIONS)
         self.assertNotIn("Archery", hotbars.WEAPON_SECTIONS)
         self.assertNotIn("Throwing", hotbars.WEAPON_SECTIONS)
-        self.assertEqual(hotbars.VALID_TARGETS, frozenset({"me", "t", "st", "stpc", "stnpc", "bt", "pet"}))
+        for tgt in ("me", "t", "st", "stpc", "stnpc", "stpt", "stal", "lastst", "bt", "pet", "p0", "p5", "a10", "a25"):
+            self.assertIn(tgt, hotbars.VALID_TARGETS)
+        self.assertNotIn("bogus_target", hotbars.VALID_TARGETS)
+        # stpt must NOT trigger a warning; bogus_target MUST warn; shifted command MUST error
+        parsed = hotbars.parse_hotbar_lua(
+            "xivhotbar_keybinds_job['Base'] = {\n"
+            "    {'battle 1 1', 'ma', 'Cure IV', 'stpt', 'Cure'},\n"
+            "    {'battle 1 2', 'ma', 'Dia', 'bogus_target', 'Dia'},\n"
+            "    {'battle 6 6', 'macro', 'input', '/target <bt>', '', 'BT'},\n"
+            "}\nreturn xivhotbar_keybinds_job\n",
+            is_general=False,
+        )
+        kinds = [(w["code"], e["line"]) for s in parsed["sections"] for e in s["entries"] for w in e.get("issues", [])]
+        self.assertNotIn(("unknown_target", 2), kinds)
+        self.assertIn(("unknown_target", 3), kinds)
+        self.assertIn(("malformed_shifted", 4), kinds)
         with tempfile.TemporaryDirectory() as td:
             char_dir = os.path.join(td, "data", "Testchar")
             os.makedirs(char_dir)
@@ -362,6 +377,8 @@ class TestHotbarsAPI(unittest.TestCase):
         self.assertEqual(by_name["Zantetsuken"]["job_id"], 15)
         self.assertEqual(by_name["Zantetsuken"]["level"], 75)
         self.assertEqual(by_name["Wind's Blessing"]["level"], 88)
+        self.assertEqual(by_name["Provoke"]["targets"], 32)
+        self.assertEqual(by_name["Berserk"]["targets"], 1)
         self.assertTrue(any(s.startswith("bg-wiki:") for s in by_name["Berserk"].get("source", [])))
         lsb_only = [r for r in doc["records"] if r.get("source") == ["landsandboat-abilities"]]
         self.assertTrue(all("unconfirmed" in r for r in lsb_only))

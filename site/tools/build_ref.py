@@ -380,11 +380,17 @@ def enrich_job_abilities(env, ja_sources_dir):
         }
 
     # Keep only the Windower res source, then append verified BG-Wiki and LSB sources
+    tgt_path = src_dir / "windower_ja_targets.json"
+    tgt_by_id = {}
+    if tgt_path.exists():
+        tgt_by_id = json.loads(tgt_path.read_text(encoding="utf-8")).get("targetsById", {})
     base_sources = [s for s in env.get("sources", []) if s.get("kind") == "windower-res"]
     used_source_ids = set()
 
     for rec in env.get("records", []):
         rid = rec.get("id")
+        if "targets" not in rec and str(rid) in tgt_by_id:
+            rec["targets"] = int(tgt_by_id[str(rid)])
         # Clear any old enrichment fields before re-applying
         for k in ("job_id", "level", "main_only", "merit", "source", "unconfirmed"):
             rec.pop(k, None)
@@ -429,7 +435,7 @@ def enrich_job_abilities(env, ja_sources_dir):
 
 
 def build_job_abilities(res_dir, ja_sources_dir):
-    env = build_simple(res_dir, "job_abilities", ["id", "en", "type", "recast_id"])
+    env = build_simple(res_dir, "job_abilities", ["id", "en", "type", "recast_id", "targets"])
     return enrich_job_abilities(env, ja_sources_dir)
 
 

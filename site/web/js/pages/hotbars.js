@@ -8,7 +8,9 @@ import {
   JOB_ID_BY_CODE,
   WEAPON_SECTIONS,
   ACTION_TYPES,
+  WEAPON_SKILL_ID_BY_SECTION,
   TARGET_OPTIONS,
+  defaultTargetFor,
   stanceOptionsFor,
   defaultCharOptions,
   normalizeCharOptions,
@@ -89,16 +91,6 @@ function convertImageTo40Png(file) {
   });
 }
 
-function defaultTargetForSpell(sp) {
-  if (!sp) return "t";
-  if (sp.type === "Trust") return "me";
-  const tgt = Number(sp.targets || 0);
-  // Windower target bitmask: 1=Self, 2=Player, 4=Party, 8=Alliance, 32=Enemy
-  if (tgt === 1) return "me";
-  if (tgt & 32) return "t";
-  if (tgt & 4) return "stpc";
-  return "me";
-}
 
 function iconUrl(relPath) {
   return "/api/hotbars/icon?path=" + encodeURIComponent(relPath);
@@ -1556,19 +1548,21 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
       const q = searchInput.value.trim().toLowerCase();
       const rows = [];
 
+      let pickerNotice = "";
+
       if (state.pickerTab === "spells") {
         for (const sp of refSpells.records || []) {
           if (!sp || !sp.en || sp.type === "Trust") continue;
           const acc = spellAccess(sp, mainId, mainLv, subId, subLv);
           if (!acc.canJob) continue;
           const learned = learnedSpells.has(Number(sp.id));
-          if (!state.options.includeUnlearned && !learned) continue;
+          if (!state.options.includeUnlearned && (!learned || !acc.atLevel)) continue;
           if (q && !sp.en.toLowerCase().includes(q)) continue;
           rows.push({
             label: sp.en,
             meta: "Lv" + acc.minLv + (learned ? "" : " · unlearned") + (acc.atLevel ? "" : " · above lv"),
             dim: !learned || !acc.atLevel,
-            pick: { type: "ma", action: sp.en, target: defaultTargetForSpell(sp), title: sp.en.slice(0, 10), icon: "" },
+            pick: { type: "ma", action: sp.en, target: defaultTargetFor(sp), title: sp.en.slice(0, 10), icon: "" },
           });
         }
         rows.sort((a, b) => a.label.localeCompare(b.label));
@@ -1576,27 +1570,41 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
         for (const ja of refJa.records || []) {
           if (!ja || !ja.en) continue;
           const acc = jaAccess(ja, mainId, mainLv, subId, subLv);
-          if (!acc.canJob) continue;
-          if (q && !ja.en.toLowerCase().includes(q)) continue;
           const learned = learnedAbilities.has(Number(ja.id));
+          const noJobLearned = ja.job_id == null && learned;
+          if (!acc.canJob && !noJobLearned) continue;
+          if (!state.options.includeUnlearned && !acc.atLevel && !noJobLearned) continue;
+          if (q && !ja.en.toLowerCase().includes(q)) continue;
+          const metaParts = [];
+          if (acc.level != null) metaParts.push("Lv" + acc.level);
+          else if (learned) metaParts.push("Learned");
+          if (acc.mainOnly) metaParts.push("main");
+          if (!acc.atLevel && !noJobLearned) metaParts.push("above lv");
+          if (acc.unconfirmed) metaParts.push("unconfirmed");
           rows.push({
             label: ja.en,
-            meta: "Lv" + acc.level + (acc.mainOnly ? " · main" : "") + (acc.atLevel ? "" : " · above lv"),
-            dim: !learned && !acc.atLevel,
-            pick: { type: "ja", action: ja.en, target: "me", title: ja.en.slice(0, 10), icon: "" },
+            meta: metaParts.join(" · "),
+            dim: !acc.atLevel && !noJobLearned,
+            pick: { type: "ja", action: ja.en, target: defaultTargetFor(ja), title: ja.en.slice(0, 10), icon: "" },
           });
         }
         rows.sort((a, b) => a.label.localeCompare(b.label));
       } else if (state.pickerTab === "ws") {
+        const wantSkill = state.weapon ? WEAPON_SKILL_ID_BY_SECTION[state.weapon] : null;
+        const hasLearnedWs = learnedWs.size > 0;
+        if (!hasLearnedWs) {
+          pickerNotice = "Learned weapon skill data is not captured for this character; showing all matching weapon skills.";
+        }
         for (const ws of refWs.records || []) {
           if (!ws || !ws.en) continue;
+          if (wantSkill != null && Number(ws.skill) !== wantSkill) continue;
           const learned = learnedWs.has(Number(ws.id));
-          if (!state.options.includeUnlearned && learnedWs.size > 0 && !learned) continue;
+          if (!state.options.includeUnlearned && hasLearnedWs && !learned) continue;
           if (q && !ws.en.toLowerCase().includes(q)) continue;
           rows.push({
             label: ws.en,
-            meta: learned ? "Learned" : "Unlearned",
-            dim: !learned,
+            meta: hasLearnedWs ? (learned ? "Learned" : "Unlearned") : "Learned status unknown",
+            dim: hasLearnedWs && !learned,
             pick: { type: "ws", action: ws.en, target: "t", title: ws.en.slice(0, 10), icon: "" },
           });
         }
@@ -1618,14 +1626,13 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
       } else if (state.pickerTab === "items") {
         for (const it of bagItems) {
           if (q && !it.name.toLowerCase().includes(q)) continue;
-          const isTool = /^(pickaxe|hatchet|sickle)$/i.test(it.name);
           rows.push({
             label: it.name,
             meta: "×" + it.count + " · " + it.bags.join(", "),
             dim: false,
             pick: {
               type: "input",
-              action: formatItemCommand(it.name, isTool ? "t" : "me"),
+              action: formatItemCommand(it.name, "me"),
               target: "",
               title: it.name.slice(0, 10),
               icon: "item",
@@ -1686,7 +1693,8 @@ initPage("hotbars", async ({ main, char, data, manifest }) => {
         );
         return li;
       });
-      listEl.replaceChildren(...nodes);
+      const out = pickerNotice ? [el("li", { class: "htb-picker-empty", text: pickerNotice }), ...nodes] : nodes;
+      listEl.replaceChildren(...out);
     };
 
     fillList();

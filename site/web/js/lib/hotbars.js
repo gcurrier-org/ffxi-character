@@ -24,7 +24,57 @@ export const AVATAR_SECTIONS = [
 ];
 
 export const ACTION_TYPES = ["ma", "ja", "ws", "input", "macro", "ct", "pet", "gs"];
-export const TARGET_OPTIONS = ["", "me", "t", "st", "stpc", "stnpc", "bt", "pet"];
+export const WEAPON_SKILL_ID_BY_SECTION = {
+  "Hand-to-hand": 1,
+  "Dagger": 2,
+  "Sword": 3,
+  "Great Sword": 4,
+  "Axe": 5,
+  "Great Axe": 6,
+  "Scythe": 7,
+  "Polearm": 8,
+  "Katana": 9,
+  "Great Katana": 10,
+  "Club": 11,
+  "Staff": 12,
+  "Bow": 25,
+  "Marksmanship": 26,
+};
+
+// Valid FFXI target placeholders verified against BG-Wiki (https://www.bg-wiki.com/ffxi/Macro).
+// XIVHotbar2 lib/player.lua execute_action wraps whatever target string is in the file as <target>.
+export const TARGET_OPTIONS = [
+  "", "me", "t", "st", "stpc", "stnpc", "stpt", "stal", "lastst",
+  "bt", "pet", "ht", "ft", "p0", "p1", "p2", "p3", "p4", "p5",
+];
+
+export const VALID_TARGETS = new Set([
+  "me", "t", "st", "stpc", "stnpc", "stpt", "stal", "lastst",
+  "bt", "pet", "ht", "ft", "r", "scan", "focust",
+  "p0", "p1", "p2", "p3", "p4", "p5",
+  "a10", "a11", "a12", "a13", "a14", "a15",
+  "a20", "a21", "a22", "a23", "a24", "a25",
+]);
+
+/**
+ * Default target placeholder from Windower Resources `targets` bitmask:
+ *   1 = Self, 2 = Player, 4 = Party, 8 = Ally, 16 = NPC, 32 = Enemy, 64 = Object, 128 = Corpse.
+ * Friendly spells/abilities that can also hit enemies (e.g. Cure = 63, Curing Waltz = 63)
+ * default to "me", never enemy "t".
+ */
+export function defaultTargetFor(rec) {
+  if (!rec) return "me";
+  if (rec.type === "Trust") return "me";
+  const tgt = Number(rec.targets || 0);
+  if (!tgt) return "me";
+  const friendlyMask = 1 | 2 | 4 | 8 | 16;
+  if ((tgt & 32) && !(tgt & friendlyMask)) return "t";
+  if (tgt & 128) return "t";
+  if (tgt & 1) return "me";
+  if (tgt & 4) return "stpt";
+  if (tgt & (2 | 8 | 16)) return "stpc";
+  return "me";
+}
 
 export const KNOWN_JOB_SECTIONS = new Set([
   "Base",
@@ -186,8 +236,9 @@ export function spellAccess(spell, mainJobId, mainLv, subJobId, subLv) {
 }
 
 export function jaAccess(ja, mainJobId, mainLv, subJobId, subLv) {
+  const isUnconf = Boolean(ja && Array.isArray(ja.unconfirmed) && ja.unconfirmed.length > 0);
   if (!ja || ja.job_id == null || ja.level == null) {
-    return { canJob: false, atLevel: false, unconfirmed: true, level: null };
+    return { canJob: false, atLevel: false, unconfirmed: true, level: null, mainOnly: false };
   }
   const jid = Number(ja.job_id);
   const req = Number(ja.level);
@@ -196,7 +247,7 @@ export function jaAccess(ja, mainJobId, mainLv, subJobId, subLv) {
   const atMain = mainJobId === jid && mainLv >= req;
   const atSub = !mainOnly && subJobId === jid && effSub >= req;
   const canJob = mainJobId === jid || (!mainOnly && subJobId === jid);
-  return { canJob, atLevel: atMain || atSub, atMain, atSub, unconfirmed: false, level: req, mainOnly };
+  return { canJob, atLevel: atMain || atSub, atMain, atSub, unconfirmed: isUnconf, level: req, mainOnly };
 }
 
 export function formatItemCommand(itemName, target = "me") {

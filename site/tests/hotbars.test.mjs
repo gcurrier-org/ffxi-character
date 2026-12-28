@@ -4,7 +4,10 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   WEAPON_SECTIONS,
+  WEAPON_SKILL_ID_BY_SECTION,
   TARGET_OPTIONS,
+  VALID_TARGETS,
+  defaultTargetFor,
   stanceOptionsFor,
   normalizeCharOptions,
   spellAccess,
@@ -178,10 +181,37 @@ describe("XIVHotbar2 exact weapons, stances, targets, icons, and picker/options"
     assert.deepEqual(fromFile.options, ["Light Arts"]);
   });
 
-  it("restricts TARGET_OPTIONS to XIVHotbar2 README targets", () => {
-    assert.deepEqual(TARGET_OPTIONS, ["", "me", "t", "st", "stpc", "stnpc", "bt", "pet"]);
-    assert.ok(!TARGET_OPTIONS.includes("stpt"));
-    assert.ok(!TARGET_OPTIONS.includes("stal"));
+  it("accepts verified FFXI target placeholders including stpt, stal, lastst, party/alliance", () => {
+    for (const t of ["me", "t", "st", "stpc", "stnpc", "stpt", "stal", "lastst", "bt", "pet", "p0", "p5"]) {
+      assert.ok(TARGET_OPTIONS.includes(t), "dropdown missing " + t);
+      assert.ok(VALID_TARGETS.has(t), "VALID_TARGETS missing " + t);
+    }
+    for (const t of ["a10", "a15", "a20", "a25", "ht", "ft", "r", "scan", "focust"]) {
+      assert.ok(VALID_TARGETS.has(t), "VALID_TARGETS missing " + t);
+    }
+    assert.ok(!VALID_TARGETS.has("notatarget"));
+  });
+
+  it("computes defaultTargetFor from Windower targets bitmask without sending Cure to enemy t", () => {
+    assert.equal(defaultTargetFor({ en: "Cure", targets: 63 }), "me");
+    assert.equal(defaultTargetFor({ en: "Curing Waltz", targets: 63 }), "me");
+    assert.equal(defaultTargetFor({ en: "Curaga", targets: 5 }), "me");
+    assert.equal(defaultTargetFor({ en: "Poisona", targets: 29 }), "me");
+    assert.equal(defaultTargetFor({ en: "Holy", targets: 32 }), "t");
+    assert.equal(defaultTargetFor({ en: "Provoke", targets: 32 }), "t");
+    assert.equal(defaultTargetFor({ en: "Berserk", targets: 1 }), "me");
+    assert.equal(defaultTargetFor({ en: "Devotion", targets: 4 }), "stpt");
+    assert.equal(defaultTargetFor({ en: "Raise", targets: 157 }), "t");
+    assert.equal(defaultTargetFor({ en: "Valaineral", type: "Trust", targets: 1 }), "me");
+  });
+
+  it("propagates unconfirmed flag in jaAccess and maps weapon sections to skill IDs", () => {
+    const unc = jaAccess({ id: 672, en: "Foot Kick", job_id: 9, level: 25, main_only: false, unconfirmed: ["job_id", "level"] }, 9, 99, 0, 0);
+    assert.equal(unc.canJob, true);
+    assert.equal(unc.unconfirmed, true);
+    assert.equal(WEAPON_SKILL_ID_BY_SECTION["Hand-to-hand"], 1);
+    assert.equal(WEAPON_SKILL_ID_BY_SECTION["Sword"], 3);
+    assert.equal(WEAPON_SKILL_ID_BY_SECTION["Bow"], 25);
   });
 
   it("mirrors lib/ui.lua icon resolution (type item vs input /item, recast_id for ja)", () => {
