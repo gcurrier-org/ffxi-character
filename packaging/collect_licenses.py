@@ -134,15 +134,15 @@ def main():
          "The reference files in web/ref/ that carry the source kind \"windower-res\" (spells, key items, zones, job abilities, job traits, weapon skills,",
          "enums and the trust ids and names) are derived from Windower's Resources (https://github.com/Windower/Resources), BSD-3-Clause,",
          "Copyright (c) 2014 Windower Team; its licence text is licenses/LICENSE-windower-resources.txt. The game's own names and text belong to their owner.", "",
-         "web/ref/job_abilities.json carries job ability names, types and recast IDs from Windower's Resources (above), enriched since site
-1.6.0 by site/tools/build_ref.py from site/tools/job-ability-sources/:
-  * retail job levels, main-job-only flags and merit flags cross-checked against BG-Wiki (https://www.bg-wiki.com, job pages,
-    SP_Ability, Blood Pact lists, Avatar pages, Quick_Draw, Ninja_Roll and Hover_Shot; facts only, credited per record);
-  * fallback entries not listed on BG-Wiki (such as Beastmaster jug-pet Ready moves and menu headers) from LandSandBoat's
-    sql/abilities.sql (https://github.com/LandSandBoat/server, commit e98ccd3), GNU General Public License v3.0, copyright lines
-    as above; LandSandBoat is a private-server emulator so fallback entries are explicitly marked unconfirmed.
-
-web/ref/ref.db (the Recipes page's SQLite database, since site 0.8.1; site 0.8.0 shipped the same data as web/ref/recipes.json) is",
+         "web/ref/job_abilities.json carries job ability names, types and recast IDs from Windower's Resources (above), enriched since site",
+         "1.6.0 by site/tools/build_ref.py from site/tools/job-ability-sources/:",
+         "  * retail job levels, main-job-only flags and merit flags cross-checked against BG-Wiki (https://www.bg-wiki.com, job pages,",
+         "    SP_Ability, Blood Pact lists, Avatar pages, Quick_Draw, Ninja_Roll and Hover_Shot; facts only, credited per record);",
+         "  * fallback entries not listed on BG-Wiki (such as Beastmaster jug-pet Ready moves and menu headers) from LandSandBoat's",
+         "    sql/abilities.sql (https://github.com/LandSandBoat/server, commit e98ccd3), GNU General Public License v3.0, copyright lines",
+         "    as above; LandSandBoat is a private-server emulator so fallback entries are explicitly marked unconfirmed.",
+         "",
+         "web/ref/ref.db (the Recipes page's SQLite database, since site 0.8.1; site 0.8.0 shipped the same data as web/ref/recipes.json) is",
          "built from local files only, by site/tools/build_refdb.py, and read by the site through read-only endpoints on 127.0.0.1:",
          "  * the recipe list (names, crystals, ingredients) from the Windower Craft addon's recipes.lua (https://github.com/Windower/Lua,",
          "    addons/craft), BSD-3-Clause, Copyright (c) 2017 Mojo; its licence text is licenses/LICENSE-windower-craft.txt. The addon scraped",

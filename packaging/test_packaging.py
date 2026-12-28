@@ -277,5 +277,55 @@ class TestAssemble(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class TestCollectLicenses(unittest.TestCase):
+    def test_collect_licenses_writes_notice_credits(self):
+        # The checks job runs packaging tests before runtime packages or PyInstaller are installed.
+        # Point collect_licenses.py at a temporary site-packages of stub distributions so the
+        # script still runs and writes NOTICE, without skipping this test.
+        script = os.path.join(HERE, "collect_licenses.py")
+        tmp = tempfile.mkdtemp(prefix="collect-licenses-")
+        try:
+            site_pkgs = os.path.join(tmp, "site-packages")
+            os.makedirs(site_pkgs)
+            names = []
+            req = os.path.join(HERE, "requirements-runtime.txt")
+            with open(req, encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line or line.startswith("#") or line.startswith("--"):
+                        continue
+                    name = line.split("==", 1)[0].strip()
+                    if name:
+                        names.append(name)
+            names.append("pyinstaller")
+            for name in names:
+                dist_name = name.replace("-", "_") + "-0.0.0.dist-info"
+                dist = os.path.join(site_pkgs, dist_name)
+                os.makedirs(dist)
+                with open(os.path.join(dist, "METADATA"), "w", encoding="utf-8", newline="\n") as f:
+                    f.write("Metadata-Version: 2.1\nName: %s\nVersion: 0.0.0\n" % name)
+                with open(os.path.join(dist, "LICENSE"), "w", encoding="utf-8", newline="\n") as f:
+                    f.write("stub license for %s\n" % name)
+                with open(os.path.join(dist, "RECORD"), "w", encoding="utf-8", newline="\n") as f:
+                    f.write("%s/METADATA,,\n%s/LICENSE,,\n%s/RECORD,,\n" % (dist_name, dist_name, dist_name))
+            py_lic = os.path.join(tmp, "PYTHON-LICENSE.txt")
+            with open(py_lic, "w", encoding="utf-8", newline="\n") as f:
+                f.write("stub CPython license\n")
+            out = os.path.join(tmp, "out")
+            proc = subprocess.run(
+                [sys.executable, script, "--out", out, "--site-packages", site_pkgs, "--python-license", py_lic],
+                cwd=ROOT, capture_output=True, text=True,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            notice_path = os.path.join(out, "NOTICE")
+            self.assertTrue(os.path.isfile(notice_path))
+            with open(notice_path, encoding="utf-8") as f:
+                notice = f.read()
+            self.assertIn("web/ref/job_abilities.json carries job ability names", notice)
+            self.assertIn("web/ref/ref.db (the Recipes page's SQLite database", notice)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main()
